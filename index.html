@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <title>N0MEROK 2027</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root{color-scheme:dark;--bg:#090d16;--panel:#111827;--panel2:#172235;--line:rgba(255,255,255,.08);--muted:#8d9bb1;--text:#f4f7fb;--lime:#c8f169;--cyan:#68dce7;--gold:#ffc96b}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1d3046 0%,var(--bg) 58%);color:var(--text);font-family:Manrope,system-ui,sans-serif;min-height:100vh}
+    button{font:inherit;color:inherit;cursor:pointer} .app{max-width:480px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(92px + env(safe-area-inset-bottom))}
+    .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.brand{font-size:19px;font-weight:800;letter-spacing:1.6px}.brand span{color:var(--lime)}.online{font-size:10px;color:var(--lime);border:1px solid #536c37;border-radius:20px;padding:6px 9px;letter-spacing:1px}
+    .welcome{color:var(--muted);font-size:13px;margin:0 0 5px}.headline{font-size:25px;line-height:1.2;font-weight:800;margin:0 0 18px;letter-spacing:-.7px}
+    .balance-card{background:linear-gradient(120deg,#1c2b3f,#111a29);border:1px solid var(--line);border-radius:20px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;box-shadow:0 16px 40px #0003}.balance-label{font-size:11px;color:var(--muted);margin-bottom:4px}.balance-value{font-size:23px;font-weight:800}.coin{color:var(--gold)}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin:23px 0 12px}.section-head h2{font-size:15px;margin:0;font-weight:800}.subtle{font-size:11px;color:var(--muted)}
+    .plate-wrap{padding:18px 13px 15px;border-radius:23px;background:linear-gradient(145deg,#18263a,#101827);border:1px solid #ffffff14;position:relative;overflow:hidden}.plate-wrap:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:#c8f1690d;filter:blur(20px);right:-70px;top:-100px}
+    .plate{position:relative;display:flex;align-items:stretch;width:100%;height:100px;border-radius:9px;background:#f8fafc;color:#101820;border:4px solid #d5dbe2;box-shadow:0 10px 24px #0005;overflow:hidden}
+    .plate-main{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;font-family:Arial,sans-serif;font-weight:800;font-size:clamp(34px,10vw,48px);letter-spacing:-2px;white-space:nowrap}
+    .plate-main .region{font-size:.77em;margin-left:5px;letter-spacing:-1px}.plate-country{width:42px;border-left:2px solid #cbd2d9;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 12px Arial,sans-serif;gap:4px}.flag{width:22px;height:14px;background:linear-gradient(#fff 0 33%,#2455a4 33% 66%,#d83a43 66%);border:1px solid #ddd}
+    .plate-caption{display:flex;justify-content:space-between;color:#91a0b7;font-size:10px;margin-top:12px;letter-spacing:.5px}
+    .rarity{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;padding:6px 9px;border-radius:20px;background:#c8f16918;color:var(--lime);border:1px solid #c8f16935}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.btn{border:0;border-radius:14px;padding:14px 12px;font-size:13px;font-weight:800;transition:transform .15s,filter .15s}.btn:active{transform:scale(.98)}.btn-primary{background:var(--lime);color:#15200b;box-shadow:0 8px 24px #c8f16925}.btn-secondary{background:#ffffff0b;border:1px solid var(--line);color:#eaf0f8}
+    .quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.quick{background:#111a29;border:1px solid var(--line);border-radius:15px;padding:13px 10px;text-align:left}.quick .emoji{font-size:19px;display:block;margin-bottom:9px}.quick strong{font-size:11px;display:block}.quick small{font-size:9px;color:var(--muted)}
+    .nav{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0b111ddd;backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:center}.nav-inner{width:min(480px,100%);display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.nav-btn{background:transparent;border:0;border-radius:13px;padding:9px 5px;color:#8190a6;font-size:10px;font-weight:700}.nav-btn .ico{display:block;font-size:18px;margin-bottom:3px}.nav-btn.active{background:#c8f16916;color:var(--lime)}
+    .view{display:none}.view.active{display:block;animation:fade .2s ease}@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+    .empty{padding:28px 18px;text-align:center;border:1px dashed #ffffff24;border-radius:18px;color:var(--muted);font-size:12px}.garage-list{display:grid;gap:10px}.garage-item{background:#111a29;border:1px solid var(--line);border-radius:15px;padding:12px;display:flex;align-items:center;gap:10px}.mini-plate{background:#f8fafc;color:#111;border-radius:5px;padding:8px 7px;font:800 14px Arial;white-space:nowrap}.garage-info{flex:1;min-width:0}.garage-info strong{display:block;font-size:12px}.garage-info small{color:var(--muted);font-size:10px}.sell{border:1px solid #ffffff20;background:#ffffff09;border-radius:9px;padding:8px 10px;font-size:10px}
+    .profile-card{background:linear-gradient(145deg,#1b2b40,#111827);border:1px solid var(--line);border-radius:20px;padding:20px;text-align:center}.avatar{width:62px;height:62px;margin:0 auto 12px;border-radius:20px;background:linear-gradient(135deg,var(--lime),var(--cyan));display:grid;place-items:center;color:#142018;font-size:26px;font-weight:900}.profile-card h2{font-size:18px;margin:0 0 4px}.profile-card p{color:var(--muted);font-size:11px;margin:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}.stat{background:#ffffff09;border:1px solid var(--line);border-radius:13px;padding:12px 5px}.stat b{display:block;font-size:17px}.stat small{font-size:9px;color:var(--muted)}
+    .toast{position:fixed;z-index:10;left:50%;bottom:92px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#e8f4d0;color:#17220d;border-radius:12px;padding:11px 16px;font-size:12px;font-weight:800;box-shadow:0 10px 30px #0005;transition:.2s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .note{font-size:10px;line-height:1.5;color:#718198;margin-top:18px;text-align:center}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top"><div class="brand">N<span>0</span>MEROK <span>2027</span></div><div class="online">● В ИГРЕ</div></header>
+    <section id="home" class="view active">
+      <p class="welcome" id="greeting">Добро пожаловать</p><h1 class="headline">Твой следующий<br>красивый номер.</h1>
+      <div class="balance-card"><div><div class="balance-label">ТВОЙ БАЛАНС</div><div class="balance-value"><span id="balance">2 500</span> <span class="coin">✦</span></div></div><div class="rarity">✦ Коллекционер</div></div>
+      <div class="section-head"><h2>Текущий номер</h2><span class="subtle">МОЯ ВИТРИНА</span></div>
+      <div class="plate-wrap">
+        <div class="plate" aria-label="Российский автомобильный номер"><div class="plate-main"><span id="plateLetter1">А</span><span id="plateDigits">777</span><span id="plateLetters">АА</span><span class="region" id="plateRegion">777</span></div><div class="plate-country"><div class="flag"></div><span>RUS</span></div></div>
+        <div class="plate-caption"><span id="plateRarity">ЛЕГЕНДАРНЫЙ НОМЕР</span><span>ГОСТ Р 50577</span></div>
+      </div>
+      <div class="actions"><button class="btn btn-primary" id="generate">✦ Сгенерировать</button><button class="btn btn-secondary" id="save">♡ В гараж</button></div>
+      <div class="section-head"><h2>Твой путь</h2><span class="subtle">БЫСТРЫЙ ДОСТУП</span></div>
+      <div class="quick-grid">
+        <button class="quick" data-go="garage"><span class="emoji">🚘</span><strong>Мой гараж</strong><small id="garageCount">0 номеров</small></button>
+        <button class="quick" data-go="profile"><span class="emoji">🏆</span><strong>Профиль</strong><small>Статистика</small></button>
+        <button class="quick" id="daily"><span class="emoji">🎁</span><strong>Бонус дня</strong><small>+100 монет</small></button>
+      </div>
+      <p class="note">Демонстрационная версия. Баланс и коллекция хранятся на этом устройстве.</p>
+    </section>
+    <section id="garage" class="view">
+      <p class="welcome">ТВОЯ КОЛЛЕКЦИЯ</p><h1 class="headline">Личный гараж.</h1>
+      <div class="balance-card"><div><div class="balance-label">СОБРАНО НОМЕРОВ</div><div class="balance-value" id="garageTotal">0</div></div><div class="rarity">🚘 Коллекция</div></div>
+      <div class="garage-list" id="garageList"></div>
+    </section>
+    <section id="profile" class="view">
+      <p class="welcome">АККАУНТ И ДОСТИЖЕНИЯ</p><h1 class="headline">Твой профиль.</h1>
+      <div class="profile-card"><div class="avatar" id="avatar">N</div><h2 id="playerName">Игрок N0MEROK</h2><p>Начинающий коллекционер · Уровень 1</p><div class="stats"><div class="stat"><b id="statGenerated">0</b><small>ГЕНЕРАЦИЙ</small></div><div class="stat"><b id="statSaved">0</b><small>В ГАРАЖЕ</small></div><div class="stat"><b id="statBalance">2.5K</b><small>МОНЕТЫ</small></div></div></div>
+      <div class="section-head"><h2>Достижения</h2><span class="subtle">1 ИЗ 5</span></div>
+      <div class="quick-grid"><div class="quick"><span class="emoji">✨</span><strong>Первый номер</strong><small>Получено</small></div><div class="quick"><span class="emoji">🎯</span><strong>Меткий глаз</strong><small>Скоро</small></div><div class="quick"><span class="emoji">👑</span><strong>VIP коллекция</strong><small>Скоро</small></div></div>
+    </section>
+  </main>
+  <nav class="nav"><div class="nav-inner"><button class="nav-btn active" data-tab="home"><span class="ico">⌂</span>Главная</button><button class="nav-btn" data-tab="garage"><span class="ico">🚘</span>Гараж</button><button class="nav-btn" data-tab="profile"><span class="ico">◉</span>Профиль</button></div></nav>
+  <div class="toast" id="toast"></div>
+<script>
+(() => {
+  const tg = window.Telegram?.WebApp;
+  try { tg?.ready(); tg?.expand(); tg?.setHeaderColor?.('#090d16'); tg?.setBackgroundColor?.('#090d16'); } catch(e) {}
+  const $ = id => document.getElementById(id);
+  const letters = 'АВЕКМНОРСТУХ'.split('');
+  const regions = [77,97,99,177,197,199,777,799,50,90,150,190,750,250,25,125,725,23,93,123,116,716,178,98,66,96,196,74,174,54,154,163,763,61,161,52,152,02,102,702];
+  const rarityNames = {common:'ОБЫЧНЫЙ НОМЕР',rare:'РЕДКИЙ НОМЕР',epic:'ЭПИЧЕСКИЙ НОМЕР',legendary:'ЛЕГЕНДАРНЫЙ НОМЕР'};
+  const state = JSON.parse(localStorage.getItem('n0merok-state') || '{"balance":2500,"garage":[],"generated":0,"daily":""}');
+  let current = {a:'А',n:'777',b:'АА',r:777,rarity:'legendary'};
+  const saveState = () => { localStorage.setItem('n0merok-state', JSON.stringify(state)); render(); };
+  const classify = (n, a, b) => {
+    if (/^(.)\1\1$/.test(n) && a===b[0] && b[0]===b[1]) return 'legendary';
+    if (/^(001|007|010|100|111|222|333|444|555|666|777|888|999)$/.test(n) || a===b[0] && b[0]===b[1]) return 'epic';
+    if (/^(0?0?1|0?0?7|0?1?0|0?2?0|0?5?0)$/.test(n) || n[0]===n[1] || n[1]===n[2]) return 'rare';
+    return 'common';
+  };
+  const generate = () => {
+    const a=letters[Math.floor(Math.random()*letters.length)], b=letters[Math.floor(Math.random()*letters.length)], c=letters[Math.floor(Math.random()*letters.length)];
+    const n=String(Math.floor(Math.random()*900)+100), r=regions[Math.floor(Math.random()*regions.length)];
+    current={a,n,b:b+c,r,rarity:classify(n,a,b+c)}; state.generated++; render(); toast('Новый номер получен!');
+    try { tg?.HapticFeedback?.impactOccurred('medium'); } catch(e){}
+  };
+  const format = p => `${p.a} ${p.n} ${p.b} ${p.r}`;
+  function renderPlate(){
+    $('plateLetter1').textContent=current.a; $('plateDigits').textContent=current.n; $('plateLetters').textContent=current.b; $('plateRegion').textContent=current.r;
+    const names={common:'ОБЫЧНЫЙ',rare:'РЕДКИЙ',epic:'ЭПИЧЕСКИЙ',legendary:'ЛЕГЕНДАРНЫЙ'};
+    $('plateRarity').textContent=names[current.rarity]+' НОМЕР';
+    const color={common:'#aeb9c8',rare:'#68dce7',epic:'#bd91ff',legendary:'#ffc96b'}[current.rarity];
+    $('plateRarity').style.color=color;
+  }
+  function renderGarage(){
+    $('garageCount').textContent=state.garage.length+' номеров'; $('garageTotal').textContent=state.garage.length;
+    const list=$('garageList'); list.innerHTML='';
+    if(!state.garage.length){list.innerHTML='<div class="empty">🚘<br><br>В гараже пока пусто.<br>Сгенерируй красивый номер и сохрани его здесь.</div>';return;}
+    state.garage.forEach((p,i)=>{const el=document.createElement('div');el.className='garage-item';const plate=document.createElement('div');plate.className='mini-plate';plate.textContent=format(p);const info=document.createElement('div');info.className='garage-info';const strong=document.createElement('strong');strong.textContent=rarityNames[p.rarity];const small=document.createElement('small');small.textContent='Российский номер';info.append(strong,small);const del=document.createElement('button');del.className='sell';del.textContent='Удалить';del.onclick=()=>{state.garage.splice(i,1);saveState();toast('Номер удалён')};el.append(plate,info,del);list.append(el);});
+  }
+  function render(){renderPlate();$('balance').textContent=state.balance.toLocaleString('ru-RU');$('statGenerated').textContent=state.generated;$('statSaved').textContent=state.garage.length;$('statBalance').textContent=state.balance>=1000?(state.balance/1000).toFixed(1)+'K':state.balance;renderGarage();}
+  function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),1900);}
+  function tab(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('.nav-btn').forEach(v=>v.classList.toggle('active',v.dataset.tab===name));}
+  $('generate').onclick=generate;
+  $('save').onclick=()=>{if(state.garage.some(p=>format(p)===format(current))){toast('Этот номер уже в гараже');return;}state.garage.unshift({...current});saveState();toast('Номер добавлен в гараж ♡');try{tg?.HapticFeedback?.notificationOccurred('success')}catch(e){}};
+  $('daily').onclick=()=>{const today=new Date().toISOString().slice(0,10);if(state.daily===today){toast('Бонус дня уже получен');return;}state.daily=today;state.balance+=100;saveState();toast('+100 монет начислено!');};
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tab(b.dataset.go));
+  const user=tg?.initDataUnsafe?.user; if(user){$('playerName').textContent=[user.first_name,user.last_name].filter(Boolean).join(' ')||'Игрок N0MEROK';$('greeting').textContent='Рады видеть, '+(user.first_name||'игрок')+'!';$('avatar').textContent=(user.first_name||'N')[0].toUpperCase();}
+  render();
+})();
+</script>
+</body>
+</html>
