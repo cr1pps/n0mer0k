@@ -68,50 +68,297 @@
 <script>
 (() => {
   const tg = window.Telegram?.WebApp;
-  try { tg?.ready(); tg?.expand(); tg?.setHeaderColor?.('#090d16'); tg?.setBackgroundColor?.('#090d16'); } catch(e) {}
+  try {
+    tg?.ready();
+    tg?.expand();
+    tg?.setHeaderColor?.('#090d16');
+    tg?.setBackgroundColor?.('#090d16');
+  } catch(e) {}
+
   const $ = id => document.getElementById(id);
   const letters = 'АВЕКМНОРСТУХ'.split('');
-  const regions = [77,97,99,177,197,199,777,799,50,90,150,190,750,250,25,125,725,23,93,123,116,716,178,98,66,96,196,74,174,54,154,163,763,61,161,52,152,02,102,702];
-  const rarityNames = {common:'ОБЫЧНЫЙ НОМЕР',rare:'РЕДКИЙ НОМЕР',epic:'ЭПИЧЕСКИЙ НОМЕР',legendary:'ЛЕГЕНДАРНЫЙ НОМЕР'};
-  const state = JSON.parse(localStorage.getItem('n0merok-state') || '{"balance":2500,"garage":[],"generated":0,"daily":""}');
+  const regions = [77,97,99,177,197,199,777,799,50,90,150,190,750,250,25,125,725,23,93,123,116,716,178,98,66,96,196,74,174,54,154,163,763,61,161,52,152,2,102,702];
+  const rarityNames = {
+    common:'ОБЫЧНЫЙ НОМЕР',
+    rare:'РЕДКИЙ НОМЕР',
+    epic:'ЭПИЧЕСКИЙ НОМЕР',
+    legendary:'ЛЕГЕНДАРНЫЙ НОМЕР'
+  };
+
+  const API_URL = 'https://gudimsstrxjfoawmggab.supabase.co/functions/v1/game-api';
+  const API_KEY = 'sb_publishable_wp66SL1XaMugLqx_d7ZJEQ_uht4fIoj';
+
+  const saved = JSON.parse(localStorage.getItem('n0merok-state') || '{}');
+  const state = {
+    balance: 1000,
+    garage: [],
+    generated: Number(saved.generated || 0)
+  };
+
   let current = {a:'А',n:'777',b:'АА',r:777,rarity:'legendary'};
-  const saveState = () => { localStorage.setItem('n0merok-state', JSON.stringify(state)); render(); };
+
+  async function api(action, extra = {}) {
+    if (!tg?.initData) {
+      throw new Error('Открой игру через Telegram');
+    }
+
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': API_KEY
+      },
+      body: JSON.stringify({
+        initData: tg.initData,
+        action,
+        ...extra
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Ошибка сервера');
+    }
+
+    return data;
+  }
+
+  function persist() {
+    localStorage.setItem('n0merok-state', JSON.stringify({
+      generated: state.generated
+    }));
+  }
+
   const classify = (n, a, b) => {
     if (/^(.)\1\1$/.test(n) && a===b[0] && b[0]===b[1]) return 'legendary';
-    if (/^(001|007|010|100|111|222|333|444|555|666|777|888|999)$/.test(n) || a===b[0] && b[0]===b[1]) return 'epic';
+    if (/^(001|007|010|100|111|222|333|444|555|666|777|888|999)$/.test(n) || (a===b[0] && b[0]===b[1])) return 'epic';
     if (/^(0?0?1|0?0?7|0?1?0|0?2?0|0?5?0)$/.test(n) || n[0]===n[1] || n[1]===n[2]) return 'rare';
     return 'common';
   };
-  const generate = () => {
-    const a=letters[Math.floor(Math.random()*letters.length)], b=letters[Math.floor(Math.random()*letters.length)], c=letters[Math.floor(Math.random()*letters.length)];
-    const n=String(Math.floor(Math.random()*900)+100), r=regions[Math.floor(Math.random()*regions.length)];
-    current={a,n,b:b+c,r,rarity:classify(n,a,b+c)}; state.generated++; render(); toast('Новый номер получен!');
-    try { tg?.HapticFeedback?.impactOccurred('medium'); } catch(e){}
+
+  const format = p => p.plate || `${p.a} ${p.n} ${p.b} ${p.r}`;
+
+  function parsePlate(item) {
+    const parts = item.plate.split(' ');
+    return {
+      ...item,
+      a: parts[0],
+      n: parts[1],
+      b: parts[2],
+      r: Number(parts[3])
+    };
+  }
+
+  function renderPlate() {
+    $('plateLetter1').textContent = current.a;
+    $('plateDigits').textContent = current.n;
+    $('plateLetters').textContent = current.b;
+    $('plateRegion').textContent = current.r;
+
+    const names = {
+      common:'ОБЫЧНЫЙ',
+      rare:'РЕДКИЙ',
+      epic:'ЭПИЧЕСКИЙ',
+      legendary:'ЛЕГЕНДАРНЫЙ'
+    };
+
+    $('plateRarity').textContent = names[current.rarity] + ' НОМЕР';
+
+    const color = {
+      common:'#aeb9c8',
+      rare:'#68dce7',
+      epic:'#bd91ff',
+      legendary:'#ffc96b'
+    }[current.rarity];
+
+    $('plateRarity').style.color = color;
+  }
+
+  function renderGarage() {
+    $('garageCount').textContent = state.garage.length + ' номеров';
+    $('garageTotal').textContent = state.garage.length;
+
+    const list = $('garageList');
+    list.innerHTML = '';
+
+    if (!state.garage.length) {
+      list.innerHTML = '<div class="empty">🚘<br><br>В гараже пока пусто.<br>Сгенерируй красивый номер и сохрани его здесь.</div>';
+      return;
+    }
+
+    state.garage.forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'garage-item';
+
+      const plate = document.createElement('div');
+      plate.className = 'mini-plate';
+      plate.textContent = format(item);
+
+      const info = document.createElement('div');
+      info.className = 'garage-info';
+
+      const strong = document.createElement('strong');
+      strong.textContent = rarityNames[item.rarity] || rarityNames.common;
+
+      const small = document.createElement('small');
+      small.textContent = 'Российский номер';
+
+      info.append(strong, small);
+
+      const del = document.createElement('button');
+      del.className = 'sell';
+      del.textContent = 'Удалить';
+
+      del.onclick = async () => {
+        try {
+          await api('delete_plate', {id: item.id});
+          state.garage = state.garage.filter(p => p.id !== item.id);
+          render();
+          toast('Номер удалён');
+        } catch(e) {
+          toast(e.message);
+        }
+      };
+
+      el.append(plate, info, del);
+      list.append(el);
+    });
+  }
+
+  function render() {
+    renderPlate();
+    $('balance').textContent = state.balance.toLocaleString('ru-RU');
+    $('statGenerated').textContent = state.generated;
+    $('statSaved').textContent = state.garage.length;
+    $('statBalance').textContent = state.balance >= 1000
+      ? (state.balance / 1000).toFixed(1) + 'K'
+      : state.balance;
+    renderGarage();
+  }
+
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function tab(name) {
+    document.querySelectorAll('.view').forEach(v =>
+      v.classList.toggle('active', v.id === name)
+    );
+    document.querySelectorAll('.nav-btn').forEach(v =>
+      v.classList.toggle('active', v.dataset.tab === name)
+    );
+  }
+
+  function generate() {
+    const a = letters[Math.floor(Math.random() * letters.length)];
+    const b = letters[Math.floor(Math.random() * letters.length)];
+    const c = letters[Math.floor(Math.random() * letters.length)];
+    const n = String(Math.floor(Math.random() * 900) + 100);
+    const r = regions[Math.floor(Math.random() * regions.length)];
+
+    current = {
+      a, n, b: b + c, r,
+      rarity: classify(n, a, b + c)
+    };
+
+    state.generated++;
+    persist();
+    render();
+    toast('Новый номер получен!');
+
+    try {
+      tg?.HapticFeedback?.impactOccurred('medium');
+    } catch(e) {}
+  }
+
+  async function loadProfile() {
+    try {
+      const data = await api('profile');
+      state.balance = Number(data.player.coins);
+      state.garage = (data.garage || []).map(parsePlate);
+      render();
+
+      $('playerName').textContent =
+        [tg.initDataUnsafe?.user?.first_name, tg.initDataUnsafe?.user?.last_name]
+          .filter(Boolean).join(' ') || 'Игрок N0MEROK';
+
+      $('note')?.remove();
+      document.querySelector('.note').textContent =
+        'Баланс и гараж синхронизированы с сервером.';
+    } catch(e) {
+      toast('Ошибка загрузки: ' + e.message);
+      document.querySelector('.note').textContent =
+        'Не удалось подключиться к серверу. Попробуй перезапустить игру.';
+    }
+  }
+
+  $('generate').onclick = generate;
+
+  $('save').onclick = async () => {
+    if (state.garage.some(p => format(p) === format(current))) {
+      toast('Этот номер уже в гараже');
+      return;
+    }
+
+    try {
+      const data = await api('save_plate', {
+        plate: format(current),
+        rarity: current.rarity
+      });
+
+      state.garage.unshift(parsePlate(data.saved));
+      render();
+      toast('Номер добавлен в гараж ♡');
+
+      try {
+        tg?.HapticFeedback?.notificationOccurred('success');
+      } catch(e) {}
+    } catch(e) {
+      toast(e.message);
+    }
   };
-  const format = p => `${p.a} ${p.n} ${p.b} ${p.r}`;
-  function renderPlate(){
-    $('plateLetter1').textContent=current.a; $('plateDigits').textContent=current.n; $('plateLetters').textContent=current.b; $('plateRegion').textContent=current.r;
-    const names={common:'ОБЫЧНЫЙ',rare:'РЕДКИЙ',epic:'ЭПИЧЕСКИЙ',legendary:'ЛЕГЕНДАРНЫЙ'};
-    $('plateRarity').textContent=names[current.rarity]+' НОМЕР';
-    const color={common:'#aeb9c8',rare:'#68dce7',epic:'#bd91ff',legendary:'#ffc96b'}[current.rarity];
-    $('plateRarity').style.color=color;
+
+  $('daily').onclick = async () => {
+    try {
+      const data = await api('daily_bonus');
+
+      if (!data.claimed) {
+        toast('Бонус дня уже получен');
+        return;
+      }
+
+      state.balance = Number(data.player.coins);
+      render();
+      toast('+100 монет начислено!');
+    } catch(e) {
+      toast(e.message);
+    }
+  };
+
+  document.querySelectorAll('[data-tab]').forEach(b =>
+    b.onclick = () => tab(b.dataset.tab)
+  );
+
+  document.querySelectorAll('[data-go]').forEach(b =>
+    b.onclick = () => tab(b.dataset.go)
+  );
+
+  const user = tg?.initDataUnsafe?.user;
+
+  if (user) {
+    $('playerName').textContent =
+      [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Игрок N0MEROK';
+    $('greeting').textContent = 'Рады видеть, ' + (user.first_name || 'игрок') + '!';
+    $('avatar').textContent = (user.first_name || 'N')[0].toUpperCase();
   }
-  function renderGarage(){
-    $('garageCount').textContent=state.garage.length+' номеров'; $('garageTotal').textContent=state.garage.length;
-    const list=$('garageList'); list.innerHTML='';
-    if(!state.garage.length){list.innerHTML='<div class="empty">🚘<br><br>В гараже пока пусто.<br>Сгенерируй красивый номер и сохрани его здесь.</div>';return;}
-    state.garage.forEach((p,i)=>{const el=document.createElement('div');el.className='garage-item';const plate=document.createElement('div');plate.className='mini-plate';plate.textContent=format(p);const info=document.createElement('div');info.className='garage-info';const strong=document.createElement('strong');strong.textContent=rarityNames[p.rarity];const small=document.createElement('small');small.textContent='Российский номер';info.append(strong,small);const del=document.createElement('button');del.className='sell';del.textContent='Удалить';del.onclick=()=>{state.garage.splice(i,1);saveState();toast('Номер удалён')};el.append(plate,info,del);list.append(el);});
-  }
-  function render(){renderPlate();$('balance').textContent=state.balance.toLocaleString('ru-RU');$('statGenerated').textContent=state.generated;$('statSaved').textContent=state.garage.length;$('statBalance').textContent=state.balance>=1000?(state.balance/1000).toFixed(1)+'K':state.balance;renderGarage();}
-  function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),1900);}
-  function tab(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('.nav-btn').forEach(v=>v.classList.toggle('active',v.dataset.tab===name));}
-  $('generate').onclick=generate;
-  $('save').onclick=()=>{if(state.garage.some(p=>format(p)===format(current))){toast('Этот номер уже в гараже');return;}state.garage.unshift({...current});saveState();toast('Номер добавлен в гараж ♡');try{tg?.HapticFeedback?.notificationOccurred('success')}catch(e){}};
-  $('daily').onclick=()=>{const today=new Date().toISOString().slice(0,10);if(state.daily===today){toast('Бонус дня уже получен');return;}state.daily=today;state.balance+=100;saveState();toast('+100 монет начислено!');};
-  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
-  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tab(b.dataset.go));
-  const user=tg?.initDataUnsafe?.user; if(user){$('playerName').textContent=[user.first_name,user.last_name].filter(Boolean).join(' ')||'Игрок N0MEROK';$('greeting').textContent='Рады видеть, '+(user.first_name||'игрок')+'!';$('avatar').textContent=(user.first_name||'N')[0].toUpperCase();}
+
   render();
+  loadProfile();
 })();
 </script>
 </body>
