@@ -1,3 +1,6 @@
+import { TapGame } from './components/TapGame';
+import './styles/tap.css';
+  const [tab, setTab] = useState<'tap' | 'generator'>('tap');
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PLATE_CONFIG, type PlateMode } from './config/plateConfig';
 import type { GeneratorParams, HistoryEntry, ToastMessage } from './types';
@@ -94,14 +97,18 @@ export default function App() {
 
   // MainButton управление
   useEffect(() => {
-    if (!ready || !tg) return;
-    const mb = tg.MainButton;
-    mb.setText('Сгенерировать');
-    mb.show();
-    const onClick = () => handleGenerate();
-    mb.onClick(onClick);
-    return () => mb.offClick(onClick);
-  }, [tg, ready, handleGenerate]);
+  if (!ready || !tg) return;
+  const mb = tg.MainButton;
+  if (tab === 'tap') {
+    mb.hide();
+    return;
+  }
+  mb.setText('Сгенерировать');
+  mb.show();
+  const onClick = () => handleGenerate();
+  mb.onClick(onClick);
+  return () => mb.offClick(onClick);
+}, [tg, ready, tab, handleGenerate]);
 
   // BackButton — прячем
   useEffect(() => {
@@ -140,34 +147,59 @@ export default function App() {
   };
 
   return (
-    <div className="app">
-      <Header />
-      <ModeSelector value={mode} onChange={setMode} />
+  <div className="app">
+    <Header />
 
-      {mode !== 'mask' && <RegionSelector selected={regions} onChange={setRegions} />}
-      {regionsWarning && (
-        <div className="section" style={{ fontSize: 13, color: 'var(--tg-hint)' }}>
-          ℹ️ {regionsWarning}
-        </div>
-      )}
-
-      <GeneratorForm
-        mode={mode}
-        count={count}
-        onCountChange={setCount}
-        crypto={crypto}
-        onCryptoChange={setCrypto}
-        unique={unique}
-        onUniqueChange={setUnique}
-        mask={mask}
-        onMaskChange={setMask}
-      />
-
-      {error && <div className="section error">{error}</div>}
-
-      <ResultList plates={plates} onClear={handleClearResult} onToast={pushToast} />
-      <HistoryPanel history={history} onLoad={handleLoadHistory} onClear={handleClearHistory} />
-      <Toast toasts={toasts} />
+    <div className="tabs" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={tab === 'tap'}
+        className={tab === 'tap' ? 'active' : ''}
+        onClick={() => setTab('tap')}
+      >
+        🎰 Тапалка
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={tab === 'generator'}
+        className={tab === 'generator' ? 'active' : ''}
+        onClick={() => setTab('generator')}
+      >
+        ⚙️ Генератор
+      </button>
     </div>
-  );
+
+    {tab === 'tap' ? (
+      <TapGame />
+    ) : (
+      <>
+        <ModeSelector value={mode} onChange={setMode} />
+        {mode !== 'mask' && <RegionSelector selected={regions} onChange={setRegions} />}
+        {regionsWarning && (
+          <div className="section" style={{ fontSize: 13, color: 'var(--tg-hint)' }}>
+            ℹ️ {regionsWarning}
+          </div>
+        )}
+        <GeneratorForm
+          mode={mode}
+          count={count}
+          onCountChange={setCount}
+          crypto={crypto}
+          onCryptoChange={setCrypto}
+          unique={unique}
+          onUniqueChange={setUnique}
+          mask={mask}
+          onMaskChange={setMask}
+        />
+        {error && <div className="section error">{error}</div>}
+        <ResultList plates={plates} onClear={handleClearResult} onToast={pushToast} />
+        <HistoryPanel history={history} onLoad={handleLoadHistory} onClear={handleClearHistory} />
+      </>
+    )}
+
+    <Toast toasts={toasts} />
+  </div>
+);
 }
