@@ -215,6 +215,7 @@ export default function App() {
     try {
       const response = tg?.initData ? await gameApi<{ saved: SavedPlate }>(tg.initData, 'save_plate', { plate: item.plate, rarity: item.rarity, reward: item.reward, plateKind: selectedKind }) : null;
       setGaragePlates((rows) => [...rows, { ...item, status: 'garage', id: response?.saved.id, kind: selectedKind }]);
+      if (garagePlates.length + 1 >= 10) setAchievements((current) => ({ ...current, garage_10: true }));
       setBatchResults((rows) => rows.map((row) => row.plate === plate && row.status === 'pending' ? { ...row, status: 'garage' } : row));
       pushToast('Номер сохранён во вкладке «Номера»', 'success');
     } catch (error) {
@@ -294,10 +295,10 @@ export default function App() {
               const response = tg?.initData ? await gameApi<{ saved: SavedPlate }>(tg.initData, 'save_plate', { plate: row.plate, rarity: row.rarity, reward: row.reward, plateKind: selectedKind }) : null;
               savedRows.push({ ...row, id: response?.saved.id, kind: selectedKind });
             } catch {
-              savedRows.push({ ...row, kind: selectedKind });
               pushToast('Не удалось сохранить один из номеров', 'error');
             }
           }
+          if (garagePlates.length + savedRows.length >= 10) setAchievements((current) => ({ ...current, garage_10: true }));
           setGaragePlates((rows) => [...rows, ...savedRows]);
         }
         setBatchResults(resultRows);
@@ -334,9 +335,10 @@ export default function App() {
       setLevel(Number(player.level));
       setAchievements(player.achievements || {});
       setGaragePlates((garage || []).map((item) => ({ id: Number(item.id), plate: item.plate, rarity: item.rarity as Rarity, reward: Number(item.reward || RARITIES[item.rarity as Rarity]?.reward || 0), status: 'garage' as const, kind: item.plate_kind as PlateKind })));
+      setProfileReady(true);
     }).catch((error) => {
       if (!cancelled) pushToast(error instanceof Error ? error.message : 'Не удалось загрузить профиль', 'error');
-    }).finally(() => { if (!cancelled) setProfileReady(true); });
+    });
     return () => { cancelled = true; };
   }, [ready, tg, pushToast]);
 
@@ -353,9 +355,14 @@ export default function App() {
 
   const sellSavedPlate = useCallback(async (item: PlateItem) => {
     try {
-      if (tg?.initData && item.id) await gameApi<{ deleted: boolean }>(tg.initData, 'delete_plate', { id: item.id });
-      if (tg?.initData) await persistProgress({ coinsDelta: item.reward });
-      else setBalance((value) => value + item.reward);
+      if (tg?.initData) {
+        if (!item.id) throw new Error('Этот номер ещё не сохранён на сервере. Перезагрузи приложение.');
+        const response = await gameApi<{ player: GamePlayer }>(tg.initData, 'sell_plate', { id: item.id });
+        setBalance(Number(response.player.coins));
+        setXp(Number(response.player.xp));
+        setLevel(Number(response.player.level));
+        setAchievements(response.player.achievements || {});
+      } else setBalance((value) => value + item.reward);
       setGaragePlates((rows) => rows.filter((row) => row.id !== item.id || row.plate !== item.plate));
       showSaleNotice(item.plate);
     } catch (error) {
