@@ -8,10 +8,10 @@ import { hapticImpact, hapticNotify } from './lib/telegram';
 
 type Rarity = 'common' | 'uncommon' | 'rare' | 'superrare' | 'epic' | 'legendary' | 'mythic';
 type BetTier = { rarity: Rarity; title: string; subtitle: string; cost: number; multiplier: string };
-const RARITY_WEIGHTS: Array<{ rarity: Rarity; weight: number }> = [
-  { rarity: 'common', weight: 70 }, { rarity: 'uncommon', weight: 18 },
-  { rarity: 'rare', weight: 7 }, { rarity: 'superrare', weight: 3 },
-  { rarity: 'epic', weight: 1.5 }, { rarity: 'legendary', weight: 0.45 }, { rarity: 'mythic', weight: 0.05 },
+const RARITY_WEIGHTS: Array<{ rarity: Rarity; weight: number; chance: string }> = [
+  { rarity: 'common', weight: 70, chance: '70%' }, { rarity: 'uncommon', weight: 18, chance: '18%' },
+  { rarity: 'rare', weight: 7, chance: '7%' }, { rarity: 'superrare', weight: 3, chance: '3%' },
+  { rarity: 'epic', weight: 1.5, chance: '1,5%' }, { rarity: 'legendary', weight: 0.45, chance: '0,45%' }, { rarity: 'mythic', weight: 0.05, chance: '0,05%' },
 ];
 function rollWeightedRarity(): Rarity {
   let value = Math.random() * 100;
@@ -64,7 +64,9 @@ function guaranteedPlate(rarity: Rarity): string {
   if (rarity === 'superrare') return `${a} 077 ${b}${c}`;
   if (rarity === 'rare') return `${a} ${randomDigit()}22 ${b}${c}`;
   if (rarity === 'uncommon') return `${a} ${randomDigit()}${randomDigit()}${randomDigit()} ${b}${b}`;
-  return `${a} ${randomDigit()}${randomDigit()}${randomDigit()} ${b}${c}`;
+  const digits = ['0','1','2','3','4','5','6','7','8','9'].sort(() => Math.random() - 0.5);
+  const uniqueLetters = [...letters].sort(() => Math.random() - 0.5);
+  return `${uniqueLetters[0]} ${digits[0]}${digits[1]}${digits[2]} ${uniqueLetters[1]}${uniqueLetters[2]}`;
 }
 
 type BottomTab = 'play' | 'garage' | 'market' | 'friends' | 'more';
@@ -231,7 +233,7 @@ export default function App() {
             <div className="bet-tier-list">
               {BET_TIERS.map((tier) => (
                 <button key={tier.rarity} className={`bet-tier rarity-${tier.rarity} ${selectedTier === tier.rarity ? 'selected' : ''}`} onClick={() => setSelectedTier(tier.rarity)}>
-                  <span className="bet-tier-copy"><b>{tier.title}</b><small>{tier.subtitle} · {tier.multiplier} к цене</small></span>
+                  <span className="bet-tier-copy"><b>{tier.title}</b><small>{tier.subtitle} · шанс {RARITY_WEIGHTS.find((item) => item.rarity === tier.rarity)?.chance} · {tier.multiplier} к цене</small></span>
                   <strong>{tier.cost.toLocaleString('ru-RU')} ₽</strong>
                   {selectedTier === tier.rarity && <i>✓</i>}
                 </button>
