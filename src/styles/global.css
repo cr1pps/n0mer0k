@@ -330,3 +330,38 @@ body{background-color:#f0f0f5!important}
  .skip-button{min-height:62px;font-size:20px}
  .bottom-game-nav{left:9px;right:9px}
 }
+
+
+/* ── Animated number roll + rarity reveal ── */
+.rarity-progress{position:relative;overflow:hidden;transition:background .45s,border-color .45s,box-shadow .45s}
+.rarity-progress>div{width:100%;background:#e5e5ea}
+.rarity-progress>div i{width:100%;background:currentColor;opacity:.5;transition:background .4s}
+.rarity-progress.rarity-common{color:#85858d}
+.rarity-progress.rarity-uncommon{color:#239b55;background:linear-gradient(110deg,#f0fff4,#fff);border-color:#9cdeb2}
+.rarity-progress.rarity-rare{color:#2679c9;background:linear-gradient(110deg,#edf7ff,#fff);border-color:#8fc5f3;box-shadow:0 4px 18px #65a6df35}
+.rarity-progress.rarity-epic{color:#8050b7;background:linear-gradient(110deg,#f7efff,#fff);border-color:#c4a4e7;box-shadow:0 4px 20px #9874c535}
+.rarity-progress.rarity-legendary{color:#a86a00;background:linear-gradient(110deg,#fff3c9,#fff);border-color:#f1c34d;box-shadow:0 4px 22px #e8b52d50}
+.rarity-progress.rarity-secret{color:#c12e46;background:linear-gradient(110deg,#ffe8ed,#fff);border-color:#ef8da0;box-shadow:0 4px 24px #e26d6d50}
+.rarity-progress.is-revealed:not(.rarity-common){animation:rarity-pop .65s cubic-bezier(.16,1,.3,1) both}
+.main-plate-card{position:relative;border-radius:20px;transition:background .4s,filter .4s;isolation:isolate}
+.main-plate-card:before{content:'';position:absolute;inset:-10px;border-radius:25px;z-index:-1;opacity:0;filter:blur(19px);transition:opacity .4s}
+.main-plate-card.rarity-uncommon:before{background:#54c77b;opacity:.18}
+.main-plate-card.rarity-rare:before{background:#55a9ef;opacity:.3}
+.main-plate-card.rarity-epic:before{background:#a66be8;opacity:.34}
+.main-plate-card.rarity-legendary:before{background:#ffc32f;opacity:.48}
+.main-plate-card.rarity-secret:before{background:#ff526f;opacity:.5}
+.main-plate-card.is-revealed:not(.rarity-common){animation:rarity-reveal .72s cubic-bezier(.16,1,.3,1) both}
+.main-plate-card.rarity-rare .main-plate{border-color:#75b5ed;box-shadow:0 13px 28px #438bc54a,inset 0 0 0 3px #fff}
+.main-plate-card.rarity-epic .main-plate{border-color:#a985d7;box-shadow:0 13px 30px #9874c55c,inset 0 0 0 3px #fff}
+.main-plate-card.rarity-legendary .main-plate{border-color:#eeb52b;box-shadow:0 13px 32px #e8b52d70,inset 0 0 0 3px #fff}
+.main-plate-card.rarity-secret .main-plate{border-color:#e66a82;box-shadow:0 13px 34px #e26d6d70,inset 0 0 0 3px #fff}
+.main-plate-card.is-rolling:after{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(105deg,transparent 25%,#ffffffa8 48%,transparent 68%);transform:translateX(-130%);animation:plate-shine .72s linear infinite}
+.main-plate-letters.rolling{animation:number-roll .16s linear infinite;filter:blur(.35px)}
+.skip-button.is-generating{background:linear-gradient(100deg,#242a3a,#141927);color:#ffd21c;animation:button-pulse .8s ease-in-out infinite alternate}
+.skip-button:disabled{opacity:1}
+@keyframes number-roll{0%{transform:translateY(-9px);filter:blur(2px);opacity:.55}100%{transform:translateY(9px);filter:blur(0);opacity:1}}
+@keyframes plate-shine{to{transform:translateX(130%)}}
+@keyframes rarity-pop{0%{transform:scale(.97);filter:brightness(1)}45%{transform:scale(1.025);filter:brightness(1.12)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes rarity-reveal{0%{transform:translateY(12px) scale(.94);filter:brightness(1)}55%{transform:translateY(-3px) scale(1.025);filter:brightness(1.13)}100%{transform:translateY(0) scale(1);filter:brightness(1)}}
+@keyframes button-pulse{from{box-shadow:0 0 0 #ffc21c00}to{box-shadow:0 0 22px #ffc21c55}}
+@media(prefers-reduced-motion:reduce){.main-plate-card,.rarity-progress,.main-plate-letters,.skip-button{animation:none!important;transition:none!important}}
