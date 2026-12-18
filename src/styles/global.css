@@ -899,16 +899,6 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
 }
 
 
-/* Clear sale feedback directly beneath the balance */
-.balance .sale-notice{
- display:block;width:max-content;max-width:100%;margin:4px 0 0 auto;padding:3px 8px;
- border:1px solid rgba(95,190,125,.22);border-radius:8px;
- background:rgba(42,126,73,.13);color:#72d694;font-size:13px;font-weight:950;
- line-height:1.2;letter-spacing:.15px;text-align:right;
- animation:sale-notice-in .16s ease-out;
-}
-
-
 /* Compact result popup: amount and rarity */
 .batch-summary{
   width:min(360px,calc(100vw - 28px))!important;
@@ -2285,5 +2275,5 @@ body::before, body::after, #root::before, #root::after,
 
 /* Animated coin gain shown only after the full plate reveal */
 .balance{position:relative}
-.balance-gain{display:block;margin-top:2px;color:#16a34a;font-family:"Roboto Condensed","Arial Narrow",sans-serif;font-size:14px;font-weight:900;letter-spacing:.35px;font-variant-numeric:tabular-nums;line-height:1.15;text-shadow:0 1px 0 #fff;animation:balance-gain-pop 1.9s cubic-bezier(.2,.8,.25,1) both;transform-origin:center}
+.balance-gain{display:block;margin-top:3px;color:#35e58b;font-family:Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif !important;font-size:15px !important;font-weight:normal !important;letter-spacing:.5px;font-variant-numeric:tabular-nums;line-height:1.1;text-shadow:0 0 8px rgba(53,229,139,.28),0 1px 0 rgba(0,0,0,.35);animation:balance-gain-pop 1.9s cubic-bezier(.2,.8,.25,1) both;transform-origin:center}
 @keyframes balance-gain-pop{0%{opacity:0;transform:translateY(9px) scale(.72)}18%{opacity:1;transform:translateY(-2px) scale(1.16)}34%{transform:translateY(0) scale(1)}78%{opacity:1;transform:translateY(-3px)}100%{opacity:0;transform:translateY(-10px) scale(.96)}}
