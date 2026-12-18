@@ -93,6 +93,25 @@ export default function App() {
   const [selectedKind,setSelectedKind]=useState<PlateKind>('civilian');
   const [selectedRegion,setSelectedRegion]=useState('77');
   const [regionSearch,setRegionSearch]=useState('');
+  const [regionRates, setRegionRates] = useState<Record<string, number>>({});
+  const [averageRegionCoefficient, setAverageRegionCoefficient] = useState(1);
+  const selectedRegionCoefficient = selectedRegion === '*'
+    ? averageRegionCoefficient
+    : (regionRates[selectedRegion] ?? 1);
+  const baseSpinCost = BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0;
+  const spinUnitCost = Math.round(baseSpinCost * selectedRegionCoefficient);
+  const refreshRegionRates = useCallback(async () => {
+    if (!tg?.initData) return;
+    try {
+      const response = await gameApi<{ rates: Record<string, number>; average: number }>(
+        tg.initData, 'region_rates', { regions: REGIONS.map((item) => item.code) },
+      );
+      setRegionRates(response.rates || {});
+      setAverageRegionCoefficient(Number(response.average) || 1);
+    } catch {
+      // Keep the last known rates; the server always recalculates the actual price.
+    }
+  }, [tg]);
   const regions = selectedRegion === '*' ? REGIONS.map((item)=>item.code) : [selectedRegion];
 
   const [selectedTier, setSelectedTier] = useState<Rarity>('common');
@@ -256,6 +275,7 @@ export default function App() {
             regions,
           },
         );
+        void refreshRegionRates();
         const resultRows: PlateItem[] = response.items.map((item) => ({
           id: item.id ?? undefined,
           plate: item.plate,
@@ -288,7 +308,7 @@ export default function App() {
         generatingRef.current = false;
       }
     }, 900);
-  }, [batch, selectedTier, profileReady, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, showSaleNotice]);
+  }, [batch, selectedTier, profileReady, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, showSaleNotice, refreshRegionRates]);
 
   useEffect(() => {
     if (!ready) return;
@@ -344,6 +364,10 @@ export default function App() {
     });
     return () => { cancelled = true; };
   }, [ready, tg, pushToast]);
+
+  useEffect(() => {
+    void refreshRegionRates();
+  }, [refreshRegionRates]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setBonusClock(Date.now()), 1000);
@@ -473,8 +497,8 @@ export default function App() {
             <button onClick={() => setBatch(batch === 1 ? 5 : batch === 5 ? 10 : 1)}>{batch}×</button>
           </div>
           <button className="roll-now-button" disabled={isRolling} onClick={() => handleGenerate(batch)}>
-            {isRolling ? `Открываем ${batch}…` : `Открыть ${batch}× · ${(BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0).toLocaleString('ru-RU')} ₽/шт.`}
-            <span>{((BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0) * batch).toLocaleString('ru-RU')} ₽ всего</span>
+            {isRolling ? `Открываем ${batch}…` : `Открыть ${batch}× · ${spinUnitCost.toLocaleString('ru-RU')} ₽/шт.`}
+            <span>{(spinUnitCost * batch).toLocaleString('ru-RU')} ₽ всего</span>
           </button>
         </div>
       )}
@@ -501,8 +525,8 @@ export default function App() {
         </div>
       )}
       {countryModalOpen && <div className="selector-backdrop" onClick={()=>setCountryModalOpen(false)}><section className="selector-sheet country-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Какие номера крутить</h2><p>У каждой страны свой кошелёк</p><div className="country-grid">{COUNTRIES.map(x=><button key={x.code} disabled={!x.enabled} className={selectedCountry===x.code?'chosen':''} onClick={()=>{setSelectedCountry(x.code);setCountryModalOpen(false);setKindModalOpen(true);}}>{x.flag} {x.name}{!x.enabled&&<small>Скоро</small>}</button>)}</div><p className="selector-note">Иностранные форматы подключаются отдельно. Сейчас доступна генерация российских номеров.</p></section></div>}
-      {kindModalOpen && <div className="selector-backdrop" onClick={()=>setKindModalOpen(false)}><section className="selector-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Тип номера</h2><div className="kind-list">{PLATE_KINDS.map(x=><button key={x.id} className={selectedKind===x.id?'chosen':''} onClick={()=>{setSelectedKind(x.id);setKindModalOpen(false);}}><span className="kind-plate-preview">{x.sample}</span><span><b>{x.name}</b><small>{x.sample}</small></span>{selectedKind===x.id&&<i>✓</i>}</button>)}</div><button className="region-entry" onClick={()=>{setKindModalOpen(false);setRegionModalOpen(true);}}>📍 Регион: {selectedRegion} <span>›</span></button></section></div>}
-      {regionModalOpen && <div className="selector-backdrop" onClick={()=>setRegionModalOpen(false)}><section className="selector-sheet region-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Регион</h2><p>Номера выпадут только выбранного региона. Цена зависит от коэффициента.</p><input className="region-search" value={regionSearch} onChange={e=>setRegionSearch(e.target.value)} placeholder="Код или название: 77, Татарстан…"/><div className="region-options"><button className={selectedRegion==='*'?'chosen':''} onClick={()=>{setSelectedRegion('*');setRegionModalOpen(false);}}><b>🎲</b><span><strong>Любой регион</strong><small>Обычная цена</small></span><em>×1</em></button>{REGIONS.filter(x=>(x.code+' '+x.name).toLowerCase().includes(regionSearch.toLowerCase())).map(x=><button key={x.code} className={selectedRegion===x.code?'chosen':''} onClick={()=>{setSelectedRegion(x.code);setRegionModalOpen(false);}}><b>{x.code}</b><span><strong>{x.name}</strong></span><em>×{x.multiplier.toLocaleString('ru-RU')}</em></button>)}</div><small className="wallet-note">Кошелёк: {balance.toLocaleString('ru-RU')} ₽</small></section></div>}
+      {kindModalOpen && <div className="selector-backdrop" onClick={()=>setKindModalOpen(false)}><section className="selector-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Тип номера</h2><div className="kind-list">{PLATE_KINDS.map(x=><button key={x.id} className={selectedKind===x.id?'chosen':''} onClick={()=>{setSelectedKind(x.id);setKindModalOpen(false);}}><span className="kind-plate-preview">{x.sample}</span><span><b>{x.name}</b><small>{x.sample}</small></span>{selectedKind===x.id&&<i>✓</i>}</button>)}</div><button className="region-entry" onClick={()=>{void refreshRegionRates();setKindModalOpen(false);setRegionModalOpen(true);}}>📍 Регион: {selectedRegion} <span>›</span></button></section></div>}
+      {regionModalOpen && <div className="selector-backdrop" onClick={()=>setRegionModalOpen(false)}><section className="selector-sheet region-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Регион</h2><p>Номера выпадут только выбранного региона. Цена зависит от коэффициента.</p><input className="region-search" value={regionSearch} onChange={e=>setRegionSearch(e.target.value)} placeholder="Код или название: 77, Татарстан…"/><div className="region-options"><button className={selectedRegion==='*'?'chosen':''} onClick={()=>{setSelectedRegion('*');setRegionModalOpen(false);}}><b>🎲</b><span><strong>Любой регион</strong><small>Средний коэффициент</small></span><em>×{averageRegionCoefficient.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</em></button>{REGIONS.filter(x=>(x.code+' '+x.name).toLowerCase().includes(regionSearch.toLowerCase())).map(x=><button key={x.code} className={selectedRegion===x.code?'chosen':''} onClick={()=>{setSelectedRegion(x.code);setRegionModalOpen(false);}}><b>{x.code}</b><span><strong>{x.name}</strong></span><em>×{(regionRates[x.code] ?? 1).toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</em></button>)}</div><small className="wallet-note">Кошелёк: {balance.toLocaleString('ru-RU')} ₽</small></section></div>}
       {betModalOpen && (
         <div className="bet-modal-backdrop" onClick={() => setBetModalOpen(false)}>
           <section className="bet-modal" role="dialog" aria-modal="true" aria-labelledby="bet-modal-title" onClick={(event) => event.stopPropagation()}>
