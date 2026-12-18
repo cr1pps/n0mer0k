@@ -271,7 +271,7 @@ begin
     if a = c then
       multiplier := multiplier * 1.8;
     end if;
-    if (a||b||c) in ('АМР','ЕКХ','САС','ССС','ООО','ААА','МММ','ХХХ','ВВВ','ТТТ') then
+    if (a||b||c) in ('АМР','ЕКХ','САС','ССС','ООО','ААА','МММ','ХХХ','ВВВ','ТТТ','ААМ') then
       multiplier := multiplier * 2.0;
     end if;
     if (a||b||c) in ('АМР','ЕКХ','ХКХ','СКР') then
@@ -280,6 +280,9 @@ begin
       multiplier := multiplier * 2.5;
     end if;
     if (a||b||c) in ('ААА','ВВВ','ЕЕЕ','ККК','МММ','ННН','ООО','РРР','ССС','ТТТ','УУУ','ХХХ','ВОВ','АВА','КОК','ТАТ','ХАХ') then
+      multiplier := multiplier * 2.5;
+    end if;
+    if (a||b||c) in ('ВАУ','МУР') then
       multiplier := multiplier * 2.5;
     end if;
     if right(digits,2) = right(chosen_region,2) then
