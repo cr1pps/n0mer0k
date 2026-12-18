@@ -2221,3 +2221,43 @@ body::before, body::after, #root::before, #root::after,
   .saved-number-row > b { font-size: 10px !important; }
   .saved-number-row > button { padding: 6px 7px !important; font-size: 10px !important; }
 }
+
+
+/* Garage: one compact, identical plate size on every screen width. */
+.garage-main-plate {
+  box-sizing: border-box !important;
+  flex: 0 0 112px !important;
+  width: 112px !important;
+  min-width: 112px !important;
+  max-width: 112px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  aspect-ratio: auto !important;
+  overflow: hidden !important;
+}
+.garage-main-plate .main-plate-letters {
+  min-width: 0 !important;
+  font-size: 14px !important;
+  line-height: 1 !important;
+  padding: 1px 2px 0 !important;
+}
+.garage-main-plate .main-plate-region {
+  flex: 0 0 23px !important;
+  width: 23px !important;
+  min-width: 23px !important;
+  padding: 1px 1px 0 !important;
+}
+.garage-main-plate .main-plate-region b {
+  font-size: 9px !important;
+  line-height: 1 !important;
+}
+.garage-main-plate .main-plate-flag {
+  width: 8px !important;
+  height: 5px !important;
+  margin-top: 1px !important;
+}
+.garage-main-plate .main-plate-region small {
+  font-size: 4px !important;
+  line-height: 1 !important;
+}
