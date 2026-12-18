@@ -194,14 +194,15 @@ export default function App() {
             <div className="main-plate-region"><b>{region}</b><small>RUS 🇷🇺</small></div>
           </div>
         </div>
-        <div className={`active-stake rarity-${selectedTier}`}><span>ТЕКУЩАЯ СТАВКА</span><b>{BET_TIERS.find((tier) => tier.rarity === selectedTier)?.title}</b><strong>{(BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0).toLocaleString('ru-RU')} ₽ за номер</strong></div>
-        <div className="plate-meta">Регион {region} · {region === '77' ? 'Москва' : 'Выбранный регион'}</div>
         <div className="plate-bonus-list">
           {isRolling ? <div className="plate-bonus muted">Ищем комбинации…</div> : plateBonuses.length > 0 ? plateBonuses.map((bonus) => (
             <div className="plate-bonus" key={bonus.label}><span>{bonus.label}</span><b>×{bonus.multiplier.toLocaleString('ru-RU')}</b></div>
           )) : <div className="plate-bonus muted"><span>Особых комбинаций нет</span><b>×1</b></div>}
           <div className="plate-total-multiplier"><span>Общий множитель</span><b>×{plateMultiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</b><small>Награда за номер: {finalReward.toLocaleString('ru-RU')} ₽</small></div>
         </div>
+        <div className={`active-stake rarity-${selectedTier}`}><span>ТЕКУЩАЯ СТАВКА</span><b>{BET_TIERS.find((tier) => tier.rarity === selectedTier)?.title}</b><strong>{(BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0).toLocaleString('ru-RU')} ₽ за номер</strong></div>
+        <div className="plate-meta">Регион {region} · {region === '77' ? 'Москва' : 'Выбранный регион'}</div>
+
         <div className="game-controls">
           <button onClick={() => pushToast('Выбор страны: Россия')}>🇷🇺 Россия <span>Гражданский⌄</span></button>
           <button onClick={() => setBetModalOpen(true)}>Ставка · {BET_TIERS.find((tier) => tier.rarity === selectedTier)?.title.replace(" крутка", "")}⌄</button>
