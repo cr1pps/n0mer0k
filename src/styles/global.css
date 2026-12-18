@@ -897,3 +897,13 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
  .bottom-game-nav{left:9px!important;right:9px!important}
  .bottom-roll-dock{width:calc(100% - 20px)!important}
 }
+
+
+/* Clear sale feedback directly beneath the balance */
+.balance .sale-notice{
+ display:block;width:max-content;max-width:100%;margin:4px 0 0 auto;padding:3px 8px;
+ border:1px solid rgba(95,190,125,.22);border-radius:8px;
+ background:rgba(42,126,73,.13);color:#72d694;font-size:13px;font-weight:950;
+ line-height:1.2;letter-spacing:.15px;text-align:right;
+ animation:sale-notice-in .16s ease-out;
+}
