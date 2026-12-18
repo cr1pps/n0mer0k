@@ -32,7 +32,7 @@ const BET_TIERS: BetTier[] = [
   { rarity: 'superrare', title: 'Сверхредкий и выше', subtitle: 'Гарантия редкости', cost: 75000, multiplier: '×75' },
   { rarity: 'epic', title: 'Эпический и выше', subtitle: 'Гарантия редкости', cost: 110000, multiplier: '×110' },
   { rarity: 'legendary', title: 'Легендарный и выше', subtitle: 'Гарантия редкости', cost: 650000, multiplier: '×650' },
-  { rarity: 'mythic', title: 'Мифический и выше', subtitle: 'Максимальная редкость', cost: 200000, multiplier: '×200' },
+  { rarity: 'mythic', title: 'Мифический и выше', subtitle: 'Максимальная редкость', cost: 2000000, multiplier: '×200' },
 ];
 
 const RARITIES: Record<Rarity, { name: string; reward: number }> = {
