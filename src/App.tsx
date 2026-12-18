@@ -412,7 +412,7 @@ export default function App() {
 
   const topItems: {id:TopTab;label:string;icon:string}[] = [
     {id:'numbers',label:'Номера',icon:'▤'}, {id:'cars',label:'Машины',icon:'🚘'},
-    {id:'shop',label:'Магазин',icon:'⭐'}, {id:'season',label:'Сезон',icon:'🏆'}
+    {id:'shop',label:'Магазин',icon:'⭐'}, {id:'season',label:'Достижения',icon:'🏆'}
   ];
   const bottomItems: {id:BottomTab;label:string;icon:string}[] = [
     {id:'play',label:'Играть',icon:'▷'}, {id:'garage',label:'Гараж',icon:'⌂'},
