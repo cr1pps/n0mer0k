@@ -362,28 +362,25 @@
   40%, 60%  { transform: translateX(6px); }
 }
 
-/* Realistic modern Russian metal license plate, with festive details kept outside it. */
+/* New Year grand prize: authentic pressed-metal plate with a separate light string and a tiny game-style tree. */
 .plate-card.new-year-grand-prize-card {
   position: relative;
-  overflow: visible;
   isolation: isolate;
-  border: 5px solid #252a30;
-  border-radius: 6px;
-  background:
-    radial-gradient(circle at 8px 7px, #1d2228 0 2px, #aeb5bc 2.4px 3.3px, transparent 3.6px),
-    radial-gradient(circle at calc(100% - 8px) 7px, #1d2228 0 2px, #aeb5bc 2.4px 3.3px, transparent 3.6px),
-    linear-gradient(180deg, #ffffff 0%, #f5f6f7 48%, #e5e8eb 100%);
+  overflow: visible;
+  border: 2px solid #252a30;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #fff 0%, #f8f9fa 48%, #e8ebee 100%);
   box-shadow:
+    0 1px 0 #fff inset,
+    0 -2px 3px rgba(30, 40, 50, .14) inset,
     0 2px 0 #11161b,
-    0 5px 12px rgba(0,0,0,.38),
-    inset 0 1px 0 rgba(255,255,255,.95),
-    inset 0 -2px 3px rgba(75,85,95,.2);
+    0 4px 9px rgba(0,0,0,.32);
   color: #080a0c;
   text-shadow: none;
 }
 .plate-card.new-year-grand-prize-card .plate-body {
   padding: 8px 12px;
-  text-shadow: 0 1px 0 rgba(255,255,255,.85);
+  text-shadow: 0 1px 0 rgba(255,255,255,.9);
 }
 .plate-card.new-year-grand-prize-card .plate-region {
   border-left: 2px solid #252a30;
@@ -392,28 +389,80 @@
   border: 1px solid #252a30;
   border-radius: 1px;
 }
-.plate-card.new-year-grand-prize-card::before {
+.new-year-garland {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  inset: -7px;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background:
+    radial-gradient(circle, #fff5b0 0 1.7px, #f8c844 2px 3px, transparent 3.5px)
+      0 0 / 18px 18px repeat;
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% 5px no-repeat,
+    linear-gradient(#000 0 0) bottom / 100% 5px no-repeat,
+    linear-gradient(#000 0 0) left / 5px 100% no-repeat,
+    linear-gradient(#000 0 0) right / 5px 100% no-repeat;
+  mask:
+    linear-gradient(#000 0 0) top / 100% 5px no-repeat,
+    linear-gradient(#000 0 0) bottom / 100% 5px no-repeat,
+    linear-gradient(#000 0 0) left / 5px 100% no-repeat,
+    linear-gradient(#000 0 0) right / 5px 100% no-repeat;
+  filter: drop-shadow(0 0 3px rgba(255, 213, 74, .9));
+  animation: new-year-lights 1.4s ease-in-out infinite alternate;
+}
+.new-year-garland::before {
   content: "";
   position: absolute;
-  z-index: 3;
-  inset: -8px;
-  border: 2px dotted #e9b94e;
-  border-radius: 9px;
-  filter: drop-shadow(0 0 4px #ffe17c);
-  pointer-events: none;
-  animation: new-year-plate-glow 1.8s ease-in-out infinite alternate;
+  inset: 1px;
+  border: 1.5px solid #27333b;
+  border-radius: 7px;
+  opacity: .9;
 }
-.plate-card.new-year-grand-prize-card::after {
-  content: "🎄";
+.new-year-tree {
   position: absolute;
-  z-index: 4;
-  right: -11px;
-  top: -17px;
-  font-size: 20px;
-  line-height: 1;
-  filter: drop-shadow(0 2px 2px #17304780);
+  z-index: 6;
+  right: -12px;
+  top: -21px;
+  width: 24px;
+  height: 27px;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.35));
+  pointer-events: none;
 }
-@keyframes new-year-plate-glow {
-  from { opacity: .72; filter: brightness(.9); }
-  to { opacity: 1; filter: brightness(1.35); }
+.new-year-tree i {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: block;
+  background: linear-gradient(110deg, #1d7b43, #39b85c 55%, #126235);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.new-year-tree i:nth-child(1) { top: 0; width: 12px; height: 12px; }
+.new-year-tree i:nth-child(2) { top: 6px; width: 19px; height: 14px; }
+.new-year-tree i:nth-child(3) { top: 13px; width: 24px; height: 13px; }
+.new-year-tree::before {
+  content: "★";
+  position: absolute;
+  z-index: 2;
+  top: -5px;
+  left: 8px;
+  color: #ffd84d;
+  font-size: 9px;
+  line-height: 1;
+  text-shadow: 0 0 4px #fff0a0;
+}
+.new-year-tree::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  bottom: -1px;
+  width: 5px;
+  height: 6px;
+  background: linear-gradient(90deg, #75401e, #b9783c);
+  border-radius: 1px;
+}
+@keyframes new-year-lights {
+  from { opacity: .78; filter: drop-shadow(0 0 2px rgba(255, 213, 74, .6)); }
+  to { opacity: 1; filter: drop-shadow(0 0 6px rgba(255, 231, 125, 1)); }
 }
