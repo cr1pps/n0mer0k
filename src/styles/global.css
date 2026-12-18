@@ -2312,3 +2312,51 @@ body::before, body::after, #root::before, #root::after,
 .balance .balance-gain + .balance-gain {
   margin-top: 1px !important;
 }
+
+/* Reward stack floats below the balance and never changes header layout. */
+.balance {
+  position: relative;
+}
+
+.balance-gains {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.balance .balance-gain {
+  position: relative;
+  display: block;
+  margin: 0 !important;
+  white-space: nowrap;
+  animation: balance-gain-drop 1.9s cubic-bezier(.22,.72,.28,1) both !important;
+  will-change: transform, opacity;
+}
+
+.balance .balance-gain + .balance-gain {
+  margin-top: -3px !important;
+}
+
+@keyframes balance-gain-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-9px) scale(.96);
+  }
+  18% {
+    opacity: .96;
+    transform: translateY(0) scale(1);
+  }
+  72% {
+    opacity: .9;
+    transform: translateY(1px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(9px) scale(.98);
+  }
+}
