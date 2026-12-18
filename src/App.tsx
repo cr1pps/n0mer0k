@@ -221,7 +221,7 @@ export default function App() {
     } catch (error) {
       pushToast(error instanceof Error ? error.message : 'Не удалось сохранить номер', 'error');
     }
-  }, [batchResults, pushToast, tg, selectedKind]);
+  }, [batchResults, pushToast, tg, selectedKind, garagePlates]);
 
   const handleGenerate = useCallback((count = batch, rarityOverride: Rarity = selectedTier) => {
     if (generatingRef.current) return;
@@ -322,19 +322,51 @@ export default function App() {
         generatingRef.current = false;
       }
     }, 1750);
-  }, [mode, batch, selectedTier, balance, pushToast, showSaleNotice, selectedKind, selectedRegion, selectedCountry, profileReady, tg, persistProgress, xp]);
+  }, [mode, batch, selectedTier, balance, pushToast, showSaleNotice, selectedKind, selectedRegion, selectedCountry, profileReady, tg, persistProgress, xp, garagePlates]);
 
   useEffect(() => {
     if (!ready) return;
     if (!tg?.initData) { setProfileReady(true); return; }
     let cancelled = false;
-    gameApi<{ player: GamePlayer; garage: SavedPlate[] }>(tg.initData, 'profile').then(({ player, garage }) => {
+    gameApi<{ player: GamePlayer; garage: SavedPlate[] }>(tg.initData, 'profile').then(async ({ player, garage }) => {
       if (cancelled) return;
       setBalance(Number(player.coins));
       setXp(Number(player.xp));
       setLevel(Number(player.level));
       setAchievements(player.achievements || {});
-      setGaragePlates((garage || []).map((item) => ({ id: Number(item.id), plate: item.plate, rarity: item.rarity as Rarity, reward: Number(item.reward || RARITIES[item.rarity as Rarity]?.reward || 0), status: 'garage' as const, kind: item.plate_kind as PlateKind })));
+      let savedRows: PlateItem[] = (garage || []).map((item) => ({ id: Number(item.id), plate: item.plate, rarity: item.rarity as Rarity, reward: Number(item.reward || RARITIES[item.rarity as Rarity]?.reward || 0), status: 'garage' as const, kind: item.plate_kind as PlateKind }));
+
+      // Import the old device-only garage once, for this Telegram account, if the cloud garage is empty.
+      if (savedRows.length === 0) {
+        try {
+          const migrationKey = 'n0merok-garage-migrated-' + player.telegram_id;
+          const legacyRaw = window.localStorage.getItem('n0merok-garage');
+          if (legacyRaw && !window.localStorage.getItem(migrationKey)) {
+            const legacyRows = JSON.parse(legacyRaw) as Array<{ plate?: string; rarity?: string; reward?: number; kind?: string }>;
+            const imported: PlateItem[] = [];
+            for (const oldItem of legacyRows) {
+              if (!oldItem.plate || !RARITIES[oldItem.rarity as Rarity]) continue;
+              const kind = PLATE_KINDS.some((entry) => entry.id === oldItem.kind) ? oldItem.kind as PlateKind : 'civilian';
+              const response = await gameApi<{ saved: SavedPlate }>(tg.initData, 'save_plate', {
+                plate: oldItem.plate,
+                rarity: oldItem.rarity,
+                reward: Number(oldItem.reward || RARITIES[oldItem.rarity as Rarity].reward),
+                plateKind: kind,
+              });
+              imported.push({ id: response.saved.id, plate: response.saved.plate, rarity: response.saved.rarity as Rarity, reward: Number(response.saved.reward), status: 'garage', kind });
+            }
+            if (imported.length > 0) {
+              savedRows = imported;
+              window.localStorage.setItem(migrationKey, '1');
+              window.localStorage.removeItem('n0merok-garage');
+            }
+          }
+        } catch (error) {
+          pushToast(error instanceof Error ? 'Не удалось перенести старые номера: ' + error.message : 'Не удалось перенести старые номера', 'error');
+        }
+      }
+      if (cancelled) return;
+      setGaragePlates(savedRows);
       setProfileReady(true);
     }).catch((error) => {
       if (!cancelled) pushToast(error instanceof Error ? error.message : 'Не удалось загрузить профиль', 'error');
