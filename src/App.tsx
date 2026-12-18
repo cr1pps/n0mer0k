@@ -92,7 +92,6 @@ export default function App() {
   const [bottomTab, setBottomTab] = useState<BottomTab>('play');
   const [topTab, setTopTab] = useState<TopTab>('numbers');
   const mode: PlateMode = PLATE_CONFIG.defaultParams.mode;
-  const regions = [selectedRegion];
   const [plates, setPlates] = useState<string[]>([]);
   const [isRolling, setIsRolling] = useState(false);
   const [dropRarity, setDropRarity] = useState<Rarity>('common');
@@ -106,6 +105,7 @@ export default function App() {
   const [selectedKind,setSelectedKind]=useState<PlateKind>('civilian');
   const [selectedRegion,setSelectedRegion]=useState('77');
   const [regionSearch,setRegionSearch]=useState('');
+  const regions = selectedRegion === '*' ? REGIONS.map((item)=>item.code) : [selectedRegion];
 
   const [selectedTier, setSelectedTier] = useState<Rarity>('common');
   const [batch, setBatch] = useState(1);
@@ -128,7 +128,8 @@ export default function App() {
   const handleGenerate = useCallback((count = batch, rarityOverride: Rarity = selectedTier) => {
     if (generatingRef.current) return;
     const activeStake = BET_TIERS.find((tier) => tier.rarity === rarityOverride) ?? BET_TIERS[0];
-    const totalCost = activeStake.cost * count;
+    const regionFactor = selectedRegion === '*' ? 1 : (REGIONS.find((item)=>item.code===selectedRegion)?.multiplier ?? 1);
+    const totalCost = Math.round(activeStake.cost * count * regionFactor);
     if (balance < totalCost) { pushToast("Недостаточно средств для выбранной ставки", "error"); return; }
     setBalance((value) => value - totalCost);
     setBatchSummaryOpen(false);
@@ -155,7 +156,8 @@ export default function App() {
         }
         const resultRows = result.plates.map((generatedPlate) => {
           const rarity = rarityOverride === 'common' ? rollWeightedRarity() : rarityOverride;
-          const finalPlate = formatByKind(guaranteedPlate(rarity), selectedKind, selectedRegion);
+          const actualRegion = selectedRegion === '*' ? REGIONS[Math.floor(Math.random()*REGIONS.length)].code : selectedRegion;
+          const finalPlate = formatByKind(guaranteedPlate(rarity), selectedKind, actualRegion);
           const bonuses = getPlateBonuses(finalPlate);
           const multiplier = bonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
           return { plate: finalPlate || generatedPlate, rarity, reward: Math.round(RARITIES[rarity].reward * multiplier) };
@@ -196,7 +198,7 @@ export default function App() {
   const plateMultiplier = plateBonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
   const finalReward = Math.round(dropReward * plateMultiplier);
   const rarityInfo = RARITIES[dropRarity];
-  const region = selectedRegion;
+  const region = selectedRegion === '*' ? 'любой' : selectedRegion;
 
   const topItems: {id:TopTab;label:string;icon:string}[] = [
     {id:'numbers',label:'Номера',icon:'▤'}, {id:'cars',label:'Машины',icon:'🚘'},
@@ -272,7 +274,7 @@ export default function App() {
           </div>
           <button className="roll-now-button" disabled={isRolling} onClick={() => handleGenerate(batch)}>
             {isRolling ? `Открываем ${batch}…` : `Открыть ${batch}×`}
-            <span>{((BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0) * batch).toLocaleString('ru-RU')} ₽</span>
+            <span>{Math.round((BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0) * batch * (selectedRegion === '*' ? 1 : (REGIONS.find((item)=>item.code===selectedRegion)?.multiplier ?? 1))).toLocaleString('ru-RU')} ₽</span>
           </button>
         </div>
       )}
