@@ -1,4 +1,3 @@
-import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import './styles/tap.css';
@@ -13,8 +12,7 @@ if (tg) {
 applyTelegramTheme();
 tg?.onEvent?.('themeChanged', applyTelegramTheme);
 
-createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+const rootElement = document.getElementById('root');
+if (!rootElement) throw new Error('Не найден корневой элемент #root');
+
+createRoot(rootElement).render(<App />);
