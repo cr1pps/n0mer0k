@@ -527,3 +527,49 @@ body{background-color:#f0f0f5!important}
 .region-options button em{color:#777;font-style:normal;font-weight:800}
 .wallet-note{display:block;margin:12px 4px;color:#777;text-align:center}
 @media(max-width:390px){.selector-sheet{padding-left:10px;padding-right:10px}.kind-list button{grid-template-columns:100px 1fr 20px;gap:8px}.kind-list b{font-size:14px}}
+
+/* Compact home screen controls: tighter sizing to match the reference video */
+.reference-app{padding-left:14px!important;padding-right:14px!important}
+.game-topbar{gap:7px;min-height:52px;margin:1px 0 11px}
+.menu-circle{width:44px;height:44px;flex-basis:44px;font-size:20px}
+.menu-circle i{width:11px;height:11px}
+.level-pill,.clover-pill{height:44px;gap:7px;padding:0 12px}
+.level-pill b,.clover-pill b{font-size:14px}
+.level-pill>span{width:46px;height:7px}
+.clover-pill{font-size:20px;padding:0 10px}
+.balance small{font-size:10px}
+.balance b{font-size:17px}
+.top-game-tabs{gap:5px;margin-bottom:7px}
+.top-game-tabs button{min-height:40px;padding:5px 4px;border-radius:14px;font-size:11px}
+.top-game-tabs button span{font-size:14px;margin-right:3px}
+.event-pills{gap:6px;margin-bottom:4px}
+.event-pills button{min-height:33px;padding:5px 10px;border-radius:20px;font-size:11px}
+.daily-lottery,.luck-banner{gap:9px;border-radius:17px;padding:9px 11px;margin-top:10px}
+.daily-lottery b,.luck-banner b{font-size:12px}
+.daily-lottery small,.luck-banner small{font-size:10px}
+.daily-lottery>strong,.luck-banner>strong{font-size:22px}
+.luck-banner{min-height:57px;border-width:1.5px}
+.hunt-banner{height:64px;gap:8px;margin-top:5px;padding-left:12px;border-radius:15px}
+.hunt-banner>b{font-size:14px}
+.hunt-banner>span{padding:5px 7px;font-size:12px}
+.hunt-banner>strong{font-size:11px}
+@media(max-width:390px){
+ .reference-app{padding-left:11px!important;padding-right:11px!important}
+ .game-topbar{gap:5px}
+ .menu-circle{width:40px;height:40px;flex-basis:40px}
+ .level-pill,.clover-pill{height:40px;padding:0 9px}
+ .level-pill b,.clover-pill b{font-size:13px}
+ .level-pill>span{width:37px}
+ .balance b{font-size:15px}
+ .top-game-tabs{gap:4px}
+ .top-game-tabs button{min-height:36px;font-size:10px;padding:4px 2px}
+ .top-game-tabs button span{font-size:13px;margin-right:2px}
+ .event-pills button{min-height:30px;padding:4px 8px;font-size:10px}
+ .daily-lottery,.luck-banner{padding:8px 9px;margin-top:8px}
+ .daily-lottery b,.luck-banner b{font-size:11px}
+ .daily-lottery small,.luck-banner small{font-size:9px}
+ .hunt-banner{height:58px;gap:6px;padding-left:9px}
+ .hunt-banner>b{font-size:12px}
+ .hunt-banner>span{font-size:10px;padding:4px 5px}
+ .hunt-banner>strong{font-size:9px}
+}
