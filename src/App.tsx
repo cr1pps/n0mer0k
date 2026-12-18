@@ -232,7 +232,7 @@ export default function App() {
 
   useEffect(() => { if (ready && tg) tg.BackButton.hide(); }, [tg, ready]);
 
-  const plate = plates[0] ?? 'А 777 АА';
+  const plate = plates[0] ?? 'А777АА 77';
   const plateSymbols = isRolling ? rollingSymbols : plate.replace(/\s/g, '').slice(0, 6).split('');
   const plateBonuses = isRolling ? [] : getPlateBonuses(plate);
   const plateMultiplier = plateBonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
