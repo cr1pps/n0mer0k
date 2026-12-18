@@ -361,3 +361,35 @@
   30%, 50%, 70% { transform: translateX(-6px); }
   40%, 60%  { transform: translateX(6px); }
 }
+
+/* Permanent 31-day New Year reward plate decoration. */
+.plate-card.new-year-grand-prize-card {
+  position: relative;
+  overflow: visible;
+  /* Keep the normal in-game license plate; no extra decorative frame. */
+}
+.plate-card.new-year-grand-prize-card::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: -7px;
+  border: 2px dotted #e9b94e;
+  border-radius: 9px;
+  filter: drop-shadow(0 0 4px #ffe17c);
+  pointer-events: none;
+  animation: new-year-plate-glow 1.8s ease-in-out infinite alternate;
+}
+.plate-card.new-year-grand-prize-card::after {
+  content: "🎄";
+  position: absolute;
+  z-index: 4;
+  right: -11px;
+  top: -15px;
+  font-size: 20px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 2px #17304780);
+}
+@keyframes new-year-plate-glow {
+  from { opacity: .72; filter: brightness(.9); }
+  to { opacity: 1; filter: brightness(1.35); }
+}
