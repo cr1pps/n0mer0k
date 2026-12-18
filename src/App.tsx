@@ -112,7 +112,7 @@ export default function App() {
       // Keep the last known rates; the server always recalculates the actual price.
     }
   }, [tg]);
-  const regions = selectedRegion === '*' ? REGIONS.map((item)=>item.code) : [selectedRegion];
+  const regions = REGIONS.map((item)=>item.code);
 
   const [selectedTier, setSelectedTier] = useState<Rarity>('common');
   const [batch, setBatch] = useState(1);
