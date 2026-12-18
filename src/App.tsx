@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { PLATE_CONFIG, type PlateMode } from './config/plateConfig';
+import { PLATE_CONFIG } from './config/plateConfig';
 import type { ToastMessage } from './types';
 import { useTelegram } from './hooks/useTelegram';
 import { Toast } from './components/Toast';
@@ -7,7 +7,17 @@ import { hapticImpact, hapticNotify } from './lib/telegram';
 import { gameApi, type GamePlayer, type SavedPlate } from './lib/gameApi';
 
 type Rarity = 'common' | 'uncommon' | 'rare' | 'superrare' | 'epic' | 'legendary' | 'mythic';
+type PlateBonus = { label: string; multiplier: number };
 type BetTier = { rarity: Rarity; title: string; subtitle: string; cost: number; multiplier: string };
+const RARITY_WEIGHTS: Array<{ rarity: Rarity; chance: string }> = [
+  { rarity: 'common', chance: '70%' },
+  { rarity: 'uncommon', chance: '18%' },
+  { rarity: 'rare', chance: '7%' },
+  { rarity: 'superrare', chance: '3%' },
+  { rarity: 'epic', chance: '1,5%' },
+  { rarity: 'legendary', chance: '0,45%' },
+  { rarity: 'mythic', chance: '0,05%' },
+];
 const BET_TIERS: BetTier[] = [
   { rarity: 'common', title: 'Обычная крутка', subtitle: 'Любой номер', cost: 1000, multiplier: '×1' },
   { rarity: 'uncommon', title: 'Необычный и выше', subtitle: 'Гарантия редкости', cost: 8000, multiplier: '×8' },
@@ -70,7 +80,6 @@ export default function App() {
   const { tg, ready } = useTelegram();
   const [bottomTab, setBottomTab] = useState<BottomTab>('play');
   const [topTab, setTopTab] = useState<TopTab>('numbers');
-  const mode: PlateMode = PLATE_CONFIG.defaultParams.mode;
   const [plates, setPlates] = useState<string[]>([]);
   const [isRolling, setIsRolling] = useState(false);
   const [dropRarity, setDropRarity] = useState<Rarity>('common');
