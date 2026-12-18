@@ -1,15 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PLATE_CONFIG, type PlateMode } from './config/plateConfig';
-import type { GeneratorParams, HistoryEntry, ToastMessage } from './types';
+import type { ToastMessage } from './types';
 import { useTelegram } from './hooks/useTelegram';
-import { RegionSelector } from './components/RegionSelector';
-import { GeneratorForm } from './components/GeneratorForm';
-import { ResultList } from './components/ResultList';
-import { HistoryPanel } from './components/HistoryPanel';
 import { Toast } from './components/Toast';
 import { TapGame } from './components/TapGame';
 import { generatePlates } from './lib/generator';
-import { addHistoryEntry, clearHistory, loadHistory } from './lib/storage';
 import { hapticImpact, hapticNotify } from './lib/telegram';
 
 type BottomTab = 'play' | 'garage' | 'market' | 'friends' | 'more';
@@ -20,14 +15,9 @@ export default function App() {
   const [bottomTab, setBottomTab] = useState<BottomTab>('play');
   const [topTab, setTopTab] = useState<TopTab>('numbers');
   const [mode, setMode] = useState<PlateMode>(PLATE_CONFIG.defaultParams.mode);
-  const [regions, setRegions] = useState<string[]>(['77']);
-  const [count, setCount] = useState<number>(PLATE_CONFIG.defaultParams.count);
-  const [mask, setMask] = useState<string>(PLATE_CONFIG.defaultParams.mask);
-  const [crypto, setCrypto] = useState<boolean>(PLATE_CONFIG.defaultParams.cryptoRandom);
-  const [unique, setUnique] = useState<boolean>(PLATE_CONFIG.defaultParams.unique);
+  const regions = ['77'];
   const [plates, setPlates] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [bet, setBet] = useState(1);
   const [batch, setBatch] = useState(5);
@@ -50,14 +40,11 @@ export default function App() {
     hapticImpact('medium');
     setTimeout(() => {
       try {
-        const params: GeneratorParams = { mode, regions, count: batch, mask: mode === 'mask' ? mask : undefined, cryptoRandom: crypto, unique };
-        const result = generatePlates({ mode, count: batch, mask: mode === 'mask' ? mask : undefined, crypto, unique, regionCodes: regions });
+        const result = generatePlates({ mode, count: batch, mask: PLATE_CONFIG.defaultParams.mask, crypto: PLATE_CONFIG.defaultParams.cryptoRandom, unique: PLATE_CONFIG.defaultParams.unique, regionCodes: regions });
         if (!result.ok) {
           setError(result.error); hapticNotify('error'); pushToast(result.error, 'error'); return;
         }
         setPlates(result.plates);
-        const entry: HistoryEntry = { id: `${Date.now()}`, timestamp: Date.now(), params, plates: result.plates };
-        setHistory(addHistoryEntry(entry));
         hapticNotify('success');
         pushToast(`Готово: ${result.plates.length} номеров`, 'success');
       } catch (e) {
@@ -65,7 +52,7 @@ export default function App() {
         setError(msg); hapticNotify('error'); pushToast(msg, 'error');
       } finally { generatingRef.current = false; }
     }, 10);
-  }, [mode, regions, batch, mask, crypto, unique, pushToast]);
+  }, [mode, batch, pushToast]);
 
   useEffect(() => {
     if (!ready || !tg) return;
@@ -79,13 +66,6 @@ export default function App() {
 
   useEffect(() => { if (ready && tg) tg.BackButton.hide(); }, [tg, ready]);
 
-  const handleLoadHistory = (entry: HistoryEntry) => {
-    setMode(entry.params.mode); setRegions(entry.params.regions); setCount(entry.params.count);
-    setMask(entry.params.mask ?? PLATE_CONFIG.defaultParams.mask); setCrypto(entry.params.cryptoRandom);
-    setUnique(entry.params.unique); setPlates(entry.plates); setError(null);
-    setBottomTab('play'); setTopTab('numbers'); hapticNotify('success'); pushToast('Загружено из истории', 'success');
-  };
-  const handleClearHistory = () => { clearHistory(); setHistory([]); pushToast('История очищена'); };
   const plate = plates[0] ?? 'А 777 АА';
   const region = regions[0] ?? '77';
 
@@ -122,7 +102,6 @@ export default function App() {
         </div>
         <button className="skip-button" onClick={handleGenerate}>Пропустить</button>
         {error && <div className="error">{error}</div>}
-        {plates.length > 1 && <ResultList plates={plates.slice(1)} onClear={() => setPlates([])} onToast={pushToast}/>}
       </>
     );
     if (topTab === 'cars') return <div className="feature-page"><div className="feature-icon">🚘</div><h2>Машины</h2><p>Собирай автомобили и подбирай к ним красивые номера.</p><button className="gold-action" onClick={() => setBottomTab('garage')}>Открыть гараж</button></div>;
@@ -156,14 +135,6 @@ export default function App() {
         </section>
       )}
 
-      {bottomTab === 'play' && topTab === 'numbers' && (
-        <section className="generator-drawer">
-          <div className="drawer-title">Настройки генерации <span>⌄</span></div>
-          <RegionSelector selected={regions} onChange={setRegions}/>
-          <GeneratorForm mode={mode} count={count} onCountChange={setCount} crypto={crypto} onCryptoChange={setCrypto} unique={unique} onUniqueChange={setUnique} mask={mask} onMaskChange={setMask}/>
-          <HistoryPanel history={history} onLoad={handleLoadHistory} onClear={handleClearHistory}/>
-        </section>
-      )}
       <nav className="bottom-game-nav">
         {bottomItems.map(item=><button key={item.id} className={bottomTab===item.id?'active':''} onClick={()=>setBottomTab(item.id)}><span>{item.icon}</span><b>{item.label}</b></button>)}
       </nav>
