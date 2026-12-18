@@ -64,7 +64,6 @@ export default function App() {
   const [plates, setPlates] = useState<string[]>([]);
   const [isRolling, setIsRolling] = useState(false);
   const [dropRarity, setDropRarity] = useState<Rarity>('common');
-  const [dropReward, setDropReward] = useState(50);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [countryModalOpen,setCountryModalOpen]=useState(false);
   const [kindModalOpen,setKindModalOpen]=useState(false);
@@ -99,6 +98,7 @@ export default function App() {
   const generatingRef = useRef(false);
   const rollIntervalRef = useRef<number | null>(null);
   const [rollingSymbols, setRollingSymbols] = useState<string[]>(['А', '7', '7', '7', 'А', 'А']);
+  const [revealedSymbolCount, setRevealedSymbolCount] = useState(6);
 
   const pushToast = useCallback((text: string, type: ToastMessage['type'] = 'info') => {
     const id = `${Date.now()}-${Math.random()}`;
@@ -216,12 +216,21 @@ export default function App() {
       ? PLATE_CONFIG.letters[Math.floor(Math.random() * PLATE_CONFIG.letters.length)]
       : PLATE_CONFIG.digits[Math.floor(Math.random() * PLATE_CONFIG.digits.length)];
     setRollingSymbols(Array.from({ length: 6 }, (_, index) => randomSymbol(index)));
+    setRevealedSymbolCount(0);
     let rollingIndex = 0;
     rollIntervalRef.current = window.setInterval(() => {
-      const index = rollingIndex;
-      rollingIndex = (rollingIndex + 1) % 6;
+      const index = Math.min(rollingIndex, 5);
       setRollingSymbols((current) => current.map((symbol, position) => position === index ? randomSymbol(position) : symbol));
-    }, 65);
+      setRevealedSymbolCount(Math.min(rollingIndex + 1, 6));
+      rollingIndex += 1;
+      const rarityKeys = Object.keys(RARITIES) as Rarity[];
+      const previewRarity = rarityKeys[Math.floor(Math.random() * rarityKeys.length)];
+      setDropRarity(previewRarity);
+      if (rollingIndex >= 6 && rollIntervalRef.current !== null) {
+        window.clearInterval(rollIntervalRef.current);
+        rollIntervalRef.current = null;
+      }
+    }, 125);
     hapticImpact('medium');
     window.setTimeout(async () => {
       if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
@@ -286,7 +295,6 @@ export default function App() {
         setBatchResults(resultRows);
         setPlates(resultRows.map((row) => row.plate));
         setDropRarity(resultRows[0]?.rarity ?? 'common');
-        setDropReward(resultRows[0]?.reward ?? 500);
         setBatchSummaryOpen(count > 1 || resultRows.some((row) => row.status === 'pending'));
         if (response.auto_sale > 0) {
           showSaleNotice(Number(response.auto_sale));
@@ -439,11 +447,8 @@ export default function App() {
 
   const plate = plates[0] ?? 'А777АА 77';
   const plateSymbols = isRolling ? rollingSymbols : plate.replace(/\s/g, '').slice(0, 6).split('');
-  const plateBonuses = isRolling ? [] : getPlateBonuses(plate);
+  const plateBonuses = getPlateBonuses(isRolling ? rollingSymbols.join('') : plate);
   const plateMultiplier = plateBonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
-  // dropReward already includes plate, region and kind multipliers.
-  // Keep the multiplier for its separate UI label, but never multiply the price twice.
-  const finalReward = dropReward;
   const rarityInfo = RARITIES[dropRarity];
   const region = selectedRegion === '*' ? (plates[0]?.trim().split(/\s+/).pop() || '—') : selectedRegion;
 
@@ -465,10 +470,10 @@ export default function App() {
                 <button className="daily-lottery" onClick={() => pushToast('Лотерея дня скоро начнётся!')}>🎟️ <span><b>Лотерея дня · <em>идёт сейчас</em></b><small>Банк 0 ⭐ · до розыгрыша 08:37:37 · билет 29 ⭐</small></span><strong>›</strong></button>
         <button className={`luck-banner luck-x5-banner ${luckActive ? 'is-active' : ''}`} disabled={luckActive} onClick={() => void claimLuck()}>🎁 <span><b>🍀 Удача x5 БЕСПЛАТНО</b><small>{luckActive ? 'Активна · осталось: ' + formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'Нажми, чтобы активировать на 1 час'}</small></span><strong>{luckActive ? formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
         <button className="hunt-banner" onClick={() => pushToast('Розыск — специальное игровое событие')}>🚨 <b>РОЗЫСК</b><span>{plate.replace(/\s/g,'')} {region}</span><strong>ПОЙМАТЬ ▸</strong></button>
-        <div className={`rarity-progress rarity-${dropRarity} ${isRolling ? 'is-rolling' : 'is-revealed'}`}><span>{isRolling ? 'Номер определяется…' : rarityInfo.name}</span><b>{isRolling ? '•••' : `${finalReward.toLocaleString('ru-RU')} ₽`}</b><div><i/></div></div>
+        <div className={`rarity-progress rarity-${dropRarity} ${isRolling ? 'is-rolling' : 'is-revealed'}`}><span>{rarityInfo.name}</span><b>×{plateMultiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</b><div><i/></div></div>
         <div className={`main-plate-card rarity-${dropRarity} ${isRolling ? 'is-rolling' : 'is-revealed'}`} role="button" tabIndex={0} aria-label="Открыть следующий номер" onClick={() => !isRolling && handleGenerate(1)} onKeyDown={(event) => { if (!isRolling && (event.key === 'Enter' || event.key === ' ')) handleGenerate(1); }}>
           <div className="main-plate">
-            <div className={`main-plate-letters ${isRolling ? 'rolling' : ''}`}>{plateSymbols.map((symbol, index) => <span key={index} className={`plate-symbol ${isRolling ? 'is-spinning' : ''}`} style={{ animationDelay: `${index * 35}ms` }}>{symbol}</span>)}</div>
+            <div className={`main-plate-letters ${isRolling ? 'rolling' : ''}`}>{plateSymbols.map((symbol, index) => <span key={index} className={`plate-symbol ${isRolling ? 'is-spinning' : ''}`} style={{ animationDelay: `${index * 35}ms`, visibility: isRolling && index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol}</span>)}</div>
             <div className="main-plate-region"><b>{region}</b><small>RUS 🇷🇺</small></div>
           </div>
         </div>
