@@ -40,6 +40,17 @@ function getPlateBonuses(plateValue: string): PlateBonus[] {
 }
 
 type PlateKind='civilian'|'taxi'|'police'|'military'|'diplomatic'|'motorcycle'|'trailer'|'transit'|'scooter'|'courier'|'tractor'|'soviet';
+
+function getPlateDisplay(plateValue: string, kind: PlateKind): { body: string; region: string | null } {
+  const trimmed = plateValue.trim();
+  if (kind === 'scooter' || kind === 'courier') return { body: trimmed, region: null };
+  const parts = trimmed.split(/\s+/);
+  const last = parts[parts.length - 1];
+  if (/^\d{2,3}$/.test(last) && parts.length > 1) {
+    return { body: parts.slice(0, -1).join(' '), region: last };
+  }
+  return { body: trimmed, region: null };
+}
 const PLATE_KINDS:Array<{id:PlateKind;name:string;sample:string}>=[
 {id:'civilian',name:'Гражданский',sample:'А123АА 77'},{id:'taxi',name:'Такси',sample:'АА 123 77'},{id:'police',name:'Полиция',sample:'А 1234 77'},{id:'military',name:'Военный',sample:'1234 АА 77'},{id:'diplomatic',name:'Дипломатический',sample:'222 CD 0 77'},{id:'motorcycle',name:'Мотоцикл',sample:'1234 АА 77'},{id:'trailer',name:'Прицеп',sample:'АА 1234 77'},{id:'transit',name:'Транзитный',sample:'Т 123 АА 77'},{id:'scooter',name:'Самокат курьера',sample:'🛴 • 123АА'},{id:'courier',name:'Рюкзак курьера',sample:'🎒 • 123АА'},{id:'tractor',name:'Тракторный',sample:'1234 АА 77'},{id:'soviet',name:'Советский',sample:'А 001 АА 77'}];
 const COUNTRIES=[{flag:'🇷🇺',name:'Россия',code:'RU',enabled:true},{flag:'🇧🇾',name:'Беларусь',code:'BY'},{flag:'🇰🇿',name:'Казахстан',code:'KZ'},{flag:'🇦🇪',name:'ОАЭ',code:'AE'},{flag:'🇦🇧',name:'Абхазия',code:'AB'},{flag:'🇺🇦',name:'Украина',code:'UA'},{flag:'🇩🇪',name:'Германия',code:'DE'},{flag:'🇦🇿',name:'Азербайджан',code:'AZ'},{flag:'🇦🇲',name:'Армения',code:'AM'},{flag:'🇬🇪',name:'Грузия',code:'GE'},{flag:'🇺🇸',name:'США',code:'US'},{flag:'🇺🇿',name:'Узбекистан',code:'UZ'},{flag:'🇬🇧',name:'Великобритания',code:'GB'},{flag:'🇨🇳',name:'Китай',code:'CN'},{flag:'🇹🇷',name:'Турция',code:'TR'},{flag:'🇰🇬',name:'Киргизия',code:'KG'}];
@@ -302,7 +313,7 @@ export default function App() {
         setPlates(resultRows.map((row) => row.plate));
         // Lock the animation to the exact server-generated plate before stopping the roll.
         // This prevents the last random animation frame from replacing the winning number.
-        const finalPlateSymbols = (resultRows[0]?.plate ?? 'А777АА 77').replace(/\\s/g, '').slice(0, 6).split('');
+        const finalPlateSymbols = (resultRows[0]?.plate ?? 'А777АА 77').replace(/\s/g, '').slice(0, 6).split('');
         setRollingSymbols(finalPlateSymbols);
         setRevealedSymbolCount(6);
         setDropRarity(resultRows[0]?.rarity ?? 'common');
@@ -458,11 +469,13 @@ export default function App() {
   }, [garagePlates, isSellingAll, tg, pushToast, showSaleNotice]);
 
   const plate = plates[0] ?? 'А777АА 77';
-  const plateSymbols = isRolling ? rollingSymbols : plate.replace(/\s/g, '').slice(0, 6).split('');
+  const activePlateKind = batchResults[0]?.kind ?? selectedKind;
+  const plateDisplay = getPlateDisplay(plate, activePlateKind);
+  const plateSymbols = isRolling ? rollingSymbols : plateDisplay.body.replace(/\s/g, '').slice(0, 6).split('');
   const plateBonuses = getPlateBonuses(isRolling ? rollingSymbols.join('') : plate);
   const plateMultiplier = plateBonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
   const rarityInfo = RARITIES[dropRarity];
-  const region = selectedRegion === '*' ? (plates[0]?.trim().split(/\s+/).pop() || '—') : selectedRegion;
+  const region = plateDisplay.region ?? '—';
 
   const topItems: {id:TopTab;label:string;icon:string}[] = [
     {id:'numbers',label:'Номера',icon:'▤'}, {id:'cars',label:'Машины',icon:'🚘'},
@@ -481,12 +494,12 @@ export default function App() {
         <button className="luck-banner" disabled={claimingBonus !== null || (bonusCooldowns.four_hour_bonus !== null && new Date(bonusCooldowns.four_hour_bonus).getTime() > bonusClock)} onClick={() => void claimBonus('four_hour_bonus')}>🪙 <span><b>Бонус каждые 4 часа · +150 000 монет</b><small>{bonusCooldowns.four_hour_bonus && new Date(bonusCooldowns.four_hour_bonus).getTime() > bonusClock ? 'До следующей награды: ' + formatBonusCountdown(new Date(bonusCooldowns.four_hour_bonus).getTime() - bonusClock) : 'Награда доступна — забирай!'}</small></span><strong className="bonus-claim-label">{claimingBonus === 'four_hour_bonus' ? 'ЗАГРУЗКА…' : bonusCooldowns.four_hour_bonus && new Date(bonusCooldowns.four_hour_bonus).getTime() > bonusClock ? formatBonusCountdown(new Date(bonusCooldowns.four_hour_bonus).getTime() - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
                 <button className="daily-lottery" onClick={() => pushToast('Лотерея дня скоро начнётся!')}>🎟️ <span><b>Лотерея дня · <em>идёт сейчас</em></b><small>Банк 0 ⭐ · до розыгрыша 08:37:37 · билет 29 ⭐</small></span><strong>›</strong></button>
         <button className={`luck-banner luck-x5-banner ${luckActive ? 'is-active' : ''}`} disabled={luckActive} onClick={() => void claimLuck()}>🎁 <span><b>🍀 Удача x5 БЕСПЛАТНО</b><small>{luckActive ? 'Активна · осталось: ' + formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'Нажми, чтобы активировать на 1 час'}</small></span><strong>{luckActive ? formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
-        <button className="hunt-banner" onClick={() => pushToast('Розыск — специальное игровое событие')}>🚨 <b>РОЗЫСК</b><span>{plate.replace(/\s/g,'')} {region}</span><strong>ПОЙМАТЬ ▸</strong></button>
+        <button className="hunt-banner" onClick={() => pushToast('Розыск — специальное игровое событие')}>🚨 <b>РОЗЫСК</b><span>{plate}</span><strong>ПОЙМАТЬ ▸</strong></button>
         <div className={`rarity-progress rarity-${dropRarity}`}><span>{rarityInfo.name}</span><b>{displayedReward.toLocaleString('ru-RU')} ₽</b></div>
         <div className={`main-plate-card rarity-${dropRarity}`} role="button" tabIndex={0} aria-label="Открыть следующий номер" onClick={() => !isRolling && handleGenerate(1)} onKeyDown={(event) => { if (!isRolling && (event.key === 'Enter' || event.key === ' ')) handleGenerate(1); }}>
           <div className="main-plate">
-            <div className="main-plate-letters">{plateSymbols.map((symbol, index) => <span key={index} className="plate-symbol" style={{ animationDelay: `${index * 35}ms`, visibility: isRolling && index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol}</span>)}</div>
-            <div className="main-plate-region"><b>{region}</b><small>RUS 🇷🇺</small></div>
+            <div className="main-plate-letters">{isRolling ? plateSymbols.map((symbol, index) => <span key={index} className="plate-symbol" style={{ animationDelay: `${index * 35}ms`, visibility: index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol}</span>) : <span className="plate-full-text">{plateDisplay.body}</span>}</div>
+            {plateDisplay.region && <div className="main-plate-region"><b>{plateDisplay.region}</b><small>RUS 🇷🇺</small></div>}
           </div>
         </div>
         <div className="plate-bonus-list compact-plate-bonuses" aria-live="polite">
@@ -562,7 +575,7 @@ export default function App() {
             <div className="batch-summary-list">
               {batchResults.map((row,index)=>(
                 <div className="batch-summary-row" key={index}>
-                  <strong className="batch-summary-plate">{row.plate.replace(/\s/g,'')} {region}</strong>
+                  <strong className="batch-summary-plate">{row.plate}</strong>
                   <span><b>{RARITIES[row.rarity].name}</b><small>{row.status === 'sold' ? 'автоматически продан' : row.status === 'garage' ? 'оставлен в гараже' : 'выбери: оставить или продать'}</small></span>
                   <div className="batch-result-actions"><strong>{row.reward.toLocaleString('ru-RU')} ₽</strong>{row.status === 'pending' && <><button onClick={()=>void sellResult(row.plate)}>Продать</button><button onClick={()=>keepResult(row.plate)}>Оставить</button></>}</div>
                 </div>
