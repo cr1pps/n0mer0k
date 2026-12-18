@@ -1,4 +1,3 @@
-import React from 'react';
 import type { ToastMessage } from '../types';
 
 interface Props {
