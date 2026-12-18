@@ -13,7 +13,7 @@ export default function App() {
   const { tg, ready } = useTelegram();
   const [bottomTab, setBottomTab] = useState<BottomTab>('play');
   const [topTab, setTopTab] = useState<TopTab>('numbers');
-  const [mode, setMode] = useState<PlateMode>(PLATE_CONFIG.defaultParams.mode);
+  const mode: PlateMode = PLATE_CONFIG.defaultParams.mode;
   const regions = ['77'];
   const [plates, setPlates] = useState<string[]>([]);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
