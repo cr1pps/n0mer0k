@@ -992,3 +992,8 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
 .luck-milestone-card.super .luck-progress-track i { background:linear-gradient(90deg,#8657d9,#d6b7ff); }
 .luck-progress-total { margin:2px 0 0; color:#d7d7df; }
 .luck-progress-note { color:var(--muted, #a9a9b5); font-size:12px; line-height:1.5; }
+
+.clover-progress-info{display:flex;flex-direction:column;gap:3px;min-width:42px;line-height:1}
+.clover-progress-info b{font-size:10px!important;font-weight:850}
+.clover-progress-info>i{display:block;width:100%;height:4px;border-radius:8px;background:#303136;overflow:hidden}
+.clover-progress-info>i em{display:block;height:100%;border-radius:8px;background:#c9a65f;transition:width .25s ease}
