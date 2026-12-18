@@ -300,6 +300,11 @@ export default function App() {
         }
         setBatchResults(resultRows);
         setPlates(resultRows.map((row) => row.plate));
+        // Lock the animation to the exact server-generated plate before stopping the roll.
+        // This prevents the last random animation frame from replacing the winning number.
+        const finalPlateSymbols = (resultRows[0]?.plate ?? 'А777АА 77').replace(/\\s/g, '').slice(0, 6).split('');
+        setRollingSymbols(finalPlateSymbols);
+        setRevealedSymbolCount(6);
         setDropRarity(resultRows[0]?.rarity ?? 'common');
         setDisplayedReward(resultRows[0]?.reward ?? RARITIES.common.reward);
         setBatchSummaryOpen(count > 1 || resultRows.some((row) => row.status === 'pending'));
