@@ -81,6 +81,7 @@ export default function App() {
   type PlateItem = { plate: string; rarity: Rarity; reward: number; status: ResultStatus; id?: number; kind?: PlateKind };
   const [batchResults, setBatchResults] = useState<PlateItem[]>([]);
   const [garagePlates, setGaragePlates] = useState<PlateItem[]>([]);
+  const [isSellingAll, setIsSellingAll] = useState(false);
   const [batchSummaryOpen, setBatchSummaryOpen] = useState(false);
   const [balance, setBalance] = useState(100000);
   const [claimingBonus, setClaimingBonus] = useState<'daily_bonus' | 'four_hour_bonus' | null>(null);
@@ -392,6 +393,47 @@ export default function App() {
     }
   }, [tg, persistProgress, showSaleNotice, pushToast]);
 
+  const sellAllGaragePlates = useCallback(async () => {
+    const itemsToSell = [...garagePlates];
+    if (itemsToSell.length === 0 || isSellingAll) return;
+    if (!tg?.initData) {
+      pushToast('Открой приложение через Telegram', 'error');
+      return;
+    }
+    if (!window.confirm(`Продать все ${itemsToSell.length} номеров из гаража?`)) return;
+
+    setIsSellingAll(true);
+    let soldCount = 0;
+    let totalReward = 0;
+    try {
+      for (const item of itemsToSell) {
+        if (!item.id) {
+          pushToast('У одного из номеров отсутствует серверный ID. Обнови гараж и повтори.', 'error');
+          break;
+        }
+        try {
+          const response = await gameApi<{ player: GamePlayer }>(tg.initData, 'sell_plate', { id: item.id });
+          setBalance(Number(response.player.coins));
+          setXp(Number(response.player.xp));
+          setLevel(Number(response.player.level));
+          setAchievements(response.player.achievements || {});
+          setGaragePlates((rows) => rows.filter((row) => row.id !== item.id));
+          soldCount += 1;
+          totalReward += item.reward;
+        } catch (error) {
+          pushToast(error instanceof Error ? `Продано ${soldCount} из ${itemsToSell.length}. ${error.message}` : 'Не удалось продать оставшиеся номера', 'error');
+          break;
+        }
+      }
+      if (soldCount > 0) {
+        showSaleNotice(totalReward);
+        pushToast(`Продано номеров: ${soldCount}. Получено ${totalReward.toLocaleString('ru-RU')} ₽`, 'success');
+      }
+    } finally {
+      setIsSellingAll(false);
+    }
+  }, [garagePlates, isSellingAll, tg, pushToast, showSaleNotice]);
+
   const plate = plates[0] ?? 'А777АА 77';
   const plateSymbols = isRolling ? rollingSymbols : plate.replace(/\s/g, '').slice(0, 6).split('');
   const plateBonuses = isRolling ? [] : getPlateBonuses(plate);
@@ -472,7 +514,7 @@ export default function App() {
 
       {bottomTab === 'play' ? renderTopPage() : (
         <section className="bottom-page">
-          {bottomTab === 'garage' ? <><h2>🚗 Гараж</h2><section className="saved-numbers-section garage-saved-numbers"><div className="saved-numbers-heading"><h3>Мои номера</h3><b>{garagePlates.length}</b></div>{garagePlates.length === 0 ? <div className="saved-numbers-empty">Сохраняй редкие номера после генерации — они появятся здесь.</div> : <div className="saved-numbers-list">{garagePlates.map((item, index) => <div className="saved-number-row" key={(item.id ?? item.plate) + '-' + index}><div className="saved-number-copy"><strong>{item.plate}</strong><small>{RARITIES[item.rarity].name}</small></div><b>{item.reward.toLocaleString('ru-RU')} ₽</b><button onClick={() => void sellSavedPlate(item)}>Продать</button></div>)}</div>}</section><div className="coming-soon">Раздел автомобилей скоро появится.</div></> :
+          {bottomTab === 'garage' ? <><h2>🚗 Гараж</h2><section className="saved-numbers-section garage-saved-numbers"><div className="saved-numbers-heading"><h3>Мои номера</h3><b>{garagePlates.length}</b>{garagePlates.length > 0 && <button className="gold-action sell-all-button" disabled={isSellingAll} onClick={() => void sellAllGaragePlates()}>{isSellingAll ? 'Продаём…' : 'Продать всё'}</button>}</div>{garagePlates.length === 0 ? <div className="saved-numbers-empty">Сохраняй редкие номера после генерации — они появятся здесь.</div> : <div className="saved-numbers-list">{garagePlates.map((item, index) => <div className="saved-number-row" key={(item.id ?? item.plate) + '-' + index}><div className="saved-number-copy"><strong>{item.plate}</strong><small>{RARITIES[item.rarity].name}</small></div><b>{item.reward.toLocaleString('ru-RU')} ₽</b><button onClick={() => void sellSavedPlate(item)}>Продать</button></div>)}</div>}</section><div className="coming-soon">Раздел автомобилей скоро появится.</div></> :
           bottomTab === 'market' ? <><h2>▣ Рынок</h2><p>Обменивайся и следи за предложениями игроков.</p><div className="coming-soon">Рынок скоро откроется</div></> :
           bottomTab === 'friends' ? <><h2>♧ Друзья</h2><p>Приглашай друзей и получай игровые бонусы.</p><button className="gold-action" onClick={() => pushToast('Приглашение друзей скоро станет доступно')}>Пригласить друзей</button></> :
           <><h2>••• Ещё</h2><button className="more-row" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>🎰 Играть</button><button className="more-row" onClick={() => setBottomTab('garage')}>🚗 Гараж</button><button className="more-row" onClick={() => setBottomTab('market')}>▣ Рынок</button><button className="more-row" onClick={() => setBottomTab('friends')}>♧ Друзья</button><button className="more-row" onClick={() => pushToast('Настройки скоро появятся')}>⚙️ Настройки</button></>}
