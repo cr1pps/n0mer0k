@@ -81,26 +81,32 @@ Deno.serve(async (req) => {
     }
 
     if (action === "apply_progress") {
-      const coinsDelta = Number(body.coinsDelta ?? 0);
-      const xpDelta = Number(body.xpDelta ?? 0);
-      const platesDelta = Number(body.platesDelta ?? 0);
-      const foundRarities = Array.isArray(body.foundRarities)
-        ? body.foundRarities.filter((value: unknown) => typeof value === "string" && RARITIES.includes(value))
+      return jsonError("Direct progress updates are disabled. Use server-side game actions.", 403);
+    }
+
+    if (action === "generate") {
+      const count = Number(body.count ?? 1);
+      const rarity = String(body.rarity ?? "common");
+      const plateKind = String(body.plateKind ?? "civilian");
+      const region = String(body.region ?? "77");
+      const regions = Array.isArray(body.regions)
+        ? body.regions.filter((value: unknown) => typeof value === "string" && /^[0-9]{2,3}$/.test(value))
         : [];
-      if (![coinsDelta, xpDelta, platesDelta].every(Number.isSafeInteger) ||
-          Math.abs(coinsDelta) > 1000000000 || xpDelta < 0 || xpDelta > 10000000 ||
-          platesDelta < 0 || platesDelta > 10000) {
-        return jsonError("Invalid progress values", 400);
+      if (!Number.isSafeInteger(count) || count < 1 || count > 10 ||
+          !RARITIES.includes(rarity) || !PLATE_KINDS.includes(plateKind) ||
+          (region !== "*" && !/^[0-9]{2,3}$/.test(region)) || regions.length === 0) {
+        return jsonError("Invalid generation settings", 400);
       }
-      const { data, error } = await db.rpc("apply_player_progress", {
+      const { data, error } = await db.rpc("generate_player_plates", {
         p_player_id: player.id,
-        p_coins_delta: coinsDelta,
-        p_xp_delta: xpDelta,
-        p_plates_delta: platesDelta,
-        p_found_rarities: foundRarities,
+        p_count: count,
+        p_min_rarity: rarity,
+        p_plate_kind: plateKind,
+        p_region: region,
+        p_regions: regions,
       });
       if (error) throw error;
-      return Response.json({ player: data }, {
+      return Response.json(data, {
         headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
       });
     }
@@ -109,13 +115,14 @@ Deno.serve(async (req) => {
       const plate = String(body.plate || "").trim();
       const rarity = String(body.rarity || "common");
       const plateKind = String(body.plateKind || "civilian");
-      const reward = Number(body.reward || 0);
       if (!plate || plate.length > 40 || !/^[АВЕКМНОРСТУХ0-9CDТ🛴🎒 •]+$/u.test(plate))
         return jsonError("Invalid plate format", 400);
-      if (!RARITIES.includes(rarity) || !PLATE_KINDS.includes(plateKind) ||
-          !Number.isSafeInteger(reward) || reward < 0 || reward > 1000000000) {
-        return jsonError("Invalid plate details", 400);
+      // Client-side rarity and reward claims are not trusted. This legacy import path
+      // accepts only common plates at a fixed server-side value; new drops use generate.
+      if (rarity !== "common" || !PLATE_KINDS.includes(plateKind)) {
+        return jsonError("Only common legacy plates can be imported. Generate valuable plates in-game.", 400);
       }
+      const reward = 500;
       const { data, error } = await db.from("garage")
         .insert({ player_id: player.id, plate, rarity, reward, plate_kind: plateKind })
         .select("id, plate, rarity, reward, plate_kind, created_at").single();
