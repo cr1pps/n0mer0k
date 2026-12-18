@@ -751,3 +751,149 @@ body{background-color:#f0f0f5!important}
   .bottom-game-nav { bottom: calc(env(safe-area-inset-bottom,0px) + 5px); }
 }
 .garage-saved-numbers { margin-top: 14px; }
+
+
+/* N0MEROK — minimal premium graphite / champagne skin */
+:root{
+ color-scheme:dark!important;
+ --tg-bg:#090a0c;--tg-secondary-bg:#15171b;--tg-text:#f3f1eb;--tg-hint:#92949a;
+ --tg-link:#e4bd70;--tg-button:#d9b66d;--tg-button-text:#101113;
+ --tg-section-bg:#111316;--tg-section-header:#a9a69e;
+ --line:rgba(230,220,198,.12);
+ --shadow:0 12px 34px rgba(0,0,0,.24);
+}
+html,body,#root{background:#090a0c!important;color:#f3f1eb!important}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transparent 52%),#090a0c!important}
+#root{background:transparent!important}
+.reference-app{max-width:680px!important;color:#f3f1eb!important}
+.header,.reference-app .header{color:#f3f1eb}
+.game-topbar{margin-bottom:13px}
+.menu-circle,.level-pill,.clover-pill,.top-game-tabs button,.event-pills button{
+ background:#141619!important;color:#e8e5dd!important;border:1px solid rgba(230,220,198,.10)!important;box-shadow:none!important
+}
+.menu-circle i{border-color:#141619}
+.level-pill>span{background:#303136}
+.level-pill>span i{background:#c9a65f}
+.balance small,.event-caption{color:#898b90!important}
+.balance b{color:#f3f1eb}
+.top-game-tabs button{border-radius:12px!important;font-weight:750}
+.top-game-tabs button.selected{background:#202125!important;border-color:rgba(216,184,117,.34)!important;color:#f2d69b!important}
+.top-game-tabs button.shop{background:#c6a45f!important;color:#17130b!important;border-color:#c6a45f!important}
+.top-game-tabs button.season{background:#211d15!important;color:#e7c98e!important;border-color:#57472b!important}
+.event-pills button{min-height:31px;border-radius:10px!important;font-size:10px!important;color:#c5c1b8!important}
+.daily-lottery,.luck-banner,.hunt-banner{
+ border:1px solid rgba(218,184,113,.22)!important;border-radius:14px!important;
+ background:#171613!important;color:#eee8db!important;box-shadow:none!important
+}
+.daily-lottery b,.luck-banner b{color:#f0dfbd}
+.daily-lottery small,.luck-banner small{color:#99958c}
+.daily-lottery em,.daily-lottery>strong,.luck-banner>strong{color:#d9b66d}
+.daily-lottery>strong.bonus-claim-label,.luck-banner>strong.bonus-claim-label{
+ background:#d2ae68!important;color:#17130b!important;border-radius:8px!important
+}
+.luck-banner.is-active{background:#201b11!important;border-color:#b28d48!important}
+.hunt-banner{background:#17191d!important;border-color:#2b2d31!important}
+.hunt-banner>b{color:#eee8db}
+.hunt-banner>span{background:#d8b66f!important;color:#17130b!important}
+.hunt-banner>strong{background:#101114!important;color:#e4c47f!important}
+.rarity-progress{
+ margin-top:14px!important;background:#141619!important;border:1px solid var(--line)!important;
+ border-radius:13px!important;box-shadow:none!important;color:#d4d0c7!important
+}
+.rarity-progress span{color:#a7a49d}
+.rarity-progress.rarity-common,.rarity-progress.rarity-uncommon,.rarity-progress.rarity-rare,
+.rarity-progress.rarity-superrare,.rarity-progress.rarity-epic,.rarity-progress.rarity-legendary,
+.rarity-progress.rarity-mythic,.rarity-progress.rarity-secret{background:#141619!important}
+.main-plate-card{
+ padding:9px!important;border:1px solid rgba(218,184,113,.20)!important;
+ border-radius:17px!important;background:linear-gradient(145deg,#202125,#121316)!important;
+ box-shadow:0 12px 28px #0005!important
+}
+.main-plate{border:4px solid #aeb5bd!important;border-radius:9px!important;box-shadow:inset 0 1px 5px #fff,0 5px 15px #0007!important}
+.plate-meta,.plate-bonus{color:#a4a19a!important}
+.plate-bonus b{color:#91c99e!important}
+.plate-total-multiplier{border-top-color:#37332a!important}
+.plate-total-multiplier>span,.plate-total-multiplier>small{color:#aaa49a!important}
+.plate-total-multiplier>b{color:#e2bf79!important}
+.active-stake{background:#17191c!important;border:1px solid rgba(218,184,113,.22)!important;box-shadow:none!important}
+.active-stake>span{color:#9a968d!important}
+.active-stake>b{color:#f0e9da!important}
+.active-stake>strong{color:#c3bdb1!important}
+.game-controls button{background:#17191c!important;color:#e8e4dc!important;border:1px solid #303238!important;box-shadow:none!important}
+.game-controls button span{color:#a9a49a!important}
+.skip-button{background:#191b1f!important;color:#e8e4dc!important;border:1px solid #33353a!important;box-shadow:none!important}
+.bottom-roll-dock{
+ background:rgba(17,19,22,.96)!important;border:1px solid rgba(224,205,166,.17)!important;
+ border-radius:16px!important;box-shadow:0 12px 34px #0009!important;backdrop-filter:blur(20px)
+}
+.roll-now-button,.bet-open-button,.batch-summary-close,.gold-action{
+ background:linear-gradient(105deg,#e1c17d,#bd9650)!important;color:#17130c!important;
+ box-shadow:0 5px 15px rgba(185,145,72,.16)!important;border:0!important
+}
+.roll-now-button span{background:#17130c18!important;color:#17130c!important}
+.bottom-game-nav{
+ background:rgba(17,19,22,.96)!important;border:1px solid rgba(224,205,166,.16)!important;
+ box-shadow:0 12px 30px #0009!important;border-radius:22px!important
+}
+.bottom-game-nav button{color:#898b90!important;border-radius:15px!important}
+.bottom-game-nav button.active{background:#29251d!important;color:#f0d49b!important}
+.bottom-game-nav button.active span{color:#d9b66d!important}
+.bottom-page,.feature-page,.generator-drawer,.section,.saved-numbers-section{
+ background:#131518!important;color:#f0eee8!important;border:1px solid rgba(230,220,198,.11)!important;
+ box-shadow:none!important;border-radius:17px!important
+}
+.bottom-page h2,.feature-page h2,.saved-numbers-heading h3{color:#f0eee8}
+.bottom-page p,.feature-page p,.section-title{color:#a19e96!important}
+.bottom-page .tap-stage,.tap-stage,.tap-summary,.collection{
+ background:#171a1e!important;color:#f0eee8!important;border:1px solid #303238!important;box-shadow:none!important
+}
+.tap-placeholder,.summary-label{color:#9b9da2!important}
+.summary-value,.rs-count{color:#f0eee8!important}
+.tabs{background:#101215!important;border:1px solid #303238!important;box-shadow:none!important}
+.tabs button{color:#999b9f!important}
+.tabs button.active{background:#29251d!important;color:#f0d49b!important;box-shadow:none!important}
+.rarity-stat{background:#171a1e!important;border-color:#303238!important}
+.collection-grid .plate-card{box-shadow:0 5px 14px #0006!important}
+.result-item,.history-item,.garage-plate-row,.saved-number-row,.xp-progress,.achievement-card{
+ background:#191c20!important;color:#eeeae1!important;border-color:#303238!important;box-shadow:none!important
+}
+.result-item .plate,.saved-number-copy strong,.garage-plate-row>div strong{color:#f0eee8!important}
+.saved-numbers-heading>b,.achievement-card.unlocked>span{background:#332a19!important;color:#e3c17b!important}
+.xp-progress>div{color:#aaa69d}
+.xp-progress>div b,.achievement-card>strong{color:#d9b66d!important}
+.xp-progress>i{background:#303238}
+.xp-progress>i>span{background:linear-gradient(90deg,#e3c783,#b58d4c)}
+.achievement-card.unlocked{border-color:#66532e!important;background:#201d17!important}
+.achievement-card>span{background:#282b30}
+.chip,.input,.btn,.region-entry,.region-search,.more-row{
+ background:#191c20!important;color:#eeeae1!important;border-color:#34373d!important
+}
+.chip.selected{background:#302817!important;border-color:#9c7d43!important;color:#f0d49b!important;box-shadow:none!important}
+.btn.primary{background:#d4b16b!important;color:#17130b!important;box-shadow:none!important}
+.input:focus{border-color:#b89555!important;box-shadow:0 0 0 3px #c5a35b22!important}
+.bet-modal,.batch-summary,.selector-sheet{background:#141619!important;color:#f0eee8!important;border:1px solid #34363b!important}
+.bet-modal h2,.batch-summary h2,.selector-sheet h2{color:#f0eee8}
+.bet-modal-intro,.batch-summary>p,.selector-sheet>p{color:#aaa69d!important}
+.bet-tier-list,.bet-tier,.country-grid,.kind-list,.region-options,.kind-list button,.region-options button{
+ background:#191c20!important;color:#eeeae1!important;border-color:#34373d!important
+}
+.bet-tier.selected,.country-grid button.chosen,.kind-list button.chosen,.region-options button.chosen{
+ background:#2b2519!important;box-shadow:inset 0 0 0 1px #9c7d43!important
+}
+.bet-tier-copy small,.region-options button small,.kind-list small{color:#aaa69d!important}
+.bet-tier>i{background:#d4b16b!important;color:#17130b!important}
+.bet-modal-close{background:#292c31!important;color:#eeeae1!important}
+.batch-summary-row{background:#202328!important}
+.batch-summary-row>span,.batch-summary-row>span b,.batch-summary-total{color:#b4afa5!important}
+.batch-summary-total b{color:#f0eee8!important}
+.sheet-handle{background:#55575b!important}
+.kind-plate-preview,.batch-summary-plate{background:#e8e8e5!important;color:#151515!important}
+.region-item{border-color:#303238!important;color:#eeeae1!important}
+.region-item.selected{color:#e2c17c!important}
+.toast{background:rgba(25,28,32,.96)!important;border-color:#41434a!important}
+.error{background:#301b1d!important;color:#ffb1b1!important}
+@media(max-width:390px){
+ .reference-app{padding-left:12px!important;padding-right:12px!important}
+ .bottom-game-nav{left:9px!important;right:9px!important}
+ .bottom-roll-dock{width:calc(100% - 20px)!important}
+}
