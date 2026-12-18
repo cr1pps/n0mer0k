@@ -1263,12 +1263,15 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
 
 
 
-/* Plain black background requested; preserve all existing game components and event decorations. */
-html, body, #root { background: #000 !important; background-image: none !important; }
-body { background-color: #000 !important; }
-#root { background: #000 !important; }
-.reference-app, .reference-app.winter-season-active {
-  background: #000 !important;
+
+
+/* Enforce black on the full game viewport without changing the restored UI. */
+html, html body, body, #root, #root > *, .app, .reference-app {
+  background: #000000 !important;
+  background-color: #000000 !important;
   background-image: none !important;
 }
-.reference-app::before { opacity: 0 !important; }
+body::before, body::after, #root::before, #root::after,
+.app::before, .app::after, .reference-app::before, .reference-app::after {
+  background-image: none !important;
+}
