@@ -195,6 +195,7 @@ export default function App() {
   const [isSellingAll, setIsSellingAll] = useState(false);
   const [batchSummaryOpen, setBatchSummaryOpen] = useState(false);
   const [balance, setBalance] = useState(100000);
+  const [balanceGain, setBalanceGain] = useState(0);
   const [claimingBonus, setClaimingBonus] = useState<'daily_bonus' | 'four_hour_bonus' | null>(null);
   const [bonusCooldowns, setBonusCooldowns] = useState<{ daily_bonus: string | null; four_hour_bonus: string | null }>({ daily_bonus: null, four_hour_bonus: null });
   const [bonusClock, setBonusClock] = useState(Date.now());
@@ -367,6 +368,7 @@ export default function App() {
 
   const handleGenerate = useCallback((count = batch) => {
     if (generatingRef.current) return;
+    const balanceBeforeRoll = balance;
     if (selectedCountry !== 'RU') { pushToast('Генерация для этой страны пока не подключена. Выбери Россию.', 'error'); return; }
     if (!tg?.initData) { pushToast('Открой приложение через Telegram', 'error'); return; }
 
@@ -403,7 +405,6 @@ export default function App() {
 
         if (response.luck_progress) setLuckProgress(response.luck_progress);
         if (response.player) {
-          setBalance(Number(response.player.coins));
           setXp(Number(response.player.xp));
           setLevel(Number(response.player.level));
           setAchievements(response.player.achievements || {});
@@ -451,6 +452,15 @@ export default function App() {
           setRevealedSymbolCount(finalPlateSymbols.length);
         }
         setIsRolling(false);
+        if (response.player) {
+          const updatedBalance = Number(response.player.coins);
+          const gained = updatedBalance - balanceBeforeRoll;
+          setBalance(updatedBalance);
+          if (gained > 0) {
+            setBalanceGain(gained);
+            window.setTimeout(() => setBalanceGain(0), 1900);
+          }
+        }
         hapticNotify('success');
 
         // Refresh profile in the background; it must not delay or alter the displayed result.
@@ -489,7 +499,7 @@ export default function App() {
         generatingRef.current = false;
       }
     })();
-  }, [batch, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, showSaleNotice]);
+  }, [batch, balance, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, showSaleNotice]);
 
 
   useEffect(() => {
@@ -698,7 +708,7 @@ export default function App() {
         <button className="menu-circle" onClick={() => setBottomTab('more')}>☰<i/></button>
         <div className="level-pill" title={xp + ' XP'}><b>Ур. {level}</b><span><i style={{ width: (xp % 100) + '%' }}/></span></div>
         <button type="button" className="clover-pill" aria-label="Открыть удачу и прогресс" title={`До удачи ×5: ${luckProgress.until_100} бросков · до суперудачи ×25: ${luckProgress.until_500} бросков`} onClick={() => setBottomTab('luck')}><span className="clover-ring" style={{ '--luck-progress': `${luckProgress.total_spins % 100}%` } as React.CSSProperties}><span>🍀</span></span><small>{luckProgress.total_spins % 100}/100</small></button>
-        <div className="balance"><small>Баланс ›</small><b>{balance.toLocaleString('ru-RU')} ₽</b>{saleNotice && <span className="sale-notice">{saleNotice}</span>}</div>
+        <div className="balance"><small>Баланс ›</small><b>{balance.toLocaleString('ru-RU')} ₽</b>{balanceGain > 0 && <span key={balanceGain + '-' + balance} className="balance-gain">+{balanceGain.toLocaleString('ru-RU')} ₽</span>}{saleNotice && <span className="sale-notice">{saleNotice}</span>}</div>
       </header>
       <nav className="top-game-tabs">
         {topItems.map(item => <button key={item.id} className={topTab===item.id?'selected '+item.id:''} onClick={() => {setTopTab(item.id);setBottomTab('play')}}><span>{item.icon}</span>{item.label}</button>)}
