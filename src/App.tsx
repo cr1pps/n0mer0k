@@ -16,7 +16,7 @@ const RARITY_WEIGHTS: Array<{ rarity: Rarity; weight: number; chance: string }> 
 ];
 function rollWeightedRarity(minRarity: Rarity = 'common'): Rarity {
   const minIndex = RARITY_WEIGHTS.findIndex((item) => item.rarity === minRarity);
-  const eligible = RARITY_WEIGHTS.filter((item, index) => index >= Math.max(0, minIndex));
+  const eligible = RARITY_WEIGHTS.filter((_, index) => index >= Math.max(0, minIndex));
   const totalWeight = eligible.reduce((sum, item) => sum + item.weight, 0);
   let value = Math.random() * totalWeight;
   for (const item of eligible) {
