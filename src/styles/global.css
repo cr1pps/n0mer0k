@@ -942,3 +942,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
  .batch-summary-plate{font-size:10px!important}
  .batch-result-actions>strong{font-size:11px!important}
 }
+
+/* Dynamic regional price coefficient */
+.region-options button em{min-width:52px;text-align:right;color:#c47a12;font-size:14px;font-weight:900}
+.region-options button span{min-width:0}
