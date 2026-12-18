@@ -966,9 +966,11 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
   overflow-wrap: anywhere;
   text-align: center;
   white-space: pre-wrap;
-  font-size: clamp(15px, 4.5vw, 27px);
+  /* Keep the settled result identical in size and weight to the rolling reel. */
+  font: inherit;
   line-height: 1.1;
-  letter-spacing: .15px;
+  letter-spacing: inherit;
+  text-transform: uppercase;
 }
 .main-plate-region {
   flex: 0 0 auto;
