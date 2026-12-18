@@ -6,7 +6,7 @@ alter table public.players
   add column if not exists achievements jsonb not null default '{}'::jsonb;
 
 -- Expand any older rarity check so all seven game rarity levels can be saved.
-do $
+do $$
 declare
   rarity_constraint record;
 begin
