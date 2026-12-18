@@ -274,6 +274,11 @@ begin
     if (a||b||c) in ('АМР','ЕКХ','САС','ССС','ООО','ААА','МММ','ХХХ','ВВВ','ТТТ') then
       multiplier := multiplier * 2.0;
     end if;
+    if (a||b||c) in ('АМР','ЕКХ','ХКХ','СКР') then
+      multiplier := multiplier * 3.5;
+    elsif (a||b||c) in ('АОО','ВОО','МОО','ЕОО','КОО','НОО','ТОО','УОО','ХОО','СОО','РМР','КМР') then
+      multiplier := multiplier * 2.5;
+    end if;
     if right(digits,2) = right(chosen_region,2) then
       multiplier := multiplier * 2.5;
     end if;
