@@ -1081,3 +1081,13 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
 .advent-house>em{margin-top:1px;color:#6b92ac;font-size:7px;font-style:normal;font-weight:950}
 .advent-house-task{max-width:100%;font-size:7px!important;line-height:1.15;overflow-wrap:anywhere}
 .twelve-day-card>small:nth-last-child(2){color:#4e7e9c;font-weight:850}
+
+
+.new-year-grand-plate {
+  border-color: rgba(255, 213, 122, .95);
+  background: linear-gradient(145deg, rgba(102, 39, 43, .96), rgba(31, 48, 77, .98));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 0 18px rgba(255, 196, 93, .2);
+}
+.new-year-grand-plate strong {
+  text-shadow: 0 0 12px rgba(255, 222, 154, .55);
+}
