@@ -74,7 +74,9 @@ Deno.serve(async (req) => {
         .select("id, plate, rarity, reward, plate_kind, created_at")
         .eq("player_id", player.id).order("created_at", { ascending: false });
       if (error) throw error;
-      return Response.json({ player, garage }, { headers: cors });
+      return Response.json({ player, garage }, {
+        headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
+      });
     }
 
     if (action === "apply_progress") {
@@ -97,7 +99,9 @@ Deno.serve(async (req) => {
         p_found_rarities: foundRarities,
       });
       if (error) throw error;
-      return Response.json({ player: data }, { headers: cors });
+      return Response.json({ player: data }, {
+        headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
+      });
     }
 
     if (action === "save_plate") {
@@ -125,7 +129,13 @@ Deno.serve(async (req) => {
           .update({ achievements }).eq("id", player.id);
         if (achievementError) throw achievementError;
       }
-      return Response.json({ saved: data }, { headers: cors });
+      const { data: refreshedPlayer, error: refreshError } = await db.from("players")
+        .select("id, telegram_id, username, coins, xp, level, total_plates, achievements")
+        .eq("id", player.id).single();
+      if (refreshError) throw refreshError;
+      return Response.json({ saved: data, player: refreshedPlayer }, {
+        headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
+      });
     }
 
     if (action === "delete_plate") {
@@ -144,7 +154,9 @@ Deno.serve(async (req) => {
         p_plate_id: id,
       });
       if (error) throw error;
-      return Response.json({ player: data }, { headers: cors });
+      return Response.json({ player: data }, {
+        headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
+      });
     }
 
     if (action === "daily_bonus") {
