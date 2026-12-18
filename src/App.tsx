@@ -299,7 +299,12 @@ export default function App() {
           for (const row of autoGarage) {
             try {
               const response = tg?.initData ? await gameApi<{ saved: SavedPlate; player?: GamePlayer }>(tg.initData, 'save_plate', { plate: row.plate, rarity: row.rarity, reward: row.reward, plateKind: selectedKind }) : null;
-              if (response?.player) setAchievements(response.player.achievements || {});
+              if (response?.player) {
+                setBalance(Number(response.player.coins));
+                setXp(Number(response.player.xp));
+                setLevel(Number(response.player.level));
+                setAchievements(response.player.achievements || {});
+              }
               savedRows.push({ ...row, id: response?.saved.id, kind: selectedKind });
             } catch {
               pushToast('Не удалось сохранить один из номеров', 'error');
