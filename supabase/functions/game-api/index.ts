@@ -84,7 +84,9 @@ Deno.serve(async (req) => {
       if (luckError) throw luckError;
       const { data: seasonalEvents, error: seasonalError } = await db.from("player_seasonal_events").select("event_id").eq("player_id", player.id);
       if (seasonalError) throw seasonalError;
-      return Response.json({ player, garage, luck_progress: luckProgress, seasonal_event_ids: (seasonalEvents || []).map((row: { event_id: string }) => row.event_id) }, {
+      const { data: newYearDailyStatus, error: newYearDailyError } = await db.rpc("get_new_year_daily_status", { p_player_id: player.id });
+      if (newYearDailyError) throw newYearDailyError;
+      return Response.json({ player, garage, luck_progress: luckProgress, seasonal_event_ids: (seasonalEvents || []).map((row: { event_id: string }) => row.event_id), new_year_daily_status: newYearDailyStatus }, {
         headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
       });
     }
@@ -150,6 +152,12 @@ Deno.serve(async (req) => {
       const eventId = String(body.eventId || "");
       if (eventId !== "new_year_2027") return jsonError("Unknown seasonal event", 400);
       const { data, error } = await db.rpc("claim_new_year_2027_event", { p_player_id: player.id });
+      if (error) throw error;
+      return Response.json(data, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
+    }
+
+    if (action === "claim_new_year_daily") {
+      const { data, error } = await db.rpc("claim_new_year_daily_reward", { p_player_id: player.id });
       if (error) throw error;
       return Response.json(data, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
     }
