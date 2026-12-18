@@ -204,8 +204,6 @@ export default function App() {
   const [xp, setXp] = useState(0);
   const [level, setLevel] = useState(1);
   const [achievements, setAchievements] = useState<Record<string, boolean>>({});
-  const [saleNotice, setSaleNotice] = useState('');
-  const saleNoticeTimer = useRef<number | null>(null);
   const luckActive = luckUntil !== null && luckUntil > bonusClock;
   const [eventInfo, setEventInfo] = useState('Событие дня');
   const [newYearDailyStatus, setNewYearDailyStatus] = useState<NewYearDailyStatus | null>(null);
@@ -331,12 +329,6 @@ export default function App() {
     }
   }, [tg, pushToast, claimingNewYearDaily, newYearDailyStatus]);
 
-  const showSaleNotice = useCallback((amount: number) => {
-    setSaleNotice('+ ' + Number(amount).toLocaleString('ru-RU') + ' ₽');
-    if (saleNoticeTimer.current !== null) window.clearTimeout(saleNoticeTimer.current);
-    saleNoticeTimer.current = window.setTimeout(() => setSaleNotice(''), 2200);
-  }, []);
-
   const sellResult = useCallback(async (plate: string) => {
     const item = batchResults.find((row) => row.plate === plate && row.status === 'pending');
     if (!item) return;
@@ -349,12 +341,11 @@ export default function App() {
       setAchievements(response.player.achievements || {});
       setGaragePlates((rows) => rows.filter((row) => row.id !== item.id));
       setBatchResults((rows) => rows.map((row) => row.plate === plate && row.status === 'pending' ? { ...row, status: 'sold' } : row));
-      showSaleNotice(item.reward);
       pushToast(`Номер продан за ${item.reward.toLocaleString('ru-RU')} ₽`, 'success');
     } catch (error) {
       pushToast(error instanceof Error ? error.message : 'Не удалось продать номер', 'error');
     }
-  }, [batchResults, tg, pushToast, showSaleNotice]);
+  }, [batchResults, tg, pushToast]);
 
   const keepResult = useCallback((plate: string) => {
     const item = batchResults.find((row) => row.plate === plate && row.status === 'pending');
@@ -368,7 +359,6 @@ export default function App() {
 
   const handleGenerate = useCallback((count = batch) => {
     if (generatingRef.current) return;
-    const balanceBeforeRoll = balance;
     if (selectedCountry !== 'RU') { pushToast('Генерация для этой страны пока не подключена. Выбери Россию.', 'error'); return; }
     if (!tg?.initData) { pushToast('Открой приложение через Telegram', 'error'); return; }
 
@@ -452,7 +442,9 @@ export default function App() {
         setIsRolling(false);
         if (response.player) {
           const updatedBalance = Number(response.player.coins);
-          const gained = updatedBalance - balanceBeforeRoll;
+          // Use the server-reported auto-sale proceeds, not the net balance delta
+          // which also includes the cost of the roll.
+          const gained = Math.max(0, Number(response.auto_sale ?? 0));
           setBalance(updatedBalance);
           if (gained > 0) {
             setBalanceGain(gained);
@@ -497,7 +489,7 @@ export default function App() {
         generatingRef.current = false;
       }
     })();
-  }, [batch, balance, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, showSaleNotice]);
+  }, [batch, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions]);
 
 
   useEffect(() => {
@@ -587,11 +579,10 @@ export default function App() {
         setAchievements(response.player.achievements || {});
       } else setBalance((value) => value + item.reward);
       setGaragePlates((rows) => rows.filter((row) => row.id !== item.id || row.plate !== item.plate));
-      showSaleNotice(item.reward);
     } catch (error) {
       pushToast(error instanceof Error ? error.message : 'Не удалось продать номер', 'error');
     }
-  }, [tg, persistProgress, showSaleNotice, pushToast]);
+  }, [tg, persistProgress, pushToast]);
 
   const sellAllGaragePlates = useCallback(async () => {
     const itemsToSell = garagePlates.filter((item) => !item.seasonalEventId);
@@ -626,13 +617,12 @@ export default function App() {
         }
       }
       if (soldCount > 0) {
-        showSaleNotice(totalReward);
         pushToast(`Продано номеров: ${soldCount}. Получено ${totalReward.toLocaleString('ru-RU')} ₽`, 'success');
       }
     } finally {
       setIsSellingAll(false);
     }
-  }, [garagePlates, isSellingAll, tg, pushToast, showSaleNotice]);
+  }, [garagePlates, isSellingAll, tg, pushToast]);
 
   const newYearSeasonActive = bonusClock >= Date.parse('2026-12-18T00:00:00Z') && bonusClock < Date.parse('2027-01-13T00:00:00Z');
   const plate = plates[0] ?? 'А777АА 77';
@@ -706,7 +696,7 @@ export default function App() {
         <button className="menu-circle" onClick={() => setBottomTab('more')}>☰<i/></button>
         <div className="level-pill" title={xp + ' XP'}><b>Ур. {level}</b><span><i style={{ width: (xp % 100) + '%' }}/></span></div>
         <button type="button" className="clover-pill" aria-label="Открыть удачу и прогресс" title={`До удачи ×5: ${luckProgress.until_100} бросков · до суперудачи ×25: ${luckProgress.until_500} бросков`} onClick={() => setBottomTab('luck')}><span className="clover-ring" style={{ '--luck-progress': `${luckProgress.total_spins % 100}%` } as React.CSSProperties}><span>🍀</span></span><small>{luckProgress.total_spins % 100}/100</small></button>
-        <div className="balance"><small>Баланс ›</small><b>{balance.toLocaleString('ru-RU')} ₽</b>{balanceGain > 0 && <span key={balanceGain + '-' + balance} className="balance-gain">+{balanceGain.toLocaleString('ru-RU')} ₽</span>}{saleNotice && <span className="sale-notice">{saleNotice}</span>}</div>
+        <div className="balance"><small>Баланс ›</small><b>{balance.toLocaleString('ru-RU')} ₽</b>{balanceGain > 0 && <span key={balanceGain + '-' + balance} className="balance-gain">+{balanceGain.toLocaleString('ru-RU')} ₽</span>}</div>
       </header>
       <nav className="top-game-tabs">
         {topItems.map(item => <button key={item.id} className={topTab===item.id?'selected '+item.id:''} onClick={() => {setTopTab(item.id);setBottomTab('play')}}><span>{item.icon}</span>{item.label}</button>)}
