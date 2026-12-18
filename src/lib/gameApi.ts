@@ -15,6 +15,12 @@ export interface GamePlayer {
   luck_until?: string | null;
 }
 
+export interface LuckProgress {
+  total_spins: number;
+  until_100: number;
+  until_500: number;
+}
+
 export interface SavedPlate {
   id: number;
   plate: string;
