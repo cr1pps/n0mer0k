@@ -304,8 +304,10 @@ export default function App() {
           const totalValueMultiplier = bonusMultiplier * regionValueMultiplier * kindValueMultiplier;
           return { plate: finalPlate || generatedPlate, rarity, reward: Math.round(RARITIES[rarity].reward * totalValueMultiplier) };
         });
+        // Valuable drops are saved to the player's cloud collection immediately.
+        // They must not remain pending where a later tap/generation could replace them.
         const resultRows: PlateItem[] = generatedRows.map((row) => {
-          if (['epic', 'legendary', 'mythic'].includes(row.rarity)) return { ...row, status: 'pending' };
+          if (['epic', 'legendary', 'mythic'].includes(row.rarity)) return { ...row, status: 'garage' };
           if (row.reward < unitCost) return { ...row, status: 'sold' };
           return { ...row, status: 'garage' };
         });
