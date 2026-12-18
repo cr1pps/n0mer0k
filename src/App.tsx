@@ -89,6 +89,9 @@ export default function App() {
 
   const handleGenerate = useCallback((count = batch, rarityOverride: Rarity = selectedTier) => {
     if (generatingRef.current) return;
+    const activeStake = BET_TIERS.find((tier) => tier.rarity === rarityOverride) ?? BET_TIERS[0];
+    if (balance < activeStake.cost) { pushToast("Недостаточно средств для выбранной ставки", "error"); return; }
+    setBalance((value) => value - activeStake.cost);
     generatingRef.current = true;
     setIsRolling(true);
     const randomSymbol = (index: number) => index === 0 || index >= 4
@@ -126,7 +129,7 @@ export default function App() {
         generatingRef.current = false;
       }
     }, 1750);
-  }, [mode, batch, selectedTier]);
+  }, [mode, batch, selectedTier, balance, pushToast]);
 
   useEffect(() => () => {
     if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
@@ -167,12 +170,13 @@ export default function App() {
             <div className="main-plate-region"><b>{region}</b><small>RUS 🇷🇺</small></div>
           </div>
         </div>
+        <div className={`active-stake rarity-${selectedTier}`}><span>ТЕКУЩАЯ СТАВКА</span><b>{BET_TIERS.find((tier) => tier.rarity === selectedTier)?.title}</b><strong>{(BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0).toLocaleString('ru-RU')} ₽ за номер</strong></div>
         <div className="plate-meta">Регион {region} · {region === '77' ? 'Москва' : 'Выбранный регион'}</div>
         <div className="plate-bonus">2 одинаковые буквы <b>×1,8</b></div>
         <div className="plate-bonus muted">Ноль впереди <b>×2</b></div>
         <div className="game-controls">
           <button onClick={() => pushToast('Выбор страны: Россия')}>🇷🇺 Россия <span>Гражданский⌄</span></button>
-          <button onClick={() => setBetModalOpen(true)}>Ставка⌄</button>
+          <button onClick={() => setBetModalOpen(true)}>Ставка · {BET_TIERS.find((tier) => tier.rarity === selectedTier)?.title.replace(" крутка", "")}⌄</button>
           <button onClick={() => setBatch(batch === 5 ? 10 : batch === 10 ? 1 : 5)}>{batch}×</button>
         </div>
       </>
@@ -219,7 +223,7 @@ export default function App() {
             <p className="bet-modal-intro">Чем дороже крутка — тем выше гарантированная редкость. Выбери уровень, чтобы открыть номер не ниже указанной редкости.</p>
             <div className="bet-tier-list">
               {BET_TIERS.map((tier) => (
-                <button key={tier.rarity} className={`bet-tier rarity-${tier.rarity} ${selectedTier === tier.rarity ? 'selected' : ''}`} onClick={() => setSelectedTier(tier.rarity)}>
+                <button key={tier.rarity} className={`bet-tier rarity-${tier.rarity} ${selectedTier === tier.rarity ? 'selected' : ''}`} onClick={() => { setSelectedTier(tier.rarity); setBetModalOpen(false); pushToast(`Выбрана ставка: ${tier.title}`, "success"); }}>
                   <span className="bet-tier-copy"><b>{tier.title}</b><small>{tier.subtitle} · шанс {RARITY_WEIGHTS.find((item) => item.rarity === tier.rarity)?.chance} · {tier.multiplier} к цене</small></span>
                   <strong>{tier.cost.toLocaleString('ru-RU')} ₽</strong>
                   {selectedTier === tier.rarity && <i>✓</i>}
@@ -228,14 +232,8 @@ export default function App() {
             </div>
             <div className="bet-modal-footer">
               <span>Баланс: <b>{balance.toLocaleString('ru-RU')} ₽</b></span>
-              <p>Открытие списывает стоимость ставки. Бесплатные попытки действуют только для обычной крутки.</p>
-              <button className="bet-open-button" disabled={isRolling || balance < (BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0)} onClick={() => {
-                const tier = BET_TIERS.find((item) => item.rarity === selectedTier) ?? BET_TIERS[0];
-                if (balance < tier.cost) { pushToast('Недостаточно средств', 'error'); return; }
-                setBalance((value) => value - tier.cost);
-                setBetModalOpen(false);
-                handleGenerate(1);
-              }}>Открыть за {(BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0).toLocaleString('ru-RU')} ₽</button>
+              <p>Выбери уровень — окно закроется, а ставка сохранится. Стоимость будет списываться при каждом открытии номера.</p>
+              <small className="bet-selected-note">Сейчас выбрано: {BET_TIERS.find((tier) => tier.rarity === selectedTier)?.title}</small>
             </div>
           </section>
         </div>
