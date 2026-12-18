@@ -1942,3 +1942,138 @@ body::before, body::after, #root::before, #root::after,
   .kind-list .kind-plate-preview > span { font-size: 11px !important; }
   .kind-list .kind-plate-preview > i { flex-basis: 23px !important; width: 23px !important; min-width: 23px !important; }
 }
+
+
+/* Match Russian type previews to the main generator plate structure. */
+.kind-list .kind-plate-preview {
+  box-sizing: border-box !important;
+  width: 112px !important;
+  height: 25px !important;
+  min-height: 25px !important;
+  aspect-ratio: 4.48 / 1 !important;
+  display: flex !important;
+  flex: 0 0 112px !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  padding: 0 !important;
+  border: 2px solid #252c32 !important;
+  border-radius: 3px !important;
+  overflow: hidden !important;
+}
+.kind-list .kind-plate-preview > .main-plate-letters {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex: 1 1 0 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  padding: 0 2px !important;
+  font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+  color: #101418 !important;
+}
+.kind-list .kind-plate-preview .plate-full-text {
+  display: block !important;
+  overflow: hidden !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+  text-overflow: clip !important;
+}
+.kind-list .kind-plate-preview > .main-plate-region {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex: 0 0 25px !important;
+  width: 25px !important;
+  min-width: 25px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  padding: 1px 0 !important;
+  border-left: 1.5px solid #252c32 !important;
+}
+.kind-list .kind-plate-preview > .main-plate-region b {
+  font-size: 9px !important;
+  line-height: 1 !important;
+  font-weight: 900 !important;
+}
+.kind-list .kind-plate-preview .main-plate-flag {
+  width: 9px !important;
+  height: 6px !important;
+  margin: 1px 0 0 !important;
+  border-width: .5px !important;
+}
+.kind-list .kind-plate-preview > .main-plate-region small {
+  margin: 0 !important;
+  font-size: 4px !important;
+  line-height: 1 !important;
+  font-weight: 900 !important;
+}
+@media (max-width: 390px) {
+  .kind-list .kind-plate-preview {
+    width: 100px !important;
+    height: 23px !important;
+    min-height: 23px !important;
+    flex-basis: 100px !important;
+  }
+  .kind-list .kind-plate-preview > .main-plate-letters { font-size: 11px !important; }
+  .kind-list .kind-plate-preview > .main-plate-region {
+    flex-basis: 23px !important;
+    width: 23px !important;
+    min-width: 23px !important;
+  }
+}
+
+/* Smaller, contained garage plates: prevent the region block from pushing past the frame. */
+.saved-number-copy { min-width: 0 !important; }
+.mini-registration-plate {
+  box-sizing: border-box !important;
+  width: 108px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  flex: 0 1 108px !important;
+  align-items: stretch !important;
+  overflow: hidden !important;
+  border-width: 1.5px !important;
+  border-radius: 3px !important;
+}
+.mini-registration-body {
+  box-sizing: border-box !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  padding: 1px 4px !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  text-overflow: clip !important;
+}
+.mini-registration-region {
+  box-sizing: border-box !important;
+  flex: 0 0 22px !important;
+  width: 22px !important;
+  min-width: 22px !important;
+  padding: 1px 0 !important;
+  gap: 0 !important;
+}
+.mini-registration-region b { font-size: 9px !important; line-height: 1 !important; }
+.mini-registration-flag { width: 8px !important; height: 5px !important; }
+.mini-registration-region small { font-size: 4px !important; line-height: 1 !important; }
+@media (max-width: 390px) {
+  .mini-registration-plate {
+    width: 98px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    flex-basis: 98px !important;
+  }
+  .mini-registration-body { font-size: 10px !important; padding: 1px 3px !important; }
+  .mini-registration-region {
+    flex-basis: 20px !important;
+    width: 20px !important;
+    min-width: 20px !important;
+  }
+}
