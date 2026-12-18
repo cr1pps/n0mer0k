@@ -8,6 +8,16 @@ import { hapticImpact, hapticNotify } from './lib/telegram';
 
 type Rarity = 'common' | 'uncommon' | 'rare' | 'superrare' | 'epic' | 'legendary' | 'mythic';
 type BetTier = { rarity: Rarity; title: string; subtitle: string; cost: number; multiplier: string };
+const RARITY_WEIGHTS: Array<{ rarity: Rarity; weight: number }> = [
+  { rarity: 'common', weight: 70 }, { rarity: 'uncommon', weight: 18 },
+  { rarity: 'rare', weight: 7 }, { rarity: 'superrare', weight: 3 },
+  { rarity: 'epic', weight: 1.5 }, { rarity: 'legendary', weight: 0.45 }, { rarity: 'mythic', weight: 0.05 },
+];
+function rollWeightedRarity(): Rarity {
+  let value = Math.random() * 100;
+  for (const item of RARITY_WEIGHTS) { value -= item.weight; if (value < 0) return item.rarity; }
+  return 'common';
+}
 const BET_TIERS: BetTier[] = [
   { rarity: 'common', title: 'Обычная крутка', subtitle: 'Любой номер', cost: 5000, multiplier: '×1' },
   { rarity: 'uncommon', title: 'Необычный и выше', subtitle: 'Гарантия редкости', cost: 40000, multiplier: '×8' },
@@ -79,6 +89,8 @@ export default function App() {
   const [luckActive, setLuckActive] = useState(false);
   const [eventInfo, setEventInfo] = useState('Событие дня');
   const generatingRef = useRef(false);
+  const rollIntervalRef = useRef<number | null>(null);
+  const [rollingSymbols, setRollingSymbols] = useState<string[]>(['А', '7', '7', '7', 'А', 'А']);
 
   const pushToast = useCallback((text: string, type: ToastMessage['type'] = 'info') => {
     const id = `${Date.now()}-${Math.random()}`;
@@ -86,12 +98,21 @@ export default function App() {
     setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 2200);
   }, []);
 
-  const handleGenerate = useCallback((count = batch) => {
+  const handleGenerate = useCallback((count = batch, rarityOverride: Rarity = selectedTier) => {
     if (generatingRef.current) return;
     generatingRef.current = true;
     setIsRolling(true);
+    const randomSymbol = (index: number) => index === 0 || index >= 4
+      ? PLATE_CONFIG.letters[Math.floor(Math.random() * PLATE_CONFIG.letters.length)]
+      : PLATE_CONFIG.digits[Math.floor(Math.random() * PLATE_CONFIG.digits.length)];
+    setRollingSymbols(Array.from({ length: 6 }, (_, index) => randomSymbol(index)));
+    rollIntervalRef.current = window.setInterval(() => {
+      setRollingSymbols(Array.from({ length: 6 }, (_, index) => randomSymbol(index)));
+    }, 65);
     hapticImpact('medium');
     window.setTimeout(() => {
+      if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
+      rollIntervalRef.current = null;
       try {
         const result = generatePlates({ mode, count, mask: PLATE_CONFIG.defaultParams.mask, crypto: PLATE_CONFIG.defaultParams.cryptoRandom, unique: PLATE_CONFIG.defaultParams.unique, regionCodes: regions });
         if (!result.ok) {
@@ -99,16 +120,16 @@ export default function App() {
           setIsRolling(false);
           return;
         }
-        const selectedRank = BET_TIERS.findIndex((tier) => tier.rarity === selectedTier);
-        const candidateRank = BET_TIERS.findIndex((tier) => tier.rarity === getPlateRarity(result.plates[0]));
-        const rarity = candidateRank >= selectedRank ? getPlateRarity(result.plates[0]) : selectedTier;
-        if (selectedTier !== 'common' && candidateRank < selectedRank) result.plates[0] = guaranteedPlate(selectedTier);
+        const rarity = rarityOverride === 'common' ? rollWeightedRarity() : rarityOverride;
+        result.plates[0] = guaranteedPlate(rarity);
         setPlates([...result.plates]);
         setDropRarity(rarity);
         setDropReward(RARITIES[rarity].reward);
         setIsRolling(false);
         hapticNotify('success');
       } catch (e) {
+        if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
+        rollIntervalRef.current = null;
         console.error(e instanceof Error ? e.message : 'Неизвестная ошибка');
         setIsRolling(false);
         hapticNotify('error');
@@ -118,6 +139,10 @@ export default function App() {
     }, 1750);
   }, [mode, batch, selectedTier]);
 
+  useEffect(() => () => {
+    if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
+  }, []);
+
   useEffect(() => {
     if (!ready || !tg) return;
     tg.MainButton.hide();
@@ -125,7 +150,8 @@ export default function App() {
 
   useEffect(() => { if (ready && tg) tg.BackButton.hide(); }, [tg, ready]);
 
-  const plate = isRolling ? 'А 000 АА' : (plates[0] ?? 'А 777 АА');
+  const plate = plates[0] ?? 'А 777 АА';
+  const plateSymbols = isRolling ? rollingSymbols : plate.replace(/\\s/g, '').slice(0, 6).split('');
   const rarityInfo = RARITIES[dropRarity];
   const region = regions[0] ?? '77';
 
@@ -146,9 +172,9 @@ export default function App() {
         <button className={`luck-banner ${luckActive ? 'is-active' : ''}`} onClick={() => {setLuckActive(!luckActive);pushToast(luckActive ? 'Удача отключена' : 'Удача x5 активирована на 1 час');}}>🎁 <span><b>🍀 Удача x5 БЕСПЛАТНО</b><small>🎁 Удача ×5 на 1 час</small></span><strong>›</strong></button>
         <button className="hunt-banner" onClick={() => pushToast('Розыск — специальное игровое событие')}>🚨 <b>РОЗЫСК</b><span>{plate.replace(/\s/g,'')} {region}</span><strong>ПОЙМАТЬ ▸</strong></button>
         <div className={`rarity-progress rarity-${dropRarity} ${isRolling ? 'is-rolling' : 'is-revealed'}`}><span>{isRolling ? 'Номер определяется…' : rarityInfo.name}</span><b>{isRolling ? '•••' : `${dropReward.toLocaleString('ru-RU')} ₽`}</b><div><i/></div></div>
-        <div className={`main-plate-card rarity-${dropRarity} ${isRolling ? 'is-rolling' : 'is-revealed'}`}>
+        <div className={`main-plate-card rarity-${dropRarity} ${isRolling ? 'is-rolling' : 'is-revealed'}`} role="button" tabIndex={0} aria-label="Открыть следующий номер" onClick={() => !isRolling && handleGenerate(1, 'common')} onKeyDown={(event) => { if (!isRolling && (event.key === 'Enter' || event.key === ' ')) handleGenerate(1, 'common'); }}>
           <div className="main-plate">
-            <div className={`main-plate-letters ${isRolling ? 'rolling' : ''}`}>{plate.replace(/\s/g,'').slice(0,6) || 'А777АА'}</div>
+            <div className={`main-plate-letters ${isRolling ? 'rolling' : ''}`}>{plateSymbols.map((symbol, index) => <span key={index} className={`plate-symbol ${isRolling ? 'is-spinning' : ''}`} style={{ animationDelay: `${index * 35}ms` }}>{symbol}</span>)}</div>
             <div className="main-plate-region"><b>{region}</b><small>RUS 🇷🇺</small></div>
           </div>
         </div>
@@ -160,7 +186,6 @@ export default function App() {
           <button onClick={() => setBetModalOpen(true)}>Ставка⌄</button>
           <button onClick={() => setBatch(batch === 5 ? 10 : batch === 10 ? 1 : 5)}>{batch}×</button>
         </div>
-        <button className={`skip-button ${isRolling ? 'is-generating' : ''}`} onClick={handleGenerate} disabled={isRolling}>{isRolling ? 'КРУТИМ НОМЕР…' : 'Открыть номер'}</button>
       </>
     );
     if (topTab === 'cars') return <div className="feature-page"><div className="feature-icon">🚘</div><h2>Машины</h2><p>Собирай автомобили и подбирай к ним красивые номера.</p><button className="gold-action" onClick={() => setBottomTab('garage')}>Открыть гараж</button></div>;
