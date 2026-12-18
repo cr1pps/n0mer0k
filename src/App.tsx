@@ -6,6 +6,27 @@ import { Toast } from './components/Toast';
 import { generatePlates } from './lib/generator';
 import { hapticImpact, hapticNotify } from './lib/telegram';
 
+type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' | 'secret';
+
+const RARITIES: Record<Rarity, { name: string; reward: number }> = {
+  common: { name: 'Обычный', reward: 50 },
+  uncommon: { name: 'Необычный', reward: 100 },
+  rare: { name: 'Редкий', reward: 250 },
+  epic: { name: 'Эпический', reward: 750 },
+  legendary: { name: 'Легендарный', reward: 2500 },
+  secret: { name: 'Секретный', reward: 10000 },
+};
+
+function getPlateRarity(plate: string): Rarity {
+  const compact = plate.replace(/\\s/g, '').toUpperCase();
+  if (/^(.)\\1{2}/.test(compact) || /777/.test(compact)) return 'secret';
+  if (/000|111|222|333|444|555|666|888|999/.test(compact)) return 'legendary';
+  if (/77|99|00/.test(compact)) return 'epic';
+  if (/([A-ZА-Я])\\1/.test(compact) || /(\\d)\\1/.test(compact)) return 'rare';
+  if (/[A-ZА-Я].*[A-ZА-Я]/.test(compact)) return 'uncommon';
+  return 'common';
+}
+
 type BottomTab = 'play' | 'garage' | 'market' | 'friends' | 'more';
 type TopTab = 'numbers' | 'cars' | 'shop' | 'season';
 
