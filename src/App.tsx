@@ -64,6 +64,7 @@ export default function App() {
   const [plates, setPlates] = useState<string[]>([]);
   const [isRolling, setIsRolling] = useState(false);
   const [dropRarity, setDropRarity] = useState<Rarity>('common');
+  const [displayedReward, setDisplayedReward] = useState(RARITIES.common.reward);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [countryModalOpen,setCountryModalOpen]=useState(false);
   const [kindModalOpen,setKindModalOpen]=useState(false);
@@ -224,6 +225,12 @@ export default function App() {
         setRollingSymbols((current) => current.map((symbol, position) => position === index ? randomSymbol(position) : symbol));
         setRevealedSymbolCount(index + 1);
       }
+      if (rollingTick % 5 === 0) {
+        const rarityKeys = Object.keys(RARITIES) as Rarity[];
+        const previewRarity = rarityKeys[Math.floor(Math.random() * rarityKeys.length)];
+        setDropRarity(previewRarity);
+        setDisplayedReward(RARITIES[previewRarity].reward);
+      }
       rollingTick += 1;
       if (rollingTick >= 30 && rollIntervalRef.current !== null) {
         window.clearInterval(rollIntervalRef.current);
@@ -294,6 +301,7 @@ export default function App() {
         setBatchResults(resultRows);
         setPlates(resultRows.map((row) => row.plate));
         setDropRarity(resultRows[0]?.rarity ?? 'common');
+        setDisplayedReward(resultRows[0]?.reward ?? RARITIES.common.reward);
         setBatchSummaryOpen(count > 1 || resultRows.some((row) => row.status === 'pending'));
         if (response.auto_sale > 0) {
           showSaleNotice(Number(response.auto_sale));
@@ -469,7 +477,7 @@ export default function App() {
                 <button className="daily-lottery" onClick={() => pushToast('Лотерея дня скоро начнётся!')}>🎟️ <span><b>Лотерея дня · <em>идёт сейчас</em></b><small>Банк 0 ⭐ · до розыгрыша 08:37:37 · билет 29 ⭐</small></span><strong>›</strong></button>
         <button className={`luck-banner luck-x5-banner ${luckActive ? 'is-active' : ''}`} disabled={luckActive} onClick={() => void claimLuck()}>🎁 <span><b>🍀 Удача x5 БЕСПЛАТНО</b><small>{luckActive ? 'Активна · осталось: ' + formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'Нажми, чтобы активировать на 1 час'}</small></span><strong>{luckActive ? formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
         <button className="hunt-banner" onClick={() => pushToast('Розыск — специальное игровое событие')}>🚨 <b>РОЗЫСК</b><span>{plate.replace(/\s/g,'')} {region}</span><strong>ПОЙМАТЬ ▸</strong></button>
-        <div className={`rarity-progress rarity-${dropRarity}`}><span>{rarityInfo.name}</span><b>×{plateMultiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</b><div><i/></div></div>
+        <div className={`rarity-progress rarity-${dropRarity}`}><span>{rarityInfo.name}</span><b>{displayedReward.toLocaleString('ru-RU')} ₽</b></div>
         <div className={`main-plate-card rarity-${dropRarity}`} role="button" tabIndex={0} aria-label="Открыть следующий номер" onClick={() => !isRolling && handleGenerate(1)} onKeyDown={(event) => { if (!isRolling && (event.key === 'Enter' || event.key === ' ')) handleGenerate(1); }}>
           <div className="main-plate">
             <div className="main-plate-letters">{plateSymbols.map((symbol, index) => <span key={index} className="plate-symbol" style={{ animationDelay: `${index * 35}ms`, visibility: isRolling && index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol}</span>)}</div>
