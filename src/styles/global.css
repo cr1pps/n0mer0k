@@ -2307,3 +2307,8 @@ body::before, body::after, #root::before, #root::after,
   font-variant-numeric: tabular-nums;
   transform-origin: center top !important;
 }
+
+/* Keep successive automatic-sale rewards compact when they stack. */
+.balance .balance-gain + .balance-gain {
+  margin-top: 1px !important;
+}
