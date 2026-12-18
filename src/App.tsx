@@ -102,7 +102,6 @@ export default function App() {
   const [xp, setXp] = useState(0);
   const [level, setLevel] = useState(1);
   const [achievements, setAchievements] = useState<Record<string, boolean>>({});
-  const [profileReady, setProfileReady] = useState(false);
   const [saleNotice, setSaleNotice] = useState('');
   const saleNoticeTimer = useRef<number | null>(null);
   const luckActive = luckUntil !== null && luckUntil > bonusClock;
@@ -225,33 +224,14 @@ export default function App() {
     setBatchResults([]);
     generatingRef.current = true;
     setIsRolling(true);
-
-    const randomSymbol = (index: number) => index === 0 || index >= 4
-      ? PLATE_CONFIG.letters[Math.floor(Math.random() * PLATE_CONFIG.letters.length)]
-      : PLATE_CONFIG.digits[Math.floor(Math.random() * PLATE_CONFIG.digits.length)];
-    setRollingSymbols(Array.from({ length: 6 }, (_, index) => randomSymbol(index)));
-    setRevealedSymbolCount(6);
-
-    // Keep the reel moving while the server generates the authoritative result.
-    let rollingTick = 0;
-    rollIntervalRef.current = window.setInterval(() => {
-      const index = rollingTick % 6;
-      setRollingSymbols((current) => current.map((symbol, position) =>
-        position === index ? randomSymbol(position) : symbol,
-      ));
-      if (rollingTick % 5 === 0) {
-        const rarityKeys = Object.keys(RARITIES) as Rarity[];
-        const previewRarity = rarityKeys[Math.floor(Math.random() * rarityKeys.length)];
-        setDropRarity(previewRarity);
-        setDisplayedReward(RARITIES[previewRarity].reward);
-      }
-      rollingTick += 1;
-    }, 60);
-
+    // Keep the plate blank while the server chooses the authoritative result.
+    // The animation will reveal that exact result instead of showing a fake plate first.
+    setRollingSymbols([]);
+    setRevealedSymbolCount(0);
     hapticImpact('medium');
+
     void (async () => {
       try {
-        // Request generation immediately; do not wait for a fake 900ms preview.
         const response = await gameApi<{ items: Array<{ id: number | null; plate: string; rarity: Rarity; reward: number; status: 'sold' | 'pending' | 'garage'; kind: PlateKind }>; player: GamePlayer; spent: number; auto_sale: number }>(
           tg.initData, 'generate', {
             count,
@@ -278,8 +258,34 @@ export default function App() {
         }
         setGaragePlates((rows) => [...resultRows.filter((row) => row.status === 'garage' || row.status === 'pending'), ...rows]);
 
-        try {
-          const freshProfile = await gameApi<{ player: GamePlayer; garage: SavedPlate[] }>(tg.initData, 'profile');
+        setBatchResults(resultRows);
+        setPlates(resultRows.map((row) => row.plate));
+        const finalPlateBody = getPlateDisplay(
+          resultRows[0]?.plate ?? 'А777АА 77',
+          resultRows[0]?.kind ?? selectedKind,
+        ).body;
+        const finalPlateSymbols = Array.from(finalPlateBody);
+        // The server result is fixed before the reel animation begins.
+        // Reveal its actual characters from left to right; never substitute a preview plate.
+        setRollingSymbols(finalPlateSymbols);
+        setRevealedSymbolCount(0);
+        setDropRarity(resultRows[0]?.rarity ?? 'common');
+        setDisplayedReward(resultRows[0]?.reward ?? RARITIES.common.reward);
+        setBatchSummaryOpen(count > 1 || resultRows.some((row) => row.status === 'pending'));
+
+        if (response.auto_sale > 0) {
+          showSaleNotice(Number(response.auto_sale));
+          pushToast(`Автопродажа: +${Number(response.auto_sale).toLocaleString('ru-RU')} ₽`, 'success');
+        }
+        for (let visible = 1; visible <= finalPlateSymbols.length; visible += 1) {
+          await new Promise<void>((resolve) => window.setTimeout(resolve, 95));
+          setRevealedSymbolCount(visible);
+        }
+        setIsRolling(false);
+        hapticNotify('success');
+
+        // Refresh profile in the background; it must not delay or alter the displayed result.
+        void gameApi<{ player: GamePlayer; garage: SavedPlate[] }>(tg.initData, 'profile').then((freshProfile) => {
           setBalance(Number(freshProfile.player.coins));
           setXp(Number(freshProfile.player.xp));
           setLevel(Number(freshProfile.player.level));
@@ -301,39 +307,10 @@ export default function App() {
             status: 'garage' as const,
             kind: item.plate_kind as PlateKind,
           })));
-        } catch {
+        }).catch(() => {
           // The generation response remains authoritative if profile refresh fails.
-        }
-
-        // Stop the preview and settle on the exact number returned by the server.
-        if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
-        rollIntervalRef.current = null;
-        setBatchResults(resultRows);
-        setPlates(resultRows.map((row) => row.plate));
-        const finalPlateBody = getPlateDisplay(
-          resultRows[0]?.plate ?? 'А777АА 77',
-          resultRows[0]?.kind ?? selectedKind,
-        ).body;
-        const finalPlateSymbols = Array.from(finalPlateBody);
-        setRollingSymbols(finalPlateSymbols);
-        setRevealedSymbolCount(0);
-        setDropRarity(resultRows[0]?.rarity ?? 'common');
-        setDisplayedReward(resultRows[0]?.reward ?? RARITIES.common.reward);
-        setBatchSummaryOpen(count > 1 || resultRows.some((row) => row.status === 'pending'));
-
-        if (response.auto_sale > 0) {
-          showSaleNotice(Number(response.auto_sale));
-          pushToast(`Автопродажа: +${Number(response.auto_sale).toLocaleString('ru-RU')} ₽`, 'success');
-        }
-        for (let visible = 1; visible <= finalPlateSymbols.length; visible += 1) {
-          await new Promise<void>((resolve) => window.setTimeout(resolve, 75));
-          setRevealedSymbolCount(visible);
-        }
-        setIsRolling(false);
-        hapticNotify('success');
+        });
       } catch (error) {
-        if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
-        rollIntervalRef.current = null;
         pushToast(error instanceof Error ? error.message : 'Не удалось сгенерировать номер', 'error');
         setIsRolling(false);
         hapticNotify('error');
@@ -346,7 +323,7 @@ export default function App() {
 
   useEffect(() => {
     if (!ready) return;
-    if (!tg?.initData) { setProfileReady(true); return; }
+    if (!tg?.initData) return;
     let cancelled = false;
     gameApi<{ player: GamePlayer; garage: SavedPlate[] }>(tg.initData, 'profile').then(async ({ player, garage }) => {
       if (cancelled) return;
@@ -361,7 +338,6 @@ export default function App() {
       // Unlock the game as soon as the server profile is available. Legacy garage import
       // must never keep generation disabled while a long list of old plates is migrated.
       setGaragePlates(savedRows);
-      setProfileReady(true);
 
       // Import the old device-only garage once, for this Telegram account, if the cloud garage is empty.
       if (savedRows.length === 0) {
@@ -397,8 +373,7 @@ export default function App() {
     }).catch((error) => {
       if (!cancelled) {
         pushToast(error instanceof Error ? error.message : 'Не удалось загрузить профиль', 'error');
-        setProfileReady(true);
-      }
+        }
     });
     return () => { cancelled = true; };
   }, [ready, tg, pushToast]);
