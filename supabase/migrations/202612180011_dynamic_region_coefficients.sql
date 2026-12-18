@@ -100,7 +100,12 @@ declare
   letter_max integer;
   digit_max integer;
   auto_status text;
-  unit_cost bigint;\n  base_unit_cost bigint;\n  region_coefficient numeric;\n  region_spin_count numeric;\n  average_region_spins numeric;\n  generated_regions text[] := '{}';
+  unit_cost bigint;
+  base_unit_cost bigint;
+  region_coefficient numeric;
+  region_spin_count numeric;
+  average_region_spins numeric;
+  generated_regions text[] := '{}';
   total_cost bigint;
   auto_sale bigint := 0;
   earned_xp bigint := 0;
