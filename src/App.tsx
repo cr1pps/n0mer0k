@@ -14,10 +14,16 @@ const RARITY_WEIGHTS: Array<{ rarity: Rarity; weight: number; chance: string }> 
   { rarity: 'rare', weight: 7, chance: '7%' }, { rarity: 'superrare', weight: 3, chance: '3%' },
   { rarity: 'epic', weight: 1.5, chance: '1,5%' }, { rarity: 'legendary', weight: 0.45, chance: '0,45%' }, { rarity: 'mythic', weight: 0.05, chance: '0,05%' },
 ];
-function rollWeightedRarity(): Rarity {
-  let value = Math.random() * 100;
-  for (const item of RARITY_WEIGHTS) { value -= item.weight; if (value < 0) return item.rarity; }
-  return 'common';
+function rollWeightedRarity(minRarity: Rarity = 'common'): Rarity {
+  const minIndex = RARITY_WEIGHTS.findIndex((item) => item.rarity === minRarity);
+  const eligible = RARITY_WEIGHTS.filter((item, index) => index >= Math.max(0, minIndex));
+  const totalWeight = eligible.reduce((sum, item) => sum + item.weight, 0);
+  let value = Math.random() * totalWeight;
+  for (const item of eligible) {
+    value -= item.weight;
+    if (value < 0) return item.rarity;
+  }
+  return eligible[eligible.length - 1]?.rarity ?? 'common';
 }
 const BET_TIERS: BetTier[] = [
   { rarity: 'common', title: 'Обычная крутка', subtitle: 'Любой номер', cost: 5000, multiplier: '×1' },
@@ -293,7 +299,7 @@ export default function App() {
         }
         const unitCost = Math.round(activeStake.cost * regionFactor);
         const generatedRows = result.plates.map((generatedPlate) => {
-          const rarity = rarityOverride === 'common' ? rollWeightedRarity() : rarityOverride;
+          const rarity = rollWeightedRarity(rarityOverride);
           const generatedParts = generatedPlate.trim().split(/\s+/);
           const actualRegion = selectedRegion === '*' ? (generatedParts[generatedParts.length - 1] || REGIONS[0].code) : selectedRegion;
           const finalPlate = formatByKind(guaranteedPlate(rarity), selectedKind, actualRegion);
