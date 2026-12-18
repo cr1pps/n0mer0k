@@ -573,3 +573,19 @@ body{background-color:#f0f0f5!important}
  .hunt-banner>span{font-size:10px;padding:4px 5px}
  .hunt-banner>strong{font-size:9px}
 }
+
+/* Automatic plate sales, rare-drop decisions and personal garage */
+.batch-result-actions{display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:94px}
+.batch-result-actions>strong{font-size:14px}
+.batch-result-actions button,.garage-plate-row button{border:0;border-radius:9px;padding:7px 10px;background:#e98200;color:#17120a;font-size:11px;font-weight:850;white-space:nowrap}
+.batch-result-actions button+button{background:#eeeef2;color:#333}
+.batch-summary-row{align-items:center}
+.batch-summary-row>span{min-width:0}
+.batch-summary-row>span small{display:block;color:#85858c;font-size:11px;margin-top:3px}
+.batch-summary-total{display:flex;justify-content:space-between;gap:8px}
+.garage-plate-list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.garage-plate-row{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #e6e6eb;border-radius:14px;background:#fff}
+.garage-plate-row>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.garage-plate-row>div strong{font-size:15px;letter-spacing:.5px}
+.garage-plate-row>div small{font-size:12px;color:#777}
+.garage-plate-row>b{font-size:13px;white-space:nowrap}
