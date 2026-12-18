@@ -28,6 +28,8 @@ export function PlateCard({ plate, rarity, size = 'medium', animated = false }: 
             <i style={{ background: '#d52b1e' }} />
           </span>
         </div>
+        <span className="new-year-garland" aria-hidden="true" />
+        <span className="new-year-tree" aria-hidden="true"><i /><i /><i /></span>
       </div>
     );
   }
