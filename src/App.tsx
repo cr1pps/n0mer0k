@@ -94,6 +94,8 @@ export default function App() {
   const [betModalOpen, setBetModalOpen] = useState(false);
   const [selectedTier, setSelectedTier] = useState<Rarity>('common');
   const [batch, setBatch] = useState(1);
+  const [batchResults, setBatchResults] = useState<Array<{ plate: string; rarity: Rarity; reward: number }>>([]);
+  const [batchSummaryOpen, setBatchSummaryOpen] = useState(false);
   const [balance, setBalance] = useState(100000);
   const [level] = useState(1);
   const [luckActive, setLuckActive] = useState(false);
@@ -111,8 +113,11 @@ export default function App() {
   const handleGenerate = useCallback((count = batch, rarityOverride: Rarity = selectedTier) => {
     if (generatingRef.current) return;
     const activeStake = BET_TIERS.find((tier) => tier.rarity === rarityOverride) ?? BET_TIERS[0];
-    if (balance < activeStake.cost) { pushToast("Недостаточно средств для выбранной ставки", "error"); return; }
-    setBalance((value) => value - activeStake.cost);
+    const totalCost = activeStake.cost * count;
+    if (balance < totalCost) { pushToast("Недостаточно средств для выбранной ставки", "error"); return; }
+    setBalance((value) => value - totalCost);
+    setBatchSummaryOpen(false);
+    setBatchResults([]);
     generatingRef.current = true;
     setIsRolling(true);
     const randomSymbol = (index: number) => index === 0 || index >= 4
@@ -133,11 +138,18 @@ export default function App() {
           setIsRolling(false);
           return;
         }
-        const rarity = rarityOverride === 'common' ? rollWeightedRarity() : rarityOverride;
-        result.plates[0] = guaranteedPlate(rarity);
-        setPlates([...result.plates]);
-        setDropRarity(rarity);
-        setDropReward(RARITIES[rarity].reward);
+        const resultRows = result.plates.map((generatedPlate) => {
+          const rarity = rarityOverride === 'common' ? rollWeightedRarity() : rarityOverride;
+          const finalPlate = guaranteedPlate(rarity);
+          const bonuses = getPlateBonuses(finalPlate);
+          const multiplier = bonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
+          return { plate: finalPlate || generatedPlate, rarity, reward: Math.round(RARITIES[rarity].reward * multiplier) };
+        });
+        setBatchResults(resultRows);
+        setPlates(resultRows.map((row) => row.plate));
+        setDropRarity(resultRows[0]?.rarity ?? 'common');
+        setDropReward(resultRows[0]?.reward ?? 50);
+        setBatchSummaryOpen(count > 1);
         setIsRolling(false);
         hapticNotify('success');
       } catch (e) {
@@ -243,15 +255,34 @@ export default function App() {
             <button onClick={() => setBetModalOpen(true)}>Ставка {BET_TIERS.find((tier) => tier.rarity === selectedTier)?.multiplier ?? '×1'}⌄</button>
             <button onClick={() => setBatch(batch === 1 ? 5 : batch === 5 ? 10 : 1)}>{batch}×</button>
           </div>
-          <button className="roll-now-button" disabled={isRolling} onClick={() => handleGenerate(1)}>
-            {isRolling ? 'Крутим номер…' : 'Крутить ещё'}
-            <span>{(BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0).toLocaleString('ru-RU')} ₽</span>
+          <button className="roll-now-button" disabled={isRolling} onClick={() => handleGenerate(batch)}>
+            {isRolling ? `Открываем ${batch}…` : `Открыть ${batch}×`}
+            <span>{((BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0) * batch).toLocaleString('ru-RU')} ₽</span>
           </button>
         </div>
       )}
       <nav className="bottom-game-nav">
         {bottomItems.map(item=><button key={item.id} className={bottomTab===item.id?'active':''} onClick={()=>setBottomTab(item.id)}><span>{item.icon}</span><b>{item.label}</b></button>)}
       </nav>
+      {batchSummaryOpen && batchResults.length > 1 && (
+        <div className="batch-summary-backdrop">
+          <section className="batch-summary" role="dialog" aria-modal="true">
+            <h2>{batchResults.length} бросков</h2>
+            <p>Лучший: <b>{batchResults.reduce((best,row)=>row.reward>best.reward?row:best,batchResults[0]).rarity === 'common' ? 'Обычный' : RARITIES[batchResults.reduce((best,row)=>row.reward>best.reward?row:best,batchResults[0]).rarity].name}</b> · {Math.max(...batchResults.map((row)=>row.reward)).toLocaleString('ru-RU')} ₽</p>
+            <div className="batch-summary-list">
+              {batchResults.map((row,index)=>(
+                <div className="batch-summary-row" key={index}>
+                  <strong className="batch-summary-plate">{row.plate.replace(/\s/g,'')} {region}</strong>
+                  <span><b>{RARITIES[row.rarity].name}</b><small>выпал</small></span>
+                  <strong>{row.reward.toLocaleString('ru-RU')} ₽</strong>
+                </div>
+              ))}
+            </div>
+            <div className="batch-summary-total">Сумма наград <b>{batchResults.reduce((sum,row)=>sum+row.reward,0).toLocaleString('ru-RU')} ₽</b></div>
+            <button className="batch-summary-close" onClick={()=>setBatchSummaryOpen(false)}>Отлично</button>
+          </section>
+        </div>
+      )}
       {betModalOpen && (
         <div className="bet-modal-backdrop" onClick={() => setBetModalOpen(false)}>
           <section className="bet-modal" role="dialog" aria-modal="true" aria-labelledby="bet-modal-title" onClick={(event) => event.stopPropagation()}>
