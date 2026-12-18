@@ -151,6 +151,7 @@ export default function App() {
 
   const handleGenerate = useCallback((count = batch, rarityOverride: Rarity = selectedTier) => {
     if (generatingRef.current) return;
+    if (selectedCountry !== 'RU') { pushToast('Генерация для этой страны пока не подключена. Выбери Россию.', 'error'); return; }
     const activeStake = BET_TIERS.find((tier) => tier.rarity === rarityOverride) ?? BET_TIERS[0];
     const regionFactor = selectedRegion === '*' ? 1 : (REGIONS.find((item)=>item.code===selectedRegion)?.multiplier ?? 1);
     const totalCost = Math.round(activeStake.cost * count * regionFactor);
@@ -181,7 +182,8 @@ export default function App() {
         const unitCost = Math.round(activeStake.cost * regionFactor);
         const generatedRows = result.plates.map((generatedPlate) => {
           const rarity = rarityOverride === 'common' ? rollWeightedRarity() : rarityOverride;
-          const actualRegion = selectedRegion === '*' ? (generatedPlate.trim().split(/\s+/).pop() || REGIONS[0].code) : selectedRegion;
+          const generatedParts = generatedPlate.trim().split(/\s+/);
+          const actualRegion = selectedRegion === '*' ? (generatedParts[generatedParts.length - 1] || REGIONS[0].code) : selectedRegion;
           const finalPlate = formatByKind(guaranteedPlate(rarity), selectedKind, actualRegion);
           const bonuses = getPlateBonuses(finalPlate);
           const multiplier = bonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
@@ -238,7 +240,7 @@ export default function App() {
   const plateMultiplier = plateBonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
   const finalReward = Math.round(dropReward * plateMultiplier);
   const rarityInfo = RARITIES[dropRarity];
-  const region = selectedRegion === '*' ? 'любой' : selectedRegion;
+  const region = selectedRegion === '*' ? (plates[0]?.trim().split(/\s+/).pop() || '—') : selectedRegion;
 
   const topItems: {id:TopTab;label:string;icon:string}[] = [
     {id:'numbers',label:'Номера',icon:'▤'}, {id:'cars',label:'Машины',icon:'🚘'},
