@@ -2276,3 +2276,8 @@ body::before, body::after, #root::before, #root::after,
   100% { transform: translateY(0) rotateX(0) scale(1); filter: none; opacity: 1; }
 }
 .main-plate-card.is-rolling .main-plate-letters { perspective: 500px; }
+
+
+/* Skip control for the active license plate reveal */
+.skip-roll-button{display:block;margin:10px auto 12px;padding:9px 18px;border:1px solid #c7a45b;border-radius:999px;background:linear-gradient(180deg,#fff8e8,#f2dfb6);color:#4b3713;font-size:12px;font-weight:900;letter-spacing:.35px;box-shadow:0 3px 10px #00000012;cursor:pointer}
+.skip-roll-button:active{transform:scale(.97)}
