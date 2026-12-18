@@ -38,6 +38,27 @@ const RARITIES: Record<Rarity, { name: string; reward: number }> = {
   mythic: { name: 'Мифический', reward: 10000 },
 };
 
+type PlateBonus = { label: string; multiplier: number };
+function getPlateBonuses(plateValue: string): PlateBonus[] {
+  const symbols = plateValue.replaceAll(" ", "").slice(0, 6).split("");
+  if (symbols.length < 6) return [];
+  const letters = [symbols[0], symbols[4], symbols[5]];
+  const digits = [symbols[1], symbols[2], symbols[3]];
+  const counts = (values: string[]) => values.reduce((map, value) => map.set(value, (map.get(value) ?? 0) + 1), new Map<string, number>());
+  const maxLetters = Math.max(...counts(letters).values());
+  const maxDigits = Math.max(...counts(digits).values());
+  const bonuses: PlateBonus[] = [];
+  if (maxLetters >= 3) bonuses.push({ label: "Три одинаковые буквы", multiplier: 4 });
+  else if (maxLetters === 2) bonuses.push({ label: "2 одинаковые буквы", multiplier: 1.8 });
+  if (maxDigits >= 3) bonuses.push({ label: "Три одинаковые цифры", multiplier: 3 });
+  else if (maxDigits === 2) bonuses.push({ label: "2 одинаковые цифры", multiplier: 1.5 });
+  const numeric = digits.map(Number);
+  if (numeric[1] === numeric[0] + 1 && numeric[2] === numeric[1] + 1) bonuses.push({ label: "Цифры по порядку", multiplier: 2.5 });
+  else if (numeric[1] === numeric[0] - 1 && numeric[2] === numeric[1] - 1) bonuses.push({ label: "Цифры в обратном порядке", multiplier: 2.5 });
+  if (numeric[0] === 0) bonuses.push({ label: "Ноль в начале", multiplier: 2 });
+  return bonuses;
+}
+
 function guaranteedPlate(rarity: Rarity): string {
   const letters = PLATE_CONFIG.letters;
   const pickLetter = () => letters[Math.floor(Math.random() * letters.length)];
@@ -144,6 +165,9 @@ export default function App() {
 
   const plate = plates[0] ?? 'А 777 АА';
   const plateSymbols = isRolling ? rollingSymbols : plate.replace(/\s/g, '').slice(0, 6).split('');
+  const plateBonuses = isRolling ? [] : getPlateBonuses(plate);
+  const plateMultiplier = plateBonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
+  const finalReward = Math.round(dropReward * plateMultiplier);
   const rarityInfo = RARITIES[dropRarity];
   const region = regions[0] ?? '77';
 
@@ -163,7 +187,7 @@ export default function App() {
         <button className="daily-lottery" onClick={() => pushToast('Лотерея дня скоро начнётся!')}>🎟️ <span><b>Лотерея дня · <em>идёт сейчас</em></b><small>Банк 0 ⭐ · до розыгрыша 08:37:37 · билет 29 ⭐</small></span><strong>›</strong></button>
         <button className={`luck-banner ${luckActive ? 'is-active' : ''}`} onClick={() => {setLuckActive(!luckActive);pushToast(luckActive ? 'Удача отключена' : 'Удача x5 активирована на 1 час');}}>🎁 <span><b>🍀 Удача x5 БЕСПЛАТНО</b><small>🎁 Удача ×5 на 1 час</small></span><strong>›</strong></button>
         <button className="hunt-banner" onClick={() => pushToast('Розыск — специальное игровое событие')}>🚨 <b>РОЗЫСК</b><span>{plate.replace(/\s/g,'')} {region}</span><strong>ПОЙМАТЬ ▸</strong></button>
-        <div className={`rarity-progress rarity-${dropRarity} ${isRolling ? 'is-rolling' : 'is-revealed'}`}><span>{isRolling ? 'Номер определяется…' : rarityInfo.name}</span><b>{isRolling ? '•••' : `${dropReward.toLocaleString('ru-RU')} ₽`}</b><div><i/></div></div>
+        <div className={`rarity-progress rarity-${dropRarity} ${isRolling ? 'is-rolling' : 'is-revealed'}`}><span>{isRolling ? 'Номер определяется…' : rarityInfo.name}</span><b>{isRolling ? '•••' : `${finalReward.toLocaleString('ru-RU')} ₽`}</b><div><i/></div></div>
         <div className={`main-plate-card rarity-${dropRarity} ${isRolling ? 'is-rolling' : 'is-revealed'}`} role="button" tabIndex={0} aria-label="Открыть следующий номер" onClick={() => !isRolling && handleGenerate(1)} onKeyDown={(event) => { if (!isRolling && (event.key === 'Enter' || event.key === ' ')) handleGenerate(1, 'common'); }}>
           <div className="main-plate">
             <div className={`main-plate-letters ${isRolling ? 'rolling' : ''}`}>{plateSymbols.map((symbol, index) => <span key={index} className={`plate-symbol ${isRolling ? 'is-spinning' : ''}`} style={{ animationDelay: `${index * 35}ms` }}>{symbol}</span>)}</div>
@@ -172,8 +196,12 @@ export default function App() {
         </div>
         <div className={`active-stake rarity-${selectedTier}`}><span>ТЕКУЩАЯ СТАВКА</span><b>{BET_TIERS.find((tier) => tier.rarity === selectedTier)?.title}</b><strong>{(BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0).toLocaleString('ru-RU')} ₽ за номер</strong></div>
         <div className="plate-meta">Регион {region} · {region === '77' ? 'Москва' : 'Выбранный регион'}</div>
-        <div className="plate-bonus">2 одинаковые буквы <b>×1,8</b></div>
-        <div className="plate-bonus muted">Ноль впереди <b>×2</b></div>
+        <div className="plate-bonus-list">
+          {isRolling ? <div className="plate-bonus muted">Ищем комбинации…</div> : plateBonuses.length > 0 ? plateBonuses.map((bonus) => (
+            <div className="plate-bonus" key={bonus.label}><span>{bonus.label}</span><b>×{bonus.multiplier.toLocaleString('ru-RU')}</b></div>
+          )) : <div className="plate-bonus muted"><span>Особых комбинаций нет</span><b>×1</b></div>}
+          <div className="plate-total-multiplier"><span>Общий множитель</span><b>×{plateMultiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</b><small>Награда за номер: {finalReward.toLocaleString('ru-RU')} ₽</small></div>
+        </div>
         <div className="game-controls">
           <button onClick={() => pushToast('Выбор страны: Россия')}>🇷🇺 Россия <span>Гражданский⌄</span></button>
           <button onClick={() => setBetModalOpen(true)}>Ставка · {BET_TIERS.find((tier) => tier.rarity === selectedTier)?.title.replace(" крутка", "")}⌄</button>
