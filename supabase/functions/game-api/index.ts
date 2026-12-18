@@ -27,11 +27,10 @@ async function verifyTelegramInitData(initData: string, botToken: string) {
     .join("\n");
 
   const enc = new TextEncoder();
-  // Telegram requires HMAC-SHA256(key=botToken, message="WebAppData").
-  // Reversing these inputs causes every valid initData signature to fail.
-  const key1 = await crypto.subtle.importKey("raw", enc.encode(botToken),
+  // Telegram bot-token validation: HMAC-SHA256(key="WebAppData", message=botToken).
+  const key1 = await crypto.subtle.importKey("raw", enc.encode("WebAppData"),
     { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const secret = await crypto.subtle.sign("HMAC", key1, enc.encode("WebAppData"));
+  const secret = await crypto.subtle.sign("HMAC", key1, enc.encode(botToken));
   const key2 = await crypto.subtle.importKey("raw", secret,
     { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const digest = new Uint8Array(await crypto.subtle.sign("HMAC", key2, enc.encode(checkString)));
