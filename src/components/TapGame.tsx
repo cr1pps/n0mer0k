@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { RARITIES, RARITY_LIST, type Rarity } from '../config/rarities';
 import { generateByTier, pickRarity } from '../lib/tapGenerator';
 import { loadTapState, saveTapState, clearTapState, type TapState } from '../lib/tapStorage';
