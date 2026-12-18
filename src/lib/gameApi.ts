@@ -12,6 +12,7 @@ export interface GamePlayer {
   achievements: Record<string, boolean>;
   daily_bonus_at?: string | null;
   four_hour_bonus_at?: string | null;
+  luck_until?: string | null;
 }
 
 export interface SavedPlate {
