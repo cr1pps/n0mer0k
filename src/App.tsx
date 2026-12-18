@@ -688,6 +688,7 @@ export default function App() {
               <div className="new-year-plate"><small>ЭКСКЛЮЗИВ · 2027</small><strong>А202АА <i>77</i></strong><span>Новогодний год</span></div>
               <div className="new-year-plate"><small>ЭКСКЛЮЗИВ · 2027</small><strong>М777ММ <i>77</i></strong><span>Праздничная серия</span></div>
               <div className="new-year-plate"><small>ЭКСКЛЮЗИВ · 2027</small><strong>Х001ХХ <i>77</i></strong><span>Первый номер года</span></div>
+              <div className="new-year-plate new-year-grand-plate"><small>ОСОБЫЙ ЭКСКЛЮЗИВ · 2027</small><strong>С2027НГ <i>27</i></strong><span>Новогодний спецвыпуск · регион 27</span></div>
             </div>
             <button className="gold-action new-year-claim-button" disabled={newYearClaimed || claimingNewYear} onClick={() => {
               if (!tg?.initData) { pushToast('Открой приложение через Telegram', 'error'); return; }
@@ -705,7 +706,7 @@ export default function App() {
                 pushToast(result.claimed ? 'Новогодний набор добавлен в гараж!' : 'Ты уже получил новогодний набор.', 'success');
               }).catch((error) => pushToast(error instanceof Error ? error.message : 'Не удалось получить набор', 'error')).finally(() => setClaimingNewYear(false));
             }}>{claimingNewYear ? 'ЗАБИРАЕМ…' : newYearClaimed ? '✓ НАБОР ПОЛУЧЕН' : 'ЗАБРАТЬ ПРАЗДНИЧНЫЙ НАБОР'}</button>
-            <small className="new-year-event-footnote">3 уникальных номера · 1 набор на аккаунт · навсегда</small>
+            <small className="new-year-event-footnote">4 уникальных номера · 1 набор на аккаунт · навсегда</small>
             <button className="event-garage-link" onClick={() => setBottomTab('garage')}>Открыть коллекцию в гараже ›</button>
 
             <section className="advent-section">
