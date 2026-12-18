@@ -369,7 +369,10 @@ export default function App() {
       setGaragePlates(savedRows);
       setProfileReady(true);
     }).catch((error) => {
-      if (!cancelled) pushToast(error instanceof Error ? error.message : 'Не удалось загрузить профиль', 'error');
+      if (!cancelled) {
+        pushToast(error instanceof Error ? error.message : 'Не удалось загрузить профиль', 'error');
+        setProfileReady(true);
+      }
     });
     return () => { cancelled = true; };
   }, [ready, tg, pushToast]);
