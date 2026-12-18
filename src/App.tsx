@@ -165,6 +165,7 @@ export default function App() {
   const [garagePlates, setGaragePlates] = useState<PlateItem[]>([]);
   const [batchSummaryOpen, setBatchSummaryOpen] = useState(false);
   const [balance, setBalance] = useState(100000);
+  const [claimingBonus, setClaimingBonus] = useState<'daily_bonus' | 'four_hour_bonus' | null>(null);
   const [xp, setXp] = useState(0);
   const [level, setLevel] = useState(1);
   const [achievements, setAchievements] = useState<Record<string, boolean>>({});
@@ -195,20 +196,29 @@ export default function App() {
 
   const claimBonus = useCallback(async (action: 'daily_bonus' | 'four_hour_bonus') => {
     if (!tg?.initData) { pushToast('Открой приложение через Telegram', 'error'); return; }
+    if (claimingBonus) return;
+    setClaimingBonus(action);
     try {
-      const result = await gameApi<{ claimed: boolean; reward: number; next_available_at: string; player: GamePlayer }>(
+      const result = await gameApi<{ claimed: boolean; reward: number; next_available_at: string; player?: GamePlayer }>(
         tg.initData, action,
       );
-      setBalance(Number(result.player.coins));
+      // Always refresh the wallet from the server after a bonus request.
+      const player = result.player ?? (await gameApi<{ player: GamePlayer; garage: SavedPlate[] }>(tg.initData, 'profile')).player;
+      setBalance(Number(player.coins));
+      setXp(Number(player.xp));
+      setLevel(Number(player.level));
+      setAchievements(player.achievements || {});
       if (result.claimed) pushToast(`Начислено +${Number(result.reward).toLocaleString('ru-RU')} монет!`, 'success');
       else {
         const next = new Date(result.next_available_at);
         pushToast(`Бонус уже получен. Следующий будет доступен: ${next.toLocaleString('ru-RU')}`, 'info');
       }
     } catch (error) {
-      pushToast(error instanceof Error ? error.message : 'Не удалось получить бонус', 'error');
+      pushToast(error instanceof Error ? error.message : 'Не удалось получить бонус. Проверь подключение к серверу.', 'error');
+    } finally {
+      setClaimingBonus(null);
     }
-  }, [tg, pushToast]);
+  }, [tg, pushToast, claimingBonus]);
 
   const showSaleNotice = useCallback((plate: string, count = 1) => {
     setSaleNotice(count > 1 ? '✓ Продано: ' + plate + ' и ещё ' + (count - 1) : '✓ Продан номер ' + plate);
@@ -455,8 +465,8 @@ export default function App() {
   const renderTopPage = () => {
     if (topTab === 'numbers') return (
       <>
-        <button className="daily-lottery" onClick={() => void claimBonus('daily_bonus')}>🎁 <span><b>Ежедневный вход · +50 000 монет</b><small>Награда доступна раз в 24 часа</small></span><strong>ЗАБРАТЬ</strong></button>
-        <button className="luck-banner" onClick={() => void claimBonus('four_hour_bonus')}>🪙 <span><b>Бонус каждые 4 часа · +150 000 монет</b><small>Забирай монеты и возвращайся к игре</small></span><strong>ЗАБРАТЬ</strong></button>
+        <button className="daily-lottery" disabled={claimingBonus !== null} onClick={() => void claimBonus('daily_bonus')}>🎁 <span><b>Ежедневный вход · +50 000 монет</b><small>Награда доступна раз в 24 часа</small></span><strong className="bonus-claim-label">{claimingBonus === 'daily_bonus' ? 'ЗАГРУЗКА…' : 'ЗАБРАТЬ'}</strong></button>
+        <button className="luck-banner" disabled={claimingBonus !== null} onClick={() => void claimBonus('four_hour_bonus')}>🪙 <span><b>Бонус каждые 4 часа · +150 000 монет</b><small>Забирай монеты и возвращайся к игре</small></span><strong className="bonus-claim-label">{claimingBonus === 'four_hour_bonus' ? 'ЗАГРУЗКА…' : 'ЗАБРАТЬ'}</strong></button>
                 <button className="daily-lottery" onClick={() => pushToast('Лотерея дня скоро начнётся!')}>🎟️ <span><b>Лотерея дня · <em>идёт сейчас</em></b><small>Банк 0 ⭐ · до розыгрыша 08:37:37 · билет 29 ⭐</small></span><strong>›</strong></button>
         <button className={`luck-banner ${luckActive ? 'is-active' : ''}`} onClick={() => {setLuckActive(!luckActive);pushToast(luckActive ? 'Удача отключена' : 'Удача x5 активирована на 1 час');}}>🎁 <span><b>🍀 Удача x5 БЕСПЛАТНО</b><small>🎁 Удача ×5 на 1 час</small></span><strong>›</strong></button>
         <button className="hunt-banner" onClick={() => pushToast('Розыск — специальное игровое событие')}>🚨 <b>РОЗЫСК</b><span>{plate.replace(/\s/g,'')} {region}</span><strong>ПОЙМАТЬ ▸</strong></button>
