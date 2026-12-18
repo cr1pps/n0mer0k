@@ -77,6 +77,13 @@ function guaranteedPlate(rarity: Rarity): string {
   return `${uniqueLetters[0]} ${digits[0]}${digits[1]}${digits[2]} ${uniqueLetters[1]}${uniqueLetters[2]}`;
 }
 
+type PlateKind='civilian'|'taxi'|'police'|'military'|'diplomatic'|'motorcycle'|'trailer'|'transit'|'scooter'|'courier'|'tractor'|'soviet';
+const PLATE_KINDS:Array<{id:PlateKind;name:string;sample:string}>=[
+{id:'civilian',name:'Гражданский',sample:'А 123 ВС 77'},{id:'taxi',name:'Такси',sample:'АВ 123 77'},{id:'police',name:'Полиция',sample:'А 1234 77'},{id:'military',name:'Военный',sample:'1234 АВ 23'},{id:'diplomatic',name:'Дипломатический',sample:'123 CD 77'},{id:'motorcycle',name:'Мотоцикл',sample:'12 34 АВ 77'},{id:'trailer',name:'Прицеп',sample:'АВ 1234 77'},{id:'transit',name:'Транзитный',sample:'АВ 123 С 77'},{id:'scooter',name:'Самокат курьера',sample:'АВ 123 77 · СИМ'},{id:'courier',name:'Рюкзак курьера',sample:'АВ 123 77 · курьер'},{id:'tractor',name:'Тракторный',sample:'1234 АВ 77'},{id:'soviet',name:'Советский',sample:'12-34 МОК'}];
+const COUNTRIES=[{flag:'🇷🇺',name:'Россия',code:'RU',enabled:true},{flag:'🇧🇾',name:'Беларусь',code:'BY'},{flag:'🇰🇿',name:'Казахстан',code:'KZ'},{flag:'🇦🇪',name:'ОАЭ',code:'AE'},{flag:'🇦🇧',name:'Абхазия',code:'AB'},{flag:'🇺🇦',name:'Украина',code:'UA'},{flag:'🇩🇪',name:'Германия',code:'DE'},{flag:'🇦🇿',name:'Азербайджан',code:'AZ'},{flag:'🇦🇲',name:'Армения',code:'AM'},{flag:'🇬🇪',name:'Грузия',code:'GE'},{flag:'🇺🇸',name:'США',code:'US'},{flag:'🇺🇿',name:'Узбекистан',code:'UZ'},{flag:'🇬🇧',name:'Великобритания',code:'GB'},{flag:'🇨🇳',name:'Китай',code:'CN'},{flag:'🇹🇷',name:'Турция',code:'TR'},{flag:'🇰🇬',name:'Киргизия',code:'KG'}];
+const REGIONS:Array<{code:string;name:string;multiplier:number}>=[{code:'77',name:'Москва',multiplier:2.3},{code:'777',name:'Москва',multiplier:2.3},{code:'99',name:'Москва',multiplier:1.8},{code:'97',name:'Москва',multiplier:1.6},{code:'177',name:'Москва',multiplier:1.6},{code:'78',name:'Санкт-Петербург',multiplier:1.4},{code:'50',name:'Московская область',multiplier:1.2},{code:'16',name:'Татарстан',multiplier:1.2},{code:'23',name:'Краснодарский край',multiplier:1.2},{code:'66',name:'Свердловская область',multiplier:1.3},{code:'54',name:'Новосибирская область',multiplier:3},{code:'01',name:'Республика Адыгея',multiplier:1.3},{code:'02',name:'Башкортостан',multiplier:1.2},{code:'24',name:'Красноярский край',multiplier:1.2},{code:'52',name:'Нижегородская область',multiplier:1.2},{code:'61',name:'Ростовская область',multiplier:1.2},{code:'86',name:'ХМАО',multiplier:1.4},{code:'89',name:'ЯНАО',multiplier:1.5}];
+function formatByKind(value:string,kind:PlateKind,region:string):string{const s=value.replace(/\\s/g,'');const a=s[0]||'А',d=s.slice(1,4)||'123',b=s[4]||'В',c=s[5]||'С';switch(kind){case'taxi':return `${a}${b} ${d} ${region}`;case'police':return `${a} ${d}${c} ${region}`;case'military':return `${d}${a}${b} ${region}`;case'diplomatic':return `${d} ${a}${b} ${region}`;case'motorcycle':return `${s[1]||'1'} ${s[2]||'2'} ${s[3]||'3'} ${a}${b} ${region}`;case'trailer':return `${a}${b} ${d}${c} ${region}`;case'transit':return `${a}${b} ${d} ${c} ${region}`;case'scooter':return `${a}${b} ${d} ${region} · СИМ`;case'courier':return `${a}${b} ${d} ${region} · курьер`;case'tractor':return `${d}${c} ${a}${b} ${region}`;case'soviet':return `${s[1]||'1'}${s[2]||'2'}-${s[3]||'3'}${s[4]||'4'} МОК`;default:return `${a} ${d} ${b}${c} ${region}`;}}
+
 type BottomTab = 'play' | 'garage' | 'market' | 'friends' | 'more';
 type TopTab = 'numbers' | 'cars' | 'shop' | 'season';
 
@@ -85,13 +92,21 @@ export default function App() {
   const [bottomTab, setBottomTab] = useState<BottomTab>('play');
   const [topTab, setTopTab] = useState<TopTab>('numbers');
   const mode: PlateMode = PLATE_CONFIG.defaultParams.mode;
-  const regions = ['77'];
+  const regions = [selectedRegion];
   const [plates, setPlates] = useState<string[]>([]);
   const [isRolling, setIsRolling] = useState(false);
   const [dropRarity, setDropRarity] = useState<Rarity>('common');
   const [dropReward, setDropReward] = useState(50);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [betModalOpen, setBetModalOpen] = useState(false);
+  const [countryModalOpen,setCountryModalOpen]=useState(false);
+  const [kindModalOpen,setKindModalOpen]=useState(false);
+  const [regionModalOpen,setRegionModalOpen]=useState(false);
+  const [selectedCountry,setSelectedCountry]=useState('RU');
+  const [selectedKind,setSelectedKind]=useState<PlateKind>('civilian');
+  const [selectedRegion,setSelectedRegion]=useState('77');
+  const [regionSearch,setRegionSearch]=useState('');
+
   const [selectedTier, setSelectedTier] = useState<Rarity>('common');
   const [batch, setBatch] = useState(1);
   const [batchResults, setBatchResults] = useState<Array<{ plate: string; rarity: Rarity; reward: number }>>([]);
@@ -140,7 +155,7 @@ export default function App() {
         }
         const resultRows = result.plates.map((generatedPlate) => {
           const rarity = rarityOverride === 'common' ? rollWeightedRarity() : rarityOverride;
-          const finalPlate = guaranteedPlate(rarity);
+          const finalPlate = formatByKind(guaranteedPlate(rarity), selectedKind, selectedRegion);
           const bonuses = getPlateBonuses(finalPlate);
           const multiplier = bonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
           return { plate: finalPlate || generatedPlate, rarity, reward: Math.round(RARITIES[rarity].reward * multiplier) };
@@ -162,7 +177,7 @@ export default function App() {
         generatingRef.current = false;
       }
     }, 1750);
-  }, [mode, batch, selectedTier, balance, pushToast]);
+  }, [mode, batch, selectedTier, balance, pushToast, selectedKind, selectedRegion]);
 
   useEffect(() => () => {
     if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
@@ -181,7 +196,7 @@ export default function App() {
   const plateMultiplier = plateBonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
   const finalReward = Math.round(dropReward * plateMultiplier);
   const rarityInfo = RARITIES[dropRarity];
-  const region = regions[0] ?? '77';
+  const region = selectedRegion;
 
   const topItems: {id:TopTab;label:string;icon:string}[] = [
     {id:'numbers',label:'Номера',icon:'▤'}, {id:'cars',label:'Машины',icon:'🚘'},
@@ -251,7 +266,7 @@ export default function App() {
       {bottomTab === 'play' && topTab === 'numbers' && (
         <div className="bottom-roll-dock">
           <div className="game-controls">
-            <button onClick={() => pushToast('Выбор страны: Россия')}>🇷🇺 Россия <span>Гражданский⌄</span></button>
+            <button onClick={() => setCountryModalOpen(true)}>{COUNTRIES.find((x)=>x.code===selectedCountry)?.flag} {COUNTRIES.find((x)=>x.code===selectedCountry)?.name} <span>{PLATE_KINDS.find((x)=>x.id===selectedKind)?.name}⌄</span></button>
             <button onClick={() => setBetModalOpen(true)}>Ставка {BET_TIERS.find((tier) => tier.rarity === selectedTier)?.multiplier ?? '×1'}⌄</button>
             <button onClick={() => setBatch(batch === 1 ? 5 : batch === 5 ? 10 : 1)}>{batch}×</button>
           </div>
@@ -283,6 +298,9 @@ export default function App() {
           </section>
         </div>
       )}
+      {countryModalOpen && <div className="selector-backdrop" onClick={()=>setCountryModalOpen(false)}><section className="selector-sheet country-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Какие номера крутить</h2><p>У каждой страны свой кошелёк</p><div className="country-grid">{COUNTRIES.map(x=><button key={x.code} disabled={!x.enabled} className={selectedCountry===x.code?'chosen':''} onClick={()=>{setSelectedCountry(x.code);setCountryModalOpen(false);setKindModalOpen(true);}}>{x.flag} {x.name}{!x.enabled&&<small>Скоро</small>}</button>)}</div><p className="selector-note">Иностранные форматы подключаются отдельно. Сейчас доступна генерация российских номеров.</p></section></div>}
+      {kindModalOpen && <div className="selector-backdrop" onClick={()=>setKindModalOpen(false)}><section className="selector-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Тип номера</h2><div className="kind-list">{PLATE_KINDS.map(x=><button key={x.id} className={selectedKind===x.id?'chosen':''} onClick={()=>{setSelectedKind(x.id);setKindModalOpen(false);}}><span className="kind-plate-preview">{x.sample}</span><span><b>{x.name}</b><small>{x.sample}</small></span>{selectedKind===x.id&&<i>✓</i>}</button>)}</div><button className="region-entry" onClick={()=>{setKindModalOpen(false);setRegionModalOpen(true);}}>📍 Регион: {selectedRegion} <span>›</span></button></section></div>}
+      {regionModalOpen && <div className="selector-backdrop" onClick={()=>setRegionModalOpen(false)}><section className="selector-sheet region-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Регион</h2><p>Номера выпадут только выбранного региона. Цена зависит от коэффициента.</p><input className="region-search" value={regionSearch} onChange={e=>setRegionSearch(e.target.value)} placeholder="Код или название: 77, Татарстан…"/><div className="region-options"><button className={selectedRegion==='*'?'chosen':''} onClick={()=>{setSelectedRegion('*');setRegionModalOpen(false);}}><b>🎲</b><span><strong>Любой регион</strong><small>Обычная цена</small></span><em>×1</em></button>{REGIONS.filter(x=>(x.code+' '+x.name).toLowerCase().includes(regionSearch.toLowerCase())).map(x=><button key={x.code} className={selectedRegion===x.code?'chosen':''} onClick={()=>{setSelectedRegion(x.code);setRegionModalOpen(false);}}><b>{x.code}</b><span><strong>{x.name}</strong></span><em>×{x.multiplier.toLocaleString('ru-RU')}</em></button>)}</div><small className="wallet-note">Кошелёк: {balance.toLocaleString('ru-RU')} ₽</small></section></div>}
       {betModalOpen && (
         <div className="bet-modal-backdrop" onClick={() => setBetModalOpen(false)}>
           <section className="bet-modal" role="dialog" aria-modal="true" aria-labelledby="bet-modal-title" onClick={(event) => event.stopPropagation()}>
