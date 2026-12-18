@@ -39,14 +39,14 @@ const RARITIES: Record<Rarity, { name: string; reward: number }> = {
 };
 
 function getPlateRarity(plate: string): Rarity {
-  const compact = plate.replace(/\\s/g, '').toUpperCase();
+  const compact = plate.replace(/\s/g, '').toUpperCase();
   const digits = compact.slice(1, 4);
   const letters = compact[0] + compact.slice(4, 6);
   if (digits === '000' && letters[0] === letters[1] && letters[1] === letters[2]) return 'mythic';
-  if (/^(.)\\1{2}$/.test(digits) && letters[1] === letters[2]) return 'legendary';
-  if (/^(.)\\1{2}$/.test(digits)) return 'epic';
+  if (/^(.)\1{2}$/.test(digits) && letters[1] === letters[2]) return 'legendary';
+  if (/^(.)\1{2}$/.test(digits)) return 'epic';
   if (/77|00|99/.test(digits)) return 'superrare';
-  if (/(.)\\1/.test(digits)) return 'rare';
+  if (/(.)\1/.test(digits)) return 'rare';
   if (letters[1] === letters[2]) return 'uncommon';
   return 'common';
 }
@@ -153,7 +153,7 @@ export default function App() {
   useEffect(() => { if (ready && tg) tg.BackButton.hide(); }, [tg, ready]);
 
   const plate = plates[0] ?? 'А 777 АА';
-  const plateSymbols = isRolling ? rollingSymbols : plate.replace(/\\s/g, '').slice(0, 6).split('');
+  const plateSymbols = isRolling ? rollingSymbols : plate.replace(/\s/g, '').slice(0, 6).split('');
   const rarityInfo = RARITIES[dropRarity];
   const region = regions[0] ?? '77';
 
