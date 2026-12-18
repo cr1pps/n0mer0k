@@ -341,6 +341,7 @@ export default function App() {
         generatingRef.current = false;
       }
     })();
+  }, [batch, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, showSaleNotice]);
 
 
   useEffect(() => {
