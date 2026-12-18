@@ -1630,3 +1630,83 @@ body::before, body::after, #root::before, #root::after,
 .main-plate-flag i { display: block; flex: 1; background: #fff; }
 .main-plate-flag i:nth-child(2) { background: #0039a6; }
 .main-plate-flag i:nth-child(3) { background: #d52b1e; }
+
+
+/* Final plate-frame normalization: one consistent physical proportion across all plate sizes. */
+.main-plate {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  aspect-ratio: 4.6 / 1 !important;
+  display: flex !important;
+  align-items: stretch !important;
+  border: 3px solid #252b32 !important;
+  border-radius: 6px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: linear-gradient(180deg, #fff 0%, #fbfcfd 45%, #e8ecef 100%) !important;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 3px rgba(31,43,53,.15), 0 3px 0 #11161b, 0 6px 12px rgba(0,0,0,.24) !important;
+}
+.main-plate-letters {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 2px !important;
+  font-size: clamp(30px, 9.5vw, 62px) !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+}
+.main-plate-region {
+  box-sizing: border-box !important;
+  flex: 0 0 18% !important;
+  width: 18% !important;
+  min-width: 48px !important;
+  padding: 3px 2px !important;
+  border-left: 2px solid #252b32 !important;
+}
+.main-plate-region b {
+  font-size: clamp(22px, 6.5vw, 42px) !important;
+  line-height: 1 !important;
+}
+.main-plate-region small {
+  margin-top: 2px !important;
+  font-size: clamp(7px, 1.8vw, 10px) !important;
+}
+.main-plate-flag {
+  width: 15px !important;
+  height: 9px !important;
+  margin-top: 2px !important;
+}
+.plate-card:not(.new-year-grand-prize-card) {
+  box-sizing: border-box !important;
+  border: 2px solid #252b32 !important;
+  border-radius: 5px !important;
+  background: linear-gradient(180deg, #fff 0%, #fbfcfd 45%, #e8ecef 100%) !important;
+}
+.plate-card.size-small:not(.new-year-grand-prize-card) { border-width: 1.5px !important; }
+.plate-card.size-large:not(.new-year-grand-prize-card) { border-width: 2.5px !important; }
+.mini-registration-plate,
+.kind-plate-preview {
+  box-sizing: border-box !important;
+  min-height: 32px !important;
+  border: 1.5px solid #252b32 !important;
+  border-radius: 4px !important;
+  background: linear-gradient(180deg, #fff 0%, #fbfcfd 45%, #e8ecef 100%) !important;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 2px rgba(31,43,53,.12), 0 2px 0 #11161b !important;
+}
+.mini-registration-region,
+.kind-plate-preview > i {
+  box-sizing: border-box !important;
+  border-left: 1.5px solid #252b32 !important;
+}
+@media (max-width: 390px) {
+  .main-plate { aspect-ratio: 4.35 / 1 !important; }
+  .main-plate-letters { font-size: clamp(28px, 9vw, 38px) !important; }
+  .main-plate-region { min-width: 44px !important; }
+  .main-plate-region b { font-size: clamp(20px, 6vw, 26px) !important; }
+}
