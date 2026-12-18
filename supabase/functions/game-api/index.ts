@@ -26,9 +26,9 @@ async function verifyTelegramInitData(initData: string, botToken: string) {
     .join("\n");
 
   const enc = new TextEncoder();
-  const key1 = await crypto.subtle.importKey("raw", enc.encode("WebAppData"),
+  const key1 = await crypto.subtle.importKey("raw", enc.encode(botToken),
     { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const secret = await crypto.subtle.sign("HMAC", key1, enc.encode(botToken));
+  const secret = await crypto.subtle.sign("HMAC", key1, enc.encode("WebAppData"));
   const key2 = await crypto.subtle.importKey("raw", secret,
     { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const digest = new Uint8Array(await crypto.subtle.sign("HMAC", key2, enc.encode(checkString)));
