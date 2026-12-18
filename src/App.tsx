@@ -93,7 +93,7 @@ export default function App() {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [betModalOpen, setBetModalOpen] = useState(false);
   const [selectedTier, setSelectedTier] = useState<Rarity>('common');
-  const [batch, setBatch] = useState(5);
+  const [batch, setBatch] = useState(1);
   const [balance, setBalance] = useState(100000);
   const [level] = useState(1);
   const [luckActive, setLuckActive] = useState(false);
@@ -200,7 +200,6 @@ export default function App() {
           )) : <div className="plate-bonus muted"><span>Особых комбинаций нет</span><b>×1</b></div>}
           <div className="plate-total-multiplier"><span>Общий множитель</span><b>×{plateMultiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</b><small>Награда за номер: {finalReward.toLocaleString('ru-RU')} ₽</small></div>
         </div>
-        <div className={`active-stake rarity-${selectedTier}`}><span>ТЕКУЩАЯ СТАВКА</span><b>{BET_TIERS.find((tier) => tier.rarity === selectedTier)?.title}</b><strong>{(BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0).toLocaleString('ru-RU')} ₽ за номер</strong></div>
         <div className="plate-meta">Регион {region} · {region === '77' ? 'Москва' : 'Выбранный регион'}</div>
 
 
