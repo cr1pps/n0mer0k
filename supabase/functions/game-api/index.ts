@@ -80,7 +80,9 @@ Deno.serve(async (req) => {
         .select("id, plate, rarity, reward, plate_kind, created_at")
         .eq("player_id", player.id).order("created_at", { ascending: false });
       if (error) throw error;
-      return Response.json({ player, garage }, {
+      const { data: luckProgress, error: luckError } = await db.rpc("get_player_luck_progress", { p_player_id: player.id });
+      if (luckError) throw luckError;
+      return Response.json({ player, garage, luck_progress: luckProgress }, {
         headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
       });
     }
