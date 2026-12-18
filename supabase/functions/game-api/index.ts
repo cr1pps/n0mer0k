@@ -157,7 +157,13 @@ Deno.serve(async (req) => {
     }
 
     if (action === "claim_new_year_daily") {
-      const { data, error } = await db.rpc("claim_new_year_daily_reward", { p_player_id: player.id });
+      const eventDay = body.eventDay == null ? null : String(body.eventDay);
+      if (eventDay !== null && !/^2026-12-(?:[1-9]|[12][0-9]|3[01])$|^2027-01-(?:0[1-9]|1[0-7])$/.test(eventDay)) {
+        return jsonError("Invalid New Year reward day", 400);
+      }
+      const rpcArgs: Record<string, unknown> = { p_player_id: player.id };
+      if (eventDay) rpcArgs.p_event_day = eventDay;
+      const { data, error } = await db.rpc("claim_new_year_daily_reward", rpcArgs);
       if (error) throw error;
       return Response.json(data, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
     }
