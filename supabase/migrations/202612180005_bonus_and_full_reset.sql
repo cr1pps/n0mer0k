@@ -1,4 +1,4 @@
--- N0MEROK: daily and 4-hour coin rewards, followed by a one-time full game reset.
+-- N0MEROK: daily and four-hour coin rewards. Existing accounts and progress are preserved.
 begin;
 
 alter table public.players
@@ -60,15 +60,6 @@ revoke all on function public.claim_four_hour_bonus(bigint) from public, anon, a
 grant execute on function public.claim_daily_bonus(bigint) to service_role;
 grant execute on function public.claim_four_hour_bonus(bigint) to service_role;
 
--- Reset every existing account's game state while preserving Telegram identities.
-delete from public.garage;
-update public.players
-set coins = 100000,
-    xp = 0,
-    level = 1,
-    total_plates = 0,
-    achievements = '{}'::jsonb,
-    daily_bonus_at = null,
-    four_hour_bonus_at = null;
+-- No player or garage data is deleted or reset.
 
 commit;
