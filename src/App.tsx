@@ -350,7 +350,9 @@ function App() {
           const savedRows: PlateItem[] = [];
           for (const row of autoGarage) {
             try {
-              const response = tg?.initData ? await gameApi<{ saved: SavedPlate; player?: GamePlayer }>(tg.initData, 'save_plate', { plate: row.plate, rarity: row.rarity, reward: row.reward, plateKind: selectedKind }) : null;
+              if (!tg?.initData) throw new Error('Открой приложение через Telegram');
+              const response = await gameApi<{ saved: SavedPlate; player?: GamePlayer }>(tg.initData, 'save_plate', { plate: row.plate, rarity: row.rarity, reward: row.reward, plateKind: selectedKind });
+              if (!response?.saved?.id) throw new Error('Сервер не подтвердил сохранение номера');
               if (response?.player) {
                 setBalance(Number(response.player.coins));
                 setXp(Number(response.player.xp));
@@ -358,8 +360,9 @@ function App() {
                 setAchievements(response.player.achievements || {});
               }
               savedRows.push({ ...row, id: response?.saved.id, kind: selectedKind });
-            } catch {
-              pushToast('Не удалось сохранить один из номеров', 'error');
+            } catch (error) {
+              const reason = error instanceof Error ? error.message : 'Неизвестная ошибка сервера';
+              pushToast('Не удалось сохранить ' + row.plate + ': ' + reason, 'error');
             }
           }
           if (garagePlates.length + savedRows.length >= 10) setAchievements((current) => ({ ...current, garage_10: true }));
