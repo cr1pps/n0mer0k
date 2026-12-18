@@ -624,3 +624,23 @@ body{background-color:#f0f0f5!important}
 .achievement-card>strong{font-size:17px;color:#d18a00}
 .level-pill>span{overflow:hidden}
 .level-pill>span>i{display:block;height:100%;border-radius:20px;background:#f4b52d;transition:width .25s ease}
+
+/* Compact bonus claim action */
+.daily-lottery .bonus-claim-label,
+.luck-banner .bonus-claim-label {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 76px;
+  padding: 7px 9px;
+  border-radius: 999px;
+  background: #f3a51b;
+  color: #fff;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: .2px;
+  white-space: nowrap;
+}
+.daily-lottery:disabled,
+.luck-banner:disabled { opacity: .7; cursor: wait; }
