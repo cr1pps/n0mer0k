@@ -1,4 +1,3 @@
-
 export function Header() {
   return (
     <header className="header">
@@ -6,15 +5,15 @@ export function Header() {
         <div className="brand-mark" aria-hidden="true">N</div>
         <div className="brand-copy">
           <span className="brand-name">N0MEROK</span>
-          <span className="brand-caption">PLATE LAB · PREMIUM EDITION</span>
+          <span className="brand-caption">YOUR PLATE STUDIO</span>
         </div>
-        <div className="live-pill"><span /> ONLINE</div>
+        <div className="live-pill"><span /> LIVE</div>
       </div>
 
       <div className="hero-copy">
-        <div className="hero-kicker">ТВОЙ НОМЕР. ТВОИ ПРАВИЛА.</div>
-        <h1>Найди свой<br /><span>идеальный номер</span></h1>
-        <p>Генерируй комбинации, собирай редкие номера и создавай собственную коллекцию.</p>
+        <div className="hero-kicker">АВТОМОБИЛЬНЫЙ НОМЕР — ЭТО СТИЛЬ</div>
+        <h1>Создай номер<br /><span>с характером</span></h1>
+        <p>Открывай редкие комбинации, собирай коллекцию и находи тот самый номер.</p>
       </div>
 
       <div className="hero-plate-wrap" aria-label="Пример автомобильного номера">
@@ -26,11 +25,11 @@ export function Header() {
       </div>
 
       <div className="hero-foot">
-        <span><i className="status-dot" /> ГЕНЕРАТОР ГОТОВ</span>
-        <span>ВЕРСИЯ 1.0</span>
+        <span><i className="status-dot" /> СТУДИЯ НОМЕРОВ</span>
+        <span>EDITION 2026</span>
       </div>
       <div className="disclaimer">
-        Номера создаются для развлечения и дизайна. Они не являются официальными регистрационными знаками.
+        Все комбинации создаются для развлечения и дизайна и не являются официальными регистрационными знаками.
       </div>
     </header>
   );
