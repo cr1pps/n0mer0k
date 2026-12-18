@@ -477,7 +477,7 @@ export default function App() {
     if (!ready) return;
     if (!tg?.initData) return;
     let cancelled = false;
-    gameApi<{ player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress; seasonal_event_ids?: string[]; new_year_daily_status?: NewYearDailyStatus }>(tg.initData, 'profile').then(async ({ player, garage, luck_progress, seasonal_event_ids, new_year_daily_status }) => {
+    gameApi<{ player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress; new_year_daily_status?: NewYearDailyStatus }>(tg.initData, 'profile').then(async ({ player, garage, luck_progress, new_year_daily_status }) => {
       if (cancelled) return;
       setBalance(Number(player.coins));
       setXp(Number(player.xp));
@@ -485,7 +485,6 @@ export default function App() {
       setAchievements(player.achievements || {});
       setLuckUntil(player.luck_until ? new Date(player.luck_until).getTime() : null);
       if (luck_progress) setLuckProgress(luck_progress);
-      setNewYearClaimed((seasonal_event_ids || []).includes('new_year_2027'));
       if (new_year_daily_status) setNewYearDailyStatus(new_year_daily_status);
       setBonusCooldowns({ daily_bonus: player.daily_bonus_at ? new Date(new Date(player.daily_bonus_at).getTime() + 24 * 60 * 60 * 1000).toISOString() : null, four_hour_bonus: player.four_hour_bonus_at ? new Date(new Date(player.four_hour_bonus_at).getTime() + 4 * 60 * 60 * 1000).toISOString() : null });
       let savedRows: PlateItem[] = (garage || []).map((item) => ({ id: Number(item.id), plate: item.plate, rarity: item.rarity as Rarity, reward: Number(item.reward || RARITIES[item.rarity as Rarity]?.reward || 0), status: 'garage' as const, kind: item.plate_kind as PlateKind, seasonalEventId: item.seasonal_event_id ?? null }));
