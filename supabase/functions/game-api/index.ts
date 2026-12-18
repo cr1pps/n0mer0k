@@ -75,18 +75,6 @@ Deno.serve(async (req) => {
       .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until").single();
     if (playerError) throw playerError;
 
-    if (action === "region_rates") {
-      const regions = Array.isArray(body.regions)
-        ? [...new Set(body.regions.filter((value: unknown) => typeof value === "string" && /^[0-9]{2,3}$/.test(value)))]
-        : [];
-      if (regions.length === 0 || regions.length > 300) return jsonError("Invalid selected regions", 400);
-      const { data, error } = await db.rpc("get_region_coefficients", { p_regions: regions });
-      if (error) throw error;
-      return Response.json(data, {
-        headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
-      });
-    }
-
     if (action === "profile") {
       const { data: garage, error } = await db.from("garage")
         .select("id, plate, rarity, reward, plate_kind, created_at")
@@ -103,7 +91,7 @@ Deno.serve(async (req) => {
 
     if (action === "generate") {
       const count = Number(body.count ?? 1);
-      const rarity = String(body.rarity ?? "common");
+      const rarity = "common";
       const plateKind = String(body.plateKind ?? "civilian");
       const region = String(body.region ?? "77");
       const regions = Array.isArray(body.regions)
