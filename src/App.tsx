@@ -3,7 +3,6 @@ import { PLATE_CONFIG, type PlateMode } from './config/plateConfig';
 import type { ToastMessage } from './types';
 import { useTelegram } from './hooks/useTelegram';
 import { Toast } from './components/Toast';
-import { TapGame } from './components/TapGame';
 import { generatePlates } from './lib/generator';
 import { hapticImpact, hapticNotify } from './lib/telegram';
 
@@ -128,7 +127,7 @@ export default function App() {
 
       {bottomTab === 'play' ? renderTopPage() : (
         <section className="bottom-page">
-          {bottomTab === 'garage' ? <><h2>🚗 Гараж и коллекция</h2><p>Твои выпавшие номера и редкости</p><TapGame/></> :
+          {bottomTab === 'garage' ? <><h2>🚗 Гараж</h2><p>Раздел гаража пока пуст.</p><div className="coming-soon">Скоро здесь появятся автомобили</div></> :
           bottomTab === 'market' ? <><h2>▣ Рынок</h2><p>Обменивайся и следи за предложениями игроков.</p><div className="coming-soon">Рынок скоро откроется</div></> :
           bottomTab === 'friends' ? <><h2>♧ Друзья</h2><p>Приглашай друзей и получай игровые бонусы.</p><button className="gold-action" onClick={() => pushToast('Приглашение друзей скоро станет доступно')}>Пригласить друзей</button></> :
           <><h2>••• Ещё</h2><button className="more-row" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>🎰 Играть</button><button className="more-row" onClick={() => setBottomTab('garage')}>🚗 Гараж</button><button className="more-row" onClick={() => setBottomTab('market')}>▣ Рынок</button><button className="more-row" onClick={() => setBottomTab('friends')}>♧ Друзья</button><button className="more-row" onClick={() => pushToast('Настройки скоро появятся')}>⚙️ Настройки</button></>}
