@@ -477,3 +477,19 @@ body{background-color:#f0f0f5!important}
 .roll-now-button{min-height:44px;gap:8px;padding:7px 12px;border-radius:12px;font-size:15px;box-shadow:0 3px 10px #e8750028}
 .roll-now-button span{padding:3px 7px;font-size:11px}
 @media(max-width:390px){.bottom-roll-dock{left:50%;right:auto;width:calc(100% - 20px);bottom:calc(env(safe-area-inset-bottom,0px) + 80px);padding:6px}.bottom-roll-dock .game-controls{grid-template-columns:1.4fr 1fr .4fr;gap:4px}.bottom-roll-dock .game-controls button{min-height:29px;padding:3px 5px;font-size:9px}.bottom-roll-dock .game-controls button span{font-size:8px}.roll-now-button{min-height:40px;font-size:14px}}
+
+/* Batch roll result summary, styled like the reference screenshot */
+.batch-summary-backdrop{position:fixed;inset:0;z-index:240;display:flex;align-items:center;justify-content:center;padding:16px;background:#15172288;backdrop-filter:blur(7px)}
+.batch-summary{width:min(100%,620px);max-height:88dvh;overflow:auto;padding:20px 14px 14px;border-radius:25px;background:#f4f3f8;color:#171717;box-shadow:0 20px 65px #0004}
+.batch-summary h2{margin:0;text-align:center;font-size:28px;font-weight:950}
+.batch-summary>p{margin:7px 0 18px;text-align:center;color:#777780;font-size:14px}
+.batch-summary-list{display:flex;flex-direction:column;gap:8px}
+.batch-summary-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(75px,.8fr) auto;align-items:center;gap:9px;min-height:66px;padding:9px 11px;border-radius:16px;background:#e9e8ef}
+.batch-summary-plate{overflow:hidden;padding:8px 7px;border:2px solid #aeb4bd;border-radius:7px;background:linear-gradient(#fff,#e9e9e6);font-family:ui-monospace,monospace;font-size:clamp(12px,3.2vw,17px);letter-spacing:-.7px;white-space:nowrap;text-align:center}
+.batch-summary-row>span{display:flex;flex-direction:column;gap:2px;color:#777780;font-size:13px}
+.batch-summary-row>span b{color:#555;font-size:12px}
+.batch-summary-row>strong:last-child{font-size:clamp(13px,3.6vw,18px);white-space:nowrap}
+.batch-summary-total{display:flex;justify-content:space-between;align-items:center;margin:14px 2px;padding:10px 0;border-top:1px solid #d5d4dc;color:#686873;font-size:14px}
+.batch-summary-total b{color:#171717;font-size:18px}
+.batch-summary-close{width:100%;min-height:58px;border:0;border-radius:17px;background:#e77b00;color:#171717;font-size:20px;font-weight:950}
+@media(max-width:390px){.batch-summary{padding:17px 10px 11px}.batch-summary-row{grid-template-columns:minmax(0,1.2fr) minmax(66px,.7fr) auto;gap:6px;padding:8px}.batch-summary-row>span{font-size:11px}}
