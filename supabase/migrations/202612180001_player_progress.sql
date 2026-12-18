@@ -20,7 +20,7 @@ begin
     execute format('alter table public.garage drop constraint %I', rarity_constraint.conname);
   end loop;
 end;
-$;
+$$;
 
 alter table public.garage
   add constraint garage_rarity_check
