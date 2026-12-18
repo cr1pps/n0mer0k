@@ -136,6 +136,17 @@ Deno.serve(async (req) => {
       return Response.json({ deleted: true }, { headers: cors });
     }
 
+    if (action === "sell_plate") {
+      const id = Number(body.id);
+      if (!Number.isSafeInteger(id) || id <= 0) return jsonError("Invalid saved plate ID", 400);
+      const { data, error } = await db.rpc("sell_player_plate", {
+        p_player_id: player.id,
+        p_plate_id: id,
+      });
+      if (error) throw error;
+      return Response.json({ player: data }, { headers: cors });
+    }
+
     if (action === "daily_bonus") {
       const { data, error } = await db.rpc("claim_daily_bonus", { p_player_id: player.id });
       if (error) throw error;
