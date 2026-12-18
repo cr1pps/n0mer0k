@@ -464,18 +464,18 @@ export default function App() {
     if (topTab === 'cars') return <div className="feature-page"><div className="feature-icon">🚘</div><h2>Машины</h2><p>Собирай автомобили и подбирай к ним красивые номера.</p><button className="gold-action" onClick={() => setBottomTab('garage')}>Открыть гараж</button></div>;
     if (topTab === 'shop') return <div className="feature-page"><div className="feature-icon">⭐</div><h2>Магазин</h2><p>Игровые предметы, оформление и бонусы.</p><div className="coming-soon">Раздел магазина подключается</div></div>;
     const achievementItems = [
-      { id: 'first_roll', icon: '🎲', title: 'Первый номер', description: 'Открой свой первый номер' },
-      { id: 'collector_10', icon: '🔟', title: 'Коллекционер', description: 'Сгенерируй 10 номеров' },
-      { id: 'collector_100', icon: '💯', title: 'Фанат номеров', description: 'Сгенерируй 100 номеров' },
-      { id: 'rare_find', icon: '💎', title: 'Редкая находка', description: 'Найди редкий номер или выше' },
-      { id: 'epic_find', icon: '🌟', title: 'Эпическая удача', description: 'Найди эпический номер или выше' },
-      { id: 'legendary_find', icon: '👑', title: 'Легенда', description: 'Найди легендарный номер или выше' },
-      { id: 'mythic_find', icon: '🔥', title: 'Миф', description: 'Найди мифический номер' },
-      { id: 'millionaire', icon: '💰', title: 'Миллионер', description: 'Накопи 1 000 000 ₽' },
-      { id: 'level_5', icon: '🏅', title: 'Пятый уровень', description: 'Достигни 5 уровня' },
-      { id: 'garage_10', icon: '🚘', title: 'Своя коллекция', description: 'Сохрани 10 номеров' },
+      { id: 'first_roll', icon: '🎲', title: 'Первый номер', description: 'Открой первый номер · награда 1 000 монет' },
+      { id: 'collector_10', icon: '🔟', title: 'Коллекционер', description: 'Сгенерируй 10 номеров · награда 2 500 монет' },
+      { id: 'collector_100', icon: '💯', title: 'Фанат номеров', description: 'Сгенерируй 100 номеров · награда 10 000 монет' },
+      { id: 'rare_find', icon: '💎', title: 'Редкая находка', description: 'Найди редкий номер или выше · награда 1 500 монет' },
+      { id: 'epic_find', icon: '🌟', title: 'Эпическая удача', description: 'Найди эпический номер или выше · награда 5 000 монет' },
+      { id: 'legendary_find', icon: '👑', title: 'Легенда', description: 'Найди легендарный номер или выше · награда 15 000 монет' },
+      { id: 'mythic_find', icon: '🔥', title: 'Миф', description: 'Найди мифический номер · награда 50 000 монет' },
+      { id: 'millionaire', icon: '💰', title: 'Миллионер', description: 'Накопи 1 000 000 ₽ · награда 10 000 монет' },
+      { id: 'level_5', icon: '🏅', title: 'Пятый уровень', description: 'Достигни 5 уровня · награда 5 000 монет' },
+      { id: 'garage_10', icon: '🚘', title: 'Своя коллекция', description: 'Сохрани 10 номеров · награда 3 000 монет' },
     ];
-    return <div className="feature-page season-page"><div className="feature-icon">🏆</div><h2>Достижения</h2><p>Твой прогресс: уровень {level}, {xp} XP</p><div className="xp-progress"><div><span>Опыт до следующего уровня</span><b>{xp % 100}/100 XP</b></div><i><span style={{ width: (xp % 100) + '%' }} /></i></div><div className="achievement-grid">{achievementItems.map((item) => <div key={item.id} className={achievements[item.id] ? 'achievement-card unlocked' : 'achievement-card'}><span>{item.icon}</span><div><b>{item.title}</b><small>{item.description}</small></div><strong>{achievements[item.id] ? '✓' : '🔒'}</strong></div>)}</div></div>;
+    return <div className="feature-page season-page"><div className="feature-icon">🏆</div><h2>Достижения</h2><p>Твой прогресс: уровень {level}, {xp} XP · за каждый новый уровень +2 500 монет</p><div className="xp-progress"><div><span>Опыт до следующего уровня</span><b>{xp % 100}/100 XP</b></div><i><span style={{ width: (xp % 100) + '%' }} /></i></div><div className="achievement-grid">{achievementItems.map((item) => <div key={item.id} className={achievements[item.id] ? 'achievement-card unlocked' : 'achievement-card'}><span>{item.icon}</span><div><b>{item.title}</b><small>{item.description}</small></div><strong>{achievements[item.id] ? '✓' : '🔒'}</strong></div>)}</div></div>;
   };
 
   return (
