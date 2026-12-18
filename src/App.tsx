@@ -143,7 +143,17 @@ function formatByKind(value:string,kind:PlateKind,region:string):string{
 type BottomTab = 'play' | 'garage' | 'market' | 'friends' | 'more';
 type TopTab = 'numbers' | 'cars' | 'shop' | 'season';
 
-export default function App() {
+export default function formatBonusCountdown(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const days = Math.floor(total / 86400);
+  const hours = Math.floor((total % 86400) / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  const clock = [hours, minutes, seconds].map((value) => String(value).padStart(2, '0')).join(':');
+  return days > 0 ? `${days}д ${clock}` : clock;
+}
+
+function App() {
   const { tg, ready } = useTelegram();
   const [bottomTab, setBottomTab] = useState<BottomTab>('play');
   const [topTab, setTopTab] = useState<TopTab>('numbers');
@@ -172,13 +182,16 @@ export default function App() {
   const [batchSummaryOpen, setBatchSummaryOpen] = useState(false);
   const [balance, setBalance] = useState(100000);
   const [claimingBonus, setClaimingBonus] = useState<'daily_bonus' | 'four_hour_bonus' | null>(null);
+  const [bonusCooldowns, setBonusCooldowns] = useState<{ daily_bonus: string | null; four_hour_bonus: string | null }>({ daily_bonus: null, four_hour_bonus: null });
+  const [bonusClock, setBonusClock] = useState(Date.now());
+  const [luckUntil, setLuckUntil] = useState<number | null>(null);
   const [xp, setXp] = useState(0);
   const [level, setLevel] = useState(1);
   const [achievements, setAchievements] = useState<Record<string, boolean>>({});
   const [profileReady, setProfileReady] = useState(false);
   const [saleNotice, setSaleNotice] = useState('');
   const saleNoticeTimer = useRef<number | null>(null);
-  const [luckActive, setLuckActive] = useState(false);
+  const luckActive = luckUntil !== null && luckUntil > bonusClock;
   const [eventInfo, setEventInfo] = useState('Событие дня');
   const generatingRef = useRef(false);
   const rollIntervalRef = useRef<number | null>(null);
@@ -214,6 +227,7 @@ export default function App() {
       setXp(Number(player.xp));
       setLevel(Number(player.level));
       setAchievements(player.achievements || {});
+      setBonusCooldowns((current) => ({ ...current, [action]: result.next_available_at }));
       const next = new Date(result.next_available_at);
       const remainingMs = Math.max(0, next.getTime() - Date.now());
       const hours = Math.floor(remainingMs / 3600000);
@@ -427,6 +441,11 @@ export default function App() {
     return () => { cancelled = true; };
   }, [ready, tg, pushToast]);
 
+  useEffect(() => {
+    const timer = window.setInterval(() => setBonusClock(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   useEffect(() => () => {
     if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
   }, []);
@@ -478,10 +497,10 @@ export default function App() {
   const renderTopPage = () => {
     if (topTab === 'numbers') return (
       <>
-        <button className="daily-lottery" disabled={claimingBonus !== null} onClick={() => void claimBonus('daily_bonus')}>🎁 <span><b>Ежедневный вход · +50 000 монет</b><small>Награда доступна раз в 24 часа</small></span><strong className="bonus-claim-label">{claimingBonus === 'daily_bonus' ? 'ЗАГРУЗКА…' : 'ЗАБРАТЬ'}</strong></button>
-        <button className="luck-banner" disabled={claimingBonus !== null} onClick={() => void claimBonus('four_hour_bonus')}>🪙 <span><b>Бонус каждые 4 часа · +150 000 монет</b><small>Забирай монеты и возвращайся к игре</small></span><strong className="bonus-claim-label">{claimingBonus === 'four_hour_bonus' ? 'ЗАГРУЗКА…' : 'ЗАБРАТЬ'}</strong></button>
+        <button className="daily-lottery" disabled={claimingBonus !== null || (bonusCooldowns.daily_bonus !== null && new Date(bonusCooldowns.daily_bonus).getTime() > bonusClock)} onClick={() => void claimBonus('daily_bonus')}>🎁 <span><b>Ежедневный вход · +50 000 монет</b><small>{bonusCooldowns.daily_bonus && new Date(bonusCooldowns.daily_bonus).getTime() > bonusClock ? 'До следующей награды: ' + formatBonusCountdown(new Date(bonusCooldowns.daily_bonus).getTime() - bonusClock) : 'Награда доступна — забирай!'}</small></span><strong className="bonus-claim-label">{claimingBonus === 'daily_bonus' ? 'ЗАГРУЗКА…' : bonusCooldowns.daily_bonus && new Date(bonusCooldowns.daily_bonus).getTime() > bonusClock ? formatBonusCountdown(new Date(bonusCooldowns.daily_bonus).getTime() - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
+        <button className="luck-banner" disabled={claimingBonus !== null || (bonusCooldowns.four_hour_bonus !== null && new Date(bonusCooldowns.four_hour_bonus).getTime() > bonusClock)} onClick={() => void claimBonus('four_hour_bonus')}>🪙 <span><b>Бонус каждые 4 часа · +150 000 монет</b><small>{bonusCooldowns.four_hour_bonus && new Date(bonusCooldowns.four_hour_bonus).getTime() > bonusClock ? 'До следующей награды: ' + formatBonusCountdown(new Date(bonusCooldowns.four_hour_bonus).getTime() - bonusClock) : 'Награда доступна — забирай!'}</small></span><strong className="bonus-claim-label">{claimingBonus === 'four_hour_bonus' ? 'ЗАГРУЗКА…' : bonusCooldowns.four_hour_bonus && new Date(bonusCooldowns.four_hour_bonus).getTime() > bonusClock ? formatBonusCountdown(new Date(bonusCooldowns.four_hour_bonus).getTime() - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
                 <button className="daily-lottery" onClick={() => pushToast('Лотерея дня скоро начнётся!')}>🎟️ <span><b>Лотерея дня · <em>идёт сейчас</em></b><small>Банк 0 ⭐ · до розыгрыша 08:37:37 · билет 29 ⭐</small></span><strong>›</strong></button>
-        <button className={`luck-banner luck-x5-banner ${luckActive ? 'is-active' : ''}`} onClick={() => {setLuckActive(!luckActive);pushToast(luckActive ? 'Удача отключена' : 'Удача x5 активирована на 1 час');}}>🎁 <span><b>🍀 Удача x5 БЕСПЛАТНО</b><small>🎁 Удача ×5 на 1 час</small></span><strong>›</strong></button>
+        <button className={`luck-banner luck-x5-banner ${luckActive ? 'is-active' : ''}`} onClick={() => { if (luckActive) { setLuckUntil(null); pushToast('Удача ×5 отключена'); } else { setLuckUntil(Date.now() + 3600000); pushToast('Удача ×5 активирована на 1 час'); } }}>🎁 <span><b>🍀 Удача x5 БЕСПЛАТНО</b><small>{luckActive ? 'Осталось: ' + formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'Нажми, чтобы активировать на 1 час'}</small></span><strong>{luckActive ? formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
         <button className="hunt-banner" onClick={() => pushToast('Розыск — специальное игровое событие')}>🚨 <b>РОЗЫСК</b><span>{plate.replace(/\s/g,'')} {region}</span><strong>ПОЙМАТЬ ▸</strong></button>
         <div className={`rarity-progress rarity-${dropRarity} ${isRolling ? 'is-rolling' : 'is-revealed'}`}><span>{isRolling ? 'Номер определяется…' : rarityInfo.name}</span><b>{isRolling ? '•••' : `${finalReward.toLocaleString('ru-RU')} ₽`}</b><div><i/></div></div>
         <div className={`main-plate-card rarity-${dropRarity} ${isRolling ? 'is-rolling' : 'is-revealed'}`} role="button" tabIndex={0} aria-label="Открыть следующий номер" onClick={() => !isRolling && handleGenerate(1)} onKeyDown={(event) => { if (!isRolling && (event.key === 'Enter' || event.key === ' ')) handleGenerate(1); }}>
