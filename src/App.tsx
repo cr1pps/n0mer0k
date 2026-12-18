@@ -149,8 +149,16 @@ export default function App() {
       setXp(Number(player.xp));
       setLevel(Number(player.level));
       setAchievements(player.achievements || {});
-      setBonusCooldowns((current) => ({ ...current, [action]: result.next_available_at }));
-      const next = new Date(result.next_available_at);
+      // The Edge Function returns the refreshed player, not next_available_at.
+      // Calculate the cooldown from the timestamp persisted by the bonus RPC.
+      const claimedAt = action === 'daily_bonus' ? player.daily_bonus_at : player.four_hour_bonus_at;
+      const cooldownMs = action === 'daily_bonus' ? 24 * 60 * 60 * 1000 : 4 * 60 * 60 * 1000;
+      const nextAvailableAt = claimedAt
+        ? new Date(new Date(claimedAt).getTime() + cooldownMs).toISOString()
+        : result.next_available_at;
+      if (!nextAvailableAt) throw new Error('Сервер не вернул время следующей награды');
+      setBonusCooldowns((current) => ({ ...current, [action]: nextAvailableAt }));
+      const next = new Date(nextAvailableAt);
       const remainingMs = Math.max(0, next.getTime() - Date.now());
       const hours = Math.floor(remainingMs / 3600000);
       const minutes = Math.floor((remainingMs % 3600000) / 60000);
