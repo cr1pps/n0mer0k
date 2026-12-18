@@ -195,7 +195,8 @@ export default function App() {
   const [isSellingAll, setIsSellingAll] = useState(false);
   const [batchSummaryOpen, setBatchSummaryOpen] = useState(false);
   const [balance, setBalance] = useState(100000);
-  const [balanceGain, setBalanceGain] = useState(0);
+  const [balanceGains, setBalanceGains] = useState<Array<{ id: number; amount: number }>>([]);
+  const balanceGainIdRef = useRef(0);
   const [claimingBonus, setClaimingBonus] = useState<'daily_bonus' | 'four_hour_bonus' | null>(null);
   const [bonusCooldowns, setBonusCooldowns] = useState<{ daily_bonus: string | null; four_hour_bonus: string | null }>({ daily_bonus: null, four_hour_bonus: null });
   const [bonusClock, setBonusClock] = useState(Date.now());
@@ -447,8 +448,11 @@ export default function App() {
           const gained = Math.max(0, Number(response.auto_sale ?? 0));
           setBalance(updatedBalance);
           if (gained > 0) {
-            setBalanceGain(gained);
-            window.setTimeout(() => setBalanceGain(0), 1900);
+            const gainId = ++balanceGainIdRef.current;
+            setBalanceGains((current) => [{ id: gainId, amount: gained }, ...current].slice(0, 3));
+            window.setTimeout(() => {
+              setBalanceGains((current) => current.filter((gain) => gain.id !== gainId));
+            }, 1900);
           }
         }
         hapticNotify('success');
@@ -696,7 +700,7 @@ export default function App() {
         <button className="menu-circle" onClick={() => setBottomTab('more')}>☰<i/></button>
         <div className="level-pill" title={xp + ' XP'}><b>Ур. {level}</b><span><i style={{ width: (xp % 100) + '%' }}/></span></div>
         <button type="button" className="clover-pill" aria-label="Открыть удачу и прогресс" title={`До удачи ×5: ${luckProgress.until_100} бросков · до суперудачи ×25: ${luckProgress.until_500} бросков`} onClick={() => setBottomTab('luck')}><span className="clover-ring" style={{ '--luck-progress': `${luckProgress.total_spins % 100}%` } as React.CSSProperties}><span>🍀</span></span><small>{luckProgress.total_spins % 100}/100</small></button>
-        <div className="balance"><small>Баланс ›</small><b>{balance.toLocaleString('ru-RU')} ₽</b>{balanceGain > 0 && <span key={balanceGain + '-' + balance} className="balance-gain">+{balanceGain.toLocaleString('ru-RU')} ₽</span>}</div>
+        <div className="balance"><small>Баланс ›</small><b>{balance.toLocaleString('ru-RU')} ₽</b>{balanceGains.map((gain) => <span key={gain.id} className="balance-gain">+{gain.amount.toLocaleString('ru-RU')} ₽</span>)}</div>
       </header>
       <nav className="top-game-tabs">
         {topItems.map(item => <button key={item.id} className={topTab===item.id?'selected '+item.id:''} onClick={() => {setTopTab(item.id);setBottomTab('play')}}><span>{item.icon}</span>{item.label}</button>)}
