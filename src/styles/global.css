@@ -468,3 +468,12 @@ body{background-color:#f0f0f5!important}
 .roll-now-button span{padding:5px 10px;border-radius:18px;background:#ffffff55;font-size:13px;font-weight:900;white-space:nowrap}
 .roll-now-button:disabled{opacity:.7}
 @media(max-width:390px){.bottom-roll-dock{left:9px;right:9px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);padding:8px}.bottom-roll-dock .game-controls{grid-template-columns:1.45fr 1fr .42fr;gap:5px}.bottom-roll-dock .game-controls button{font-size:10px;padding:5px 6px}.roll-now-button{min-height:54px;font-size:17px}}
+
+/* Compact bottom controls to match the tighter reference-video layout */
+.bottom-roll-dock{left:50%;right:auto;width:min( calc(100% - 28px), 480px );transform:translateX(-50%);padding:7px 8px 8px;border-radius:17px;box-shadow:0 5px 18px #20203018}
+.bottom-roll-dock .game-controls{grid-template-columns:1.45fr 1fr .42fr;gap:5px;margin-bottom:6px}
+.bottom-roll-dock .game-controls button{min-height:32px;padding:4px 7px;border-radius:10px;font-size:10px;line-height:1.15}
+.bottom-roll-dock .game-controls button span{font-size:9px}
+.roll-now-button{min-height:44px;gap:8px;padding:7px 12px;border-radius:12px;font-size:15px;box-shadow:0 3px 10px #e8750028}
+.roll-now-button span{padding:3px 7px;font-size:11px}
+@media(max-width:390px){.bottom-roll-dock{left:50%;right:auto;width:calc(100% - 20px);bottom:calc(env(safe-area-inset-bottom,0px) + 80px);padding:6px}.bottom-roll-dock .game-controls{grid-template-columns:1.4fr 1fr .4fr;gap:4px}.bottom-roll-dock .game-controls button{min-height:29px;padding:3px 5px;font-size:9px}.bottom-roll-dock .game-controls button span{font-size:8px}.roll-now-button{min-height:40px;font-size:14px}}
