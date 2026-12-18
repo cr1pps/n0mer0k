@@ -64,7 +64,6 @@ export default function App() {
   const [plates, setPlates] = useState<string[]>([]);
   const [isRolling, setIsRolling] = useState(false);
   const [dropRarity, setDropRarity] = useState<Rarity>('common');
-  const [dropReward, setDropReward] = useState(50);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [countryModalOpen,setCountryModalOpen]=useState(false);
   const [kindModalOpen,setKindModalOpen]=useState(false);
@@ -227,7 +226,6 @@ export default function App() {
       const rarityKeys = Object.keys(RARITIES) as Rarity[];
       const previewRarity = rarityKeys[Math.floor(Math.random() * rarityKeys.length)];
       setDropRarity(previewRarity);
-      setDropReward(RARITIES[previewRarity].reward);
       if (rollingIndex >= 6 && rollIntervalRef.current !== null) {
         window.clearInterval(rollIntervalRef.current);
         rollIntervalRef.current = null;
@@ -297,7 +295,6 @@ export default function App() {
         setBatchResults(resultRows);
         setPlates(resultRows.map((row) => row.plate));
         setDropRarity(resultRows[0]?.rarity ?? 'common');
-        setDropReward(resultRows[0]?.reward ?? 500);
         setBatchSummaryOpen(count > 1 || resultRows.some((row) => row.status === 'pending'));
         if (response.auto_sale > 0) {
           showSaleNotice(Number(response.auto_sale));
@@ -452,9 +449,6 @@ export default function App() {
   const plateSymbols = isRolling ? rollingSymbols : plate.replace(/\s/g, '').slice(0, 6).split('');
   const plateBonuses = getPlateBonuses(isRolling ? rollingSymbols.join('') : plate);
   const plateMultiplier = plateBonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
-  // dropReward already includes plate, region and kind multipliers.
-  // Keep the multiplier for its separate UI label, but never multiply the price twice.
-  const finalReward = dropReward;
   const rarityInfo = RARITIES[dropRarity];
   const region = selectedRegion === '*' ? (plates[0]?.trim().split(/\s+/).pop() || '—') : selectedRegion;
 
