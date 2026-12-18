@@ -555,8 +555,8 @@ export default function App() {
             <button onClick={() => setBatch(batch === 1 ? 5 : batch === 5 ? 10 : 1)}>{batch}×</button>
           </div>
           <button className="roll-now-button" disabled={isRolling} onClick={() => handleGenerate(batch)}>
-            {isRolling ? `Открываем ${batch}…` : `Открыть ${batch}×`}
-            <span>{Math.round((BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0) * batch * (selectedRegion === '*' ? 1 : (REGIONS.find((item)=>item.code===selectedRegion)?.multiplier ?? 1))).toLocaleString('ru-RU')} ₽</span>
+            {isRolling ? `Открываем ${batch}…` : `Открыть ${batch}× · ${(BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0).toLocaleString('ru-RU')} ₽/шт.`}
+            <span>{Math.round((BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0) * batch * (selectedRegion === '*' ? 1 : (REGIONS.find((item)=>item.code===selectedRegion)?.multiplier ?? 1))).toLocaleString('ru-RU')} ₽ всего</span>
           </button>
         </div>
       )}
