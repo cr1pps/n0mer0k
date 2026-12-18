@@ -1006,14 +1006,6 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
 .event-season-tag{display:inline-block;padding:5px 10px;border:1px solid #806538;border-radius:20px;color:#dfbd7b;font-size:9px;font-weight:900;letter-spacing:1px}
 .new-year-event-page h2{margin:12px 0;color:#f5dca7;font-size:25px}
 .new-year-event-page>p{max-width:430px;margin:0 auto 17px;color:#c3b9a6;font-size:12px;line-height:1.55}
-.new-year-collectibles{display:grid;gap:9px;margin:16px 0}
-.new-year-plate{padding:12px;border:1px solid #80663b;border-radius:14px;background:linear-gradient(110deg,#f6e8c9,#d6c29d);color:#17130c;text-align:left;box-shadow:0 4px 12px #0003}
-.new-year-plate>small,.new-year-plate>span{display:block;color:#70572e;font-size:9px;font-weight:900;letter-spacing:.7px}
-.new-year-plate>strong{display:block;margin:4px 0;font-family:Arial,sans-serif;font-size:24px;font-weight:950;letter-spacing:2px}
-.new-year-plate>strong i{float:right;font-size:15px;font-style:normal;letter-spacing:0}
-.new-year-claim-button{width:100%;margin-top:3px}
-.new-year-claim-button:disabled{opacity:.72}
-.new-year-event-footnote{display:block;margin-top:10px;color:#b5a98f;font-size:10px}
 .event-garage-link{margin-top:12px;border:0;background:transparent;color:#e4c78e;font-size:12px;font-weight:800}
 
 
@@ -1031,8 +1023,6 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
 .new-year-event-page h2{color:#173f5d!important}
 .new-year-event-page>p{color:#55748a!important}
 .new-year-event-page .event-season-tag{border-color:#a9cce3;color:#39759b;background:#ffffffa8}
-.new-year-event-page .new-year-plate{border-color:#9dc4df;background:linear-gradient(115deg,#fff,#e5f4ff 62%,#d4e9f8);color:#16344a;box-shadow:0 5px 15px #6c9cba30}
-.new-year-event-page .new-year-plate>small,.new-year-event-page .new-year-plate>span{color:#557d99}
 .advent-section{margin:22px 0 0;padding:16px 12px;border:1px solid #c5ddec;border-radius:20px;background:#ffffffc9;text-align:left;box-shadow:0 5px 16px #75a5c01a}
 .advent-section-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .advent-section-heading>span{font-size:29px}
@@ -1073,7 +1063,6 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
 .advent-daily-claim>div b{color:#244e6b;font-size:13px}
 .advent-daily-claim>div small{color:#67869b;font-size:10px;line-height:1.35}
 .advent-daily-claim .gold-action{flex:0 0 auto;min-height:42px;padding:8px 12px;font-size:10px}
-.new-year-event-page .new-year-event-footnote{color:#6b879b}
 .new-year-event-page .event-garage-link{color:#32698d}
 @media(max-width:390px){.advent-houses{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.advent-house{min-height:76px}.twelve-day-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.twelve-day-card{min-height:125px;padding:7px 3px}.advent-daily-claim{align-items:stretch;flex-direction:column}.advent-daily-claim .gold-action{width:100%}}
 @media(prefers-reduced-motion:reduce){.reference-app.winter-season-active:before,.reference-app.winter-season-active:after{animation:none!important}.advent-streak-track i{transition:none!important}}
@@ -1121,6 +1110,28 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
   text-shadow: none;
 }
 .garland-grand-prize > strong i { font-size: .62em; font-style: normal; }
+.garland-grand-prize > strong::before {
+  content: "✦ · ✧ · ✦ · ✧ · ✦";
+  position: absolute;
+  top: -4px;
+  left: 7px;
+  right: 7px;
+  color: #e7b94e;
+  font-size: 10px;
+  letter-spacing: 3px;
+  line-height: 1;
+  text-shadow: 0 0 5px #ffd65f, 0 0 10px #f28a36;
+  animation: garland-glow 2s ease-in-out infinite alternate;
+}
+.garland-grand-prize > strong .grand-prize-tree {
+  position: absolute;
+  right: -15px;
+  bottom: -9px;
+  z-index: 2;
+  font-size: 20px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 2px #17304780);
+}
 .garland-grand-prize > span { color: #f9e9c9; font-size: 11px; margin-bottom: 12px; }
 .garland-grand-prize > b { color: #ffe5a7; font-size: 12px; margin-bottom: 7px; }
 .garland-grand-prize > em { color: #a7f3c2; font-size: 11px; font-style: normal; margin-top: 8px; }
@@ -1130,11 +1141,3 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
 @keyframes garland-glow { from { filter: brightness(.9); } to { filter: brightness(1.3); } }
 
 
-.new-year-grand-plate {
-  border-color: rgba(255, 213, 122, .95);
-  background: linear-gradient(145deg, rgba(102, 39, 43, .96), rgba(31, 48, 77, .98));
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 0 18px rgba(255, 196, 93, .2);
-}
-.new-year-grand-plate strong {
-  text-shadow: 0 0 12px rgba(255, 222, 154, .55);
-}
