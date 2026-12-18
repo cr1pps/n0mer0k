@@ -32,11 +32,13 @@ begin
     where created_at >= now() - interval '24 hours'
     group by region_code
   ),
-  average as (
-    select coalesce(avg(spins), 0)::numeric as avg_spins from recent
-  ),
   requested as (
     select distinct unnest(p_regions) as region_code
+  ),
+  average as (
+    select coalesce(avg(coalesce(recent.spins, 0)), 0)::numeric as avg_spins
+    from requested
+    left join recent using (region_code)
   ),
   calculated as (
     select requested.region_code,
@@ -258,13 +260,14 @@ begin
     select count(*)::numeric into region_spin_count
     from public.region_spin_events
     where region_code = chosen_region and created_at >= now() - interval '24 hours';
-    select coalesce(avg(spins), 0)::numeric into average_region_spins
-    from (
+    select coalesce(avg(coalesce(recent.spins, 0)), 0)::numeric into average_region_spins
+    from (select distinct unnest(p_regions) as region_code) requested
+    left join (
       select region_code, count(*)::numeric as spins
       from public.region_spin_events
       where created_at >= now() - interval '24 hours'
       group by region_code
-    ) regional_activity;
+    ) recent using (region_code);
     if average_region_spins = 0 then
       region_coefficient := 1;
     else
@@ -328,6 +331,7 @@ begin
 
   insert into public.region_spin_events (region_code)
   select region_code from unnest(generated_regions) as generated(region_code);
+  delete from public.region_spin_events where created_at < now() - interval '24 hours';
 
   player_result := public.apply_player_progress(
     p_player_id, -total_cost + auto_sale, earned_xp, p_count, rarity_list
