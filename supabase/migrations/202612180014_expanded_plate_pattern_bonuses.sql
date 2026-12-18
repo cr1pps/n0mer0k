@@ -182,6 +182,25 @@ begin
       end if;
     end if;
 
+    -- Extra civilian plate layouts: varied pairs, mirrors, sequences and repeated symbols.
+    if p_plate_kind = 'civilian' and random() < 0.55 then
+      pair_index := 1 + floor(random()*12)::integer;
+      case pair_index
+        when 1 then d1 := d2; -- AAB
+        when 2 then d2 := d3; -- ABB
+        when 3 then d1 := d3; -- ABA
+        when 4 then d1 := d2; d2 := d3; -- AAA
+        when 5 then d1 := 0; -- leading zero
+        when 6 then d1 := 0; d2 := 0; -- 00X
+        when 7 then d2 := (d1 + 1) % 10; d3 := (d2 + 1) % 10;
+        when 8 then d2 := (d1 + 9) % 10; d3 := (d2 + 9) % 10;
+        when 9 then b := a; -- AAB letters
+        when 10 then c := b; -- ABB letters
+        when 11 then c := a; -- ABA letters
+        when 12 then a := b; b := c; -- ABC letters rotated
+      end case;
+    end if;
+
     digits := d1::text || d2::text || d3::text;
     chosen_region := case when p_region='*' then p_regions[1+floor(random()*array_length(p_regions,1))::integer] else p_region end;
 
