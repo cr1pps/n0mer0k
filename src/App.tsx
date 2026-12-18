@@ -321,7 +321,9 @@ export default function App() {
         ).body;
         const finalPlateSymbols = Array.from(finalPlateBody);
         setRollingSymbols(finalPlateSymbols);
-        setRevealedSymbolCount(finalPlateSymbols.length);
+        // Reveal the authoritative server result from left to right while the
+        // reel is still active; never show the random preview as the final result.
+        setRevealedSymbolCount(0);
         setDropRarity(resultRows[0]?.rarity ?? 'common');
         setDisplayedReward(resultRows[0]?.reward ?? RARITIES.common.reward);
         setBatchSummaryOpen(count > 1 || resultRows.some((row) => row.status === 'pending'));
@@ -329,9 +331,11 @@ export default function App() {
           showSaleNotice(Number(response.auto_sale));
           pushToast(`Автопродажа: +${Number(response.auto_sale).toLocaleString('ru-RU')} ₽`, 'success');
         }
-        // Hold the exact winning plate on the reels briefly before switching to the
-        // static result, so the displayed number never appears to change at the end.
-        await new Promise<void>((resolve) => window.setTimeout(resolve, 260));
+        // Settle each character onto the exact server-generated plate in sequence.
+        for (let visible = 1; visible <= finalPlateSymbols.length; visible += 1) {
+          await new Promise<void>((resolve) => window.setTimeout(resolve, 75));
+          setRevealedSymbolCount(visible);
+        }
         setIsRolling(false);
         hapticNotify('success');
       } catch (error) {
