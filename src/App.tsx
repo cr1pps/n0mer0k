@@ -450,6 +450,7 @@ export default function App() {
             reward: Number(item.reward || RARITIES[item.rarity as Rarity]?.reward || 0),
             status: 'garage' as const,
             kind: item.plate_kind as PlateKind,
+            seasonalEventId: item.seasonal_event_id ?? null,
           })));
         }).catch(() => {
           // The generation response remains authoritative if profile refresh fails.
@@ -721,9 +722,12 @@ export default function App() {
                   const beforeEvent = day.date < '2026-12-18';
                   const missed = !claimed && !today && !beforeEvent && !!newYearDailyStatus?.current_day && day.date < newYearDailyStatus.current_day;
                   const locked = !claimed && !today && !missed;
+                  const rewardIndex = day.date >= '2026-12-18' ? Number(day.label) - 17 : 0;
                   return <div key={day.date} className={`advent-house${claimed ? ' claimed' : today ? ' today' : missed ? ' missed' : locked ? ' locked' : ''}`}>
                     <small>{day.label} ДЕК</small><span>{claimed ? '🎁' : beforeEvent ? '❄️' : day.icon}</span>
-                    <b>{claimed ? 'ОТКРЫТО' : today ? 'СЕГОДНЯ' : missed ? 'ПРОПУЩЕНО' : 'СКОРО'}</b>
+                    <b>{claimed ? 'ОТКРЫТО' : today ? 'СЕГОДНЯ' : missed ? 'ПРОПУЩЕНО' : beforeEvent ? 'ЗАКРЫТО' : 'СКОРО'}</b>
+                    {rewardIndex > 0 && <em>{getNewYearDailyReward(rewardIndex).toLocaleString('ru-RU')} монет</em>}
+                    <small className="advent-house-task">{day.task}</small>
                   </div>;
                 })}
               </div>
@@ -744,6 +748,7 @@ export default function App() {
                   const missed = !claimed && !today && !!newYearDailyStatus?.current_day && day.date < newYearDailyStatus.current_day;
                   return <div key={day.date} className={`twelve-day-card${claimed ? ' claimed' : today ? ' today' : missed ? ' missed' : ' locked'}`}>
                     <span>{day.icon}</span><b>ДЕНЬ {index + 1}</b><strong>{day.title}</strong><small>{day.task}</small>
+                    <small>{getNewYearDailyReward(index + 15).toLocaleString('ru-RU')} монет</small>
                     <em>{claimed ? '✓ ПОЛУЧЕНО' : today ? 'СЕГОДНЯ' : missed ? 'ПРОПУЩЕНО' : 'СКОРО'}</em>
                   </div>;
                 })}
