@@ -2285,5 +2285,5 @@ body::before, body::after, #root::before, #root::after,
 
 /* Animated coin gain shown only after the full plate reveal */
 .balance{position:relative}
-.balance-gain{display:block;margin-top:2px;color:#16a34a;font-size:12px;font-weight:950;line-height:1.15;text-shadow:0 1px 0 #fff;animation:balance-gain-pop 1.9s cubic-bezier(.2,.8,.25,1) both;transform-origin:center}
+.balance-gain{display:block;margin-top:2px;color:#16a34a;font-family:"Roboto Condensed","Arial Narrow",sans-serif;font-size:14px;font-weight:900;letter-spacing:.35px;font-variant-numeric:tabular-nums;line-height:1.15;text-shadow:0 1px 0 #fff;animation:balance-gain-pop 1.9s cubic-bezier(.2,.8,.25,1) both;transform-origin:center}
 @keyframes balance-gain-pop{0%{opacity:0;transform:translateY(9px) scale(.72)}18%{opacity:1;transform:translateY(-2px) scale(1.16)}34%{transform:translateY(0) scale(1)}78%{opacity:1;transform:translateY(-3px)}100%{opacity:0;transform:translateY(-10px) scale(.96)}}
