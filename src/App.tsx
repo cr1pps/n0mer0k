@@ -26,13 +26,13 @@ function rollWeightedRarity(minRarity: Rarity = 'common'): Rarity {
   return eligible[eligible.length - 1]?.rarity ?? 'common';
 }
 const BET_TIERS: BetTier[] = [
-  { rarity: 'common', title: 'Обычная крутка', subtitle: 'Любой номер', cost: 5000, multiplier: '×1' },
-  { rarity: 'uncommon', title: 'Необычный и выше', subtitle: 'Гарантия редкости', cost: 40000, multiplier: '×8' },
-  { rarity: 'rare', title: 'Редкий и выше', subtitle: 'Гарантия редкости', cost: 175000, multiplier: '×35' },
-  { rarity: 'superrare', title: 'Сверхредкий и выше', subtitle: 'Гарантия редкости', cost: 300000, multiplier: '×60' },
-  { rarity: 'epic', title: 'Эпический и выше', subtitle: 'Гарантия редкости', cost: 550000, multiplier: '×110' },
-  { rarity: 'legendary', title: 'Легендарный и выше', subtitle: 'Гарантия редкости', cost: 4100000, multiplier: '×820' },
-  { rarity: 'mythic', title: 'Мифический', subtitle: 'Максимальная редкость', cost: 20000000, multiplier: '×4000' },
+  { rarity: 'common', title: 'Обычная крутка', subtitle: 'Любой номер', cost: 1000, multiplier: '×1' },
+  { rarity: 'uncommon', title: 'Необычный и выше', subtitle: 'Гарантия редкости', cost: 8000, multiplier: '×8' },
+  { rarity: 'rare', title: 'Редкий и выше', subtitle: 'Гарантия редкости', cost: 35000, multiplier: '×35' },
+  { rarity: 'superrare', title: 'Сверхредкий и выше', subtitle: 'Гарантия редкости', cost: 75000, multiplier: '×75' },
+  { rarity: 'epic', title: 'Эпический и выше', subtitle: 'Гарантия редкости', cost: 110000, multiplier: '×110' },
+  { rarity: 'legendary', title: 'Легендарный и выше', subtitle: 'Гарантия редкости', cost: 650000, multiplier: '×650' },
+  { rarity: 'mythic', title: 'Мифический и выше', subtitle: 'Максимальная редкость', cost: 2000000, multiplier: '×2000' },
 ];
 
 const RARITIES: Record<Rarity, { name: string; reward: number }> = {
