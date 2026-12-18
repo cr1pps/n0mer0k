@@ -3,28 +3,11 @@ import { PLATE_CONFIG, type PlateMode } from './config/plateConfig';
 import type { ToastMessage } from './types';
 import { useTelegram } from './hooks/useTelegram';
 import { Toast } from './components/Toast';
-import { generatePlates } from './lib/generator';
 import { hapticImpact, hapticNotify } from './lib/telegram';
 import { gameApi, type GamePlayer, type SavedPlate } from './lib/gameApi';
 
 type Rarity = 'common' | 'uncommon' | 'rare' | 'superrare' | 'epic' | 'legendary' | 'mythic';
 type BetTier = { rarity: Rarity; title: string; subtitle: string; cost: number; multiplier: string };
-const RARITY_WEIGHTS: Array<{ rarity: Rarity; weight: number; chance: string }> = [
-  { rarity: 'common', weight: 70, chance: '70%' }, { rarity: 'uncommon', weight: 18, chance: '18%' },
-  { rarity: 'rare', weight: 7, chance: '7%' }, { rarity: 'superrare', weight: 3, chance: '3%' },
-  { rarity: 'epic', weight: 1.5, chance: '1,5%' }, { rarity: 'legendary', weight: 0.45, chance: '0,45%' }, { rarity: 'mythic', weight: 0.05, chance: '0,05%' },
-];
-function rollWeightedRarity(minRarity: Rarity = 'common'): Rarity {
-  const minIndex = RARITY_WEIGHTS.findIndex((item) => item.rarity === minRarity);
-  const eligible = RARITY_WEIGHTS.filter((_, index) => index >= Math.max(0, minIndex));
-  const totalWeight = eligible.reduce((sum, item) => sum + item.weight, 0);
-  let value = Math.random() * totalWeight;
-  for (const item of eligible) {
-    value -= item.weight;
-    if (value < 0) return item.rarity;
-  }
-  return eligible[eligible.length - 1]?.rarity ?? 'common';
-}
 const BET_TIERS: BetTier[] = [
   { rarity: 'common', title: 'Обычная крутка', subtitle: 'Любой номер', cost: 1000, multiplier: '×1' },
   { rarity: 'uncommon', title: 'Необычный и выше', subtitle: 'Гарантия редкости', cost: 8000, multiplier: '×8' },
@@ -45,32 +28,6 @@ const RARITIES: Record<Rarity, { name: string; reward: number }> = {
   mythic: { name: 'Мифический', reward: 1000000 },
 };
 
-function getRegionValueMultiplier(region: string): number {
-  if (/^(77|97|99|177|197|199|777|797|799|977|997)$/.test(region)) return 2.5;
-  if (/^(78|98|178|198|778)$/.test(region)) return 2.2;
-  if (/^(50|90|150|190|750|790)$/.test(region)) return 1.8;
-  if (/^(23|93|123)$/.test(region)) return 1.5;
-  return 1;
-}
-
-function getKindValueMultiplier(kind: PlateKind): number {
-  switch (kind) {
-    case 'diplomatic': return 3.5;
-    case 'police': return 2;
-    case 'military': return 1.8;
-    case 'soviet': return 2.5;
-    case 'tractor': return 1.3;
-    case 'motorcycle':
-    case 'trailer':
-    case 'taxi':
-    case 'transit': return 1.2;
-    case 'scooter':
-    case 'courier': return 0.8;
-    default: return 1;
-  }
-}
-
-type PlateBonus = { label: string; multiplier: number };
 function getPlateBonuses(plateValue: string): PlateBonus[] {
   const symbols = plateValue.replace(/\s/g, "").slice(0, 6).split("");
   if (symbols.length < 6) return [];
@@ -91,55 +48,11 @@ function getPlateBonuses(plateValue: string): PlateBonus[] {
   return bonuses;
 }
 
-function guaranteedPlate(rarity: Rarity): string {
-  const letters = PLATE_CONFIG.letters;
-  const pickLetter = () => letters[Math.floor(Math.random() * letters.length)];
-  const a = pickLetter();
-  const b = pickLetter();
-  const c = pickLetter();
-  const randomDigit = () => String(Math.floor(Math.random() * 10));
-  if (rarity === 'mythic') return 'А 000 АА';
-  if (rarity === 'legendary') return `${a} 777 ${b}${b}`;
-  if (rarity === 'epic') return `${a} 777 ${b}${c}`;
-  if (rarity === 'superrare') return `${a} 077 ${b}${c}`;
-  if (rarity === 'rare') return `${a} ${randomDigit()}22 ${b}${c}`;
-  if (rarity === 'uncommon') return `${a} ${randomDigit()}${randomDigit()}${randomDigit()} ${b}${b}`;
-  const digits = ['0','1','2','3','4','5','6','7','8','9'].sort(() => Math.random() - 0.5);
-  const uniqueLetters = [...letters].sort(() => Math.random() - 0.5);
-  return `${uniqueLetters[0]} ${digits[0]}${digits[1]}${digits[2]} ${uniqueLetters[1]}${uniqueLetters[2]}`;
-}
-
 type PlateKind='civilian'|'taxi'|'police'|'military'|'diplomatic'|'motorcycle'|'trailer'|'transit'|'scooter'|'courier'|'tractor'|'soviet';
 const PLATE_KINDS:Array<{id:PlateKind;name:string;sample:string}>=[
 {id:'civilian',name:'Гражданский',sample:'А123АА 77'},{id:'taxi',name:'Такси',sample:'АА 123 77'},{id:'police',name:'Полиция',sample:'А 1234 77'},{id:'military',name:'Военный',sample:'1234 АА 77'},{id:'diplomatic',name:'Дипломатический',sample:'222 CD 0 77'},{id:'motorcycle',name:'Мотоцикл',sample:'1234 АА 77'},{id:'trailer',name:'Прицеп',sample:'АА 1234 77'},{id:'transit',name:'Транзитный',sample:'Т 123 АА 77'},{id:'scooter',name:'Самокат курьера',sample:'🛴 • 123АА'},{id:'courier',name:'Рюкзак курьера',sample:'🎒 • 123АА'},{id:'tractor',name:'Тракторный',sample:'1234 АА 77'},{id:'soviet',name:'Советский',sample:'А 001 АА 77'}];
 const COUNTRIES=[{flag:'🇷🇺',name:'Россия',code:'RU',enabled:true},{flag:'🇧🇾',name:'Беларусь',code:'BY'},{flag:'🇰🇿',name:'Казахстан',code:'KZ'},{flag:'🇦🇪',name:'ОАЭ',code:'AE'},{flag:'🇦🇧',name:'Абхазия',code:'AB'},{flag:'🇺🇦',name:'Украина',code:'UA'},{flag:'🇩🇪',name:'Германия',code:'DE'},{flag:'🇦🇿',name:'Азербайджан',code:'AZ'},{flag:'🇦🇲',name:'Армения',code:'AM'},{flag:'🇬🇪',name:'Грузия',code:'GE'},{flag:'🇺🇸',name:'США',code:'US'},{flag:'🇺🇿',name:'Узбекистан',code:'UZ'},{flag:'🇬🇧',name:'Великобритания',code:'GB'},{flag:'🇨🇳',name:'Китай',code:'CN'},{flag:'🇹🇷',name:'Турция',code:'TR'},{flag:'🇰🇬',name:'Киргизия',code:'KG'}];
 const REGIONS:Array<{code:string;name:string;multiplier:number}>=[{code:'01',name:'Республика Адыгея',multiplier:1.3},{code:'02',name:'Республика Башкортостан',multiplier:1.2},{code:'03',name:'Республика Бурятия',multiplier:1},{code:'04',name:'Республика Алтай',multiplier:1},{code:'05',name:'Республика Дагестан',multiplier:1},{code:'06',name:'Республика Ингушетия',multiplier:1},{code:'07',name:'Кабардино-Балкарская Республика',multiplier:1},{code:'08',name:'Республика Калмыкия',multiplier:1},{code:'09',name:'Карачаево-Черкесская Республика',multiplier:1},{code:'10',name:'Республика Карелия',multiplier:1},{code:'11',name:'Республика Коми',multiplier:1},{code:'12',name:'Республика Марий Эл',multiplier:1},{code:'13',name:'Республика Мордовия',multiplier:1},{code:'14',name:'Республика Саха (Якутия)',multiplier:1},{code:'15',name:'Республика Северная Осетия — Алания',multiplier:1},{code:'16',name:'Республика Татарстан',multiplier:1.2},{code:'17',name:'Республика Тыва',multiplier:1},{code:'18',name:'Удмуртская Республика',multiplier:1},{code:'19',name:'Республика Хакасия',multiplier:1},{code:'21',name:'Чувашская Республика',multiplier:1},{code:'22',name:'Алтайский край',multiplier:1},{code:'23',name:'Краснодарский край',multiplier:1.2},{code:'24',name:'Красноярский край',multiplier:1.2},{code:'25',name:'Приморский край',multiplier:1},{code:'26',name:'Ставропольский край',multiplier:1},{code:'27',name:'Хабаровский край',multiplier:1},{code:'28',name:'Амурская область',multiplier:1},{code:'29',name:'Архангельская область',multiplier:1},{code:'30',name:'Астраханская область',multiplier:1},{code:'31',name:'Белгородская область',multiplier:1},{code:'32',name:'Брянская область',multiplier:1},{code:'33',name:'Владимирская область',multiplier:1},{code:'34',name:'Волгоградская область',multiplier:1},{code:'35',name:'Вологодская область',multiplier:1},{code:'36',name:'Воронежская область',multiplier:1},{code:'37',name:'Ивановская область',multiplier:1},{code:'38',name:'Иркутская область',multiplier:1},{code:'39',name:'Калининградская область',multiplier:1},{code:'40',name:'Калужская область',multiplier:1},{code:'41',name:'Камчатский край',multiplier:1},{code:'42',name:'Кемеровская область — Кузбасс',multiplier:1},{code:'43',name:'Кировская область',multiplier:1},{code:'44',name:'Костромская область',multiplier:1},{code:'45',name:'Курганская область',multiplier:1},{code:'46',name:'Курская область',multiplier:1},{code:'47',name:'Ленинградская область',multiplier:1},{code:'48',name:'Липецкая область',multiplier:1},{code:'49',name:'Магаданская область',multiplier:1},{code:'50',name:'Московская область',multiplier:1.2},{code:'51',name:'Мурманская область',multiplier:1},{code:'52',name:'Нижегородская область',multiplier:1.2},{code:'53',name:'Новгородская область',multiplier:1},{code:'54',name:'Новосибирская область',multiplier:3},{code:'55',name:'Омская область',multiplier:1},{code:'56',name:'Оренбургская область',multiplier:1},{code:'57',name:'Орловская область',multiplier:1},{code:'58',name:'Пензенская область',multiplier:1},{code:'59',name:'Пермский край',multiplier:1},{code:'60',name:'Псковская область',multiplier:1},{code:'61',name:'Ростовская область',multiplier:1.2},{code:'62',name:'Рязанская область',multiplier:1},{code:'63',name:'Самарская область',multiplier:1},{code:'64',name:'Саратовская область',multiplier:1},{code:'65',name:'Сахалинская область',multiplier:1},{code:'66',name:'Свердловская область',multiplier:1.3},{code:'67',name:'Смоленская область',multiplier:1},{code:'68',name:'Тамбовская область',multiplier:1},{code:'69',name:'Тверская область',multiplier:1},{code:'70',name:'Томская область',multiplier:1},{code:'71',name:'Тульская область',multiplier:1},{code:'72',name:'Тюменская область',multiplier:1},{code:'73',name:'Ульяновская область',multiplier:1},{code:'74',name:'Челябинская область',multiplier:1},{code:'75',name:'Забайкальский край',multiplier:1},{code:'76',name:'Ярославская область',multiplier:1},{code:'77',name:'Москва',multiplier:2.3},{code:'78',name:'Санкт-Петербург',multiplier:1.4},{code:'79',name:'Еврейская автономная область',multiplier:1},{code:'80',name:'Донецкая Народная Республика',multiplier:1},{code:'81',name:'Луганская Народная Республика',multiplier:1},{code:'82',name:'Республика Крым',multiplier:1},{code:'83',name:'Ненецкий автономный округ',multiplier:1},{code:'84',name:'Херсонская область',multiplier:1},{code:'85',name:'Запорожская область',multiplier:1},{code:'86',name:'Ханты-Мансийский автономный округ — Югра',multiplier:1.4},{code:'87',name:'Чукотский автономный округ',multiplier:1},{code:'89',name:'Ямало-Ненецкий автономный округ',multiplier:1.5},{code:'90',name:'Московская область',multiplier:1},{code:'92',name:'Севастополь',multiplier:1},{code:'93',name:'Краснодарский край',multiplier:1},{code:'94',name:'Байконур',multiplier:1},{code:'95',name:'Чеченская Республика',multiplier:1},{code:'96',name:'Свердловская область',multiplier:1},{code:'97',name:'Москва',multiplier:1.6},{code:'98',name:'Санкт-Петербург',multiplier:1},{code:'99',name:'Москва',multiplier:1.8},{code:'101',name:'Республика Адыгея',multiplier:1},{code:'102',name:'Республика Башкортостан',multiplier:1},{code:'105',name:'Республика Дагестан',multiplier:1},{code:'113',name:'Республика Мордовия',multiplier:1},{code:'116',name:'Республика Татарстан',multiplier:1},{code:'121',name:'Чувашская Республика',multiplier:1},{code:'122',name:'Алтайский край',multiplier:1},{code:'123',name:'Краснодарский край',multiplier:1},{code:'124',name:'Красноярский край',multiplier:1},{code:'125',name:'Приморский край',multiplier:1},{code:'126',name:'Ставропольский край',multiplier:1},{code:'131',name:'Белгородская область',multiplier:1},{code:'133',name:'Владимирская область',multiplier:1},{code:'134',name:'Волгоградская область',multiplier:1},{code:'136',name:'Воронежская область',multiplier:1},{code:'138',name:'Иркутская область',multiplier:1},{code:'142',name:'Кемеровская область — Кузбасс',multiplier:1},{code:'147',name:'Ленинградская область',multiplier:1},{code:'150',name:'Московская область',multiplier:1},{code:'152',name:'Нижегородская область',multiplier:1},{code:'154',name:'Новосибирская область',multiplier:1},{code:'155',name:'Омская область',multiplier:1},{code:'156',name:'Оренбургская область',multiplier:1},{code:'159',name:'Пермский край',multiplier:1},{code:'161',name:'Ростовская область',multiplier:1},{code:'163',name:'Самарская область',multiplier:1},{code:'164',name:'Саратовская область',multiplier:1},{code:'166',name:'Свердловская область',multiplier:1},{code:'172',name:'Тюменская область',multiplier:1},{code:'173',name:'Ульяновская область',multiplier:1},{code:'174',name:'Челябинская область',multiplier:1},{code:'177',name:'Москва',multiplier:1.6},{code:'178',name:'Санкт-Петербург',multiplier:1},{code:'180',name:'Донецкая Народная Республика',multiplier:1},{code:'181',name:'Луганская Народная Республика',multiplier:1},{code:'184',name:'Херсонская область',multiplier:1},{code:'185',name:'Запорожская область',multiplier:1},{code:'186',name:'Ханты-Мансийский автономный округ — Югра',multiplier:1},{code:'190',name:'Московская область',multiplier:1},{code:'193',name:'Краснодарский край',multiplier:1},{code:'196',name:'Свердловская область',multiplier:1},{code:'197',name:'Москва',multiplier:1},{code:'198',name:'Санкт-Петербург',multiplier:1},{code:'199',name:'Москва',multiplier:1},{code:'224',name:'Красноярский край',multiplier:1},{code:'250',name:'Московская область',multiplier:1},{code:'252',name:'Нижегородская область',multiplier:1},{code:'323',name:'Краснодарский край',multiplier:1},{code:'550',name:'Московская область',multiplier:1},{code:'702',name:'Республика Башкортостан',multiplier:1},{code:'716',name:'Республика Татарстан',multiplier:1},{code:'750',name:'Московская область',multiplier:1},{code:'761',name:'Ростовская область',multiplier:1},{code:'763',name:'Самарская область',multiplier:1},{code:'774',name:'Челябинская область',multiplier:1},{code:'777',name:'Москва',multiplier:2.3},{code:'778',name:'Санкт-Петербург',multiplier:1},{code:'790',name:'Московская область',multiplier:1},{code:'797',name:'Москва',multiplier:1},{code:'799',name:'Москва',multiplier:1},{code:'977',name:'Москва',multiplier:1},{code:'997',name:'Москва',multiplier:1}];
-function formatByKind(value:string,kind:PlateKind,region:string):string{
-  const s=value.replace(/\\s/g,'');
-  const letters: readonly string[] = PLATE_CONFIG.letters;
-  const pickLetter=()=>letters[Math.floor(Math.random()*letters.length)];
-  const digits=Array.from({length:4},(_,i)=>/^[0-9]$/.test(s[i+1]||'')?s[i+1]:String(Math.floor(Math.random()*10)));
-  const a=letters.includes(s[0])?s[0]:'А';
-  const b=letters.includes(s[4])?s[4]:pickLetter();
-  const c=letters.includes(s[5])?s[5]:pickLetter();
-  const d3=digits.slice(0,3).join('');
-  const d4=digits.join('');
-  switch(kind){
-    case'taxi': return `${a}${b} ${d3} ${region}`;
-    case'police': return `${a} ${d4} ${region}`;
-    case'military': return `${d4} ${a}${b} ${region}`;
-    case'diplomatic': return `${String(Math.floor(Math.random()*900)+100)} CD ${Math.floor(Math.random()*10)} ${region}`;
-    case'motorcycle': return `${d4} ${a}${b} ${region}`;
-    case'trailer': return `${a}${b} ${d4} ${region}`;
-    case'transit': return `Т ${d3} ${a}${b} ${region}`;
-    case'scooter': return `🛴 • ${d3}${a}${b}`;
-    case'courier': return `🎒 • ${d3}${a}${b}`;
-    case'tractor': return `${d4} ${a}${b} ${region}`;
-    case'soviet': return `${a} ${String(Number(d3)%1000).padStart(3,'0')} ${b}${c} ${region}`;
-    default: return `${a}${d3}${b}${c} ${region}`;
-  }
-}
-
 type BottomTab = 'play' | 'garage' | 'market' | 'friends' | 'more';
 type TopTab = 'numbers' | 'cars' | 'shop' | 'season';
 
@@ -286,10 +199,7 @@ export default function App() {
     if (generatingRef.current) return;
     if (!profileReady) { pushToast('Профиль ещё загружается', 'info'); return; }
     if (selectedCountry !== 'RU') { pushToast('Генерация для этой страны пока не подключена. Выбери Россию.', 'error'); return; }
-    const activeStake = BET_TIERS.find((tier) => tier.rarity === rarityOverride) ?? BET_TIERS[0];
-    const totalCost = activeStake.cost * count;
-    if (balance < totalCost) { pushToast("Недостаточно средств для выбранной ставки", "error"); return; }
-    setBalance((value) => value - totalCost);
+    if (!tg?.initData) { pushToast('Открой приложение через Telegram', 'error'); return; }
     setBatchSummaryOpen(false);
     setBatchResults([]);
     generatingRef.current = true;
@@ -306,92 +216,49 @@ export default function App() {
       if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
       rollIntervalRef.current = null;
       try {
-        const result = generatePlates({ mode, count, mask: PLATE_CONFIG.defaultParams.mask, crypto: PLATE_CONFIG.defaultParams.cryptoRandom, unique: PLATE_CONFIG.defaultParams.unique, regionCodes: regions });
-        if (!result.ok) {
-          hapticNotify('error');
-          setIsRolling(false);
-          return;
-        }
-        const unitCost = activeStake.cost;
-        const generatedRows = result.plates.map((generatedPlate) => {
-          const rarity = rollWeightedRarity(rarityOverride);
-          const generatedParts = generatedPlate.trim().split(/\s+/);
-          const actualRegion = selectedRegion === '*' ? (generatedParts[generatedParts.length - 1] || REGIONS[0].code) : selectedRegion;
-          const finalPlate = formatByKind(guaranteedPlate(rarity), selectedKind, actualRegion);
-          const bonuses = getPlateBonuses(finalPlate);
-          const bonusMultiplier = bonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
-          const regionValueMultiplier = getRegionValueMultiplier(actualRegion);
-          const kindValueMultiplier = getKindValueMultiplier(selectedKind);
-          const totalValueMultiplier = bonusMultiplier * regionValueMultiplier * kindValueMultiplier;
-          return { plate: finalPlate || generatedPlate, rarity, reward: Math.round(RARITIES[rarity].reward * totalValueMultiplier) };
-        });
-        // Valuable drops are saved to the player's cloud collection immediately.
-        // They must not remain pending where a later tap/generation could replace them.
-        const resultRows: PlateItem[] = generatedRows.map((row) => {
-          if (['epic', 'legendary', 'mythic'].includes(row.rarity)) return { ...row, status: 'garage' };
-          if (row.reward < unitCost) return { ...row, status: 'sold' };
-          return { ...row, status: 'garage' };
-        });
-        const autoSold = resultRows.filter((row) => row.status === 'sold');
-        const autoGarage = resultRows.filter((row) => row.status === 'garage');
-        const autoSaleTotal = autoSold.reduce((sum, row) => sum + row.reward, 0);
-        if (autoSaleTotal > 0) setBalance((value) => value + autoSaleTotal);
-        const xpByRarity: Record<Rarity, number> = { common: 5, uncommon: 10, rare: 20, superrare: 35, epic: 60, legendary: 120, mythic: 250 };
-        const earnedXp = generatedRows.reduce((sum, row) => sum + xpByRarity[row.rarity], 0);
-        if (tg?.initData) {
-          try {
-            await persistProgress({ coinsDelta: -totalCost + autoSaleTotal, xpDelta: earnedXp, platesDelta: generatedRows.length, foundRarities: generatedRows.map((row) => row.rarity) });
-          } catch (error) {
-            pushToast(error instanceof Error ? error.message : 'Не удалось сохранить прогресс', 'error');
-          }
-        } else {
-          setXp((value) => value + earnedXp);
-          setLevel(Math.floor((xp + earnedXp) / 100) + 1);
-        }
-        if (autoGarage.length > 0) {
-          const savedRows: PlateItem[] = [];
-          for (const row of autoGarage) {
-            try {
-              if (!tg?.initData) throw new Error('Открой приложение через Telegram');
-              const response = await gameApi<{ saved: SavedPlate; player?: GamePlayer }>(tg.initData, 'save_plate', { plate: row.plate, rarity: row.rarity, reward: row.reward, plateKind: selectedKind });
-              if (!response?.saved?.id) throw new Error('Сервер не подтвердил сохранение номера');
-              if (response?.player) {
-                setBalance(Number(response.player.coins));
-                setXp(Number(response.player.xp));
-                setLevel(Number(response.player.level));
-                setAchievements(response.player.achievements || {});
-              }
-              savedRows.push({ ...row, id: response?.saved.id, kind: selectedKind });
-            } catch (error) {
-              const reason = error instanceof Error ? error.message : 'Неизвестная ошибка сервера';
-              pushToast('Не удалось сохранить ' + row.plate + ': ' + reason, 'error');
-            }
-          }
-          if (garagePlates.length + savedRows.length >= 10) setAchievements((current) => ({ ...current, garage_10: true }));
-          setGaragePlates((rows) => [...rows, ...savedRows]);
-        }
+        const response = await gameApi<{ items: Array<{ id: number | null; plate: string; rarity: Rarity; reward: number; status: 'sold' | 'garage'; kind: PlateKind }>; player: GamePlayer; spent: number; auto_sale: number }>(
+          tg.initData, 'generate', {
+            count,
+            rarity: rarityOverride,
+            plateKind: selectedKind,
+            region: selectedRegion,
+            regions,
+          },
+        );
+        const resultRows: PlateItem[] = response.items.map((item) => ({
+          id: item.id ?? undefined,
+          plate: item.plate,
+          rarity: item.rarity,
+          reward: Number(item.reward),
+          status: item.status,
+          kind: item.kind,
+        }));
+        setBalance(Number(response.player.coins));
+        setXp(Number(response.player.xp));
+        setLevel(Number(response.player.level));
+        setAchievements(response.player.achievements || {});
+        setGaragePlates((rows) => [...resultRows.filter((row) => row.status === 'garage'), ...rows]);
         setBatchResults(resultRows);
         setPlates(resultRows.map((row) => row.plate));
         setDropRarity(resultRows[0]?.rarity ?? 'common');
-        setDropReward(resultRows[0]?.reward ?? 50);
+        setDropReward(resultRows[0]?.reward ?? 500);
         setBatchSummaryOpen(count > 1 || resultRows.some((row) => row.status === 'pending'));
-        if (autoSold.length > 0) {
-          showSaleNotice(autoSold[0].plate, autoSold.length);
-          pushToast(`Автопродажа: +${autoSaleTotal.toLocaleString('ru-RU')} ₽`, 'success');
+        if (response.auto_sale > 0) {
+          const soldCount = resultRows.filter((row) => row.status === 'sold').length;
+          showSaleNotice(resultRows.find((row) => row.status === 'sold')?.plate ?? '', soldCount);
+          pushToast(`Автопродажа: +${Number(response.auto_sale).toLocaleString('ru-RU')} ₽`, 'success');
         }
         setIsRolling(false);
         hapticNotify('success');
-      } catch (e) {
-        if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
-        rollIntervalRef.current = null;
-        console.error(e instanceof Error ? e.message : 'Неизвестная ошибка');
+      } catch (error) {
+        pushToast(error instanceof Error ? error.message : 'Не удалось сгенерировать номер', 'error');
         setIsRolling(false);
         hapticNotify('error');
       } finally {
         generatingRef.current = false;
       }
-    }, 1750);
-  }, [mode, batch, selectedTier, balance, pushToast, showSaleNotice, selectedKind, selectedRegion, selectedCountry, profileReady, tg, persistProgress, xp, garagePlates]);
+    }, 900);
+  }, [batch, selectedTier, profileReady, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, showSaleNotice]);
 
   useEffect(() => {
     if (!ready) return;
