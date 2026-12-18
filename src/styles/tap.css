@@ -366,31 +366,26 @@
 .plate-card.new-year-grand-prize-card {
   position: relative;
   overflow: visible;
-  border: 2px solid #e8bd62;
-  background: linear-gradient(180deg, #fffdf0 0%, #dcecf4 100%);
-  box-shadow: 0 0 0 2px #fff8, 0 0 15px #f3c75b80;
+  /* Keep the normal in-game license plate; no extra decorative frame. */
 }
 .plate-card.new-year-grand-prize-card::before {
-  content: "✦ · ✧ · ✦ · ✧ · ✦";
+  content: "";
   position: absolute;
   z-index: 3;
-  top: -7px;
-  left: 8px;
-  right: 8px;
-  color: #d99d2e;
-  font-size: 9px;
-  letter-spacing: 2px;
-  text-align: center;
-  text-shadow: 0 0 5px #ffe58a;
+  inset: -7px;
+  border: 2px dotted #e9b94e;
+  border-radius: 9px;
+  filter: drop-shadow(0 0 4px #ffe17c);
+  pointer-events: none;
   animation: new-year-plate-glow 1.8s ease-in-out infinite alternate;
 }
 .plate-card.new-year-grand-prize-card::after {
   content: "🎄";
   position: absolute;
   z-index: 4;
-  right: -10px;
-  bottom: -8px;
-  font-size: 19px;
+  right: -11px;
+  top: -15px;
+  font-size: 20px;
   line-height: 1;
   filter: drop-shadow(0 2px 2px #17304780);
 }
