@@ -420,3 +420,17 @@ body{background-color:#f0f0f5!important}
 .main-plate-card.rarity-superrare .main-plate{background:linear-gradient(180deg,#f3fdff,#dff7fb)!important}
 .main-plate-card.rarity-mythic .main-plate{background:linear-gradient(180deg,#fff5fa,#ffe1ed)!important}
 @media(prefers-reduced-motion:reduce){.plate-symbol.is-spinning{animation:none!important}}
+
+
+/* Selected stake shown on the main screen */
+.active-stake{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 9px;margin:12px auto 8px;padding:10px 14px;width:fit-content;max-width:100%;border:1px solid #e2e4e9;border-radius:15px;background:linear-gradient(135deg,#fff,#f3f4f7);box-shadow:0 4px 13px #1719230d;text-align:center}
+.active-stake>span{width:100%;color:#85858f;font-size:9px;font-weight:900;letter-spacing:1.15px}
+.active-stake>b{font-size:14px;font-weight:950;color:#24242b}
+.active-stake>strong{font-size:12px;color:#777780;font-weight:800}
+.active-stake.rarity-uncommon>b{color:#28884b}
+.active-stake.rarity-rare>b{color:#2679c9}
+.active-stake.rarity-superrare>b{color:#087d9a}
+.active-stake.rarity-epic>b{color:#a24bc9}
+.active-stake.rarity-legendary>b{color:#b17b08}
+.active-stake.rarity-mythic>b{color:#c12e46}
+.bet-selected-note{display:block;margin-top:8px;color:#777780;text-align:center;font-size:12px;font-weight:750}
