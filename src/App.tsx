@@ -216,8 +216,11 @@ export default function App() {
       ? PLATE_CONFIG.letters[Math.floor(Math.random() * PLATE_CONFIG.letters.length)]
       : PLATE_CONFIG.digits[Math.floor(Math.random() * PLATE_CONFIG.digits.length)];
     setRollingSymbols(Array.from({ length: 6 }, (_, index) => randomSymbol(index)));
+    let rollingIndex = 0;
     rollIntervalRef.current = window.setInterval(() => {
-      setRollingSymbols(Array.from({ length: 6 }, (_, index) => randomSymbol(index)));
+      const index = rollingIndex;
+      rollingIndex = (rollingIndex + 1) % 6;
+      setRollingSymbols((current) => current.map((symbol, position) => position === index ? randomSymbol(position) : symbol));
     }, 65);
     hapticImpact('medium');
     window.setTimeout(async () => {
@@ -469,11 +472,9 @@ export default function App() {
             <div className="main-plate-region"><b>{region}</b><small>RUS 🇷🇺</small></div>
           </div>
         </div>
-        <div className="plate-bonus-list">
-          {isRolling ? <div className="plate-bonus muted">Ищем комбинации…</div> : plateBonuses.length > 0 ? plateBonuses.map((bonus) => (
-            <div className="plate-bonus" key={bonus.label}><span>{bonus.label}</span><b>×{bonus.multiplier.toLocaleString('ru-RU')}</b></div>
-          )) : <div className="plate-bonus muted"><span>Особых комбинаций нет</span><b>×1</b></div>}
-          <div className="plate-total-multiplier"><span>Общий множитель</span><b>×{plateMultiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</b><small>Награда за номер: {finalReward.toLocaleString('ru-RU')} ₽</small></div>
+        <div className="plate-bonus-list compact-plate-bonuses" aria-live="polite">
+          <span>{isRolling ? 'Определяем комбинации…' : plateBonuses.length > 0 ? plateBonuses.map((bonus) => `${bonus.label} ×${bonus.multiplier.toLocaleString('ru-RU')}`).join(' · ') : 'Особых комбинаций нет'}</span>
+          <b>Общий множитель ×{isRolling ? '—' : plateMultiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</b>
         </div>
         <div className="plate-meta">Регион {region} · {region === '77' ? 'Москва' : 'Выбранный регион'}</div>
       </>
