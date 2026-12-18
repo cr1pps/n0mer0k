@@ -362,17 +362,41 @@
   40%, 60%  { transform: translateX(6px); }
 }
 
-/* Permanent 31-day New Year reward plate decoration. */
+/* Realistic modern Russian metal license plate, with festive details kept outside it. */
 .plate-card.new-year-grand-prize-card {
   position: relative;
   overflow: visible;
-  /* Keep the normal in-game license plate; no extra decorative frame. */
+  isolation: isolate;
+  border: 5px solid #252a30;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 8px 7px, #1d2228 0 2px, #aeb5bc 2.4px 3.3px, transparent 3.6px),
+    radial-gradient(circle at calc(100% - 8px) 7px, #1d2228 0 2px, #aeb5bc 2.4px 3.3px, transparent 3.6px),
+    linear-gradient(180deg, #ffffff 0%, #f5f6f7 48%, #e5e8eb 100%);
+  box-shadow:
+    0 2px 0 #11161b,
+    0 5px 12px rgba(0,0,0,.38),
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -2px 3px rgba(75,85,95,.2);
+  color: #080a0c;
+  text-shadow: none;
+}
+.plate-card.new-year-grand-prize-card .plate-body {
+  padding: 8px 12px;
+  text-shadow: 0 1px 0 rgba(255,255,255,.85);
+}
+.plate-card.new-year-grand-prize-card .plate-region {
+  border-left: 2px solid #252a30;
+}
+.plate-card.new-year-grand-prize-card .region-flag {
+  border: 1px solid #252a30;
+  border-radius: 1px;
 }
 .plate-card.new-year-grand-prize-card::before {
   content: "";
   position: absolute;
   z-index: 3;
-  inset: -7px;
+  inset: -8px;
   border: 2px dotted #e9b94e;
   border-radius: 9px;
   filter: drop-shadow(0 0 4px #ffe17c);
@@ -384,7 +408,7 @@
   position: absolute;
   z-index: 4;
   right: -11px;
-  top: -15px;
+  top: -17px;
   font-size: 20px;
   line-height: 1;
   filter: drop-shadow(0 2px 2px #17304780);
