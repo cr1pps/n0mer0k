@@ -144,6 +144,8 @@ export default function App() {
   });
   const [batchSummaryOpen, setBatchSummaryOpen] = useState(false);
   const [balance, setBalance] = useState(100000);
+  const [saleNotice, setSaleNotice] = useState('');
+  const saleNoticeTimer = useRef<number | null>(null);
   const [level] = useState(1);
   const [luckActive, setLuckActive] = useState(false);
   const [eventInfo, setEventInfo] = useState('Событие дня');
@@ -157,13 +159,20 @@ export default function App() {
     setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 2200);
   }, []);
 
+  const showSaleNotice = useCallback((plate: string, count = 1) => {
+    setSaleNotice(count > 1 ? '✓ Продано: ' + plate + ' и ещё ' + (count - 1) : '✓ Продан номер ' + plate);
+    if (saleNoticeTimer.current !== null) window.clearTimeout(saleNoticeTimer.current);
+    saleNoticeTimer.current = window.setTimeout(() => setSaleNotice(''), 1000);
+  }, []);
+
   const sellResult = useCallback((plate: string) => {
     setBatchResults((rows) => rows.map((row) => row.plate === plate && row.status === 'pending' ? { ...row, status: 'sold' } : row));
     const item = batchResults.find((row) => row.plate === plate && row.status === 'pending');
     if (!item) return;
     setBalance((value) => value + item.reward);
+    showSaleNotice(item.plate);
     pushToast(`Номер продан за ${item.reward.toLocaleString('ru-RU')} ₽`, 'success');
-  }, [batchResults, pushToast]);
+  }, [batchResults, pushToast, showSaleNotice]);
 
   const keepResult = useCallback((plate: string) => {
     const item = batchResults.find((row) => row.plate === plate && row.status === 'pending');
@@ -228,7 +237,10 @@ export default function App() {
         setDropRarity(resultRows[0]?.rarity ?? 'common');
         setDropReward(resultRows[0]?.reward ?? 50);
         setBatchSummaryOpen(count > 1 || resultRows.some((row) => row.status === 'pending'));
-        if (autoSold.length > 0) pushToast(`Автопродажа: +${autoSaleTotal.toLocaleString('ru-RU')} ₽`, 'success');
+        if (autoSold.length > 0) {
+          showSaleNotice(autoSold[0].plate, autoSold.length);
+          pushToast(`Автопродажа: +${autoSaleTotal.toLocaleString('ru-RU')} ₽`, 'success');
+        }
         setIsRolling(false);
         hapticNotify('success');
       } catch (e) {
@@ -241,7 +253,7 @@ export default function App() {
         generatingRef.current = false;
       }
     }, 1750);
-  }, [mode, batch, selectedTier, balance, pushToast, selectedKind, selectedRegion, selectedCountry]);
+  }, [mode, batch, selectedTier, balance, pushToast, showSaleNotice, selectedKind, selectedRegion, selectedCountry]);
 
   useEffect(() => {
     try { window.localStorage.setItem('n0merok-garage', JSON.stringify(garagePlates)); } catch { /* storage may be unavailable */ }
@@ -311,7 +323,7 @@ export default function App() {
         <button className="menu-circle" onClick={() => setBottomTab('more')}>☰<i/></button>
         <div className="level-pill"><b>Ур. {level}</b><span><i/></span></div>
         <div className="clover-pill">🍀 <b>99</b></div>
-        <div className="balance"><small>Баланс ›</small><b>{balance.toLocaleString('ru-RU')} ₽</b></div>
+        <div className="balance"><small>Баланс ›</small><b>{balance.toLocaleString('ru-RU')} ₽</b>{saleNotice && <span className="sale-notice">{saleNotice}</span>}</div>
       </header>
       <nav className="top-game-tabs">
         {topItems.map(item => <button key={item.id} className={topTab===item.id?'selected '+item.id:''} onClick={() => {setTopTab(item.id);setBottomTab('play')}}><span>{item.icon}</span>{item.label}</button>)}
