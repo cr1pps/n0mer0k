@@ -907,3 +907,38 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
  line-height:1.2;letter-spacing:.15px;text-align:right;
  animation:sale-notice-in .16s ease-out;
 }
+
+
+/* Compact result popup: amount and rarity */
+.batch-summary{
+  width:min(360px,calc(100vw - 28px))!important;
+  max-width:360px!important;
+  max-height: min(76dvh,620px)!important;
+  overflow-y:auto!important;
+  padding:14px!important;
+  border-radius:16px!important;
+}
+.batch-summary h2{font-size:17px!important;margin:0 0 6px!important}
+.batch-summary>p{font-size:11px!important;margin:0 0 10px!important;line-height:1.35!important}
+.batch-summary-list{gap:6px!important;max-height:min(42dvh,340px)!important;overflow-y:auto!important}
+.batch-summary-row{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  gap:5px 8px!important;
+  padding:8px!important;
+  border-radius:10px!important;
+}
+.batch-summary-plate{font-size:11px!important;padding:5px 6px!important;border-radius:5px!important}
+.batch-summary-row>span{font-size:11px!important;line-height:1.2!important}
+.batch-summary-row>span small{font-size:9px!important;margin-top:2px!important}
+.batch-result-actions{min-width:0!important;gap:4px!important}
+.batch-result-actions>strong{font-size:12px!important}
+.batch-result-actions button,.batch-result-actions button+button{padding:5px 7px!important;font-size:9px!important;border-radius:7px!important}
+.batch-summary-total{font-size:11px!important;margin-top:8px!important;padding:8px!important}
+.batch-summary-close{min-height:36px!important;padding:8px 12px!important;margin-top:8px!important;font-size:12px!important}
+@media(max-width:390px){
+ .batch-summary{width:calc(100vw - 24px)!important;padding:12px!important}
+ .batch-summary-row{padding:7px!important;gap:4px 6px!important}
+ .batch-summary-plate{font-size:10px!important}
+ .batch-result-actions>strong{font-size:11px!important}
+}
