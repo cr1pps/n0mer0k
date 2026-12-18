@@ -466,3 +466,125 @@
   from { opacity: .78; filter: drop-shadow(0 0 2px rgba(255, 213, 74, .6)); }
   to { opacity: 1; filter: drop-shadow(0 0 6px rgba(255, 231, 125, 1)); }
 }
+
+
+/* N0MEROK universal modern Russian plate system — visual-only refresh. */
+.plate-card:not(.new-year-grand-prize-card) {
+  --plate-metal: #252b32;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  align-items: stretch;
+  border: 2px solid var(--plate-metal) !important;
+  border-radius: 5px;
+  color: #101419 !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.98) 0%, rgba(248,250,251,.98) 46%, rgba(225,231,235,.98) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.98),
+    inset 0 -2px 3px rgba(34,45,55,.15),
+    0 1px 0 rgba(255,255,255,.18),
+    0 3px 0 #11161b,
+    0 6px 13px rgba(0,0,0,.28) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.9);
+  letter-spacing: .035em;
+}
+.plate-card:not(.new-year-grand-prize-card) .plate-body {
+  position: relative;
+  z-index: 1;
+  gap: 2px;
+  padding: .28em .42em .3em;
+  font-weight: 900;
+  line-height: 1;
+}
+.plate-card:not(.new-year-grand-prize-card) .plate-letter,
+.plate-card:not(.new-year-grand-prize-card) .plate-digits {
+  color: #101419;
+  font-weight: 950;
+}
+.plate-card:not(.new-year-grand-prize-card) .plate-digits {
+  margin: 0 .08em;
+  letter-spacing: .015em;
+}
+.plate-card:not(.new-year-grand-prize-card) .plate-region {
+  position: relative;
+  z-index: 1;
+  min-width: 2.15em;
+  padding: .16em .28em;
+  border-left: 2px solid #252b32 !important;
+  background: linear-gradient(90deg, rgba(20,30,40,.035), rgba(255,255,255,.35));
+  color: #101419 !important;
+}
+.plate-card:not(.new-year-grand-prize-card) .region-code {
+  color: #101419 !important;
+  font-weight: 900;
+  letter-spacing: -.035em;
+}
+.plate-card:not(.new-year-grand-prize-card) .region-flag {
+  border: 1px solid #313942;
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.55);
+}
+.plate-card:not(.new-year-grand-prize-card) .region-flag i { min-height: 1px; }
+.plate-card:not(.new-year-grand-prize-card)::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 3px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 3px 3px, #aeb8c0 0 1.15px, #46515b 1.25px 1.7px, transparent 1.85px),
+    radial-gradient(circle at calc(100% - 3px) 3px, #aeb8c0 0 1.15px, #46515b 1.25px 1.7px, transparent 1.85px),
+    radial-gradient(circle at 3px calc(100% - 3px), #aeb8c0 0 1.15px, #46515b 1.25px 1.7px, transparent 1.85px),
+    radial-gradient(circle at calc(100% - 3px) calc(100% - 3px), #aeb8c0 0 1.15px, #46515b 1.25px 1.7px, transparent 1.85px);
+}
+.plate-card.size-small:not(.new-year-grand-prize-card) {
+  border-width: 1.5px !important;
+  border-radius: 4px;
+}
+.plate-card.size-small:not(.new-year-grand-prize-card)::after { inset: 2px; }
+.plate-card.size-large:not(.new-year-grand-prize-card) {
+  border-width: 2.5px !important;
+  border-radius: 6px;
+}
+
+/* Rarity is communicated by a restrained outer glow, never by recoloring the plate. */
+.plate-card.rarity-uncommon:not(.new-year-grand-prize-card),
+.plate-card.rarity-rare:not(.new-year-grand-prize-card),
+.plate-card.rarity-epic:not(.new-year-grand-prize-card),
+.plate-card.rarity-legendary:not(.new-year-grand-prize-card),
+.plate-card.rarity-secret:not(.new-year-grand-prize-card) {
+  border-color: #252b32 !important;
+  color: #101419 !important;
+  background: linear-gradient(180deg, #fff 0%, #f8fafb 46%, #e1e7eb 100%) !important;
+}
+.plate-card.rarity-uncommon:not(.new-year-grand-prize-card) {
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 3px rgba(34,45,55,.15), 0 0 0 2px rgba(34,197,94,.45), 0 4px 13px rgba(34,197,94,.18) !important;
+  animation: none;
+}
+.plate-card.rarity-rare:not(.new-year-grand-prize-card) {
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 3px rgba(34,45,55,.15), 0 0 0 2px rgba(59,130,246,.62), 0 4px 16px rgba(59,130,246,.24) !important;
+  animation: none;
+}
+.plate-card.rarity-epic:not(.new-year-grand-prize-card) {
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 3px rgba(34,45,55,.15), 0 0 0 2px rgba(168,85,247,.62), 0 4px 17px rgba(168,85,247,.25) !important;
+  animation: none;
+}
+.plate-card.rarity-legendary:not(.new-year-grand-prize-card) {
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 3px rgba(34,45,55,.15), 0 0 0 2px rgba(245,158,11,.72), 0 4px 18px rgba(245,158,11,.28) !important;
+  animation: none;
+}
+.plate-card.rarity-legendary:not(.new-year-grand-prize-card)::before { opacity: .16; }
+.plate-card.rarity-secret:not(.new-year-grand-prize-card) {
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 3px rgba(34,45,55,.15), 0 0 0 2px rgba(239,68,68,.72), 0 4px 18px rgba(239,68,68,.28) !important;
+  animation: none;
+}
+.plate-card.rarity-secret:not(.new-year-grand-prize-card) .plate-region {
+  border-left-color: #252b32 !important;
+}
+.plate-card.rarity-secret:not(.new-year-grand-prize-card) .region-flag {
+  border-color: #313942 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate-card:not(.new-year-grand-prize-card) { animation: none !important; }
+}
