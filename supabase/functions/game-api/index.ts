@@ -1,0 +1,153 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const RARITIES = ["common", "uncommon", "rare", "superrare", "epic", "legendary", "mythic"];
+const PLATE_KINDS = ["civilian", "taxi", "police", "military", "diplomatic", "motorcycle", "trailer", "transit", "scooter", "courier", "tractor", "soviet"];
+
+async function verifyTelegramInitData(initData: string, botToken: string) {
+  const params = new URLSearchParams(initData);
+  const hash = params.get("hash");
+  const authDate = Number(params.get("auth_date"));
+  if (!hash || !Number.isFinite(authDate)) throw new Error("Invalid Telegram initData");
+
+  const now = Math.floor(Date.now() / 1000);
+  if (authDate > now + 60 || now - authDate > 86400) throw new Error("Expired Telegram initData");
+
+  params.delete("hash");
+  params.delete("signature");
+  const checkString = [...params.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, value]) => `${key}=${value}`)
+    .join("\n");
+
+  const enc = new TextEncoder();
+  const key1 = await crypto.subtle.importKey("raw", enc.encode(botToken),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const secret = await crypto.subtle.sign("HMAC", key1, enc.encode("WebAppData"));
+  const key2 = await crypto.subtle.importKey("raw", secret,
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const digest = new Uint8Array(await crypto.subtle.sign("HMAC", key2, enc.encode(checkString)));
+  const calculated = [...digest].map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (calculated.length !== hash.length ||
+      ![...calculated].every((c, i) => c === hash[i])) throw new Error("Telegram signature mismatch");
+
+  const userRaw = params.get("user");
+  if (!userRaw) throw new Error("Telegram user is missing");
+  const user = JSON.parse(userRaw);
+  if (!user?.id) throw new Error("Telegram user ID is missing");
+  return user;
+}
+
+function jsonError(message: string, status = 400) {
+  return Response.json({ error: message }, { status, headers: cors });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return jsonError("POST required", 405);
+
+  try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+    const serviceRoleKey = secretKeys["default"];
+    const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN")!;
+    if (!supabaseUrl || !serviceRoleKey || !botToken) throw new Error("Server secrets are not configured");
+
+    const body = await req.json();
+    const user = await verifyTelegramInitData(String(body.initData || ""), botToken);
+    const db = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
+
+    const { data: player, error: playerError } = await db.from("players")
+      .upsert({ telegram_id: user.id, username: user.username ?? null }, { onConflict: "telegram_id" })
+      .select("id, telegram_id, username, coins, xp, level, total_plates, achievements").single();
+    if (playerError) throw playerError;
+
+    const action = String(body.action || "profile");
+
+    if (action === "profile") {
+      const { data: garage, error } = await db.from("garage")
+        .select("id, plate, rarity, reward, plate_kind, created_at")
+        .eq("player_id", player.id).order("created_at", { ascending: false });
+      if (error) throw error;
+      return Response.json({ player, garage }, { headers: cors });
+    }
+
+    if (action === "apply_progress") {
+      const coinsDelta = Number(body.coinsDelta ?? 0);
+      const xpDelta = Number(body.xpDelta ?? 0);
+      const platesDelta = Number(body.platesDelta ?? 0);
+      const foundRarities = Array.isArray(body.foundRarities)
+        ? body.foundRarities.filter((value: unknown) => typeof value === "string" && RARITIES.includes(value))
+        : [];
+      if (![coinsDelta, xpDelta, platesDelta].every(Number.isSafeInteger) ||
+          Math.abs(coinsDelta) > 1000000000 || xpDelta < 0 || xpDelta > 10000000 ||
+          platesDelta < 0 || platesDelta > 10000) {
+        return jsonError("Invalid progress values", 400);
+      }
+      const { data, error } = await db.rpc("apply_player_progress", {
+        p_player_id: player.id,
+        p_coins_delta: coinsDelta,
+        p_xp_delta: xpDelta,
+        p_plates_delta: platesDelta,
+        p_found_rarities: foundRarities,
+      });
+      if (error) throw error;
+      return Response.json({ player: data }, { headers: cors });
+    }
+
+    if (action === "save_plate") {
+      const plate = String(body.plate || "").trim();
+      const rarity = String(body.rarity || "common");
+      const plateKind = String(body.plateKind || "civilian");
+      const reward = Number(body.reward || 0);
+      if (!plate || plate.length > 40 || !/^[АВЕКМНОРСТУХ0-9CDТ🛴🎒 •]+$/u.test(plate))
+        return jsonError("Invalid plate format", 400);
+      if (!RARITIES.includes(rarity) || !PLATE_KINDS.includes(plateKind) ||
+          !Number.isSafeInteger(reward) || reward < 0 || reward > 1000000000) {
+        return jsonError("Invalid plate details", 400);
+      }
+      const { data, error } = await db.from("garage")
+        .insert({ player_id: player.id, plate, rarity, reward, plate_kind: plateKind })
+        .select("id, plate, rarity, reward, plate_kind, created_at").single();
+      if (error) throw error;
+
+      const { count, error: countError } = await db.from("garage")
+        .select("id", { count: "exact", head: true }).eq("player_id", player.id);
+      if (countError) throw countError;
+      if ((count ?? 0) >= 10 && !player.achievements?.garage_10) {
+        const achievements = { ...(player.achievements || {}), garage_10: true };
+        const { error: achievementError } = await db.from("players")
+          .update({ achievements }).eq("id", player.id);
+        if (achievementError) throw achievementError;
+      }
+      return Response.json({ saved: data }, { headers: cors });
+    }
+
+    if (action === "delete_plate") {
+      const id = Number(body.id);
+      if (!Number.isSafeInteger(id) || id <= 0) return jsonError("Invalid saved plate ID", 400);
+      const { error } = await db.from("garage").delete().eq("id", id).eq("player_id", player.id);
+      if (error) throw error;
+      return Response.json({ deleted: true }, { headers: cors });
+    }
+
+    if (action === "daily_bonus") {
+      const { data, error } = await db.rpc("claim_daily_bonus", { p_player_id: player.id });
+      if (error) throw error;
+      const { data: refreshed, error: refreshError } = await db.from("players")
+        .select("id, telegram_id, username, coins, xp, level, total_plates, achievements")
+        .eq("id", player.id).single();
+      if (refreshError) throw refreshError;
+      return Response.json({ ...data, player: refreshed }, { headers: cors });
+    }
+
+    return jsonError("Unknown action", 400);
+  } catch (err) {
+    return jsonError(err instanceof Error ? err.message : "Request failed", 400);
+  }
+});
