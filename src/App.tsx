@@ -6,25 +6,55 @@ import { Toast } from './components/Toast';
 import { generatePlates } from './lib/generator';
 import { hapticImpact, hapticNotify } from './lib/telegram';
 
-type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' | 'secret';
+type Rarity = 'common' | 'uncommon' | 'rare' | 'superrare' | 'epic' | 'legendary' | 'mythic';
+type BetTier = { rarity: Rarity; title: string; subtitle: string; cost: number; multiplier: string };
+const BET_TIERS: BetTier[] = [
+  { rarity: 'common', title: 'Обычная крутка', subtitle: 'Любой номер', cost: 5000, multiplier: '×1' },
+  { rarity: 'uncommon', title: 'Необычный и выше', subtitle: 'Гарантия редкости', cost: 40000, multiplier: '×8' },
+  { rarity: 'rare', title: 'Редкий и выше', subtitle: 'Гарантия редкости', cost: 175000, multiplier: '×35' },
+  { rarity: 'superrare', title: 'Сверхредкий и выше', subtitle: 'Гарантия редкости', cost: 300000, multiplier: '×60' },
+  { rarity: 'epic', title: 'Эпический и выше', subtitle: 'Гарантия редкости', cost: 550000, multiplier: '×110' },
+  { rarity: 'legendary', title: 'Легендарный и выше', subtitle: 'Гарантия редкости', cost: 4100000, multiplier: '×820' },
+  { rarity: 'mythic', title: 'Мифический', subtitle: 'Максимальная редкость', cost: 20000000, multiplier: '×4000' },
+];
 
 const RARITIES: Record<Rarity, { name: string; reward: number }> = {
   common: { name: 'Обычный', reward: 50 },
   uncommon: { name: 'Необычный', reward: 100 },
   rare: { name: 'Редкий', reward: 250 },
+  superrare: { name: 'Сверхредкий', reward: 500 },
   epic: { name: 'Эпический', reward: 750 },
   legendary: { name: 'Легендарный', reward: 2500 },
-  secret: { name: 'Секретный', reward: 10000 },
+  mythic: { name: 'Мифический', reward: 10000 },
 };
 
 function getPlateRarity(plate: string): Rarity {
-  const compact = plate.replace(/\s/g, '').toUpperCase();
-  if (/^(.)\1{2}/.test(compact) || /777/.test(compact)) return 'secret';
-  if (/000|111|222|333|444|555|666|888|999/.test(compact)) return 'legendary';
-  if (/77|99|00/.test(compact)) return 'epic';
-  if (/([A-ZА-Я])\1/.test(compact) || /(\\d)\1/.test(compact)) return 'rare';
-  if (/[A-ZА-Я].*[A-ZА-Я]/.test(compact)) return 'uncommon';
+  const compact = plate.replace(/\\s/g, '').toUpperCase();
+  const digits = compact.slice(1, 4);
+  const letters = compact[0] + compact.slice(4, 6);
+  if (digits === '000' && letters[0] === letters[1] && letters[1] === letters[2]) return 'mythic';
+  if (/^(.)\\1{2}$/.test(digits) && letters[1] === letters[2]) return 'legendary';
+  if (/^(.)\\1{2}$/.test(digits)) return 'epic';
+  if (/77|00|99/.test(digits)) return 'superrare';
+  if (/(.)\\1/.test(digits)) return 'rare';
+  if (letters[1] === letters[2]) return 'uncommon';
   return 'common';
+}
+
+function guaranteedPlate(rarity: Rarity): string {
+  const letters = PLATE_CONFIG.letters;
+  const pickLetter = () => letters[Math.floor(Math.random() * letters.length)];
+  const a = pickLetter();
+  const b = pickLetter();
+  const c = pickLetter();
+  const randomDigit = () => String(Math.floor(Math.random() * 10));
+  if (rarity === 'mythic') return 'А 000 АА';
+  if (rarity === 'legendary') return `${a} 777 ${b}${b}`;
+  if (rarity === 'epic') return `${a} 777 ${b}${c}`;
+  if (rarity === 'superrare') return `${a} 077 ${b}${c}`;
+  if (rarity === 'rare') return `${a} ${randomDigit()}22 ${b}${c}`;
+  if (rarity === 'uncommon') return `${a} ${randomDigit()}${randomDigit()}${randomDigit()} ${b}${b}`;
+  return `${a} ${randomDigit()}${randomDigit()}${randomDigit()} ${b}${c}`;
 }
 
 type BottomTab = 'play' | 'garage' | 'market' | 'friends' | 'more';
@@ -41,9 +71,10 @@ export default function App() {
   const [dropRarity, setDropRarity] = useState<Rarity>('common');
   const [dropReward, setDropReward] = useState(50);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
-  const [bet, setBet] = useState(1);
+  const [betModalOpen, setBetModalOpen] = useState(false);
+  const [selectedTier, setSelectedTier] = useState<Rarity>('common');
   const [batch, setBatch] = useState(5);
-  const [balance] = useState(100000);
+  const [balance, setBalance] = useState(100000);
   const [level] = useState(1);
   const [luckActive, setLuckActive] = useState(false);
   const [eventInfo, setEventInfo] = useState('Событие дня');
@@ -69,7 +100,11 @@ export default function App() {
           return;
         }
         setPlates(result.plates);
-        const rarity = getPlateRarity(result.plates[0]);
+        const selectedRank = BET_TIERS.findIndex((tier) => tier.rarity === selectedTier);
+        const candidateRank = BET_TIERS.findIndex((tier) => tier.rarity === getPlateRarity(result.plates[0]));
+        const rarity = candidateRank >= selectedRank ? getPlateRarity(result.plates[0]) : selectedTier;
+        if (selectedTier !== 'common' && candidateRank < selectedRank) result.plates[0] = guaranteedPlate(selectedTier);
+        setPlates([...result.plates]);
         setDropRarity(rarity);
         setDropReward(RARITIES[rarity].reward);
         setIsRolling(false);
@@ -82,17 +117,12 @@ export default function App() {
         generatingRef.current = false;
       }
     }, 1750);
-  }, [mode, batch]);
+  }, [mode, batch, selectedTier]);
 
   useEffect(() => {
     if (!ready || !tg) return;
-    const mb = tg.MainButton;
-    if (bottomTab !== 'play' || topTab !== 'numbers') { mb.hide(); return; }
-    mb.setText('Сгенерировать номер'); mb.show();
-    const onClick = () => handleGenerate();
-    mb.onClick(onClick);
-    return () => mb.offClick(onClick);
-  }, [tg, ready, bottomTab, topTab, handleGenerate]);
+    tg.MainButton.hide();
+  }, [tg, ready]);
 
   useEffect(() => { if (ready && tg) tg.BackButton.hide(); }, [tg, ready]);
 
@@ -128,10 +158,10 @@ export default function App() {
         <div className="plate-bonus muted">Ноль впереди <b>×2</b></div>
         <div className="game-controls">
           <button onClick={() => pushToast('Выбор страны: Россия')}>🇷🇺 Россия <span>Гражданский⌄</span></button>
-          <button onClick={() => setBet(bet === 1 ? 2 : bet === 2 ? 5 : 1)}>Ставка ×{bet}⌄</button>
+          <button onClick={() => setBetModalOpen(true)}>Ставка⌄</button>
           <button onClick={() => setBatch(batch === 5 ? 10 : batch === 10 ? 1 : 5)}>{batch}×</button>
         </div>
-        <button className={`skip-button ${isRolling ? 'is-generating' : ''}`} onClick={handleGenerate} disabled={isRolling}>{isRolling ? 'КРУТИМ НОМЕР…' : 'Сгенерировать номер'}</button>
+        <button className={`skip-button ${isRolling ? 'is-generating' : ''}`} onClick={handleGenerate} disabled={isRolling}>{isRolling ? 'КРУТИМ НОМЕР…' : 'Открыть номер'}</button>
       </>
     );
     if (topTab === 'cars') return <div className="feature-page"><div className="feature-icon">🚘</div><h2>Машины</h2><p>Собирай автомобили и подбирай к ним красивые номера.</p><button className="gold-action" onClick={() => setBottomTab('garage')}>Открыть гараж</button></div>;
@@ -168,6 +198,36 @@ export default function App() {
       <nav className="bottom-game-nav">
         {bottomItems.map(item=><button key={item.id} className={bottomTab===item.id?'active':''} onClick={()=>setBottomTab(item.id)}><span>{item.icon}</span><b>{item.label}</b></button>)}
       </nav>
+      {betModalOpen && (
+        <div className="bet-modal-backdrop" onClick={() => setBetModalOpen(false)}>
+          <section className="bet-modal" role="dialog" aria-modal="true" aria-labelledby="bet-modal-title" onClick={(event) => event.stopPropagation()}>
+            <button className="bet-modal-close" onClick={() => setBetModalOpen(false)} aria-label="Закрыть">×</button>
+            <h2 id="bet-modal-title">Ставка</h2>
+            <p className="bet-modal-intro">Чем дороже крутка — тем выше гарантированная редкость. Выбери уровень, чтобы открыть номер не ниже указанной редкости.</p>
+            <div className="bet-tier-list">
+              {BET_TIERS.map((tier) => (
+                <button key={tier.rarity} className={`bet-tier rarity-${tier.rarity} ${selectedTier === tier.rarity ? 'selected' : ''}`} onClick={() => setSelectedTier(tier.rarity)}>
+                  <span className="bet-tier-copy"><b>{tier.title}</b><small>{tier.subtitle} · {tier.multiplier} к цене</small></span>
+                  <strong>{tier.cost.toLocaleString('ru-RU')} ₽</strong>
+                  {selectedTier === tier.rarity && <i>✓</i>}
+                </button>
+              ))}
+            </div>
+            <div className="bet-modal-footer">
+              <span>Баланс: <b>{balance.toLocaleString('ru-RU')} ₽</b></span>
+              <p>Открытие списывает стоимость ставки. Бесплатные попытки действуют только для обычной крутки.</p>
+              <button className="bet-open-button" disabled={isRolling || balance < (BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0)} onClick={() => {
+                const tier = BET_TIERS.find((item) => item.rarity === selectedTier) ?? BET_TIERS[0];
+                if (balance < tier.cost) { pushToast('Недостаточно средств', 'error'); return; }
+                setBalance((value) => value - tier.cost);
+                setBetModalOpen(false);
+                setBatch(1);
+                handleGenerate();
+              }}>Открыть за {(BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0).toLocaleString('ru-RU')} ₽</button>
+            </div>
+          </section>
+        </div>
+      )}
       <Toast toasts={toasts}/>
     </div>
   );
