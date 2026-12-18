@@ -451,8 +451,9 @@ export default function App() {
   const plate = plates[0] ?? 'А777АА 77';
   const plateSymbols = isRolling ? rollingSymbols : plate.replace(/\s/g, '').slice(0, 6).split('');
   const plateBonuses = isRolling ? [] : getPlateBonuses(plate);
-  const plateMultiplier = plateBonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
-  const finalReward = Math.round(dropReward * plateMultiplier);
+  // dropReward already includes plate, region and kind multipliers from generation.
+  // Do not apply plate bonuses a second time in the displayed price tag.
+  const finalReward = dropReward;
   const rarityInfo = RARITIES[dropRarity];
   const region = selectedRegion === '*' ? (plates[0]?.trim().split(/\s+/).pop() || '—') : selectedRegion;
 
