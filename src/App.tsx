@@ -112,7 +112,12 @@ export default function App() {
   type ResultStatus = 'sold' | 'pending' | 'garage';
   type PlateItem = { plate: string; rarity: Rarity; reward: number; status: ResultStatus };
   const [batchResults, setBatchResults] = useState<PlateItem[]>([]);
-  const [garagePlates, setGaragePlates] = useState<PlateItem[]>([]);
+  const [garagePlates, setGaragePlates] = useState<PlateItem[]>(() => {
+    try {
+      const saved = window.localStorage.getItem('n0merok-garage');
+      return saved ? JSON.parse(saved) as PlateItem[] : [];
+    } catch { return []; }
+  });
   const [batchSummaryOpen, setBatchSummaryOpen] = useState(false);
   const [balance, setBalance] = useState(100000);
   const [level] = useState(1);
@@ -211,6 +216,10 @@ export default function App() {
       }
     }, 1750);
   }, [mode, batch, selectedTier, balance, pushToast, selectedKind, selectedRegion, selectedCountry]);
+
+  useEffect(() => {
+    try { window.localStorage.setItem('n0merok-garage', JSON.stringify(garagePlates)); } catch { /* storage may be unavailable */ }
+  }, [garagePlates]);
 
   useEffect(() => () => {
     if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
