@@ -207,8 +207,6 @@ export default function App() {
   const saleNoticeTimer = useRef<number | null>(null);
   const luckActive = luckUntil !== null && luckUntil > bonusClock;
   const [eventInfo, setEventInfo] = useState('Событие дня');
-  const [newYearClaimed, setNewYearClaimed] = useState(false);
-  const [claimingNewYear, setClaimingNewYear] = useState(false);
   const [newYearDailyStatus, setNewYearDailyStatus] = useState<NewYearDailyStatus | null>(null);
   const [claimingNewYearDaily, setClaimingNewYearDaily] = useState(false);
   const generatingRef = useRef(false);
@@ -692,30 +690,7 @@ export default function App() {
             <div className="feature-icon">🎄</div>
             <span className="event-season-tag">ЗИМНЯЯ СКАЗКА · СЕЗОННОЕ СОБЫТИЕ 2027</span>
             <h2>Новый Год 2027</h2>
-            <p>Праздничная коллекция, снегопад и ежедневные подарки. Эксклюзивные номера остаются в гараже навсегда.</p>
-            <div className="new-year-collectibles">
-              <div className="new-year-plate"><small>ЭКСКЛЮЗИВ · 2027</small><strong>А202АА <i>77</i></strong><span>Новогодний год</span></div>
-              <div className="new-year-plate"><small>ЭКСКЛЮЗИВ · 2027</small><strong>М777ММ <i>77</i></strong><span>Праздничная серия</span></div>
-              <div className="new-year-plate"><small>ЭКСКЛЮЗИВ · 2027</small><strong>Х001ХХ <i>77</i></strong><span>Первый номер года</span></div>
-              <div className="new-year-plate new-year-grand-plate"><small>ОСОБЫЙ ЭКСКЛЮЗИВ · 2027</small><strong>С2027НГ <i>27</i></strong><span>Новогодний спецвыпуск · регион 27</span></div>
-            </div>
-            <button className="gold-action new-year-claim-button" disabled={newYearClaimed || claimingNewYear} onClick={() => {
-              if (!tg?.initData) { pushToast('Открой приложение через Telegram', 'error'); return; }
-              setClaimingNewYear(true);
-              void gameApi<{claimed:boolean;plates:SavedPlate[]}>(tg.initData, 'claim_seasonal_event', {eventId:'new_year_2027'}).then((result) => {
-                setNewYearClaimed(true);
-                setGaragePlates((current) => {
-                  const known = new Set(current.map((item) => item.id));
-                  const added = (result.plates || []).filter((item) => !known.has(Number(item.id))).map((item) => ({
-                    id:Number(item.id), plate:item.plate, rarity:item.rarity as Rarity, reward:Number(item.reward || 0),
-                    status:'garage' as const, kind:item.plate_kind as PlateKind, seasonalEventId:item.seasonal_event_id ?? 'new_year_2027'
-                  }));
-                  return [...added,...current];
-                });
-                pushToast(result.claimed ? 'Новогодний набор добавлен в гараж!' : 'Ты уже получил новогодний набор.', 'success');
-              }).catch((error) => pushToast(error instanceof Error ? error.message : 'Не удалось получить набор', 'error')).finally(() => setClaimingNewYear(false));
-            }}>{claimingNewYear ? 'ЗАБИРАЕМ…' : newYearClaimed ? '✓ НАБОР ПОЛУЧЕН' : 'ЗАБРАТЬ ПРАЗДНИЧНЫЙ НАБОР'}</button>
-            <small className="new-year-event-footnote">4 уникальных номера · 1 набор на аккаунт · навсегда</small>
+            <p>Собери все 31 подарок и получи единственный новогодний номер с сияющей гирляндой и маленькой ёлкой.</p>
             <button className="event-garage-link" onClick={() => setBottomTab('garage')}>Открыть коллекцию в гараже ›</button>
 
             <section className="advent-section">
