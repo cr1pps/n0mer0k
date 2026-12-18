@@ -2277,3 +2277,17 @@ body::before, body::after, #root::before, #root::after,
 .balance{position:relative}
 .balance-gain{display:block;margin-top:3px;color:#35e58b;font-family:Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif !important;font-size:15px !important;font-weight:normal !important;letter-spacing:.5px;font-variant-numeric:tabular-nums;line-height:1.1;text-shadow:0 0 8px rgba(53,229,139,.28),0 1px 0 rgba(0,0,0,.35);animation:balance-gain-pop 1.9s cubic-bezier(.2,.8,.25,1) both;transform-origin:center}
 @keyframes balance-gain-pop{0%{opacity:0;transform:translateY(9px) scale(.72)}18%{opacity:1;transform:translateY(-2px) scale(1.16)}34%{transform:translateY(0) scale(1)}78%{opacity:1;transform:translateY(-3px)}100%{opacity:0;transform:translateY(-10px) scale(.96)}}
+
+
+/* Elegant, lightweight reward amount beneath the balance. */
+.balance .balance-gain {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: .15px !important;
+  line-height: 1.25 !important;
+  color: #269b68 !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.55) !important;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
