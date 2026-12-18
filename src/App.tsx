@@ -16,7 +16,6 @@ export default function App() {
   const [mode, setMode] = useState<PlateMode>(PLATE_CONFIG.defaultParams.mode);
   const regions = ['77'];
   const [plates, setPlates] = useState<string[]>([]);
-  const [error, setError] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [bet, setBet] = useState(1);
   const [batch, setBatch] = useState(5);
@@ -35,20 +34,18 @@ export default function App() {
   const handleGenerate = useCallback(() => {
     if (generatingRef.current) return;
     generatingRef.current = true;
-    setError(null);
     hapticImpact('medium');
     setTimeout(() => {
       try {
         const result = generatePlates({ mode, count: batch, mask: PLATE_CONFIG.defaultParams.mask, crypto: PLATE_CONFIG.defaultParams.cryptoRandom, unique: PLATE_CONFIG.defaultParams.unique, regionCodes: regions });
         if (!result.ok) {
-          setError(result.error); hapticNotify('error'); pushToast(result.error, 'error'); return;
+          hapticNotify('error'); return;
         }
         setPlates(result.plates);
         hapticNotify('success');
-        pushToast(`Готово: ${result.plates.length} номеров`, 'success');
       } catch (e) {
         const msg = e instanceof Error ? e.message : 'Неизвестная ошибка';
-        setError(msg); hapticNotify('error'); pushToast(msg, 'error');
+        console.error(msg); hapticNotify('error');
       } finally { generatingRef.current = false; }
     }, 10);
   }, [mode, batch, pushToast]);
@@ -100,7 +97,6 @@ export default function App() {
           <button onClick={() => setBatch(batch === 5 ? 10 : batch === 10 ? 1 : 5)}>{batch}×</button>
         </div>
         <button className="skip-button" onClick={handleGenerate}>Пропустить</button>
-        {error && <div className="error">{error}</div>}
       </>
     );
     if (topTab === 'cars') return <div className="feature-page"><div className="feature-icon">🚘</div><h2>Машины</h2><p>Собирай автомобили и подбирай к ним красивые номера.</p><button className="gold-action" onClick={() => setBottomTab('garage')}>Открыть гараж</button></div>;
