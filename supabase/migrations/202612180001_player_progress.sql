@@ -5,6 +5,27 @@ alter table public.players
   add column if not exists total_plates bigint not null default 0,
   add column if not exists achievements jsonb not null default '{}'::jsonb;
 
+-- Expand any older rarity check so all seven game rarity levels can be saved.
+do $
+declare
+  rarity_constraint record;
+begin
+  for rarity_constraint in
+    select conname
+    from pg_constraint
+    where conrelid = 'public.garage'::regclass
+      and contype = 'c'
+      and pg_get_constraintdef(oid) ilike '%rarity%'
+  loop
+    execute format('alter table public.garage drop constraint %I', rarity_constraint.conname);
+  end loop;
+end;
+$;
+
+alter table public.garage
+  add constraint garage_rarity_check
+  check (rarity in ('common', 'uncommon', 'rare', 'superrare', 'epic', 'legendary', 'mythic'));
+
 -- Keep the existing balances; only new player rows receive this starting balance.
 alter table public.players alter column coins set default 100000;
 
