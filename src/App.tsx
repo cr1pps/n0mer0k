@@ -572,7 +572,7 @@ export default function App() {
       <header className="game-topbar">
         <button className="menu-circle" onClick={() => setBottomTab('more')}>☰<i/></button>
         <div className="level-pill" title={xp + ' XP'}><b>Ур. {level}</b><span><i style={{ width: (xp % 100) + '%' }}/></span></div>
-        <div className="clover-pill">🍀 <b>99</b></div>
+        <button type="button" className="clover-pill" aria-label="Открыть удачу и прогресс" onClick={() => setBottomTab('luck')}>🍀 <b>99</b></button>
         <div className="balance"><small>Баланс ›</small><b>{balance.toLocaleString('ru-RU')} ₽</b>{saleNotice && <span className="sale-notice">{saleNotice}</span>}</div>
       </header>
       <nav className="top-game-tabs">
