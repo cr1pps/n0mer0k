@@ -274,7 +274,6 @@ export default function App() {
         setDropReward(resultRows[0]?.reward ?? 500);
         setBatchSummaryOpen(count > 1 || resultRows.some((row) => row.status === 'pending'));
         if (response.auto_sale > 0) {
-          const soldCount = resultRows.filter((row) => row.status === 'sold').length;
           showSaleNotice(Number(response.auto_sale));
           pushToast(`Автопродажа: +${Number(response.auto_sale).toLocaleString('ru-RU')} ₽`, 'success');
         }
