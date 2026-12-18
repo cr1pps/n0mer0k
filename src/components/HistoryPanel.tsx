@@ -1,4 +1,3 @@
-import React from 'react';
 import type { HistoryEntry } from '../types';
 import { hapticSelect } from '../lib/telegram';
 
