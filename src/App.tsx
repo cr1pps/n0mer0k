@@ -271,8 +271,7 @@ export default function App() {
     if (!profileReady) { pushToast('Профиль ещё загружается', 'info'); return; }
     if (selectedCountry !== 'RU') { pushToast('Генерация для этой страны пока не подключена. Выбери Россию.', 'error'); return; }
     const activeStake = BET_TIERS.find((tier) => tier.rarity === rarityOverride) ?? BET_TIERS[0];
-    const regionFactor = selectedRegion === '*' ? 1 : (REGIONS.find((item)=>item.code===selectedRegion)?.multiplier ?? 1);
-    const totalCost = Math.round(activeStake.cost * count * regionFactor);
+    const totalCost = activeStake.cost * count;
     if (balance < totalCost) { pushToast("Недостаточно средств для выбранной ставки", "error"); return; }
     setBalance((value) => value - totalCost);
     setBatchSummaryOpen(false);
@@ -297,7 +296,7 @@ export default function App() {
           setIsRolling(false);
           return;
         }
-        const unitCost = Math.round(activeStake.cost * regionFactor);
+        const unitCost = activeStake.cost;
         const generatedRows = result.plates.map((generatedPlate) => {
           const rarity = rollWeightedRarity(rarityOverride);
           const generatedParts = generatedPlate.trim().split(/\s+/);
@@ -556,7 +555,7 @@ export default function App() {
           </div>
           <button className="roll-now-button" disabled={isRolling} onClick={() => handleGenerate(batch)}>
             {isRolling ? `Открываем ${batch}…` : `Открыть ${batch}× · ${(BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0).toLocaleString('ru-RU')} ₽/шт.`}
-            <span>{Math.round((BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0) * batch * (selectedRegion === '*' ? 1 : (REGIONS.find((item)=>item.code===selectedRegion)?.multiplier ?? 1))).toLocaleString('ru-RU')} ₽ всего</span>
+            <span>{((BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0) * batch).toLocaleString('ru-RU')} ₽ всего</span>
           </button>
         </div>
       )}
