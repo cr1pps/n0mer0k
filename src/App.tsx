@@ -21,8 +21,8 @@ const RARITIES: Record<Rarity, { name: string; reward: number }> = {
 function getPlateBonuses(plateValue: string, kind: PlateKind = 'civilian'): PlateBonus[] {
   const display = getPlateDisplay(plateValue, kind);
   const body = display.body;
-  const letters = body.match(/[А-ЯЁ]/g) ?? [];
-  const digits = body.match(/[0-9]/g) ?? [];
+  const letters: string[] = body.match(/[А-ЯЁ]/g) ?? [];
+  const digits: string[] = body.match(/[0-9]/g) ?? [];
   if (!letters.length && !digits.length) return [];
   const countMax = (values: string[]) => Math.max(0, ...Array.from(
     values.reduce((map, value) => map.set(value, (map.get(value) ?? 0) + 1), new Map<string, number>()).values()
