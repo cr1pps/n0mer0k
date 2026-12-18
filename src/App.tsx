@@ -427,10 +427,8 @@ export default function App() {
         setDisplayedReward(resultRows[0]?.reward ?? RARITIES.common.reward);
         setBatchSummaryOpen(count > 1 || resultRows.some((row) => row.status === 'pending'));
 
-        if (response.auto_sale > 0) {
-          showSaleNotice(Number(response.auto_sale));
-          pushToast(`Автопродажа: +${Number(response.auto_sale).toLocaleString('ru-RU')} ₽`, 'success');
-        }
+        // Auto-sale proceeds are included in the single balance-gain animation
+        // shown after the complete plate reveal; avoid the old early duplicate notice.
         for (let index = 0; index < finalPlateSymbols.length; index += 1) {
           if (skipRollingRef.current) break;
           setRevealedSymbolCount(index + 1);
