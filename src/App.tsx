@@ -95,6 +95,7 @@ export default function App() {
   const [regionSearch,setRegionSearch]=useState('');
   const [regionRates, setRegionRates] = useState<Record<string, number>>({});
   const [averageRegionCoefficient, setAverageRegionCoefficient] = useState(1);
+  const [selectedTier, setSelectedTier] = useState<Rarity>('common');
   const selectedRegionCoefficient = selectedRegion === '*'
     ? averageRegionCoefficient
     : (regionRates[selectedRegion] ?? 1);
@@ -114,7 +115,6 @@ export default function App() {
   }, [tg]);
   const regions = REGIONS.map((item)=>item.code);
 
-  const [selectedTier, setSelectedTier] = useState<Rarity>('common');
   const [batch, setBatch] = useState(1);
   type ResultStatus = 'sold' | 'pending' | 'garage';
   type PlateItem = { plate: string; rarity: Rarity; reward: number; status: ResultStatus; id?: number; kind?: PlateKind };
