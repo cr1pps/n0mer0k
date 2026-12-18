@@ -1,4 +1,3 @@
-import React from 'react';
 import type { PlateMode } from '../config/plateConfig';
 import { hapticSelect } from '../lib/telegram';
 
