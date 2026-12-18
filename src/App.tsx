@@ -213,37 +213,34 @@ export default function App() {
     saleNoticeTimer.current = window.setTimeout(() => setSaleNotice(''), 2200);
   }, []);
 
-  const sellResult = useCallback((plate: string) => {
-    setBatchResults((rows) => rows.map((row) => row.plate === plate && row.status === 'pending' ? { ...row, status: 'sold' } : row));
-    const item = batchResults.find((row) => row.plate === plate && row.status === 'pending');
-    if (!item) return;
-    setBalance((value) => value + item.reward);
-    if (tg?.initData) void persistProgress({ coinsDelta: item.reward }).catch(() => pushToast('Не удалось сохранить баланс', 'error'));
-    showSaleNotice(item.reward);
-    pushToast(`Номер продан за ${item.reward.toLocaleString('ru-RU')} ₽`, 'success');
-  }, [batchResults, pushToast, showSaleNotice, tg, persistProgress]);
-
-  const keepResult = useCallback(async (plate: string) => {
+  const sellResult = useCallback(async (plate: string) => {
     const item = batchResults.find((row) => row.plate === plate && row.status === 'pending');
     if (!item) return;
     try {
-      if (!tg?.initData) throw new Error('Открой приложение через Telegram');
-      const response = await gameApi<{ saved: SavedPlate; player?: GamePlayer }>(tg.initData, 'save_plate', { plate: item.plate, rarity: item.rarity, reward: item.reward, plateKind: selectedKind });
-      if (!response?.saved?.id) throw new Error('Сервер не подтвердил сохранение номера');
-      if (response?.player) {
-        setBalance(Number(response.player.coins));
-        setXp(Number(response.player.xp));
-        setLevel(Number(response.player.level));
-        setAchievements(response.player.achievements || {});
-      }
-      setGaragePlates((rows) => [...rows, { ...item, status: 'garage', id: response?.saved.id, kind: selectedKind }]);
-      if (garagePlates.length + 1 >= 10) setAchievements((current) => ({ ...current, garage_10: true }));
-      setBatchResults((rows) => rows.map((row) => row.plate === plate && row.status === 'pending' ? { ...row, status: 'garage' } : row));
-      pushToast('Номер сохранён во вкладке «Номера»', 'success');
+      if (!tg?.initData || !item.id) throw new Error('Не удалось определить номер для продажи. Обнови приложение.');
+      const response = await gameApi<{ player: GamePlayer }>(tg.initData, 'sell_plate', { id: item.id });
+      setBalance(Number(response.player.coins));
+      setXp(Number(response.player.xp));
+      setLevel(Number(response.player.level));
+      setAchievements(response.player.achievements || {});
+      setGaragePlates((rows) => rows.filter((row) => row.id !== item.id));
+      setBatchResults((rows) => rows.map((row) => row.plate === plate && row.status === 'pending' ? { ...row, status: 'sold' } : row));
+      showSaleNotice(item.reward);
+      pushToast(`Номер продан за ${item.reward.toLocaleString('ru-RU')} ₽`, 'success');
     } catch (error) {
-      pushToast(error instanceof Error ? error.message : 'Не удалось сохранить номер', 'error');
+      pushToast(error instanceof Error ? error.message : 'Не удалось продать номер', 'error');
     }
-  }, [batchResults, pushToast, tg, selectedKind, garagePlates]);
+  }, [batchResults, tg, pushToast, showSaleNotice]);
+
+  const keepResult = useCallback((plate: string) => {
+    const item = batchResults.find((row) => row.plate === plate && row.status === 'pending');
+    if (!item) return;
+    // Epic and higher plates are already stored server-side during generation.
+    // Keeping one only closes the decision prompt; no duplicate insert is needed.
+    setGaragePlates((rows) => rows.map((row) => row.id === item.id ? { ...row, status: 'garage' } : row));
+    setBatchResults((rows) => rows.map((row) => row.plate === plate && row.status === 'pending' ? { ...row, status: 'garage' } : row));
+    pushToast('Номер оставлен в гараже', 'success');
+  }, [batchResults, pushToast]);
 
   const handleGenerate = useCallback((count = batch, rarityOverride: Rarity = selectedTier) => {
     if (generatingRef.current) return;
@@ -265,7 +262,7 @@ export default function App() {
       if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
       rollIntervalRef.current = null;
       try {
-        const response = await gameApi<{ items: Array<{ id: number | null; plate: string; rarity: Rarity; reward: number; status: 'sold' | 'garage'; kind: PlateKind }>; player: GamePlayer; spent: number; auto_sale: number }>(
+        const response = await gameApi<{ items: Array<{ id: number | null; plate: string; rarity: Rarity; reward: number; status: 'sold' | 'pending' | 'garage'; kind: PlateKind }>; player: GamePlayer; spent: number; auto_sale: number }>(
           tg.initData, 'generate', {
             count,
             rarity: rarityOverride,
@@ -290,7 +287,7 @@ export default function App() {
           setLevel(Number(response.player.level));
           setAchievements(response.player.achievements || {});
         }
-        setGaragePlates((rows) => [...resultRows.filter((row) => row.status === 'garage'), ...rows]);
+        setGaragePlates((rows) => [...resultRows.filter((row) => row.status === 'garage' || row.status === 'pending'), ...rows]);
 
         // Re-read the persisted profile after generation so every profile field stays in sync.
         // This is best-effort: a refresh failure must not turn a successful spin into an error.
@@ -551,8 +548,8 @@ export default function App() {
               {batchResults.map((row,index)=>(
                 <div className="batch-summary-row" key={index}>
                   <strong className="batch-summary-plate">{row.plate.replace(/\s/g,'')} {region}</strong>
-                  <span><b>{RARITIES[row.rarity].name}</b><small>{row.status === 'sold' ? 'автоматически продан' : row.status === 'garage' ? 'в гараже' : 'выбери действие'}</small></span>
-                  <div className="batch-result-actions"><strong>{row.reward.toLocaleString('ru-RU')} ₽</strong>{row.status === 'pending' && <><button onClick={()=>sellResult(row.plate)}>Продать</button><button onClick={()=>keepResult(row.plate)}>В гараж</button></>}</div>
+                  <span><b>{RARITIES[row.rarity].name}</b><small>{row.status === 'sold' ? 'автоматически продан' : row.status === 'garage' ? 'оставлен в гараже' : 'выбери: оставить или продать'}</small></span>
+                  <div className="batch-result-actions"><strong>{row.reward.toLocaleString('ru-RU')} ₽</strong>{row.status === 'pending' && <><button onClick={()=>void sellResult(row.plate)}>Продать</button><button onClick={()=>keepResult(row.plate)}>Оставить</button></>}</div>
                 </div>
               ))}
             </div>
