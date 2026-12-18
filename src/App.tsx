@@ -247,7 +247,6 @@ export default function App() {
 
   const handleGenerate = useCallback((count = batch, rarityOverride: Rarity = selectedTier) => {
     if (generatingRef.current) return;
-    if (!profileReady) { pushToast('Профиль ещё загружается', 'info'); return; }
     if (selectedCountry !== 'RU') { pushToast('Генерация для этой страны пока не подключена. Выбери Россию.', 'error'); return; }
     if (!tg?.initData) { pushToast('Открой приложение через Telegram', 'error'); return; }
     setBatchSummaryOpen(false);
