@@ -1097,6 +1097,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
 .garland-grand-prize > em { display: block; }
 .garland-grand-prize > small { color: #ffe3a2; font-size: 10px; letter-spacing: 1.4px; }
 .garland-grand-prize > strong {
+  position: relative;
   display: inline-block;
   margin: 11px 0 8px;
   padding: 12px 15px;
