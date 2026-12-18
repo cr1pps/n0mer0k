@@ -527,13 +527,13 @@ export default function App() {
     if (topTab === 'cars') return <div className="feature-page"><div className="feature-icon">🚘</div><h2>Машины</h2><p>Собирай автомобили и подбирай к ним красивые номера.</p><button className="gold-action" onClick={() => setBottomTab('garage')}>Открыть гараж</button></div>;
     if (topTab === 'shop') return <div className="feature-page"><div className="feature-icon">⭐</div><h2>Магазин</h2><p>Игровые предметы, оформление и бонусы.</p><div className="coming-soon">Раздел магазина подключается</div></div>;
     const achievementItems = [
-      { id: 'first_roll', icon: '🎲', title: 'Первый номер', description: 'Открой первый номер · награда 1 000 монет' },
+      { id: 'first_roll', icon: '🎲', title: 'Первый номер', description: 'Открой первый номер · награда 10 000 монет' },
       { id: 'collector_10', icon: '🔟', title: 'Коллекционер', description: 'Сгенерируй 10 номеров · награда 25 000 монет' },
       { id: 'collector_100', icon: '💯', title: 'Фанат номеров', description: 'Сгенерируй 100 номеров · награда 100 000 монет' },
-      { id: 'rare_find', icon: '💎', title: 'Редкая находка', description: 'Найди редкий номер или выше · награда 150 000 монет' },
-      { id: 'epic_find', icon: '🌟', title: 'Эпическая удача', description: 'Найди эпический номер или выше · награда 500 000 монет' },
-      { id: 'legendary_find', icon: '👑', title: 'Легенда', description: 'Найди легендарный номер или выше · награда 15 000 монет' },
-      { id: 'mythic_find', icon: '🔥', title: 'Миф', description: 'Найди мифический номер · награда 50 000 монет' },
+      { id: 'rare_find', icon: '💎', title: 'Редкая находка', description: 'Найди редкий номер или выше · награда 15 000 монет' },
+      { id: 'epic_find', icon: '🌟', title: 'Эпическая удача', description: 'Найди эпический номер или выше · награда 50 000 монет' },
+      { id: 'legendary_find', icon: '👑', title: 'Легенда', description: 'Найди легендарный номер или выше · награда 150 000 монет' },
+      { id: 'mythic_find', icon: '🔥', title: 'Миф', description: 'Найди мифический номер · награда 500 000 монет' },
       { id: 'millionaire', icon: '💰', title: 'Миллионер', description: 'Накопи 1 000 000 ₽ · награда 100 000 монет' },
       { id: 'level_5', icon: '🏅', title: 'Пятый уровень', description: 'Достигни 5 уровня · награда 50 000 монет' },
       { id: 'garage_10', icon: '🚘', title: 'Своя коллекция', description: 'Сохрани 10 номеров · награда 30 000 монет' },
