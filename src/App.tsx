@@ -217,20 +217,19 @@ export default function App() {
       : PLATE_CONFIG.digits[Math.floor(Math.random() * PLATE_CONFIG.digits.length)];
     setRollingSymbols(Array.from({ length: 6 }, (_, index) => randomSymbol(index)));
     setRevealedSymbolCount(0);
-    let rollingIndex = 0;
+    let rollingTick = 0;
     rollIntervalRef.current = window.setInterval(() => {
-      const index = Math.min(rollingIndex, 5);
-      setRollingSymbols((current) => current.map((symbol, position) => position === index ? randomSymbol(position) : symbol));
-      setRevealedSymbolCount(Math.min(rollingIndex + 1, 6));
-      rollingIndex += 1;
-      const rarityKeys = Object.keys(RARITIES) as Rarity[];
-      const previewRarity = rarityKeys[Math.floor(Math.random() * rarityKeys.length)];
-      setDropRarity(previewRarity);
-      if (rollingIndex >= 6 && rollIntervalRef.current !== null) {
+      const index = Math.floor(rollingTick / 5);
+      if (index < 6) {
+        setRollingSymbols((current) => current.map((symbol, position) => position === index ? randomSymbol(position) : symbol));
+        setRevealedSymbolCount(index + 1);
+      }
+      rollingTick += 1;
+      if (rollingTick >= 30 && rollIntervalRef.current !== null) {
         window.clearInterval(rollIntervalRef.current);
         rollIntervalRef.current = null;
       }
-    }, 125);
+    }, 30);
     hapticImpact('medium');
     window.setTimeout(async () => {
       if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
@@ -470,10 +469,10 @@ export default function App() {
                 <button className="daily-lottery" onClick={() => pushToast('Лотерея дня скоро начнётся!')}>🎟️ <span><b>Лотерея дня · <em>идёт сейчас</em></b><small>Банк 0 ⭐ · до розыгрыша 08:37:37 · билет 29 ⭐</small></span><strong>›</strong></button>
         <button className={`luck-banner luck-x5-banner ${luckActive ? 'is-active' : ''}`} disabled={luckActive} onClick={() => void claimLuck()}>🎁 <span><b>🍀 Удача x5 БЕСПЛАТНО</b><small>{luckActive ? 'Активна · осталось: ' + formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'Нажми, чтобы активировать на 1 час'}</small></span><strong>{luckActive ? formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
         <button className="hunt-banner" onClick={() => pushToast('Розыск — специальное игровое событие')}>🚨 <b>РОЗЫСК</b><span>{plate.replace(/\s/g,'')} {region}</span><strong>ПОЙМАТЬ ▸</strong></button>
-        <div className={`rarity-progress rarity-${dropRarity} ${isRolling ? 'is-rolling' : 'is-revealed'}`}><span>{rarityInfo.name}</span><b>×{plateMultiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</b><div><i/></div></div>
-        <div className={`main-plate-card rarity-${dropRarity} ${isRolling ? 'is-rolling' : 'is-revealed'}`} role="button" tabIndex={0} aria-label="Открыть следующий номер" onClick={() => !isRolling && handleGenerate(1)} onKeyDown={(event) => { if (!isRolling && (event.key === 'Enter' || event.key === ' ')) handleGenerate(1); }}>
+        <div className={`rarity-progress rarity-${dropRarity}`}><span>{rarityInfo.name}</span><b>×{plateMultiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</b><div><i/></div></div>
+        <div className={`main-plate-card rarity-${dropRarity}`} role="button" tabIndex={0} aria-label="Открыть следующий номер" onClick={() => !isRolling && handleGenerate(1)} onKeyDown={(event) => { if (!isRolling && (event.key === 'Enter' || event.key === ' ')) handleGenerate(1); }}>
           <div className="main-plate">
-            <div className={`main-plate-letters ${isRolling ? 'rolling' : ''}`}>{plateSymbols.map((symbol, index) => <span key={index} className={`plate-symbol ${isRolling ? 'is-spinning' : ''}`} style={{ animationDelay: `${index * 35}ms`, visibility: isRolling && index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol}</span>)}</div>
+            <div className="main-plate-letters">{plateSymbols.map((symbol, index) => <span key={index} className="plate-symbol" style={{ animationDelay: `${index * 35}ms`, visibility: isRolling && index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol}</span>)}</div>
             <div className="main-plate-region"><b>{region}</b><small>RUS 🇷🇺</small></div>
           </div>
         </div>
