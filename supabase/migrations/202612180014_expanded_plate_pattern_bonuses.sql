@@ -245,8 +245,18 @@ begin
     if length(digits) = 3 and digits = reverse(digits) then
       multiplier := multiplier * 2.5;
     end if;
-    if digits in ('001','007','010','050','070','100','500','700','999') then
+    if digits in ('001','007','010','050','070','100','200','300','400','500','600','700','800','900','999') then
       multiplier := multiplier * 2.2;
+    end if;
+    -- Additional collector-style combinations valued by motorists.
+    if digits in ('007','100','200','300','500','700','800','900') then
+      multiplier := multiplier * 2.5;
+    end if;
+    if digits in ('100','200','300','400','500','600','700','800','900') then
+      multiplier := multiplier * 1.8;
+    end if;
+    if digits in ('101','202','303','404','505','606','707','808','909') then
+      multiplier := multiplier * 2.5;
     end if;
     if digits in ('123','234','345','456','567','678','789')
        or digits in ('987','876','765','654','543','432','321') then
