@@ -689,3 +689,45 @@ body{background-color:#f0f0f5!important}
   .luck-x5-banner b{font-size:10px}
   .luck-x5-banner small{font-size:8px}
 }
+
+/* Compact layout for all four reward and event buttons */
+.daily-lottery,
+.luck-banner {
+  min-height: 48px;
+  padding: 7px 9px;
+  margin-top: 7px;
+  gap: 8px;
+  border-radius: 14px;
+}
+.daily-lottery b,
+.luck-banner b {
+  font-size: 12px;
+  line-height: 1.15;
+}
+.daily-lottery small,
+.luck-banner small {
+  font-size: 9px;
+  line-height: 1.2;
+}
+.daily-lottery>strong,
+.luck-banner>strong {
+  font-size: 19px;
+}
+.daily-lottery>strong.bonus-claim-label,
+.luck-banner>strong.bonus-claim-label {
+  min-height: 25px;
+  padding: 5px 7px;
+  font-size: 9px;
+  border-radius: 7px;
+}
+.luck-x5-banner {
+  min-height: 0;
+  padding: 5px 8px;
+  margin-top: 7px;
+  gap: 6px;
+  border-radius: 10px;
+}
+.luck-x5-banner b { font-size: 10px; }
+.luck-x5-banner small { font-size: 8px; }
+.luck-x5-banner>strong { font-size: 15px; }
+
