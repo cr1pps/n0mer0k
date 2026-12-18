@@ -497,10 +497,6 @@ export default function App() {
           <div className="plate-total-multiplier"><span>Общий множитель</span><b>×{plateMultiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</b><small>Награда за номер: {finalReward.toLocaleString('ru-RU')} ₽</small></div>
         </div>
         <div className="plate-meta">Регион {region} · {region === '77' ? 'Москва' : 'Выбранный регион'}</div>
-        <section className="saved-numbers-section">
-          <div className="saved-numbers-heading"><h3>Мои номера</h3><b>{garagePlates.length}</b></div>
-          {garagePlates.length === 0 ? <div className="saved-numbers-empty">Сохраняй редкие номера после генерации — они появятся здесь.</div> : <div className="saved-numbers-list">{garagePlates.map((item, index) => <div className="saved-number-row" key={(item.id ?? item.plate) + '-' + index}><div className="saved-number-copy"><strong>{item.plate}</strong><small>{RARITIES[item.rarity].name}</small></div><b>{item.reward.toLocaleString('ru-RU')} ₽</b><button onClick={() => void sellSavedPlate(item)}>Продать</button></div>)}</div>}
-        </section>
       </>
     );
     if (topTab === 'cars') return <div className="feature-page"><div className="feature-icon">🚘</div><h2>Машины</h2><p>Собирай автомобили и подбирай к ним красивые номера.</p><button className="gold-action" onClick={() => setBottomTab('garage')}>Открыть гараж</button></div>;
@@ -539,7 +535,7 @@ export default function App() {
 
       {bottomTab === 'play' ? renderTopPage() : (
         <section className="bottom-page">
-          {bottomTab === 'garage' ? <><h2>🚗 Гараж</h2><p>Здесь будет твоя коллекция автомобилей.</p><div className="coming-soon">Автомобили и их оформление скоро появятся. Сохранённые номера теперь находятся во вкладке «Номера».</div></> :
+          {bottomTab === 'garage' ? <><h2>🚗 Гараж</h2><section className="saved-numbers-section garage-saved-numbers"><div className="saved-numbers-heading"><h3>Мои номера</h3><b>{garagePlates.length}</b></div>{garagePlates.length === 0 ? <div className="saved-numbers-empty">Сохраняй редкие номера после генерации — они появятся здесь.</div> : <div className="saved-numbers-list">{garagePlates.map((item, index) => <div className="saved-number-row" key={(item.id ?? item.plate) + '-' + index}><div className="saved-number-copy"><strong>{item.plate}</strong><small>{RARITIES[item.rarity].name}</small></div><b>{item.reward.toLocaleString('ru-RU')} ₽</b><button onClick={() => void sellSavedPlate(item)}>Продать</button></div>)}</div>}</section><div className="coming-soon">Раздел автомобилей скоро появится.</div></> :
           bottomTab === 'market' ? <><h2>▣ Рынок</h2><p>Обменивайся и следи за предложениями игроков.</p><div className="coming-soon">Рынок скоро откроется</div></> :
           bottomTab === 'friends' ? <><h2>♧ Друзья</h2><p>Приглашай друзей и получай игровые бонусы.</p><button className="gold-action" onClick={() => pushToast('Приглашение друзей скоро станет доступно')}>Пригласить друзей</button></> :
           <><h2>••• Ещё</h2><button className="more-row" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>🎰 Играть</button><button className="more-row" onClick={() => setBottomTab('garage')}>🚗 Гараж</button><button className="more-row" onClick={() => setBottomTab('market')}>▣ Рынок</button><button className="more-row" onClick={() => setBottomTab('friends')}>♧ Друзья</button><button className="more-row" onClick={() => pushToast('Настройки скоро появятся')}>⚙️ Настройки</button></>}
