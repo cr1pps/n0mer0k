@@ -187,10 +187,10 @@ export default function App() {
     }
   }, [tg, pushToast, claimingBonus]);
 
-  const showSaleNotice = useCallback((plate: string, count = 1) => {
-    setSaleNotice(count > 1 ? '✓ Продано: ' + plate + ' и ещё ' + (count - 1) : '✓ Продан номер ' + plate);
+  const showSaleNotice = useCallback((amount: number) => {
+    setSaleNotice('+ ' + Number(amount).toLocaleString('ru-RU') + ' ₽');
     if (saleNoticeTimer.current !== null) window.clearTimeout(saleNoticeTimer.current);
-    saleNoticeTimer.current = window.setTimeout(() => setSaleNotice(''), 1000);
+    saleNoticeTimer.current = window.setTimeout(() => setSaleNotice(''), 2200);
   }, []);
 
   const sellResult = useCallback((plate: string) => {
@@ -199,7 +199,7 @@ export default function App() {
     if (!item) return;
     setBalance((value) => value + item.reward);
     if (tg?.initData) void persistProgress({ coinsDelta: item.reward }).catch(() => pushToast('Не удалось сохранить баланс', 'error'));
-    showSaleNotice(item.plate);
+    showSaleNotice(item.reward);
     pushToast(`Номер продан за ${item.reward.toLocaleString('ru-RU')} ₽`, 'success');
   }, [batchResults, pushToast, showSaleNotice, tg, persistProgress]);
 
