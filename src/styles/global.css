@@ -1075,14 +1075,14 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
 /* Grand prize: permanent New Year plate with animated-looking festive garland frame. */
 .garland-grand-prize {
   position: relative;
-  overflow: hidden;
-  margin: 14px 0 18px;
-  padding: 18px 14px 16px;
-  border: 2px solid rgba(255, 207, 105, .9);
-  border-radius: 18px;
+  overflow: visible;
+  margin: 18px 0 22px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 0;
   text-align: center;
-  background: linear-gradient(145deg, rgba(14, 53, 78, .98), rgba(22, 35, 67, .98) 55%, rgba(84, 36, 57, .96));
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, .08), 0 0 24px rgba(255, 190, 75, .24), inset 0 0 24px rgba(255, 255, 255, .08);
+  background: transparent;
+  box-shadow: none;
 }
 .garland-lights {
   margin: -7px 0 9px;
@@ -1099,35 +1099,32 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
 .garland-grand-prize > strong {
   position: relative;
   display: inline-block;
-  margin: 11px 0 8px;
-  padding: 12px 15px;
-  border: 3px solid #f5d58b;
-  border-radius: 10px;
-  color: #172c40;
-  background: linear-gradient(180deg, #fffef1, #dceaf2);
-  box-shadow: 0 0 0 2px rgba(255,255,255,.55), 0 0 17px rgba(255,214,119,.7);
-  font-size: clamp(24px, 7vw, 34px);
+  margin: 18px 0 15px;
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  background: transparent;
+  box-shadow: none;
+  font-size: clamp(28px, 8vw, 38px);
   letter-spacing: 1px;
-  text-shadow: none;
+  text-shadow: 0 2px 12px rgba(255, 205, 91, .35);
 }
 .garland-grand-prize > strong i { font-size: .62em; font-style: normal; }
 .garland-grand-prize > strong::before {
-  content: "✦ · ✧ · ✦ · ✧ · ✦";
+  content: "";
   position: absolute;
-  top: -4px;
-  left: 7px;
-  right: 7px;
-  color: #e7b94e;
-  font-size: 10px;
-  letter-spacing: 3px;
-  line-height: 1;
-  text-shadow: 0 0 5px #ffd65f, 0 0 10px #f28a36;
-  animation: garland-glow 2s ease-in-out infinite alternate;
+  inset: -9px -8px;
+  border: 2px dotted #f6cf63;
+  border-radius: 9px;
+  filter: drop-shadow(0 0 4px #ffd65f);
+  pointer-events: none;
+  animation: garland-glow 1.8s ease-in-out infinite alternate;
 }
 .garland-grand-prize > strong .grand-prize-tree {
   position: absolute;
-  right: -15px;
-  bottom: -9px;
+  right: -19px;
+  top: -15px;
   z-index: 2;
   font-size: 20px;
   line-height: 1;
