@@ -993,7 +993,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
 .luck-progress-total { margin:2px 0 0; color:#d7d7df; }
 .luck-progress-note { color:var(--muted, #a9a9b5); font-size:12px; line-height:1.5; }
 
-.clover-progress-info{display:flex;flex-direction:column;gap:3px;min-width:42px;line-height:1}
-.clover-progress-info b{font-size:10px!important;font-weight:850}
-.clover-progress-info>i{display:block;width:100%;height:4px;border-radius:8px;background:#303136;overflow:hidden}
-.clover-progress-info>i em{display:block;height:100%;border-radius:8px;background:#c9a65f;transition:width .25s ease}
+.clover-pill{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;min-width:48px!important;padding:2px 5px!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.clover-ring{--luck-progress:0%;display:grid;place-items:center;width:34px;height:34px;padding:3px;border-radius:50%;background:conic-gradient(#d9b66d var(--luck-progress),#34363b 0);transition:background .25s ease}
+.clover-ring>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#141619;font-size:19px;line-height:1}
+.clover-pill>small{color:#aaa69d!important;font-size:8px!important;font-weight:800!important;line-height:1.1!important;letter-spacing:.1px}
