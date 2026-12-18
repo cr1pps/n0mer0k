@@ -434,3 +434,16 @@ body{background-color:#f0f0f5!important}
 .active-stake.rarity-legendary>b{color:#b17b08}
 .active-stake.rarity-mythic>b{color:#c12e46}
 .bet-selected-note{display:block;margin-top:8px;color:#777780;text-align:center;font-size:12px;font-weight:750}
+
+
+/* Number result: live letter/digit combo multipliers */
+.plate-bonus-list{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(100%,440px);margin:10px auto 16px}
+.plate-bonus{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;padding:8px 13px;border:1px solid #e6e8ed;border-radius:12px;background:linear-gradient(110deg,#fff,#f8f9fb);color:#626875;font-size:12px;box-shadow:0 2px 7px #17192308}
+.plate-bonus b{color:#21864d;font-size:14px;font-weight:950;white-space:nowrap}
+.plate-bonus.muted{justify-content:center;color:#8a8d95;background:#f7f8fa}
+.plate-total-multiplier{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 14px;width:100%;padding:11px 14px;border:1px solid #f0c66c;border-radius:14px;background:linear-gradient(110deg,#fff9e9,#fff);box-shadow:0 4px 12px #dca63218}
+.plate-total-multiplier>span{color:#75613a;font-size:12px;font-weight:800}
+.plate-total-multiplier>b{color:#b87500;font-size:19px;font-weight:1000}
+.plate-total-multiplier>small{grid-column:1/-1;color:#77716a;font-size:11px}
+.rarity-progress b{font-variant-numeric:tabular-nums}
+@media(max-width:390px){.plate-bonus-list{margin:8px auto 12px}.plate-bonus{padding:7px 10px;font-size:11px}.plate-total-multiplier{padding:9px 11px}}
