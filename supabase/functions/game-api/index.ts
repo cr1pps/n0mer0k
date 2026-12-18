@@ -175,7 +175,24 @@ Deno.serve(async (req) => {
         .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until")
         .eq("id", player.id).single();
       if (refreshError) throw refreshError;
-      return Response.json({ ...data, player: refreshed }, {
+      // Normalize the RPC result and derive the cooldown timestamp from the
+      // refreshed database row if an older deployed SQL function omits it.
+      const bonusResult = data && typeof data === "object"
+        ? data as { claimed?: boolean; reward?: number; next_available_at?: string | null }
+        : {};
+      const cooldownMs = action === "daily_bonus" ? 24 * 60 * 60 * 1000 : 4 * 60 * 60 * 1000;
+      const bonusAt = action === "daily_bonus" ? refreshed.daily_bonus_at : refreshed.four_hour_bonus_at;
+      const nextAvailableAt = bonusResult.next_available_at
+        ?? (bonusAt ? new Date(new Date(bonusAt).getTime() + cooldownMs).toISOString() : null);
+      if (!nextAvailableAt) {
+        throw new Error("Bonus cooldown timestamp is missing from the database response");
+      }
+      return Response.json({
+        claimed: bonusResult.claimed === true,
+        reward: Number(bonusResult.reward ?? 0),
+        next_available_at: nextAvailableAt,
+        player: refreshed,
+      }, {
         headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
       });
     }
