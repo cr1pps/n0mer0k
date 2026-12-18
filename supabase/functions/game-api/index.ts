@@ -175,6 +175,20 @@ Deno.serve(async (req) => {
 
     return jsonError("Unknown action", 400);
   } catch (err) {
-    return jsonError(err instanceof Error ? err.message : "Request failed", 400);
+    const details = err && typeof err === "object"
+      ? err as { message?: unknown; details?: unknown; hint?: unknown; code?: unknown }
+      : null;
+    const message = err instanceof Error
+      ? err.message
+      : typeof details?.message === "string"
+        ? details.message
+        : "Request failed";
+    console.error("game-api error", {
+      message,
+      code: details?.code,
+      details: details?.details,
+      hint: details?.hint,
+    });
+    return jsonError(message, 400);
   }
 });
