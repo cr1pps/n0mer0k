@@ -28,6 +28,7 @@ export interface SavedPlate {
   reward: number;
   plate_kind: string;
   created_at: string;
+  seasonal_event_id?: string | null;
 }
 
 export async function gameApi<T>(
