@@ -71,6 +71,18 @@ Deno.serve(async (req) => {
 
     const action = String(body.action || "profile");
 
+    if (action === "region_rates") {
+      const regions = Array.isArray(body.regions)
+        ? [...new Set(body.regions.filter((value: unknown) => typeof value === "string" && /^[0-9]{2,3}$/.test(value)))]
+        : [];
+      if (regions.length === 0 || regions.length > 300) return jsonError("Invalid selected regions", 400);
+      const { data, error } = await db.rpc("get_region_coefficients", { p_regions: regions });
+      if (error) throw error;
+      return Response.json(data, {
+        headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
+      });
+    }
+
     if (action === "profile") {
       const { data: garage, error } = await db.from("garage")
         .select("id, plate, rarity, reward, plate_kind, created_at")
