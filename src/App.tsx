@@ -13,7 +13,6 @@ import { TapGame } from './components/TapGame';
 import { generatePlates } from './lib/generator';
 import { addHistoryEntry, clearHistory, loadHistory } from './lib/storage';
 import { hapticImpact, hapticNotify } from './lib/telegram';
-import './styles/tap.css';
 
 export default function App() {
   const { tg, ready } = useTelegram();
