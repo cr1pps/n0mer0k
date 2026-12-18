@@ -32,27 +32,42 @@ export async function gameApi<T>(
   if (!initData) throw new Error('Открой приложение через Telegram');
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 15000);
-  let response: Response;
+
   try {
-    response = await fetch(`${SUPABASE_URL}/functions/v1/game-api`, {
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/game-api`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         apikey: SUPABASE_PUBLISHABLE_KEY,
         Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
       },
-      body: JSON.stringify({ initData, action, ...payload }),
+      // Keep authentication and action fields authoritative even if payload contains
+      // keys with the same names.
+      body: JSON.stringify({ ...payload, initData, action }),
       signal: controller.signal,
     });
+
+    // Read the body before clearing the timeout: a server that sends headers but
+    // stalls while streaming its JSON response must still be covered by the limit.
+    const responseText = await response.text();
+    let result: (T & { error?: string }) | null;
+    try {
+      result = responseText ? JSON.parse(responseText) as T & { error?: string } : null;
+    } catch {
+      throw new Error(`Сервер вернул некорректный ответ (HTTP ${response.status})`);
+    }
+
+    if (!response.ok) {
+      throw new Error(result?.error || `Ошибка сервера (HTTP ${response.status})`);
+    }
+    if (result === null) throw new Error('Сервер вернул пустой ответ');
+    return result;
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') {
-      throw new Error('Сервер не ответил за 15 секунд. Проверь подключение и попробуй снова.');
+      throw new Error(`Запрос «${action}» не завершился за 15 секунд. Проверь подключение и попробуй снова.`);
     }
     throw error;
   } finally {
     window.clearTimeout(timeout);
   }
-  const result = await response.json() as T & { error?: string };
-  if (!response.ok) throw new Error(result.error || 'Ошибка сохранения профиля');
-  return result;
 }

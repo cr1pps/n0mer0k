@@ -53,6 +53,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return jsonError("POST required", 405);
 
+  let action = "unknown";
+  const startedAt = Date.now();
+
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
@@ -61,6 +64,9 @@ Deno.serve(async (req) => {
     if (!supabaseUrl || !serviceRoleKey || !botToken) throw new Error("Server secrets are not configured");
 
     const body = await req.json();
+    action = typeof body?.action === "string" ? body.action : "profile";
+    // Log the operation name only; never log initData, bot tokens, or user payloads.
+    console.info("game-api request", { action });
     const user = await verifyTelegramInitData(String(body.initData || ""), botToken);
     const db = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
 
@@ -68,8 +74,6 @@ Deno.serve(async (req) => {
       .upsert({ telegram_id: user.id, username: user.username ?? null }, { onConflict: "telegram_id" })
       .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until").single();
     if (playerError) throw playerError;
-
-    const action = String(body.action || "profile");
 
     if (action === "region_rates") {
       const regions = Array.isArray(body.regions)
@@ -220,11 +224,23 @@ Deno.serve(async (req) => {
         ? details.message
         : "Request failed";
     console.error("game-api error", {
+      action,
+      duration_ms: Date.now() - startedAt,
       message,
       code: details?.code,
       details: details?.details,
       hint: details?.hint,
     });
-    return jsonError(message, 400);
+
+    const authErrors = new Set([
+      "Invalid Telegram initData",
+      "Expired Telegram initData",
+      "Telegram signature mismatch",
+      "Telegram user is missing",
+      "Telegram user ID is missing",
+    ]);
+    const status = authErrors.has(message) ? 401 : err instanceof SyntaxError ? 400 : 500;
+    // Keep database and configuration internals in server logs, not in client responses.
+    return jsonError(status === 500 ? "Внутренняя ошибка сервера. Проверь журналы game-api." : message, status);
   }
 });
