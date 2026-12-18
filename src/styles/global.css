@@ -1309,3 +1309,309 @@ body::before, body::after, #root::before, #root::after,
   .reference-app::before,
   .reference-app::after { animation: none !important; }
 }
+
+
+/* Realistic Russian registration plates — shared visual system across every screen. */
+.main-plate,
+.hero-plate,
+.plate-card:not(.new-year-grand-prize-card),
+.event-grand-prize-plate,
+.mini-registration-plate,
+.kind-plate-preview {
+  color: #101419 !important;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfcfd 43%, #e8ecef 100%) !important;
+  border: 2px solid #252b32 !important;
+  border-radius: 5px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.98),
+    inset 0 -2px 3px rgba(31,43,53,.15),
+    0 1px 0 rgba(255,255,255,.2),
+    0 3px 0 #11161b,
+    0 6px 12px rgba(0,0,0,.24) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.9);
+}
+
+.main-plate {
+  min-height: 94px !important;
+  max-height: 140px;
+  aspect-ratio: 4.55 / 1;
+  border-width: 3px !important;
+  border-radius: 6px !important;
+  overflow: hidden;
+  isolation: isolate;
+}
+.main-plate::before {
+  z-index: 3;
+  inset: 0 !important;
+  height: auto !important;
+  opacity: 1 !important;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 8px 8px, #b9c1c7 0 1.1px, #4b555d 1.3px 1.8px, transparent 2px),
+    radial-gradient(circle at calc(100% - 8px) 8px, #b9c1c7 0 1.1px, #4b555d 1.3px 1.8px, transparent 2px),
+    radial-gradient(circle at 8px calc(100% - 8px), #b9c1c7 0 1.1px, #4b555d 1.3px 1.8px, transparent 2px),
+    radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #b9c1c7 0 1.1px, #4b555d 1.3px 1.8px, transparent 2px),
+    linear-gradient(180deg, rgba(255,255,255,.95), transparent 13px);
+}
+.main-plate-letters {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  padding: 5px 3px 2px !important;
+  color: #101419 !important;
+  font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif !important;
+  font-stretch: condensed;
+  font-size: clamp(38px, 10.5vw, 74px) !important;
+  font-weight: 900 !important;
+  letter-spacing: .015em !important;
+  line-height: 1 !important;
+  text-shadow: 0 1px 0 #fff;
+}
+.main-plate-letters .plate-symbol,
+.main-plate-letters .plate-full-text { color: #101419 !important; }
+.main-plate-region {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 18%;
+  width: 18% !important;
+  min-width: 66px !important;
+  padding: 5px 3px 3px !important;
+  border-left: 2px solid #252b32 !important;
+  background: linear-gradient(90deg, rgba(31,43,53,.045), rgba(255,255,255,.55));
+  color: #101419 !important;
+}
+.main-plate-region b {
+  color: #101419 !important;
+  font-family: "Arial Narrow", Arial, sans-serif !important;
+  font-size: clamp(27px, 7vw, 48px) !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+}
+.main-plate-region small {
+  margin-top: 3px !important;
+  color: #101419 !important;
+  font-size: clamp(8px, 2vw, 11px) !important;
+  font-weight: 850;
+  letter-spacing: .08em;
+}
+.winter-snow-card .main-plate {
+  border-color: #252b32 !important;
+  background: linear-gradient(180deg, #fff 0%, #fbfcfd 43%, #e8ecef 100%) !important;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 3px rgba(31,43,53,.15), 0 3px 0 #11161b, 0 6px 12px rgba(0,0,0,.24) !important;
+}
+
+.plate-card:not(.new-year-grand-prize-card) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 5px !important;
+  border-width: 2px !important;
+  font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: .025em !important;
+  color: #101419 !important;
+  text-shadow: 0 1px 0 #fff;
+}
+.plate-card:not(.new-year-grand-prize-card) .plate-body {
+  position: relative;
+  z-index: 1;
+  align-items: center;
+  gap: 2px;
+  padding: .25em .38em !important;
+  line-height: 1;
+}
+.plate-card:not(.new-year-grand-prize-card) .plate-letter,
+.plate-card:not(.new-year-grand-prize-card) .plate-digits {
+  color: #101419 !important;
+  font-weight: 950 !important;
+}
+.plate-card:not(.new-year-grand-prize-card) .plate-region {
+  position: relative;
+  z-index: 1;
+  min-width: 2.2em;
+  border-left: 2px solid #252b32 !important;
+  background: linear-gradient(90deg, rgba(31,43,53,.045), rgba(255,255,255,.5));
+  color: #101419 !important;
+}
+.plate-card:not(.new-year-grand-prize-card) .region-code {
+  color: #101419 !important;
+  font-weight: 900;
+}
+.plate-card:not(.new-year-grand-prize-card) .region-flag {
+  border: 1px solid #303840;
+  border-radius: 1px;
+}
+.plate-card:not(.new-year-grand-prize-card)::after,
+.hero-plate::after,
+.event-grand-prize-plate::after,
+.mini-registration-plate::after {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  inset: 3px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 3px 3px, #c0c8ce 0 1px, #46515b 1.2px 1.7px, transparent 1.9px),
+    radial-gradient(circle at calc(100% - 3px) 3px, #c0c8ce 0 1px, #46515b 1.2px 1.7px, transparent 1.9px),
+    radial-gradient(circle at 3px calc(100% - 3px), #c0c8ce 0 1px, #46515b 1.2px 1.7px, transparent 1.9px),
+    radial-gradient(circle at calc(100% - 3px) calc(100% - 3px), #c0c8ce 0 1px, #46515b 1.2px 1.7px, transparent 1.9px);
+}
+.plate-card.rarity-uncommon:not(.new-year-grand-prize-card),
+.plate-card.rarity-rare:not(.new-year-grand-prize-card),
+.plate-card.rarity-epic:not(.new-year-grand-prize-card),
+.plate-card.rarity-legendary:not(.new-year-grand-prize-card),
+.plate-card.rarity-secret:not(.new-year-grand-prize-card) {
+  color: #101419 !important;
+  background: linear-gradient(180deg, #fff 0%, #fbfcfd 43%, #e8ecef 100%) !important;
+  border-color: #252b32 !important;
+}
+.plate-card.rarity-secret:not(.new-year-grand-prize-card) .plate-region {
+  border-left-color: #252b32 !important;
+}
+.plate-card.rarity-secret:not(.new-year-grand-prize-card) .region-flag {
+  border-color: #303840 !important;
+}
+
+.hero-plate {
+  position: relative;
+  overflow: hidden;
+  border-radius: 5px !important;
+  border-width: 3px !important;
+  transform: rotateX(3deg) rotateZ(-.5deg) !important;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 3px rgba(31,43,53,.15), 0 3px 0 #11161b, 0 7px 16px rgba(0,0,0,.35) !important;
+}
+.hero-plate-main {
+  position: relative;
+  z-index: 1;
+  color: #101419 !important;
+  font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif !important;
+  font-weight: 950 !important;
+  letter-spacing: 0 !important;
+}
+.hero-plate-region {
+  position: relative;
+  z-index: 1;
+  min-width: 48px !important;
+  border-left: 2px solid #252b32 !important;
+  color: #101419 !important;
+  background: linear-gradient(90deg, rgba(31,43,53,.04), rgba(255,255,255,.5));
+}
+.hero-plate-region strong { color: #101419 !important; font-weight: 950; }
+.hero-plate-region small { color: #101419 !important; }
+.mini-flag { border: 1px solid #303840; }
+
+.event-grand-prize-plate {
+  border-radius: 5px !important;
+  border-width: 3px !important;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 3px rgba(31,43,53,.15), 0 3px 0 #11161b, 0 6px 12px rgba(0,0,0,.3) !important;
+}
+.event-grand-prize-plate::after { z-index: 3; }
+.event-grand-prize-main,
+.event-grand-prize-region { position: relative; z-index: 2; }
+.event-grand-prize-region { background: linear-gradient(90deg, rgba(31,43,53,.04), rgba(255,255,255,.5)); }
+
+.mini-registration-plate {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  min-width: 112px;
+  max-width: 100%;
+  min-height: 34px;
+  overflow: hidden;
+  border-radius: 4px !important;
+  border-width: 1.5px !important;
+  font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 950;
+  line-height: 1;
+  vertical-align: middle;
+}
+.mini-registration-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 4px 7px;
+  color: #101419;
+  white-space: nowrap;
+}
+.mini-registration-region {
+  display: flex;
+  flex: 0 0 25px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 2px 3px;
+  border-left: 1.5px solid #252b32;
+  color: #101419;
+}
+.mini-registration-region b { font-size: 11px; line-height: 1; }
+.mini-registration-region small { font-size: 5px; font-weight: 900; letter-spacing: .05em; }
+.mini-registration-flag {
+  display: flex;
+  flex-direction: column;
+  width: 10px;
+  height: 6px;
+  overflow: hidden;
+  border: 1px solid #303840;
+}
+.mini-registration-flag em { flex: 1; background: #fff; }
+.mini-registration-flag em:nth-child(2) { background: #0039a6; }
+.mini-registration-flag em:nth-child(3) { background: #d52b1e; }
+.batch-registration-plate { min-width: 96px; font-size: 12px; }
+.saved-number-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.saved-number-copy > small { display: block; }
+
+.kind-plate-preview {
+  position: relative;
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 4px !important;
+  border-width: 1.5px !important;
+  color: #101419 !important;
+  font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
+  font-weight: 950;
+  line-height: 1;
+}
+.kind-plate-preview > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 5px;
+  white-space: nowrap;
+}
+.kind-plate-preview > i {
+  display: flex;
+  flex: 0 0 25px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 2px;
+  border-left: 1.5px solid #252b32;
+  background: rgba(31,43,53,.035);
+  color: #101419;
+  font-style: normal;
+}
+.kind-plate-preview > i b { font-size: 10px; }
+.kind-plate-preview > i em {
+  display: block;
+  width: 10px;
+  height: 2px;
+  background: #fff;
+}
+.kind-plate-preview > i em:nth-of-type(2) { background: #0039a6; }
+.kind-plate-preview > i em:nth-of-type(3) { background: #d52b1e; }
+.kind-plate-preview > i small { font-size: 5px; color: #101419; font-weight: 900; }
+
+@media (max-width: 390px) {
+  .main-plate { min-height: 82px !important; }
+  .main-plate-region { min-width: 58px !important; }
+  .main-plate-letters { font-size: clamp(34px, 10vw, 58px) !important; }
+  .mini-registration-plate { min-width: 100px; font-size: 13px; }
+}
