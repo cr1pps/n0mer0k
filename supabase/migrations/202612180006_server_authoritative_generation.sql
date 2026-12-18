@@ -42,6 +42,9 @@ declare
   result_items jsonb := '[]'::jsonb;
   saved_id bigint;
   player_result jsonb;
+  garage_count integer;
+  next_coins bigint;
+  next_achievements jsonb;
   i integer;
 begin
   if p_count is null or p_count < 1 or p_count > 10 then raise exception 'Invalid generation count'; end if;
@@ -152,6 +155,22 @@ begin
   player_result := public.apply_player_progress(
     p_player_id, -total_cost + auto_sale, earned_xp, p_count, rarity_list
   );
+
+  -- Unlock and pay the garage achievement only from the server-verified garage count.
+  select count(*) into garage_count from public.garage where player_id = p_player_id;
+  if garage_count >= 10
+     and not coalesce((player_result->'achievements'->>'garage_10')::boolean, false) then
+    update public.players
+    set coins = coins + 30000,
+        achievements = coalesce(achievements, '{}'::jsonb) || '{"garage_10":true}'::jsonb
+    where id = p_player_id
+    returning coins, achievements into next_coins, next_achievements;
+    player_result := player_result || jsonb_build_object(
+      'coins', next_coins,
+      'achievements', next_achievements
+    );
+  end if;
+
   return jsonb_build_object('items',result_items,'player',player_result,'spent',total_cost,'auto_sale',auto_sale);
 end;
 $$;
