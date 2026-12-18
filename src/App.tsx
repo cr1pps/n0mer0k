@@ -86,20 +86,19 @@ export default function App() {
     setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 2200);
   }, []);
 
-  const handleGenerate = useCallback(() => {
+  const handleGenerate = useCallback((count = batch) => {
     if (generatingRef.current) return;
     generatingRef.current = true;
     setIsRolling(true);
     hapticImpact('medium');
     window.setTimeout(() => {
       try {
-        const result = generatePlates({ mode, count: batch, mask: PLATE_CONFIG.defaultParams.mask, crypto: PLATE_CONFIG.defaultParams.cryptoRandom, unique: PLATE_CONFIG.defaultParams.unique, regionCodes: regions });
+        const result = generatePlates({ mode, count, mask: PLATE_CONFIG.defaultParams.mask, crypto: PLATE_CONFIG.defaultParams.cryptoRandom, unique: PLATE_CONFIG.defaultParams.unique, regionCodes: regions });
         if (!result.ok) {
           hapticNotify('error');
           setIsRolling(false);
           return;
         }
-        setPlates(result.plates);
         const selectedRank = BET_TIERS.findIndex((tier) => tier.rarity === selectedTier);
         const candidateRank = BET_TIERS.findIndex((tier) => tier.rarity === getPlateRarity(result.plates[0]));
         const rarity = candidateRank >= selectedRank ? getPlateRarity(result.plates[0]) : selectedTier;
@@ -221,8 +220,7 @@ export default function App() {
                 if (balance < tier.cost) { pushToast('Недостаточно средств', 'error'); return; }
                 setBalance((value) => value - tier.cost);
                 setBetModalOpen(false);
-                setBatch(1);
-                handleGenerate();
+                handleGenerate(1);
               }}>Открыть за {(BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0).toLocaleString('ru-RU')} ₽</button>
             </div>
           </section>
