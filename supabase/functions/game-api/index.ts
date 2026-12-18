@@ -160,14 +160,17 @@ Deno.serve(async (req) => {
       });
     }
 
-    if (action === "daily_bonus") {
-      const { data, error } = await db.rpc("claim_daily_bonus", { p_player_id: player.id });
+    if (action === "daily_bonus" || action === "four_hour_bonus") {
+      const rpcName = action === "daily_bonus" ? "claim_daily_bonus" : "claim_four_hour_bonus";
+      const { data, error } = await db.rpc(rpcName, { p_player_id: player.id });
       if (error) throw error;
       const { data: refreshed, error: refreshError } = await db.from("players")
         .select("id, telegram_id, username, coins, xp, level, total_plates, achievements")
         .eq("id", player.id).single();
       if (refreshError) throw refreshError;
-      return Response.json({ ...data, player: refreshed }, { headers: cors });
+      return Response.json({ ...data, player: refreshed }, {
+        headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
+      });
     }
 
     return jsonError("Unknown action", 400);
