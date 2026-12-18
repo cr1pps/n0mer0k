@@ -1,4 +1,3 @@
-import React from 'react';
 import { copyToClipboard, downloadFile, toCSV, toJSON } from '../lib/export';
 import { hapticImpact, hapticNotify, hapticSelect } from '../lib/telegram';
 
