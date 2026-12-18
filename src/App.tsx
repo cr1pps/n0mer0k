@@ -132,14 +132,20 @@ type NewYearDailyStatus = {
   claimed_days: string[];
   streak_reward_claimed: boolean;
   twelve_day_reward_claimed: boolean;
+  claimed_day_count: number;
+  thirty_one_day_reward_claimed: boolean;
 };
 
-const NEW_YEAR_ADVENT_DAYS = Array.from({ length: 31 }, (_, index) => ({
-  date: `2026-12-${String(index + 1).padStart(2, '0')}`,
-  label: String(index + 1),
-  icon: ['❄️','🎁','🧤','🕯️','⭐','🛷','🔔'][index % 7],
-  task: 'Зайди в игру и открой подарок',
-}));
+const NEW_YEAR_ADVENT_DAYS = Array.from({ length: 31 }, (_, index) => {
+  const date = new Date(Date.UTC(2026, 11, 18 + index)).toISOString().slice(0, 10);
+  return {
+    date,
+    label: String(index + 1),
+    dateLabel: new Date(`${date}T00:00:00Z`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
+    icon: ['❄️','🎁','🧤','🕯️','⭐','🛷','🔔'][index % 7],
+    task: 'Зайди в игру и открой подарок',
+  };
+});
 
 const NEW_YEAR_TWELVE_DAYS = [
   { date: '2027-01-01', title: 'Первый рассвет', task: 'Зайди в игру и забери подарок', icon: '🌅' },
@@ -277,9 +283,9 @@ export default function App() {
     }
   }, [tg, pushToast, claimingBonus]);
 
-  const claimNewYearDaily = useCallback(async () => {
+  const claimNewYearDaily = useCallback(async (eventDay?: string) => {
     if (!tg?.initData) { pushToast('Открой приложение через Telegram', 'error'); return; }
-    if (claimingNewYearDaily || newYearDailyStatus?.claimed_today || !newYearDailyStatus?.event_active) return;
+    if (claimingNewYearDaily || (!eventDay && newYearDailyStatus?.claimed_today) || !newYearDailyStatus?.event_active) return;
     setClaimingNewYearDaily(true);
     try {
       const result = await gameApi<{
@@ -292,7 +298,7 @@ export default function App() {
         player: GamePlayer;
         plates: SavedPlate[];
         status: NewYearDailyStatus;
-      }>(tg.initData, 'claim_new_year_daily');
+      }>(tg.initData, 'claim_new_year_daily', eventDay ? { eventDay } : {});
       if (result.player) {
         setBalance(Number(result.player.coins));
         setXp(Number(result.player.xp));
@@ -314,6 +320,7 @@ export default function App() {
       if (!result.claimed) pushToast('Подарок за сегодня уже получен.', 'info');
       else if (result.twelve_day_reward) pushToast('12 дней Нового года завершены! Эксклюзивный номер в гараже!', 'success');
       else if (result.streak_reward) pushToast('7 дней подряд! Эксклюзивный номер добавлен в гараж!', 'success');
+      else if ((result as typeof result & { thirty_one_day_reward?: boolean }).thirty_one_day_reward) pushToast('🎄 Все 31 подарка собраны! Номер с гирляндой и праздничной рамкой в гараже!', 'success');
       else pushToast(`Подарок получен: +${Number(result.reward).toLocaleString('ru-RU')} монет!`, 'success');
     } catch (error) {
       pushToast(error instanceof Error ? error.message : 'Не удалось получить новогодний подарок', 'error');
@@ -709,7 +716,16 @@ export default function App() {
             <button className="event-garage-link" onClick={() => setBottomTab('garage')}>Открыть коллекцию в гараже ›</button>
 
             <section className="advent-section">
-              <div className="advent-section-heading"><span>🏠</span><div><h3>Адвент-календарь декабря</h3><small>31 праздничный домик · один подарок в день</small></div></div>
+              <div className="advent-section-heading"><span>🏠</span><div><h3>31 день новогодних подарков</h3><small>18 декабря — 17 января · пропущенные подарки можно забрать позже</small></div></div>
+              <div className="garland-grand-prize">
+                <div className="garland-lights">✦ · 🎄 · ✧ · 🎄 · ✦</div>
+                <small>ГЛАВНАЯ НАГРАДА · 31 ИЗ 31</small>
+                <strong>Ё2027ЁЁ <i>77</i></strong>
+                <span>Эксклюзивный номер · сияющая гирлянда · праздничная рамка</span>
+                <b>{Math.min(newYearDailyStatus?.claimed_day_count ?? 0, 31)} / 31 подарков собрано</b>
+                <div className="advent-streak-track"><i style={{width: `${Math.min(newYearDailyStatus?.claimed_day_count ?? 0, 31) / 31 * 100}%`}} /></div>
+                {newYearDailyStatus?.thirty_one_day_reward_claimed && <em>✓ НАГРАДА ПОЛУЧЕНА</em>}
+              </div>
               <div className="advent-streak-panel">
                 <div><b>🔥 Серия входов</b><strong>{newYearDailyStatus?.streak ?? 0} дней подряд</strong></div>
                 <div className="advent-streak-track"><i style={{width: `${Math.min(newYearDailyStatus?.streak ?? 0, 7) / 7 * 100}%`}} /></div>
@@ -719,19 +735,19 @@ export default function App() {
                 {NEW_YEAR_ADVENT_DAYS.map((day) => {
                   const claimed = newYearDailyStatus?.claimed_days.includes(day.date) ?? false;
                   const today = newYearDailyStatus?.current_day === day.date;
-                  const beforeEvent = day.date < '2026-12-18';
-                  const missed = !claimed && !today && !beforeEvent && !!newYearDailyStatus?.current_day && day.date < newYearDailyStatus.current_day;
+                  const missed = !claimed && !today && !!newYearDailyStatus?.current_day && day.date < newYearDailyStatus.current_day;
                   const locked = !claimed && !today && !missed;
-                  const rewardIndex = day.date >= '2026-12-18' ? Number(day.label) - 17 : 0;
-                  return <div key={day.date} className={`advent-house${claimed ? ' claimed' : today ? ' today' : missed ? ' missed' : locked ? ' locked' : ''}`}>
-                    <small>{day.label} ДЕК</small><span>{claimed ? '🎁' : beforeEvent ? '❄️' : day.icon}</span>
-                    <b>{claimed ? 'ОТКРЫТО' : today ? 'СЕГОДНЯ' : missed ? 'ПРОПУЩЕНО' : beforeEvent ? 'ЗАКРЫТО' : 'СКОРО'}</b>
-                    {rewardIndex > 0 && <em>{getNewYearDailyReward(rewardIndex).toLocaleString('ru-RU')} монет</em>}
+                  const rewardIndex = Number(day.label);
+                  const canClaim = !claimed && (today || missed) && !!newYearDailyStatus?.event_active;
+                  return <button type="button" key={day.date} className={`advent-house${claimed ? ' claimed' : today ? ' today' : missed ? ' missed' : locked ? ' locked' : ''}`} disabled={!canClaim || claimingNewYearDaily} onClick={() => void claimNewYearDaily(day.date)}>
+                    <small>ДЕНЬ {day.label} · {day.dateLabel}</small><span>{claimed ? '🎁' : day.icon}</span>
+                    <b>{claimed ? 'ОТКРЫТО' : today ? 'ЗАБРАТЬ СЕГОДНЯ' : missed ? 'ЗАБРАТЬ ПРОПУЩЕННЫЙ' : 'СКОРО'}</b>
+                    <em>{getNewYearDailyReward(rewardIndex).toLocaleString('ru-RU')} монет</em>
                     <small className="advent-house-task">{day.task}</small>
-                  </div>;
+                  </button>;
                 })}
               </div>
-              <p className="advent-task-note">Задание дня: зайди в игру и забери подарок. Пропущенные дни не прерывают доступ к будущим подаркам, но серия входов начинается заново.</p>
+              <p className="advent-task-note">Каждый домик — отдельный подарок. Если пропустил день, нажми на любой прошлый незабранный домик: его награда останется доступна. Собери все 31 подарка, чтобы получить главный номер с гирляндой.</p>
             </section>
 
             <section className="advent-section twelve-days-section">
@@ -757,13 +773,13 @@ export default function App() {
 
             <div className="advent-daily-claim">
               <div><b>{newYearDailyStatus?.claimed_today ? '🎁 Подарок на сегодня получен' : '🎁 Твой подарок ждёт!'}</b>
-                <small>{newYearDailyStatus?.event_active ? `Награда дня: ${getNewYearDailyReward(newYearDailyStatus.day_index).toLocaleString('ru-RU')} монет · серия сохраняется на сервере` : 'Ежедневные подарки доступны с 18 декабря по 12 января.'}</small>
+                <small>{newYearDailyStatus?.event_active ? `Награда дня: ${getNewYearDailyReward(newYearDailyStatus.day_index).toLocaleString('ru-RU')} монет · серия сохраняется на сервере` : 'Подарки доступны с 18 декабря по 17 января. Пропущенные дни можно наверстать в календаре.'}</small>
               </div>
               <button className="gold-action" disabled={!newYearDailyStatus?.event_active || newYearDailyStatus.claimed_today || claimingNewYearDaily} onClick={() => void claimNewYearDaily()}>
                 {claimingNewYearDaily ? 'ОТКРЫВАЕМ…' : newYearDailyStatus?.claimed_today ? '✓ ПОЛУЧЕНО' : 'ОТКРЫТЬ ДОМИК'}
               </button>
             </div>
-            <small className="new-year-event-footnote">Награды выдаются сервером один раз в день. Эксклюзивные номера за серии входов нельзя продать или удалить.</small>
+            <small className="new-year-event-footnote">Каждый день календаря можно забрать только один раз. Пропущенные дни доступны для догоняющего получения. Эксклюзивные номера нельзя продать или удалить.</small>
             <button className="event-garage-link" onClick={() => setBottomTab('garage')}>Открыть коллекцию в гараже ›</button>
           </div> : bottomTab === 'luck' ? <div className="feature-page luck-progress-page"><div className="feature-icon">🍀</div><h2>Удача</h2><p>Бесплатные гарантированные усиленные броски. Счётчик сохраняется за твоим аккаунтом.</p><div className="luck-milestone-card"><div><b>Удача ×5</b><strong>через {luckProgress.until_100} брос.</strong></div><div className="luck-progress-track"><i style={{width: `${(luckProgress.total_spins % 100)}%`}} /></div><small>{luckProgress.total_spins % 100}/100 до следующей удачи</small></div><div className="luck-milestone-card super"><div><b>Суперудача ×25</b><strong>через {luckProgress.until_500} брос.</strong></div><div className="luck-progress-track"><i style={{width: `${(luckProgress.total_spins % 500) / 5}%`}} /></div><small>{luckProgress.total_spins % 500}/500 до суперудачи</small></div><p className="luck-progress-total">Всего бросков: <b>{luckProgress.total_spins.toLocaleString('ru-RU')}</b></p><p className="luck-progress-note">На каждом 100-м броске выбирается самый дорогой из 5 сгенерированных номеров. На каждом 500-м — самый дорогой из 25. На 500-м срабатывает только суперудача ×25.</p><button className="gold-action" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>К генерации номеров</button></div> : bottomTab === 'garage' ? <><h2>🚗 Гараж</h2><section className="saved-numbers-section garage-saved-numbers"><div className="saved-numbers-heading"><h3>Мои номера</h3><b>{garagePlates.length}</b>{garagePlates.some((item) => !item.seasonalEventId) && <button className="gold-action sell-all-button" disabled={isSellingAll} onClick={() => void sellAllGaragePlates()}>{isSellingAll ? 'Продаём…' : 'Продать всё'}</button>}</div>{garagePlates.length === 0 ? <div className="saved-numbers-empty">Сохраняй редкие номера после генерации — они появятся здесь.</div> : <div className="saved-numbers-list">{garagePlates.map((item, index) => <div className="saved-number-row" key={(item.id ?? item.plate) + '-' + index}><div className="saved-number-copy"><strong>{item.plate}</strong><small>{item.seasonalEventId ? '🎄 Новогодняя коллекция · навсегда' : RARITIES[item.rarity].name}</small></div><b>{item.seasonalEventId ? 'ЭКСКЛЮЗИВ' : item.reward.toLocaleString('ru-RU') + ' ₽'}</b>{!item.seasonalEventId && <button onClick={() => void sellSavedPlate(item)}>Продать</button>}</div>)}</div>}</section><div className="coming-soon">Раздел автомобилей скоро появится.</div></> :
           bottomTab === 'market' ? <><h2>▣ Рынок</h2><p>Обменивайся и следи за предложениями игроков.</p><div className="coming-soon">Рынок скоро откроется</div></> :
