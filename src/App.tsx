@@ -153,23 +153,24 @@ export default function App() {
     if (claimingBonus) return;
     setClaimingBonus(action);
     try {
-      const result = await gameApi<{ claimed: boolean; reward: number; next_available_at: string; player?: GamePlayer }>(
+      const result = await gameApi<{ claimed: boolean; reward: number; next_available_at?: string | null; player?: GamePlayer }>(
         tg.initData, action,
       );
-      // Fetch the authoritative profile after the RPC so the wallet always reflects the database.
-      const { player } = await gameApi<{ player: GamePlayer; garage: SavedPlate[] }>(tg.initData, 'profile');
+      // The bonus endpoint already returns the refreshed player. Reuse it to avoid
+      // a second request that could fail after the reward has been credited.
+      const player = result.player ?? (await gameApi<{ player: GamePlayer; garage: SavedPlate[] }>(tg.initData, 'profile')).player;
       setBalance(Number(player.coins));
       setXp(Number(player.xp));
       setLevel(Number(player.level));
       setAchievements(player.achievements || {});
-      // The Edge Function returns the refreshed player, not next_available_at.
-      // Calculate the cooldown from the timestamp persisted by the bonus RPC.
       const claimedAt = action === 'daily_bonus' ? player.daily_bonus_at : player.four_hour_bonus_at;
       const cooldownMs = action === 'daily_bonus' ? 24 * 60 * 60 * 1000 : 4 * 60 * 60 * 1000;
-      const nextAvailableAt = claimedAt
-        ? new Date(new Date(claimedAt).getTime() + cooldownMs).toISOString()
-        : result.next_available_at;
-      if (!nextAvailableAt) throw new Error('Сервер не вернул время следующей награды');
+      const nextAvailableAt = result.next_available_at
+        ?? (claimedAt ? new Date(new Date(claimedAt).getTime() + cooldownMs).toISOString() : null)
+        // If the server confirmed a successful claim but omitted its timestamp,
+        // start the matching cooldown locally instead of reporting a false failure.
+        ?? (result.claimed ? new Date(Date.now() + cooldownMs).toISOString() : null);
+      if (!nextAvailableAt) throw new Error('Не удалось определить время следующей награды. Обнови приложение и попробуй снова.');
       setBonusCooldowns((current) => ({ ...current, [action]: nextAvailableAt }));
       const next = new Date(nextAvailableAt);
       const remainingMs = Math.max(0, next.getTime() - Date.now());
