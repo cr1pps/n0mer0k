@@ -2291,3 +2291,19 @@ body::before, body::after, #root::before, #root::after,
   -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;
 }
+
+
+/* Ultra-light modern reward label beneath the balance. */
+.balance .balance-gain {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 300 !important;
+  letter-spacing: .35px !important;
+  line-height: 1.2 !important;
+  color: #269b68 !important;
+  opacity: .92 !important;
+  text-shadow: none !important;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  transform-origin: center top !important;
+}
