@@ -24,6 +24,14 @@ function getPlateBonuses(plateValue: string, kind: PlateKind = 'civilian'): Plat
   const letters: string[] = body.match(/[А-ЯЁ]/g) ?? [];
   const digits: string[] = body.match(/[0-9]/g) ?? [];
   if (!letters.length && !digits.length) return [];
+  if (kind === 'civilian' && digits.length === 3 && letters.length === 3) {
+    if (digits[0] === digits[2]) bonuses.push({ label: 'Зеркальные цифры', multiplier: 2.5 });
+    if (letters[0] === letters[2]) bonuses.push({ label: 'Зеркальные буквы', multiplier: 2.5 });
+    if (digits[0] === digits[1] && digits[1] !== digits[2]) bonuses.push({ label: 'Две цифры в начале', multiplier: 1.5 });
+    if (digits[1] === digits[2] && digits[0] !== digits[1]) bonuses.push({ label: 'Две цифры в конце', multiplier: 1.5 });
+    if (letters[0] === letters[1] && letters[1] !== letters[2]) bonuses.push({ label: 'Две буквы в начале', multiplier: 1.8 });
+    if (letters[1] === letters[2] && letters[0] !== letters[1]) bonuses.push({ label: 'Две буквы в конце', multiplier: 1.8 });
+  }
   const countMax = (values: string[]) => Math.max(0, ...Array.from(
     values.reduce((map, value) => map.set(value, (map.get(value) ?? 0) + 1), new Map<string, number>()).values()
   ));
