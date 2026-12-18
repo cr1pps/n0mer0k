@@ -9,7 +9,7 @@ interface Props {
 }
 
 export function PlateCard({ plate, rarity, size = 'medium', animated = false }: Props) {
-  const isNewYearGrandPrize = plate.replace(/\\s/g, '') === 'Ё2027ЁЁ77';
+  const isNewYearGrandPrize = plate.replace(/\s/g, '') === 'Ё2027ЁЁ77';
   const parsed = parsePlate(plate);
   if (isNewYearGrandPrize) {
     return (
