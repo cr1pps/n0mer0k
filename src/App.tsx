@@ -44,8 +44,17 @@ function getPlateBonuses(plateValue: string, kind: PlateKind = 'civilian'): Plat
     bonuses.push({ label: 'Цифры в обратном порядке', multiplier: 2.5 });
   }
   if (/^0[0-9]{2,3}$/.test(number)) bonuses.push({ label: 'Номер с ведущим нулём', multiplier: 1.6 });
-  if (['001','007','010','050','070','100','500','700','1000','2000','3000','5000','7000','9000'].includes(number)) {
+  if (['001','007','010','050','070','100','200','300','400','500','600','700','800','900','1000','2000','3000','5000','7000','9000'].includes(number)) {
     bonuses.push({ label: 'Круглый или малый номер', multiplier: 2.2 });
+  }
+  if (['007','100','200','300','500','700','800','900'].includes(number)) {
+    bonuses.push({ label: 'Автомобильный VIP-номер', multiplier: 2.5 });
+  }
+  if (/^([1-9])00$/.test(number)) {
+    bonuses.push({ label: 'Красивая круглая сотня', multiplier: 1.8 });
+  }
+  if (/^(101|202|303|404|505|606|707|808|909)$/.test(number)) {
+    bonuses.push({ label: 'Зеркальная комбинация', multiplier: 2.5 });
   }
   if (/^(19[0-9]{2}|20[0-2][0-9])$/.test(number)) bonuses.push({ label: 'Номер как год', multiplier: 2 });
   const letterCode = letters.join('');
