@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { PLATE_CONFIG, type PlateMode } from './config/plateConfig';
 import type { GeneratorParams, HistoryEntry, ToastMessage } from './types';
 import { useTelegram } from './hooks/useTelegram';
