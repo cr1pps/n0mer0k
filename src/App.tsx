@@ -143,7 +143,7 @@ function formatByKind(value:string,kind:PlateKind,region:string):string{
 type BottomTab = 'play' | 'garage' | 'market' | 'friends' | 'more';
 type TopTab = 'numbers' | 'cars' | 'shop' | 'season';
 
-export default function formatBonusCountdown(ms: number): string {
+function formatBonusCountdown(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
   const days = Math.floor(total / 86400);
   const hours = Math.floor((total % 86400) / 3600);
@@ -153,7 +153,7 @@ export default function formatBonusCountdown(ms: number): string {
   return days > 0 ? `${days}д ${clock}` : clock;
 }
 
-function App() {
+export default function App() {
   const { tg, ready } = useTelegram();
   const [bottomTab, setBottomTab] = useState<BottomTab>('play');
   const [topTab, setTopTab] = useState<TopTab>('numbers');
