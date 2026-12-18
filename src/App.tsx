@@ -220,22 +220,25 @@ export default function App() {
     if (generatingRef.current) return;
     if (selectedCountry !== 'RU') { pushToast('Генерация для этой страны пока не подключена. Выбери Россию.', 'error'); return; }
     if (!tg?.initData) { pushToast('Открой приложение через Telegram', 'error'); return; }
+
     setBatchSummaryOpen(false);
     setBatchResults([]);
     generatingRef.current = true;
     setIsRolling(true);
+
     const randomSymbol = (index: number) => index === 0 || index >= 4
       ? PLATE_CONFIG.letters[Math.floor(Math.random() * PLATE_CONFIG.letters.length)]
       : PLATE_CONFIG.digits[Math.floor(Math.random() * PLATE_CONFIG.digits.length)];
     setRollingSymbols(Array.from({ length: 6 }, (_, index) => randomSymbol(index)));
-    setRevealedSymbolCount(0);
+    setRevealedSymbolCount(6);
+
+    // Keep the reel moving while the server generates the authoritative result.
     let rollingTick = 0;
     rollIntervalRef.current = window.setInterval(() => {
-      const index = Math.floor(rollingTick / 5);
-      if (index < 6) {
-        setRollingSymbols((current) => current.map((symbol, position) => position === index ? randomSymbol(position) : symbol));
-        setRevealedSymbolCount(index + 1);
-      }
+      const index = rollingTick % 6;
+      setRollingSymbols((current) => current.map((symbol, position) =>
+        position === index ? randomSymbol(position) : symbol,
+      ));
       if (rollingTick % 5 === 0) {
         const rarityKeys = Object.keys(RARITIES) as Rarity[];
         const previewRarity = rarityKeys[Math.floor(Math.random() * rarityKeys.length)];
@@ -243,16 +246,12 @@ export default function App() {
         setDisplayedReward(RARITIES[previewRarity].reward);
       }
       rollingTick += 1;
-      if (rollingTick >= 30 && rollIntervalRef.current !== null) {
-        window.clearInterval(rollIntervalRef.current);
-        rollIntervalRef.current = null;
-      }
-    }, 30);
+    }, 60);
+
     hapticImpact('medium');
-    window.setTimeout(async () => {
-      if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
-      rollIntervalRef.current = null;
+    void (async () => {
       try {
+        // Request generation immediately; do not wait for a fake 900ms preview.
         const response = await gameApi<{ items: Array<{ id: number | null; plate: string; rarity: Rarity; reward: number; status: 'sold' | 'pending' | 'garage'; kind: PlateKind }>; player: GamePlayer; spent: number; auto_sale: number }>(
           tg.initData, 'generate', {
             count,
@@ -270,7 +269,7 @@ export default function App() {
           status: item.status,
           kind: item.kind,
         }));
-        // Apply the authoritative result returned by the generation transaction immediately.
+
         if (response.player) {
           setBalance(Number(response.player.coins));
           setXp(Number(response.player.xp));
@@ -279,12 +278,8 @@ export default function App() {
         }
         setGaragePlates((rows) => [...resultRows.filter((row) => row.status === 'garage' || row.status === 'pending'), ...rows]);
 
-        // Re-read the persisted profile after generation so every profile field stays in sync.
-        // This is best-effort: a refresh failure must not turn a successful spin into an error.
         try {
-          const freshProfile = await gameApi<{ player: GamePlayer; garage: SavedPlate[] }>(
-            tg.initData, 'profile',
-          );
+          const freshProfile = await gameApi<{ player: GamePlayer; garage: SavedPlate[] }>(tg.initData, 'profile');
           setBalance(Number(freshProfile.player.coins));
           setXp(Number(freshProfile.player.xp));
           setLevel(Number(freshProfile.player.level));
@@ -307,31 +302,29 @@ export default function App() {
             kind: item.plate_kind as PlateKind,
           })));
         } catch {
-          // The generation response above remains the source of truth for this spin.
+          // The generation response remains authoritative if profile refresh fails.
         }
+
+        // Stop the preview and settle on the exact number returned by the server.
+        if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
+        rollIntervalRef.current = null;
         setBatchResults(resultRows);
         setPlates(resultRows.map((row) => row.plate));
-        // Lock the animation to the exact server-generated plate before stopping the roll.
-        // This prevents the last random animation frame from replacing the winning number.
-        // Keep the exact server-generated body, including separators and every character,
-        // as the final visible reel frame for all plate formats.
         const finalPlateBody = getPlateDisplay(
           resultRows[0]?.plate ?? 'А777АА 77',
           resultRows[0]?.kind ?? selectedKind,
         ).body;
         const finalPlateSymbols = Array.from(finalPlateBody);
         setRollingSymbols(finalPlateSymbols);
-        // Reveal the authoritative server result from left to right while the
-        // reel is still active; never show the random preview as the final result.
         setRevealedSymbolCount(0);
         setDropRarity(resultRows[0]?.rarity ?? 'common');
         setDisplayedReward(resultRows[0]?.reward ?? RARITIES.common.reward);
         setBatchSummaryOpen(count > 1 || resultRows.some((row) => row.status === 'pending'));
+
         if (response.auto_sale > 0) {
           showSaleNotice(Number(response.auto_sale));
           pushToast(`Автопродажа: +${Number(response.auto_sale).toLocaleString('ru-RU')} ₽`, 'success');
         }
-        // Settle each character onto the exact server-generated plate in sequence.
         for (let visible = 1; visible <= finalPlateSymbols.length; visible += 1) {
           await new Promise<void>((resolve) => window.setTimeout(resolve, 75));
           setRevealedSymbolCount(visible);
@@ -339,14 +332,17 @@ export default function App() {
         setIsRolling(false);
         hapticNotify('success');
       } catch (error) {
+        if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
+        rollIntervalRef.current = null;
         pushToast(error instanceof Error ? error.message : 'Не удалось сгенерировать номер', 'error');
         setIsRolling(false);
         hapticNotify('error');
       } finally {
         generatingRef.current = false;
       }
-    }, 900);
-  }, [batch, profileReady, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, showSaleNotice]);
+    })();
+  }, [batch, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, showSaleNotice]);
+
 
   useEffect(() => {
     if (!ready) return;
