@@ -1259,3 +1259,196 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
   from { opacity: .75; filter: drop-shadow(0 0 2px #f6c94e); }
   to { opacity: 1; filter: drop-shadow(0 0 7px #ffe98a); }
 }
+
+
+/* N0MEROK premium refresh — December 2026 */
+:root {
+  color-scheme: dark;
+  --premium-ink: #080d17;
+  --premium-panel: rgba(18, 27, 43, .94);
+  --premium-line: rgba(203, 174, 111, .22);
+  --premium-gold: #e7c77f;
+  --premium-muted: #9aa8bb;
+}
+.reference-app {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% -12%, rgba(52, 86, 126, .34), transparent 46%),
+    radial-gradient(ellipse at 100% 34%, rgba(143, 105, 46, .10), transparent 38%),
+    linear-gradient(180deg, #0b1422 0%, #080e18 54%, #070b13 100%) !important;
+  color: #f3f5f8;
+}
+.reference-app::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .16;
+  background-image: radial-gradient(rgba(255,255,255,.55) .55px, transparent .7px);
+  background-size: 19px 19px;
+}
+.game-topbar {
+  min-height: 66px;
+  padding: 10px 13px !important;
+  background: linear-gradient(180deg, rgba(20,31,49,.98), rgba(11,19,32,.96)) !important;
+  border-bottom: 1px solid var(--premium-line) !important;
+  box-shadow: 0 8px 26px rgba(0,0,0,.24);
+}
+.menu-circle, .clover-pill, .level-pill, .balance {
+  border: 1px solid rgba(220,190,126,.2) !important;
+  background: linear-gradient(145deg, rgba(36,49,68,.96), rgba(14,23,37,.98)) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.06), 0 5px 15px rgba(0,0,0,.2);
+}
+.level-pill b, .balance b { color: #f5dfad !important; }
+.balance small, .clover-pill small { color: #aeb9c9 !important; }
+.top-game-tabs {
+  gap: 7px !important;
+  padding: 12px 12px 9px !important;
+  background: transparent !important;
+}
+.top-game-tabs button {
+  min-height: 43px;
+  border: 1px solid rgba(160,177,200,.13) !important;
+  border-radius: 13px !important;
+  background: rgba(19,29,44,.84) !important;
+  color: #aebbd0 !important;
+  font-weight: 650;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.top-game-tabs button.selected {
+  color: #ffe8b5 !important;
+  border-color: rgba(231,199,127,.56) !important;
+  background: linear-gradient(145deg, rgba(106,83,45,.48), rgba(37,39,42,.96)) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.1), 0 4px 16px rgba(0,0,0,.18);
+}
+.event-pills {
+  gap: 8px !important;
+  padding: 5px 13px 2px !important;
+}
+.event-pills button {
+  border: 1px solid rgba(213,184,121,.22) !important;
+  border-radius: 999px !important;
+  background: rgba(19,30,46,.86) !important;
+  color: #d7dfeb !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.04);
+}
+.event-pills .new-year-event-pill {
+  border-color: rgba(231,199,127,.48) !important;
+  background: linear-gradient(110deg, rgba(69,91,65,.72), rgba(45,55,47,.9)) !important;
+  color: #f4e3b9 !important;
+}
+.event-caption { color: #8291a6 !important; }
+.daily-lottery, .luck-banner, .hunt-banner {
+  border: 1px solid rgba(192,174,132,.18) !important;
+  border-radius: 15px !important;
+  background: linear-gradient(115deg, rgba(26,39,58,.98), rgba(14,23,37,.98)) !important;
+  box-shadow: 0 7px 20px rgba(0,0,0,.17), inset 0 1px rgba(255,255,255,.045);
+}
+.daily-lottery b, .luck-banner b { color: #f0dfbb !important; }
+.daily-lottery small, .luck-banner small { color: #a8b5c7 !important; }
+.daily-lottery strong, .luck-banner strong { color: #e8c77e !important; }
+.luck-x5-banner { border-color: rgba(105,174,111,.35) !important; }
+.hunt-banner { border-color: rgba(221,91,91,.25) !important; }
+.rarity-progress {
+  border: 1px solid rgba(231,199,127,.24) !important;
+  border-radius: 12px !important;
+  background: linear-gradient(90deg, rgba(37,47,63,.98), rgba(20,29,43,.98)) !important;
+  color: #e7d4a9 !important;
+}
+.main-plate-card {
+  position: relative;
+  margin: 12px 13px 8px !important;
+  padding: clamp(20px, 6vw, 34px) 15px !important;
+  overflow: visible !important;
+  border: 1px solid rgba(231,199,127,.34) !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.1), transparent 58%),
+    linear-gradient(145deg, #26364a 0%, #111d2d 52%, #0c1522 100%) !important;
+  box-shadow: 0 18px 38px rgba(0,0,0,.36), inset 0 1px rgba(255,255,255,.1), inset 0 -1px rgba(0,0,0,.5) !important;
+}
+.main-plate {
+  position: relative;
+  margin: 0 auto !important;
+  max-width: 470px;
+  border: 3px solid #252b32 !important;
+  border-radius: 7px !important;
+  background: linear-gradient(180deg, #fff 0%, #f6f7f8 55%, #e1e5e8 100%) !important;
+  color: #090b0e !important;
+  box-shadow: 0 2px 0 #fff inset, 0 -3px 5px rgba(0,0,0,.15) inset, 0 4px 0 #080b10, 0 10px 18px rgba(0,0,0,.32) !important;
+}
+.main-plate-letters, .plate-full-text, .plate-symbol {
+  color: #080a0d !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: .025em !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.9) !important;
+}
+.main-plate-region {
+  border-left: 2px solid #222831 !important;
+  color: #080a0d !important;
+}
+.main-plate-region small { color: #111820 !important; }
+.plate-bonus-list {
+  border: 1px solid rgba(231,199,127,.17) !important;
+  border-radius: 12px !important;
+  background: rgba(15,24,38,.78) !important;
+  color: #c5d0df !important;
+}
+.plate-bonus-list b { color: #f0d99f !important; }
+.plate-meta { color: #92a1b5 !important; }
+.bottom-roll-dock {
+  background: linear-gradient(180deg, rgba(11,19,31,.94), rgba(7,12,20,.99)) !important;
+  border-top: 1px solid rgba(231,199,127,.2) !important;
+  box-shadow: 0 -12px 28px rgba(0,0,0,.22);
+  backdrop-filter: blur(16px);
+}
+.game-controls button {
+  border: 1px solid rgba(205,184,137,.2) !important;
+  border-radius: 12px !important;
+  background: rgba(28,41,59,.96) !important;
+  color: #e5eaf1 !important;
+}
+.roll-now-button, .gold-action {
+  border: 1px solid rgba(255,229,170,.6) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(180deg, #f1d99f 0%, #d2ad64 52%, #a98243 100%) !important;
+  color: #17130b !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px rgba(255,255,255,.25);
+  box-shadow: 0 5px 0 #72552b, 0 9px 18px rgba(0,0,0,.26), inset 0 1px rgba(255,255,255,.55) !important;
+}
+.roll-now-button:disabled { filter: saturate(.55); }
+.bottom-game-nav {
+  border-top: 1px solid rgba(231,199,127,.18) !important;
+  background: rgba(8,14,23,.98) !important;
+  box-shadow: 0 -8px 22px rgba(0,0,0,.22);
+}
+.bottom-game-nav button { color: #8795a9 !important; }
+.bottom-game-nav button.active { color: #f0d18c !important; }
+.feature-page, .bottom-page, .selector-sheet, .batch-summary {
+  color: #eaf0f7;
+}
+.feature-page {
+  border: 1px solid rgba(231,199,127,.16);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(23,35,52,.96), rgba(11,19,31,.98));
+  box-shadow: 0 12px 30px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.04);
+}
+.feature-page p, .bottom-page p { color: #aebbd0; }
+.more-row, .saved-number-row, .luck-milestone-card, .advent-streak-panel {
+  border-color: rgba(231,199,127,.16) !important;
+  background: rgba(19,30,46,.9) !important;
+  color: #e8edf5 !important;
+}
+@media (max-width: 390px) {
+  .game-topbar { padding-inline: 9px !important; }
+  .top-game-tabs { gap: 5px !important; padding-inline: 9px !important; }
+  .top-game-tabs button { font-size: 11px !important; }
+  .main-plate-card { margin-inline: 9px !important; padding-inline: 10px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .top-game-tabs button { transition: none; }
+}
