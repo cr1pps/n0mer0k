@@ -61,7 +61,7 @@ function getPlateBonuses(plateValue: string, kind: PlateKind = 'civilian'): Plat
   if (letterCode.length >= 3 && letterCode === [...letterCode].reverse().join('')) {
     bonuses.push({ label: 'Буквенный палиндром', multiplier: 2.5 });
   }
-  if (['АМР','ЕКХ','САС','ССС','ООО','ААА','МММ','ВОВ','ХХХ','ТТТ','ККК','РРР','АОО','ВОО','МОО','ННН','УУУ'].includes(letterCode)) {
+  if (['АМР','ЕКХ','САС','ССС','ООО','ААА','МММ','ВОВ','ХХХ','ТТТ','ККК','РРР','АОО','ВОО','МОО','ННН','УУУ','ААМ'].includes(letterCode)) {
     bonuses.push({ label: 'Особая серия', multiplier: 3 });
   }
   if (['АМР','ЕКХ','ХКХ','СКР'].includes(letterCode)) {
@@ -71,6 +71,9 @@ function getPlateBonuses(plateValue: string, kind: PlateKind = 'civilian'): Plat
   }
   if (['ААА','ВВВ','ЕЕЕ','ККК','МММ','ННН','ООО','РРР','ССС','ТТТ','УУУ','ХХХ','ВОВ','АВА','КОК','ТАТ','ХАХ'].includes(letterCode)) {
     bonuses.push({ label: 'Коллекционная буквенная комбинация', multiplier: 2.5 });
+  }
+  if (['ВАУ','МУР'].includes(letterCode)) {
+    bonuses.push({ label: 'Визуальная буквенная комбинация', multiplier: 2.5 });
   }
   if (display.region && digits.length >= 3 &&
       (number.slice(-3) === display.region.slice(-3) ||
