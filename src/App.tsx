@@ -202,17 +202,21 @@ export default function App() {
       const result = await gameApi<{ claimed: boolean; reward: number; next_available_at: string; player?: GamePlayer }>(
         tg.initData, action,
       );
-      // Always refresh the wallet from the server after a bonus request.
-      const player = result.player ?? (await gameApi<{ player: GamePlayer; garage: SavedPlate[] }>(tg.initData, 'profile')).player;
+      // Fetch the authoritative profile after the RPC so the wallet always reflects the database.
+      const { player } = await gameApi<{ player: GamePlayer; garage: SavedPlate[] }>(tg.initData, 'profile');
       setBalance(Number(player.coins));
       setXp(Number(player.xp));
       setLevel(Number(player.level));
       setAchievements(player.achievements || {});
-      if (result.claimed) pushToast(`Начислено +${Number(result.reward).toLocaleString('ru-RU')} монет!`, 'success');
-      else {
-        const next = new Date(result.next_available_at);
-        pushToast(`Бонус уже получен. Следующий будет доступен: ${next.toLocaleString('ru-RU')}`, 'info');
-      }
+      const next = new Date(result.next_available_at);
+      const remainingMs = Math.max(0, next.getTime() - Date.now());
+      const hours = Math.floor(remainingMs / 3600000);
+      const minutes = Math.floor((remainingMs % 3600000) / 60000);
+      const remainingText = hours >= 24
+        ? `${Math.floor(hours / 24)} д. ${hours % 24} ч.`
+        : hours > 0 ? `${hours} ч. ${minutes} мин.` : `${minutes} мин.`;
+      if (result.claimed) pushToast(`+ ${Number(result.reward).toLocaleString('ru-RU')} монет! Следующая награда через ${remainingText}.`, 'success');
+      else pushToast(`До следующей награды: ${remainingText}.`, 'info');
     } catch (error) {
       pushToast(error instanceof Error ? error.message : 'Не удалось получить бонус. Проверь подключение к серверу.', 'error');
     } finally {
