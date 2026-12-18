@@ -589,3 +589,7 @@ body{background-color:#f0f0f5!important}
 .garage-plate-row>div strong{font-size:15px;letter-spacing:.5px}
 .garage-plate-row>div small{font-size:12px;color:#777}
 .garage-plate-row>b{font-size:13px;white-space:nowrap}
+
+/* One-second sale confirmation below the balance */
+.sale-notice{display:block;max-width:180px;margin-top:3px;color:#21864d;font-size:9px;font-weight:800;line-height:1.15;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:sale-notice-in .12s ease-out}
+@keyframes sale-notice-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
