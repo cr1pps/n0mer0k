@@ -361,3 +361,40 @@
   30%, 50%, 70% { transform: translateX(-6px); }
   40%, 60%  { transform: translateX(6px); }
 }
+
+/* Permanent 31-day New Year reward plate decoration. */
+.plate-card.new-year-grand-prize-card {
+  position: relative;
+  overflow: visible;
+  border: 2px solid #e8bd62;
+  background: linear-gradient(180deg, #fffdf0 0%, #dcecf4 100%);
+  box-shadow: 0 0 0 2px #fff8, 0 0 15px #f3c75b80;
+}
+.plate-card.new-year-grand-prize-card::before {
+  content: "✦ · ✧ · ✦ · ✧ · ✦";
+  position: absolute;
+  z-index: 3;
+  top: -7px;
+  left: 8px;
+  right: 8px;
+  color: #d99d2e;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-align: center;
+  text-shadow: 0 0 5px #ffe58a;
+  animation: new-year-plate-glow 1.8s ease-in-out infinite alternate;
+}
+.plate-card.new-year-grand-prize-card::after {
+  content: "🎄";
+  position: absolute;
+  z-index: 4;
+  right: -10px;
+  bottom: -8px;
+  font-size: 19px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 2px #17304780);
+}
+@keyframes new-year-plate-glow {
+  from { opacity: .72; filter: brightness(.9); }
+  to { opacity: 1; filter: brightness(1.35); }
+}
