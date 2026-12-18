@@ -1077,3 +1077,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
 .new-year-event-page .event-garage-link{color:#32698d}
 @media(max-width:390px){.advent-houses{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.advent-house{min-height:76px}.twelve-day-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.twelve-day-card{min-height:125px;padding:7px 3px}.advent-daily-claim{align-items:stretch;flex-direction:column}.advent-daily-claim .gold-action{width:100%}}
 @media(prefers-reduced-motion:reduce){.reference-app.winter-season-active:before,.reference-app.winter-season-active:after{animation:none!important}.advent-streak-track i{transition:none!important}}
+
+.advent-house>em{margin-top:1px;color:#6b92ac;font-size:7px;font-style:normal;font-weight:950}
+.advent-house-task{max-width:100%;font-size:7px!important;line-height:1.15;overflow-wrap:anywhere}
+.twelve-day-card>small:nth-last-child(2){color:#4e7e9c;font-weight:850}
