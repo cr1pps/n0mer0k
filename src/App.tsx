@@ -148,7 +148,7 @@ export default function App() {
         setBatchResults(resultRows);
         setPlates(resultRows.map((row) => row.plate));
         setDropRarity(resultRows[0]?.rarity ?? 'common');
-        setDropReward(resultRows[0]?.reward ?? 50);
+        setDropReward(resultRows[0] ? RARITIES[resultRows[0].rarity].reward : 50);
         setBatchSummaryOpen(count > 1);
         setIsRolling(false);
         hapticNotify('success');
