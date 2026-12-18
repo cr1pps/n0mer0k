@@ -698,7 +698,7 @@ export default function App() {
               <div className="garland-grand-prize">
                 <div className="garland-lights">✦ · 🎄 · ✧ · 🎄 · ✦</div>
                 <small>ГЛАВНАЯ НАГРАДА · 31 ИЗ 31</small>
-                <strong>Ё2027ЁЁ <i>77</i></strong>
+                <strong>Ё2027ЁЁ <i>77</i><span className="grand-prize-tree" aria-hidden="true">🎄</span></strong>
                 <span>Эксклюзивный номер · сияющая гирлянда · праздничная рамка</span>
                 <b>{Math.min(newYearDailyStatus?.claimed_day_count ?? 0, 31)} / 31 подарков собрано</b>
                 <div className="advent-streak-track"><i style={{width: `${Math.min(newYearDailyStatus?.claimed_day_count ?? 0, 31) / 31 * 100}%`}} /></div>
