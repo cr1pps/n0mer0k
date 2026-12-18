@@ -358,6 +358,11 @@ export default function App() {
       setBonusCooldowns({ daily_bonus: player.daily_bonus_at ? new Date(new Date(player.daily_bonus_at).getTime() + 24 * 60 * 60 * 1000).toISOString() : null, four_hour_bonus: player.four_hour_bonus_at ? new Date(new Date(player.four_hour_bonus_at).getTime() + 4 * 60 * 60 * 1000).toISOString() : null });
       let savedRows: PlateItem[] = (garage || []).map((item) => ({ id: Number(item.id), plate: item.plate, rarity: item.rarity as Rarity, reward: Number(item.reward || RARITIES[item.rarity as Rarity]?.reward || 0), status: 'garage' as const, kind: item.plate_kind as PlateKind }));
 
+      // Unlock the game as soon as the server profile is available. Legacy garage import
+      // must never keep generation disabled while a long list of old plates is migrated.
+      setGaragePlates(savedRows);
+      setProfileReady(true);
+
       // Import the old device-only garage once, for this Telegram account, if the cloud garage is empty.
       if (savedRows.length === 0) {
         try {
@@ -389,7 +394,6 @@ export default function App() {
       }
       if (cancelled) return;
       setGaragePlates(savedRows);
-      setProfileReady(true);
     }).catch((error) => {
       if (!cancelled) {
         pushToast(error instanceof Error ? error.message : 'Не удалось загрузить профиль', 'error');
