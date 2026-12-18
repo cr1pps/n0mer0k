@@ -403,3 +403,20 @@ body{background-color:#f0f0f5!important}
 @keyframes bet-modal-in{from{transform:translateY(25px);opacity:0}to{transform:translateY(0);opacity:1}}
 @media(max-width:390px){.bet-modal{padding:23px 12px 14px;border-radius:24px}.bet-tier{min-height:70px;padding:11px 10px}.bet-tier-copy b{font-size:14px}.bet-tier-copy small{font-size:11px}.bet-tier>strong{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.bet-modal{animation:none}}
+
+
+/* Modern metallic registration plate and independent character reels */
+.main-plate-card{cursor:pointer;isolation:isolate;padding:10px;border-radius:25px;background:linear-gradient(145deg,#ffffff,#dfe3eb 48%,#fff);box-shadow:0 18px 38px #11182720, inset 0 1px 0 #ffffff}
+.main-plate-card:focus-visible{outline:3px solid #e8ad32;outline-offset:4px}
+.main-plate{position:relative;overflow:hidden;border:5px solid #aeb6c3!important;border-radius:13px!important;background:linear-gradient(180deg,#ffffff 0%,#f8fafc 48%,#e9edf3 100%)!important;box-shadow:inset 0 2px 5px #fff, inset 0 -3px 8px #9ca3af55,0 5px 12px #11182724!important}
+.main-plate:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 15%,#ffffffa8 35%,transparent 53%,#ffffff55 72%,transparent 86%);z-index:2}
+.main-plate-letters{display:flex;align-items:center;justify-content:center;gap:clamp(1px,.7vw,7px);font-variant-numeric:tabular-nums;text-shadow:0 1px 0 #fff,0 2px 1px #0002}
+.plate-symbol{display:inline-block;min-width:.58em;text-align:center;will-change:transform,filter}
+.plate-symbol.is-spinning{animation:reel-character .11s linear infinite}
+.main-plate-region{position:relative;z-index:3}
+.main-plate-card.is-rolling .main-plate{box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #9aa5b4,0 8px 26px #64748b55!important}
+.main-plate-card.is-rolling .main-plate-letters{filter:blur(.2px)}
+@keyframes reel-character{0%{transform:translateY(-3px);filter:blur(1px);opacity:.72}50%{transform:translateY(2px);filter:blur(.2px);opacity:1}100%{transform:translateY(3px);filter:blur(1.2px);opacity:.78}}
+.main-plate-card.rarity-superrare .main-plate{background:linear-gradient(180deg,#f3fdff,#dff7fb)!important}
+.main-plate-card.rarity-mythic .main-plate{background:linear-gradient(180deg,#fff5fa,#ffe1ed)!important}
+@media(prefers-reduced-motion:reduce){.plate-symbol.is-spinning{animation:none!important}}
