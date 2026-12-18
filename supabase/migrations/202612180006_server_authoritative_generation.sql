@@ -56,10 +56,10 @@ begin
   end if;
   if coalesce(array_length(p_regions,1),0) = 0
      or exists (
-       select 1 from unnest(p_regions) as selected_region
-       where selected_region is null
-          or length(selected_region) not in (2,3)
-          or translate(selected_region,'0123456789','') <> ''
+       select 1 from unnest(p_regions) as regions(region_code)
+       where region_code is null
+          or length(region_code) not in (2,3)
+          or translate(region_code,'0123456789','') <> ''
      ) then
     raise exception 'Invalid selected regions';
   end if;
