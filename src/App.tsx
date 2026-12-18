@@ -69,6 +69,9 @@ function getPlateBonuses(plateValue: string, kind: PlateKind = 'civilian'): Plat
   } else if (['АОО','ВОО','МОО','ЕОО','КОО','НОО','ТОО','УОО','ХОО','СОО','РМР','КМР'].includes(letterCode)) {
     bonuses.push({ label: 'Редкая буквенная серия', multiplier: 2.5 });
   }
+  if (['ААА','ВВВ','ЕЕЕ','ККК','МММ','ННН','ООО','РРР','ССС','ТТТ','УУУ','ХХХ','ВОВ','АВА','КОК','ТАТ','ХАХ'].includes(letterCode)) {
+    bonuses.push({ label: 'Коллекционная буквенная комбинация', multiplier: 2.5 });
+  }
   if (display.region && digits.length >= 3 &&
       (number.slice(-3) === display.region.slice(-3) ||
        number.slice(-3).replace(/^0+/, '') === display.region.replace(/^0+/, ''))) {
