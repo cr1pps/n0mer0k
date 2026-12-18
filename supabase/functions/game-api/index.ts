@@ -18,10 +18,11 @@ async function verifyTelegramInitData(initData: string, botToken: string) {
   const now = Math.floor(Date.now() / 1000);
   if (authDate > now + 60 || now - authDate > 86400) throw new Error("Expired Telegram initData");
 
+  // Bot-token HMAC validation excludes only "hash".
+  // Keep "signature" in the check string when Telegram includes it.
   params.delete("hash");
-  params.delete("signature");
   const checkString = [...params.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([key, value]) => `${key}=${value}`)
     .join("\n");
 
