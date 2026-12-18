@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
 
     const { data: player, error: playerError } = await db.from("players")
       .upsert({ telegram_id: user.id, username: user.username ?? null }, { onConflict: "telegram_id" })
-      .select("id, telegram_id, username, coins, xp, level, total_plates, achievements").single();
+      .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at").single();
     if (playerError) throw playerError;
 
     const action = String(body.action || "profile");
@@ -131,7 +131,7 @@ Deno.serve(async (req) => {
         if (achievementError) throw achievementError;
       }
       const { data: refreshedPlayer, error: refreshError } = await db.from("players")
-        .select("id, telegram_id, username, coins, xp, level, total_plates, achievements")
+        .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at")
         .eq("id", player.id).single();
       if (refreshError) throw refreshError;
       return Response.json({ saved: data, player: refreshedPlayer }, {
@@ -165,7 +165,7 @@ Deno.serve(async (req) => {
       const { data, error } = await db.rpc(rpcName, { p_player_id: player.id });
       if (error) throw error;
       const { data: refreshed, error: refreshError } = await db.from("players")
-        .select("id, telegram_id, username, coins, xp, level, total_plates, achievements")
+        .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at")
         .eq("id", player.id).single();
       if (refreshError) throw refreshError;
       return Response.json({ ...data, player: refreshed }, {
