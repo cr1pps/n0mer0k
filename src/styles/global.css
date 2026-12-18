@@ -458,3 +458,13 @@ body{background-color:#f0f0f5!important}
 .plate-total-multiplier>span{color:#626571;font-size:13px;font-weight:800}
 .plate-total-multiplier>b{color:#b87500;font-size:17px}
 .plate-total-multiplier>small{color:#77716a;font-size:12px}
+
+/* Bottom generator dock: country, stake and multiplier attached to roll action */
+.reference-app{padding-bottom:190px!important}
+.bottom-roll-dock{position:fixed;z-index:85;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);max-width:620px;margin:0 auto;padding:9px 10px 10px;border:1px solid #e6e7ec;border-radius:22px;background:#ffffffed;box-shadow:0 8px 28px #20203020;backdrop-filter:blur(18px)}
+.bottom-roll-dock .game-controls{display:grid;grid-template-columns:1.55fr 1fr .48fr;gap:7px;margin:0 0 8px}
+.bottom-roll-dock .game-controls button{min-height:40px;padding:6px 9px;font-size:12px}
+.roll-now-button{width:100%;min-height:58px;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 16px;border:0;border-radius:17px;background:linear-gradient(105deg,#f18a00,#e87500);color:#171717;font-size:19px;font-weight:950;box-shadow:0 5px 15px #e8750035}
+.roll-now-button span{padding:5px 10px;border-radius:18px;background:#ffffff55;font-size:13px;font-weight:900;white-space:nowrap}
+.roll-now-button:disabled{opacity:.7}
+@media(max-width:390px){.bottom-roll-dock{left:9px;right:9px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);padding:8px}.bottom-roll-dock .game-controls{grid-template-columns:1.45fr 1fr .42fr;gap:5px}.bottom-roll-dock .game-controls button{font-size:10px;padding:5px 6px}.roll-now-button{min-height:54px;font-size:17px}}
