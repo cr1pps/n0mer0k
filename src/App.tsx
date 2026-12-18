@@ -213,7 +213,13 @@ export default function App() {
     const item = batchResults.find((row) => row.plate === plate && row.status === 'pending');
     if (!item) return;
     try {
-      const response = tg?.initData ? await gameApi<{ saved: SavedPlate }>(tg.initData, 'save_plate', { plate: item.plate, rarity: item.rarity, reward: item.reward, plateKind: selectedKind }) : null;
+      const response = tg?.initData ? await gameApi<{ saved: SavedPlate; player?: GamePlayer }>(tg.initData, 'save_plate', { plate: item.plate, rarity: item.rarity, reward: item.reward, plateKind: selectedKind }) : null;
+      if (response?.player) {
+        setBalance(Number(response.player.coins));
+        setXp(Number(response.player.xp));
+        setLevel(Number(response.player.level));
+        setAchievements(response.player.achievements || {});
+      }
       setGaragePlates((rows) => [...rows, { ...item, status: 'garage', id: response?.saved.id, kind: selectedKind }]);
       if (garagePlates.length + 1 >= 10) setAchievements((current) => ({ ...current, garage_10: true }));
       setBatchResults((rows) => rows.map((row) => row.plate === plate && row.status === 'pending' ? { ...row, status: 'garage' } : row));
@@ -292,7 +298,8 @@ export default function App() {
           const savedRows: PlateItem[] = [];
           for (const row of autoGarage) {
             try {
-              const response = tg?.initData ? await gameApi<{ saved: SavedPlate }>(tg.initData, 'save_plate', { plate: row.plate, rarity: row.rarity, reward: row.reward, plateKind: selectedKind }) : null;
+              const response = tg?.initData ? await gameApi<{ saved: SavedPlate; player?: GamePlayer }>(tg.initData, 'save_plate', { plate: row.plate, rarity: row.rarity, reward: row.reward, plateKind: selectedKind }) : null;
+              if (response?.player) setAchievements(response.player.achievements || {});
               savedRows.push({ ...row, id: response?.saved.id, kind: selectedKind });
             } catch {
               pushToast('Не удалось сохранить один из номеров', 'error');
