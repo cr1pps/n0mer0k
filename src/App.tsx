@@ -38,19 +38,6 @@ const RARITIES: Record<Rarity, { name: string; reward: number }> = {
   mythic: { name: 'Мифический', reward: 10000 },
 };
 
-function getPlateRarity(plate: string): Rarity {
-  const compact = plate.replace(/\s/g, '').toUpperCase();
-  const digits = compact.slice(1, 4);
-  const letters = compact[0] + compact.slice(4, 6);
-  if (digits === '000' && letters[0] === letters[1] && letters[1] === letters[2]) return 'mythic';
-  if (/^(.)\1{2}$/.test(digits) && letters[1] === letters[2]) return 'legendary';
-  if (/^(.)\1{2}$/.test(digits)) return 'epic';
-  if (/77|00|99/.test(digits)) return 'superrare';
-  if (/(.)\1/.test(digits)) return 'rare';
-  if (letters[1] === letters[2]) return 'uncommon';
-  return 'common';
-}
-
 function guaranteedPlate(rarity: Rarity): string {
   const letters = PLATE_CONFIG.letters;
   const pickLetter = () => letters[Math.floor(Math.random() * letters.length)];
