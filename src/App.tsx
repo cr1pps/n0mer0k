@@ -40,7 +40,7 @@ const RARITIES: Record<Rarity, { name: string; reward: number }> = {
 
 type PlateBonus = { label: string; multiplier: number };
 function getPlateBonuses(plateValue: string): PlateBonus[] {
-  const symbols = plateValue.replaceAll(" ", "").slice(0, 6).split("");
+  const symbols = plateValue.replace(/\s/g, "").slice(0, 6).split("");
   if (symbols.length < 6) return [];
   const letters = [symbols[0], symbols[4], symbols[5]];
   const digits = [symbols[1], symbols[2], symbols[3]];
