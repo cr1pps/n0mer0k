@@ -92,3 +92,63 @@ $$;
 
 revoke all on function public.apply_player_progress(bigint, bigint, bigint, bigint, text[]) from public, anon, authenticated;
 grant execute on function public.apply_player_progress(bigint, bigint, bigint, bigint, text[]) to service_role;
+
+
+-- Sell a saved number and credit its owner in one transaction.
+create or replace function public.sell_player_plate(
+  p_player_id bigint,
+  p_plate_id bigint
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  plate_reward bigint;
+  current_player public.players%rowtype;
+  next_coins bigint;
+  next_achievements jsonb;
+begin
+  delete from public.garage
+  where id = p_plate_id and player_id = p_player_id
+  returning reward into plate_reward;
+
+  if not found then
+    raise exception 'Saved number not found';
+  end if;
+
+  select * into current_player
+  from public.players
+  where id = p_player_id
+  for update;
+
+  if not found then
+    raise exception 'Player not found';
+  end if;
+
+  next_coins := current_player.coins + greatest(coalesce(plate_reward, 0), 0);
+  next_achievements := coalesce(current_player.achievements, '{}'::jsonb);
+  if next_coins >= 1000000 then
+    next_achievements := next_achievements || '{"millionaire":true}'::jsonb;
+  end if;
+
+  update public.players
+  set coins = next_coins, achievements = next_achievements
+  where id = p_player_id;
+
+  return jsonb_build_object(
+    'id', current_player.id,
+    'telegram_id', current_player.telegram_id,
+    'username', current_player.username,
+    'coins', next_coins,
+    'xp', current_player.xp,
+    'level', current_player.level,
+    'total_plates', current_player.total_plates,
+    'achievements', next_achievements
+  );
+end;
+$$;
+
+revoke all on function public.sell_player_plate(bigint, bigint) from public, anon, authenticated;
+grant execute on function public.sell_player_plate(bigint, bigint) to service_role;
