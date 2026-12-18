@@ -29,14 +29,39 @@ const BET_TIERS: BetTier[] = [
 ];
 
 const RARITIES: Record<Rarity, { name: string; reward: number }> = {
-  common: { name: 'Обычный', reward: 50 },
-  uncommon: { name: 'Необычный', reward: 100 },
-  rare: { name: 'Редкий', reward: 250 },
-  superrare: { name: 'Сверхредкий', reward: 500 },
-  epic: { name: 'Эпический', reward: 750 },
-  legendary: { name: 'Легендарный', reward: 2500 },
-  mythic: { name: 'Мифический', reward: 10000 },
+  common: { name: 'Обычный', reward: 500 },
+  uncommon: { name: 'Необычный', reward: 1500 },
+  rare: { name: 'Редкий', reward: 5000 },
+  superrare: { name: 'Сверхредкий', reward: 15000 },
+  epic: { name: 'Эпический', reward: 50000 },
+  legendary: { name: 'Легендарный', reward: 250000 },
+  mythic: { name: 'Мифический', reward: 1000000 },
 };
+
+function getRegionValueMultiplier(region: string): number {
+  if (/^(77|97|99|177|197|199|777|797|799|977|997)$/.test(region)) return 2.5;
+  if (/^(78|98|178|198|778)$/.test(region)) return 2.2;
+  if (/^(50|90|150|190|750|790)$/.test(region)) return 1.8;
+  if (/^(23|93|123)$/.test(region)) return 1.5;
+  return 1;
+}
+
+function getKindValueMultiplier(kind: PlateKind): number {
+  switch (kind) {
+    case 'diplomatic': return 3.5;
+    case 'police': return 2;
+    case 'military': return 1.8;
+    case 'soviet': return 2.5;
+    case 'tractor': return 1.3;
+    case 'motorcycle':
+    case 'trailer':
+    case 'taxi':
+    case 'transit': return 1.2;
+    case 'scooter':
+    case 'courier': return 0.8;
+    default: return 1;
+  }
+}
 
 type PlateBonus = { label: string; multiplier: number };
 function getPlateBonuses(plateValue: string): PlateBonus[] {
@@ -219,8 +244,11 @@ export default function App() {
           const actualRegion = selectedRegion === '*' ? (generatedParts[generatedParts.length - 1] || REGIONS[0].code) : selectedRegion;
           const finalPlate = formatByKind(guaranteedPlate(rarity), selectedKind, actualRegion);
           const bonuses = getPlateBonuses(finalPlate);
-          const multiplier = bonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
-          return { plate: finalPlate || generatedPlate, rarity, reward: Math.round(RARITIES[rarity].reward * multiplier) };
+          const bonusMultiplier = bonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
+          const regionValueMultiplier = getRegionValueMultiplier(actualRegion);
+          const kindValueMultiplier = getKindValueMultiplier(selectedKind);
+          const totalValueMultiplier = bonusMultiplier * regionValueMultiplier * kindValueMultiplier;
+          return { plate: finalPlate || generatedPlate, rarity, reward: Math.round(RARITIES[rarity].reward * totalValueMultiplier) };
         });
         const resultRows: PlateItem[] = generatedRows.map((row) => {
           if (['epic', 'legendary', 'mythic'].includes(row.rarity)) return { ...row, status: 'pending' };
