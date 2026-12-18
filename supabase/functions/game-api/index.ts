@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
 
     const { data: player, error: playerError } = await db.from("players")
       .upsert({ telegram_id: user.id, username: user.username ?? null }, { onConflict: "telegram_id" })
-      .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at").single();
+      .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until").single();
     if (playerError) throw playerError;
 
     const action = String(body.action || "profile");
@@ -130,7 +130,7 @@ Deno.serve(async (req) => {
       if (error) throw error;
 
       const { data: refreshedPlayer, error: refreshError } = await db.from("players")
-        .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at")
+        .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until")
         .eq("id", player.id).single();
       if (refreshError) throw refreshError;
       return Response.json({ saved: data, player: refreshedPlayer }, {
@@ -159,12 +159,20 @@ Deno.serve(async (req) => {
       });
     }
 
+    if (action === "activate_luck") {
+      const { data, error } = await db.rpc("activate_player_luck", { p_player_id: player.id });
+      if (error) throw error;
+      return Response.json(data, {
+        headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
+      });
+    }
+
     if (action === "daily_bonus" || action === "four_hour_bonus") {
       const rpcName = action === "daily_bonus" ? "claim_daily_bonus" : "claim_four_hour_bonus";
       const { data, error } = await db.rpc(rpcName, { p_player_id: player.id });
       if (error) throw error;
       const { data: refreshed, error: refreshError } = await db.from("players")
-        .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at")
+        .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until")
         .eq("id", player.id).single();
       if (refreshError) throw refreshError;
       return Response.json({ ...data, player: refreshed }, {
