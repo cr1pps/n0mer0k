@@ -2077,3 +2077,74 @@ body::before, body::after, #root::before, #root::after,
     min-width: 20px !important;
   }
 }
+
+
+/* Garage uses the exact main-screen plate construction, scaled proportionally. */
+.garage-main-plate {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex: 0 0 104px !important;
+  width: 104px !important;
+  min-width: 104px !important;
+  max-width: 104px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: 520 / 112 !important;
+  align-items: stretch !important;
+  overflow: hidden !important;
+  border: 1.5px solid #252b32 !important;
+  border-radius: 3px !important;
+}
+.garage-main-plate::before {
+  background:
+    radial-gradient(circle at 4px 4px, #b9c1c7 0 0.7px, #4b555d .9px 1.2px, transparent 1.4px),
+    radial-gradient(circle at calc(100% - 4px) 4px, #b9c1c7 0 0.7px, #4b555d .9px 1.2px, transparent 1.4px),
+    radial-gradient(circle at 4px calc(100% - 4px), #b9c1c7 0 0.7px, #4b555d .9px 1.2px, transparent 1.4px),
+    radial-gradient(circle at calc(100% - 4px) calc(100% - 4px), #b9c1c7 0 0.7px, #4b555d .9px 1.2px, transparent 1.4px) !important;
+}
+.garage-main-plate .main-plate-letters {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 1px 2px 0 !important;
+  font-size: 15px !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+}
+.garage-main-plate .main-plate-letters .plate-full-text {
+  display: block !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: clip !important;
+}
+.garage-main-plate .main-plate-region {
+  box-sizing: border-box !important;
+  flex: 0 0 22px !important;
+  width: 22px !important;
+  min-width: 22px !important;
+  padding: 1px 1px 0 !important;
+  border-left: 1px solid #252b32 !important;
+}
+.garage-main-plate .main-plate-region b { font-size: 9px !important; line-height: 1 !important; }
+.garage-main-plate .main-plate-flag { width: 8px !important; height: 5px !important; margin-top: 1px !important; }
+.garage-main-plate .main-plate-region small { font-size: 4px !important; line-height: 1 !important; }
+@media (max-width: 390px) {
+  .garage-main-plate {
+    flex-basis: 96px !important;
+    width: 96px !important;
+    min-width: 96px !important;
+    max-width: 96px !important;
+  }
+  .garage-main-plate .main-plate-letters { font-size: 13px !important; }
+  .garage-main-plate .main-plate-region {
+    flex-basis: 20px !important;
+    width: 20px !important;
+    min-width: 20px !important;
+  }
+}
