@@ -275,7 +275,7 @@ export default function App() {
         setBatchSummaryOpen(count > 1 || resultRows.some((row) => row.status === 'pending'));
         if (response.auto_sale > 0) {
           const soldCount = resultRows.filter((row) => row.status === 'sold').length;
-          showSaleNotice(resultRows.find((row) => row.status === 'sold')?.plate ?? '', soldCount);
+          showSaleNotice(Number(response.auto_sale));
           pushToast(`Автопродажа: +${Number(response.auto_sale).toLocaleString('ru-RU')} ₽`, 'success');
         }
         setIsRolling(false);
@@ -372,7 +372,7 @@ export default function App() {
         setAchievements(response.player.achievements || {});
       } else setBalance((value) => value + item.reward);
       setGaragePlates((rows) => rows.filter((row) => row.id !== item.id || row.plate !== item.plate));
-      showSaleNotice(item.plate);
+      showSaleNotice(item.reward);
     } catch (error) {
       pushToast(error instanceof Error ? error.message : 'Не удалось продать номер', 'error');
     }
