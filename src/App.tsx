@@ -18,11 +18,11 @@ const RARITIES: Record<Rarity, { name: string; reward: number }> = {
 };
 
 function getPlateRarity(plate: string): Rarity {
-  const compact = plate.replace(/\\s/g, '').toUpperCase();
-  if (/^(.)\\1{2}/.test(compact) || /777/.test(compact)) return 'secret';
+  const compact = plate.replace(/\s/g, '').toUpperCase();
+  if (/^(.)\1{2}/.test(compact) || /777/.test(compact)) return 'secret';
   if (/000|111|222|333|444|555|666|888|999/.test(compact)) return 'legendary';
   if (/77|99|00/.test(compact)) return 'epic';
-  if (/([A-ZА-Я])\\1/.test(compact) || /(\\d)\\1/.test(compact)) return 'rare';
+  if (/([A-ZА-Я])\1/.test(compact) || /(\\d)\1/.test(compact)) return 'rare';
   if (/[A-ZА-Я].*[A-ZА-Я]/.test(compact)) return 'uncommon';
   return 'common';
 }
@@ -36,7 +36,10 @@ export default function App() {
   const [topTab, setTopTab] = useState<TopTab>('numbers');
   const mode: PlateMode = PLATE_CONFIG.defaultParams.mode;
   const regions = ['77'];
-  const [plates, setPlates] = useState<string[]>([]);\n  const [isRolling, setIsRolling] = useState(false);\n  const [dropRarity, setDropRarity] = useState<Rarity>('common');\n  const [dropReward, setDropReward] = useState(50);
+  const [plates, setPlates] = useState<string[]>([]);
+  const [isRolling, setIsRolling] = useState(false);
+  const [dropRarity, setDropRarity] = useState<Rarity>('common');
+  const [dropReward, setDropReward] = useState(50);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [bet, setBet] = useState(1);
   const [batch, setBatch] = useState(5);
@@ -93,7 +96,8 @@ export default function App() {
 
   useEffect(() => { if (ready && tg) tg.BackButton.hide(); }, [tg, ready]);
 
-  const plate = isRolling ? 'А 000 АА' : (plates[0] ?? 'А 777 АА');\n  const rarityInfo = RARITIES[dropRarity];
+  const plate = isRolling ? 'А 000 АА' : (plates[0] ?? 'А 777 АА');
+  const rarityInfo = RARITIES[dropRarity];
   const region = regions[0] ?? '77';
 
   const topItems: {id:TopTab;label:string;icon:string}[] = [
