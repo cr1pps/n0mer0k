@@ -210,6 +210,7 @@ export default function App() {
   const [newYearDailyStatus, setNewYearDailyStatus] = useState<NewYearDailyStatus | null>(null);
   const [claimingNewYearDaily, setClaimingNewYearDaily] = useState(false);
   const generatingRef = useRef(false);
+  const skipRollingRef = useRef(false);
   const rollIntervalRef = useRef<number | null>(null);
   const [rollingSymbols, setRollingSymbols] = useState<string[]>(['А', '7', '7', '7', 'А', 'А']);
   const [revealedSymbolCount, setRevealedSymbolCount] = useState(6);
@@ -372,6 +373,7 @@ export default function App() {
     setBatchSummaryOpen(false);
     setBatchResults([]);
     generatingRef.current = true;
+    skipRollingRef.current = false;
     setIsRolling(true);
     // Keep the plate blank while the server chooses the authoritative result.
     // The animation will reveal that exact result instead of showing a fake plate first.
@@ -429,15 +431,24 @@ export default function App() {
           pushToast(`Автопродажа: +${Number(response.auto_sale).toLocaleString('ru-RU')} ₽`, 'success');
         }
         for (let index = 0; index < finalPlateSymbols.length; index += 1) {
+          if (skipRollingRef.current) break;
           setRevealedSymbolCount(index + 1);
           // Spin this reel through changing letters/digits, then lock the exact server result.
           for (let frame = 0; frame < 10; frame += 1) {
+            if (skipRollingRef.current) break;
             await new Promise<void>((resolve) => window.setTimeout(resolve, 55));
+            if (skipRollingRef.current) break;
             const spinningCharacter = reelCharacters[Math.floor(Math.random() * reelCharacters.length)];
             setRollingSymbols((current) => current.map((symbol, symbolIndex) => symbolIndex === index ? spinningCharacter : symbol));
           }
+          if (skipRollingRef.current) break;
           setRollingSymbols((current) => current.map((symbol, symbolIndex) => symbolIndex === index ? finalPlateSymbols[index] : symbol));
           await new Promise<void>((resolve) => window.setTimeout(resolve, 110));
+        }
+        // Skipping only ends the visual reveal; the server-generated result stays unchanged.
+        if (skipRollingRef.current) {
+          setRollingSymbols(finalPlateSymbols);
+          setRevealedSymbolCount(finalPlateSymbols.length);
         }
         setIsRolling(false);
         hapticNotify('success');
@@ -650,12 +661,13 @@ export default function App() {
         <button className={`luck-banner luck-x5-banner ${luckActive ? 'is-active' : ''}`} disabled={luckActive} onClick={() => void claimLuck()}>🎁 <span><b>🍀 Удача x5 БЕСПЛАТНО</b><small>{luckActive ? 'Активна · осталось: ' + formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'Нажми, чтобы активировать на 1 час'}</small></span><strong>{luckActive ? formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
         <button className="hunt-banner" onClick={() => pushToast('Розыск — специальное игровое событие')}>🚨 <b>РОЗЫСК</b><span>{plate}</span><strong>ПОЙМАТЬ ▸</strong></button>
         <div className={`rarity-progress rarity-${dropRarity}`}><span>{rarityInfo.name}</span><b>{liveDisplayedReward.toLocaleString('ru-RU')} ₽</b></div>
-        <div className={`main-plate-card rarity-${dropRarity}${isRolling ? ' is-rolling' : ''}${newYearSeasonActive ? ' winter-snow-card' : ''}`} role="button" tabIndex={0} aria-label="Открыть следующий номер" onClick={() => !isRolling && handleGenerate(1)} onKeyDown={(event) => { if (!isRolling && (event.key === 'Enter' || event.key === ' ')) handleGenerate(1); }}>
+        <div className={`main-plate-card rarity-${dropRarity}${isRolling ? ' is-rolling' : ''}${newYearSeasonActive ? ' winter-snow-card' : ''}`} role="button" tabIndex={0} aria-label={isRolling ? 'Пропустить прокрутку номера' : 'Открыть следующий номер'} onClick={() => isRolling ? (skipRollingRef.current = true) : handleGenerate(1)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (isRolling) skipRollingRef.current = true; else handleGenerate(1); } }}>
           <div className="main-plate">
             <div className="main-plate-letters">{isRolling ? plateSymbols.map((symbol, index) => <span key={index} className={`plate-symbol ${isRolling && index === revealedSymbolCount - 1 ? 'is-spinning' : ''}`} style={{ animationDelay: `${index * 95}ms`, visibility: index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol === ' ' ? '\u00a0' : symbol}</span>) : <span className="plate-full-text">{plateDisplay.body}</span>}</div>
             {plateDisplay.region && <div className="main-plate-region"><b>{plateDisplay.region}</b><span className="main-plate-flag"><i /><i /><i /></span><small>RUS</small></div>}
           </div>
         </div>
+        {isRolling && <button type="button" className="skip-roll-button" onClick={() => { skipRollingRef.current = true; }}>Пропустить прокрутку</button>}
         <div className="plate-bonus-list compact-plate-bonuses" aria-live="polite">
           <span>{plateBonuses.length > 0 ? plateBonuses.map((bonus) => `${bonus.label} ×${bonus.multiplier.toLocaleString('ru-RU')}`).join(' · ') : isRolling ? 'Комбинация формируется…' : 'Особых комбинаций нет'}</span>
           <b>Общий множитель ×{plateMultiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</b>
