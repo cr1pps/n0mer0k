@@ -109,7 +109,10 @@ export default function App() {
 
   const [selectedTier, setSelectedTier] = useState<Rarity>('common');
   const [batch, setBatch] = useState(1);
-  const [batchResults, setBatchResults] = useState<Array<{ plate: string; rarity: Rarity; reward: number }>>([]);
+  type ResultStatus = 'sold' | 'pending' | 'garage';
+  type PlateItem = { plate: string; rarity: Rarity; reward: number; status: ResultStatus };
+  const [batchResults, setBatchResults] = useState<PlateItem[]>([]);
+  const [garagePlates, setGaragePlates] = useState<PlateItem[]>([]);
   const [batchSummaryOpen, setBatchSummaryOpen] = useState(false);
   const [balance, setBalance] = useState(100000);
   const [level] = useState(1);
@@ -118,6 +121,22 @@ export default function App() {
   const generatingRef = useRef(false);
   const rollIntervalRef = useRef<number | null>(null);
   const [rollingSymbols, setRollingSymbols] = useState<string[]>(['А', '7', '7', '7', 'А', 'А']);
+
+  const sellResult = useCallback((plate: string) => {
+    setBatchResults((rows) => rows.map((row) => row.plate === plate && row.status === 'pending' ? { ...row, status: 'sold' } : row));
+    const item = batchResults.find((row) => row.plate === plate && row.status === 'pending');
+    if (!item) return;
+    setBalance((value) => value + item.reward);
+    pushToast(`Номер продан за ${item.reward.toLocaleString('ru-RU')} ₽`, 'success');
+  }, [batchResults, pushToast]);
+
+  const keepResult = useCallback((plate: string) => {
+    const item = batchResults.find((row) => row.plate === plate && row.status === 'pending');
+    if (!item) return;
+    setGaragePlates((rows) => [...rows, { ...item, status: 'garage' }]);
+    setBatchResults((rows) => rows.map((row) => row.plate === plate && row.status === 'pending' ? { ...row, status: 'garage' } : row));
+    pushToast('Номер отправлен в гараж', 'success');
+  }, [batchResults, pushToast]);
 
   const pushToast = useCallback((text: string, type: ToastMessage['type'] = 'info') => {
     const id = `${Date.now()}-${Math.random()}`;
@@ -154,7 +173,8 @@ export default function App() {
           setIsRolling(false);
           return;
         }
-        const resultRows = result.plates.map((generatedPlate) => {
+        const unitCost = Math.round(activeStake.cost * regionFactor);
+        const generatedRows = result.plates.map((generatedPlate) => {
           const rarity = rarityOverride === 'common' ? rollWeightedRarity() : rarityOverride;
           const actualRegion = selectedRegion === '*' ? REGIONS[Math.floor(Math.random()*REGIONS.length)].code : selectedRegion;
           const finalPlate = formatByKind(guaranteedPlate(rarity), selectedKind, actualRegion);
@@ -162,11 +182,22 @@ export default function App() {
           const multiplier = bonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
           return { plate: finalPlate || generatedPlate, rarity, reward: Math.round(RARITIES[rarity].reward * multiplier) };
         });
+        const resultRows: PlateItem[] = generatedRows.map((row) => {
+          if (['epic', 'legendary', 'mythic'].includes(row.rarity)) return { ...row, status: 'pending' };
+          if (row.reward < unitCost) return { ...row, status: 'sold' };
+          return { ...row, status: 'garage' };
+        });
+        const autoSold = resultRows.filter((row) => row.status === 'sold');
+        const autoGarage = resultRows.filter((row) => row.status === 'garage');
+        const autoSaleTotal = autoSold.reduce((sum, row) => sum + row.reward, 0);
+        if (autoSaleTotal > 0) setBalance((value) => value + autoSaleTotal);
+        if (autoGarage.length > 0) setGaragePlates((rows) => [...rows, ...autoGarage]);
         setBatchResults(resultRows);
         setPlates(resultRows.map((row) => row.plate));
         setDropRarity(resultRows[0]?.rarity ?? 'common');
-        setDropReward(resultRows[0] ? RARITIES[resultRows[0].rarity].reward : 50);
-        setBatchSummaryOpen(count > 1);
+        setDropReward(resultRows[0]?.reward ?? 50);
+        setBatchSummaryOpen(count > 1 || resultRows.some((row) => row.status === 'pending'));
+        if (autoSold.length > 0) pushToast(`Автопродажа: +${autoSaleTotal.toLocaleString('ru-RU')} ₽`, 'success');
         setIsRolling(false);
         hapticNotify('success');
       } catch (e) {
@@ -179,7 +210,7 @@ export default function App() {
         generatingRef.current = false;
       }
     }, 1750);
-  }, [mode, batch, selectedTier, balance, pushToast, selectedKind, selectedRegion]);
+  }, [mode, batch, selectedTier, balance, pushToast, selectedKind, selectedRegion, selectedCountry]);
 
   useEffect(() => () => {
     if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
@@ -258,7 +289,7 @@ export default function App() {
 
       {bottomTab === 'play' ? renderTopPage() : (
         <section className="bottom-page">
-          {bottomTab === 'garage' ? <><h2>🚗 Гараж</h2><p>Раздел гаража пока пуст.</p><div className="coming-soon">Скоро здесь появятся автомобили</div></> :
+          {bottomTab === 'garage' ? <><h2>🚗 Гараж</h2><p>Сохранённые редкие номера: {garagePlates.length}</p>{garagePlates.length === 0 ? <div className="coming-soon">Пока пусто. Эпические и более редкие номера можно оставлять здесь.</div> : <div className="garage-plate-list">{garagePlates.map((row,index)=><div className="garage-plate-row" key={row.plate+'-'+index}><div><strong>{row.plate}</strong><small>{RARITIES[row.rarity].name}</small></div><b>{row.reward.toLocaleString('ru-RU')} ₽</b><button onClick={()=>{setBalance((value)=>value+row.reward);setGaragePlates((items)=>items.filter((_,i)=>i!==index));pushToast('Номер продан из гаража','success');}}>Продать</button></div>)}</div>}</> :
           bottomTab === 'market' ? <><h2>▣ Рынок</h2><p>Обменивайся и следи за предложениями игроков.</p><div className="coming-soon">Рынок скоро откроется</div></> :
           bottomTab === 'friends' ? <><h2>♧ Друзья</h2><p>Приглашай друзей и получай игровые бонусы.</p><button className="gold-action" onClick={() => pushToast('Приглашение друзей скоро станет доступно')}>Пригласить друзей</button></> :
           <><h2>••• Ещё</h2><button className="more-row" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>🎰 Играть</button><button className="more-row" onClick={() => setBottomTab('garage')}>🚗 Гараж</button><button className="more-row" onClick={() => setBottomTab('market')}>▣ Рынок</button><button className="more-row" onClick={() => setBottomTab('friends')}>♧ Друзья</button><button className="more-row" onClick={() => pushToast('Настройки скоро появятся')}>⚙️ Настройки</button></>}
@@ -281,7 +312,7 @@ export default function App() {
       <nav className="bottom-game-nav">
         {bottomItems.map(item=><button key={item.id} className={bottomTab===item.id?'active':''} onClick={()=>setBottomTab(item.id)}><span>{item.icon}</span><b>{item.label}</b></button>)}
       </nav>
-      {batchSummaryOpen && batchResults.length > 1 && (
+      {batchSummaryOpen && batchResults.length > 0 && (
         <div className="batch-summary-backdrop">
           <section className="batch-summary" role="dialog" aria-modal="true">
             <h2>{batchResults.length} бросков</h2>
@@ -290,12 +321,12 @@ export default function App() {
               {batchResults.map((row,index)=>(
                 <div className="batch-summary-row" key={index}>
                   <strong className="batch-summary-plate">{row.plate.replace(/\s/g,'')} {region}</strong>
-                  <span><b>{RARITIES[row.rarity].name}</b><small>выпал</small></span>
-                  <strong>{row.reward.toLocaleString('ru-RU')} ₽</strong>
+                  <span><b>{RARITIES[row.rarity].name}</b><small>{row.status === 'sold' ? 'автоматически продан' : row.status === 'garage' ? 'в гараже' : 'выбери действие'}</small></span>
+                  <div className="batch-result-actions"><strong>{row.reward.toLocaleString('ru-RU')} ₽</strong>{row.status === 'pending' && <><button onClick={()=>sellResult(row.plate)}>Продать</button><button onClick={()=>keepResult(row.plate)}>В гараж</button></>}</div>
                 </div>
               ))}
             </div>
-            <div className="batch-summary-total">Сумма наград <b>{batchResults.reduce((sum,row)=>sum+row.reward,0).toLocaleString('ru-RU')} ₽</b></div>
+            <div className="batch-summary-total">Автопродажа <b>{batchResults.filter((row)=>row.status==='sold').reduce((sum,row)=>sum+row.reward,0).toLocaleString('ru-RU')} ₽</b></div>
             <button className="batch-summary-close" onClick={()=>setBatchSummaryOpen(false)}>Отлично</button>
           </section>
         </div>
