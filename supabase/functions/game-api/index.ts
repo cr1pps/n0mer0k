@@ -127,7 +127,7 @@ Deno.serve(async (req) => {
       if ((count ?? 0) >= 10 && !player.achievements?.garage_10) {
         const achievements = { ...(player.achievements || {}), garage_10: true };
         const { error: achievementError } = await db.from("players")
-          .update({ achievements }).eq("id", player.id);
+          .update({ achievements, coins: Number(player.coins) + 3000 }).eq("id", player.id);
         if (achievementError) throw achievementError;
       }
       const { data: refreshedPlayer, error: refreshError } = await db.from("players")
