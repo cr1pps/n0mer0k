@@ -117,26 +117,17 @@ Deno.serve(async (req) => {
       const plateKind = String(body.plateKind || "civilian");
       if (!plate || plate.length > 40 || !/^[АВЕКМНОРСТУХ0-9CDТ🛴🎒 •]+$/u.test(plate))
         return jsonError("Invalid plate format", 400);
-      // Client-side rarity and reward claims are not trusted. This legacy import path
-      // accepts only common plates at a fixed server-side value; new drops use generate.
-      if (rarity !== "common" || !PLATE_KINDS.includes(plateKind)) {
-        return jsonError("Only common legacy plates can be imported. Generate valuable plates in-game.", 400);
+      if (!RARITIES.includes(rarity) || !PLATE_KINDS.includes(plateKind)) {
+        return jsonError("Invalid legacy plate data", 400);
       }
-      const reward = 500;
+
+      // Legacy device-only plates may be imported for display, but their client-supplied
+      // value is untrusted. Assign zero resale value; all new rewards come from generate.
       const { data, error } = await db.from("garage")
-        .insert({ player_id: player.id, plate, rarity, reward, plate_kind: plateKind })
+        .insert({ player_id: player.id, plate, rarity, reward: 0, plate_kind: plateKind })
         .select("id, plate, rarity, reward, plate_kind, created_at").single();
       if (error) throw error;
 
-      const { count, error: countError } = await db.from("garage")
-        .select("id", { count: "exact", head: true }).eq("player_id", player.id);
-      if (countError) throw countError;
-      if ((count ?? 0) >= 10 && !player.achievements?.garage_10) {
-        const achievements = { ...(player.achievements || {}), garage_10: true };
-        const { error: achievementError } = await db.from("players")
-          .update({ achievements, coins: Number(player.coins) + 30000 }).eq("id", player.id);
-        if (achievementError) throw achievementError;
-      }
       const { data: refreshedPlayer, error: refreshError } = await db.from("players")
         .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at")
         .eq("id", player.id).single();
