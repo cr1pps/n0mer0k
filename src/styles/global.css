@@ -644,3 +644,24 @@ body{background-color:#f0f0f5!important}
 }
 .daily-lottery:disabled,
 .luck-banner:disabled { opacity: .7; cursor: wait; }
+
+/* Compact bonus claim labels */
+.daily-lottery>strong.bonus-claim-label,
+.luck-banner>strong.bonus-claim-label{
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  padding:6px 9px;
+  border-radius:9px;
+  background:#f3a51c;
+  color:#241800;
+  font-size:11px;
+  line-height:1;
+  font-weight:900;
+  white-space:nowrap;
+}
+.luck-banner>strong.bonus-claim-label{background:#f0a000;color:#241800}
+.daily-lottery>strong.bonus-claim-label:active,
+.luck-banner>strong.bonus-claim-label:active{transform:scale(.97)}
