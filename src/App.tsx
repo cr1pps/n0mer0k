@@ -313,9 +313,15 @@ export default function App() {
         setPlates(resultRows.map((row) => row.plate));
         // Lock the animation to the exact server-generated plate before stopping the roll.
         // This prevents the last random animation frame from replacing the winning number.
-        const finalPlateSymbols = (resultRows[0]?.plate ?? 'А777АА 77').replace(/\s/g, '').slice(0, 6).split('');
+        // Keep the exact server-generated body, including separators and every character,
+        // as the final visible reel frame for all plate formats.
+        const finalPlateBody = getPlateDisplay(
+          resultRows[0]?.plate ?? 'А777АА 77',
+          resultRows[0]?.kind ?? selectedKind,
+        ).body;
+        const finalPlateSymbols = Array.from(finalPlateBody);
         setRollingSymbols(finalPlateSymbols);
-        setRevealedSymbolCount(6);
+        setRevealedSymbolCount(finalPlateSymbols.length);
         setDropRarity(resultRows[0]?.rarity ?? 'common');
         setDisplayedReward(resultRows[0]?.reward ?? RARITIES.common.reward);
         setBatchSummaryOpen(count > 1 || resultRows.some((row) => row.status === 'pending'));
@@ -323,6 +329,9 @@ export default function App() {
           showSaleNotice(Number(response.auto_sale));
           pushToast(`Автопродажа: +${Number(response.auto_sale).toLocaleString('ru-RU')} ₽`, 'success');
         }
+        // Hold the exact winning plate on the reels briefly before switching to the
+        // static result, so the displayed number never appears to change at the end.
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 260));
         setIsRolling(false);
         hapticNotify('success');
       } catch (error) {
@@ -498,7 +507,7 @@ export default function App() {
         <div className={`rarity-progress rarity-${dropRarity}`}><span>{rarityInfo.name}</span><b>{displayedReward.toLocaleString('ru-RU')} ₽</b></div>
         <div className={`main-plate-card rarity-${dropRarity}`} role="button" tabIndex={0} aria-label="Открыть следующий номер" onClick={() => !isRolling && handleGenerate(1)} onKeyDown={(event) => { if (!isRolling && (event.key === 'Enter' || event.key === ' ')) handleGenerate(1); }}>
           <div className="main-plate">
-            <div className="main-plate-letters">{isRolling ? plateSymbols.map((symbol, index) => <span key={index} className="plate-symbol" style={{ animationDelay: `${index * 35}ms`, visibility: index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol}</span>) : <span className="plate-full-text">{plateDisplay.body}</span>}</div>
+            <div className="main-plate-letters">{isRolling ? plateSymbols.map((symbol, index) => <span key={index} className="plate-symbol" style={{ animationDelay: `${index * 35}ms`, visibility: index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol === ' ' ? '\u00a0' : symbol}</span>) : <span className="plate-full-text">{plateDisplay.body}</span>}</div>
             {plateDisplay.region && <div className="main-plate-region"><b>{plateDisplay.region}</b><small>RUS 🇷🇺</small></div>}
           </div>
         </div>
