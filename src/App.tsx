@@ -18,23 +18,57 @@ const RARITIES: Record<Rarity, { name: string; reward: number }> = {
   mythic: { name: 'Мифический', reward: 1000000 },
 };
 
-function getPlateBonuses(plateValue: string): PlateBonus[] {
-  const symbols = plateValue.replace(/\s/g, "").slice(0, 6).split("");
-  if (symbols.length < 6) return [];
-  const letters = [symbols[0], symbols[4], symbols[5]];
-  const digits = [symbols[1], symbols[2], symbols[3]];
-  const counts = (values: string[]) => values.reduce((map, value) => map.set(value, (map.get(value) ?? 0) + 1), new Map<string, number>());
-  const maxLetters = Math.max(...counts(letters).values());
-  const maxDigits = Math.max(...counts(digits).values());
+function getPlateBonuses(plateValue: string, kind: PlateKind = 'civilian'): PlateBonus[] {
+  const display = getPlateDisplay(plateValue, kind);
+  const body = display.body;
+  const letters = body.match(/[А-ЯЁ]/g) ?? [];
+  const digits = body.match(/[0-9]/g) ?? [];
+  if (!letters.length && !digits.length) return [];
+  const countMax = (values: string[]) => Math.max(0, ...Array.from(
+    values.reduce((map, value) => map.set(value, (map.get(value) ?? 0) + 1), new Map<string, number>()).values()
+  ));
+  const maxLetters = countMax(letters);
+  const maxDigits = countMax(digits);
+  const number = digits.join('');
   const bonuses: PlateBonus[] = [];
-  if (maxLetters >= 3) bonuses.push({ label: "Три одинаковые буквы", multiplier: 4 });
-  else if (maxLetters === 2) bonuses.push({ label: "2 одинаковые буквы", multiplier: 1.8 });
-  if (maxDigits >= 3) bonuses.push({ label: "Три одинаковые цифры", multiplier: 3 });
-  else if (maxDigits === 2) bonuses.push({ label: "2 одинаковые цифры", multiplier: 1.5 });
-  const numeric = digits.map(Number);
-  if (numeric[1] === numeric[0] + 1 && numeric[2] === numeric[1] + 1) bonuses.push({ label: "Цифры по порядку", multiplier: 2.5 });
-  else if (numeric[1] === numeric[0] - 1 && numeric[2] === numeric[1] - 1) bonuses.push({ label: "Цифры в обратном порядке", multiplier: 2.5 });
-  if (numeric[0] === 0) bonuses.push({ label: "Ноль в начале", multiplier: 2 });
+  if (maxLetters >= 3) bonuses.push({ label: 'Три одинаковые буквы', multiplier: 4 });
+  else if (maxLetters === 2) bonuses.push({ label: '2 одинаковые буквы', multiplier: 1.8 });
+  if (maxDigits >= 3) bonuses.push({ label: 'Три одинаковые цифры', multiplier: 3 });
+  else if (maxDigits === 2) bonuses.push({ label: '2 одинаковые цифры', multiplier: 1.5 });
+  if (digits.length >= 3 && number === [...number].reverse().join('')) {
+    bonuses.push({ label: 'Цифровой палиндром', multiplier: 2.5 });
+  }
+  if (/^(012|123|234|345|456|567|678|789|0123|1234|2345|3456|4567|5678|6789)$/.test(number)) {
+    bonuses.push({ label: 'Цифры по порядку', multiplier: 2.5 });
+  } else if (/^(987|876|765|654|543|432|321|210|9876|8765|7654|6543|5432|4321|3210)$/.test(number)) {
+    bonuses.push({ label: 'Цифры в обратном порядке', multiplier: 2.5 });
+  }
+  if (/^0[0-9]{2,3}$/.test(number)) bonuses.push({ label: 'Номер с ведущим нулём', multiplier: 1.6 });
+  if (['001','007','010','050','070','100','500','700','1000','2000','3000','5000','7000','9000'].includes(number)) {
+    bonuses.push({ label: 'Круглый или малый номер', multiplier: 2.2 });
+  }
+  if (/^(19[0-9]{2}|20[0-2][0-9])$/.test(number)) bonuses.push({ label: 'Номер как год', multiplier: 2 });
+  const letterCode = letters.join('');
+  if (letterCode.length >= 3 && letterCode === [...letterCode].reverse().join('')) {
+    bonuses.push({ label: 'Буквенный палиндром', multiplier: 2.5 });
+  }
+  if (['АМР','ЕКХ','САС','ССС','ООО','ААА','МММ','ВОВ','ХХХ','ТТТ','ККК','РРР','АОО','ВОО','МОО','ННН','УУУ'].includes(letterCode)) {
+    bonuses.push({ label: 'Особая серия', multiplier: 3 });
+  }
+  if (display.region && digits.length >= 3 &&
+      (number.slice(-3) === display.region.slice(-3) ||
+       number.slice(-3).replace(/^0+/, '') === display.region.replace(/^0+/, ''))) {
+    bonuses.push({ label: 'Совпадение с регионом', multiplier: 2.5 });
+  }
+  if ((letters.includes('В') && digits.includes('8')) ||
+      (letters.includes('Т') && digits.includes('7')) ||
+      (letters.includes('О') && digits.includes('0')) ||
+      (letters.includes('А') && digits.includes('4'))) {
+    bonuses.push({ label: 'Похожие буквы и цифры', multiplier: 1.5 });
+  }
+  if (/^(888|777|000)$/.test(number) && ['ВВВ','ТТТ','ООО'].includes(letterCode)) {
+    bonuses.push({ label: 'Идеальное визуальное совпадение', multiplier: 2 });
+  }
   return bonuses;
 }
 
@@ -455,7 +489,7 @@ export default function App() {
   const activePlateKind = batchResults[0]?.kind ?? selectedKind;
   const plateDisplay = getPlateDisplay(plate, activePlateKind);
   const plateSymbols = isRolling ? rollingSymbols : plateDisplay.body.replace(/\s/g, '').slice(0, 6).split('');
-  const plateBonuses = getPlateBonuses(isRolling ? rollingSymbols.join('') : plate);
+  const plateBonuses = getPlateBonuses(isRolling ? rollingSymbols.join('') : plate, activePlateKind);
   const plateMultiplier = plateBonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
   const rarityInfo = RARITIES[dropRarity];
   const region = plateDisplay.region ?? '—';
