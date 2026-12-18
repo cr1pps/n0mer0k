@@ -10,6 +10,8 @@ export interface GamePlayer {
   level: number;
   total_plates: number;
   achievements: Record<string, boolean>;
+  daily_bonus_at?: string | null;
+  four_hour_bonus_at?: string | null;
 }
 
 export interface SavedPlate {
