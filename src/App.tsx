@@ -696,7 +696,14 @@ export default function App() {
               <div className="advent-section-heading"><span>🏠</span><div><h3>31 день новогодних подарков</h3><small>18 декабря — 17 января · пропущенные подарки можно забрать позже</small></div></div>
               <div className="garland-grand-prize">
                 <small>ГЛАВНАЯ НАГРАДА · 31 ИЗ 31</small>
-                <strong>Ё2027ЁЁ <i>77</i><span className="grand-prize-tree" aria-hidden="true">🎄</span></strong>
+                <div className="event-grand-prize-plate" aria-label="Новогодний номер Ё2027ЁЁ, регион 77">
+                  <div className="event-grand-prize-main">
+                    <span>Ё</span><b>2027</b><span>Ё</span><span>Ё</span>
+                  </div>
+                  <div className="event-grand-prize-region"><b>77</b><span><i /><i /><i /></span></div>
+                  <span className="event-grand-prize-garland" aria-hidden="true" />
+                  <span className="event-grand-prize-tree" aria-hidden="true"><i /><i /><i /></span>
+                </div>
                 <span>Эксклюзивный номер · гирлянда вокруг номера · маленькая ёлка</span>
                 <b>{Math.min(newYearDailyStatus?.claimed_day_count ?? 0, 31)} / 31 подарков собрано</b>
                 <div className="advent-streak-track"><i style={{width: `${Math.min(newYearDailyStatus?.claimed_day_count ?? 0, 31) / 31 * 100}%`}} /></div>
