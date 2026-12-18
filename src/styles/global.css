@@ -493,3 +493,37 @@ body{background-color:#f0f0f5!important}
 .batch-summary-total b{color:#171717;font-size:18px}
 .batch-summary-close{width:100%;min-height:58px;border:0;border-radius:17px;background:#e77b00;color:#171717;font-size:20px;font-weight:950}
 @media(max-width:390px){.batch-summary{padding:17px 10px 11px}.batch-summary-row{grid-template-columns:minmax(0,1.2fr) minmax(66px,.7fr) auto;gap:6px;padding:8px}.batch-summary-row>span{font-size:11px}}
+
+/* Country, plate type and region selector sheets */
+.selector-backdrop{position:fixed;inset:0;z-index:260;display:flex;align-items:flex-end;justify-content:center;padding-top:35px;background:#11131b66;backdrop-filter:blur(5px)}
+.selector-sheet{width:min(100%,620px);max-height:88dvh;overflow:auto;padding:12px 14px calc(20px + env(safe-area-inset-bottom,0px));border-radius:28px 28px 0 0;background:#f3f2f7;color:#171717;box-shadow:0 -8px 35px #0002}
+.sheet-handle{width:54px;height:5px;margin:0 auto 15px;border-radius:8px;background:#c8c8ce}
+.selector-sheet h2{margin:8px 0;text-align:center;font-size:23px;font-weight:900}
+.selector-sheet>p{margin:6px 0 16px;text-align:center;color:#777780;font-size:14px;line-height:1.45}
+.country-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:12px 0 16px;padding:5px;border-radius:18px;background:#e4e3e9}
+.country-grid button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:0;border-radius:12px;background:transparent;color:#62626a;font-size:14px;font-weight:750}
+.country-grid button.chosen{background:#fff;color:#171717;box-shadow:0 3px 12px #0002}
+.country-grid button:disabled{opacity:.52}
+.country-grid button small{font-size:9px;color:#999}
+.selector-note{font-size:12px!important;color:#9a6a22!important}
+.kind-list,.region-options{display:flex;flex-direction:column;overflow:auto;border:1px solid #e4e4e9;border-radius:18px;background:#fff}
+.kind-list button{display:grid;grid-template-columns:112px 1fr 22px;align-items:center;gap:12px;min-height:68px;padding:9px 12px;border:0;border-bottom:1px solid #eeeef1;background:#fff;text-align:left}
+.kind-list button:last-child,.region-options button:last-child{border-bottom:0}
+.kind-list button.chosen{background:#fffaf0}
+.kind-plate-preview{display:flex;align-items:center;justify-content:center;min-height:34px;padding:4px;border:2px solid #aeb1b6;border-radius:6px;background:linear-gradient(#fff,#e7e7e4);font-size:12px;font-weight:850;text-align:center;white-space:nowrap}
+.kind-list button>span:nth-child(2){display:flex;flex-direction:column;gap:3px}
+.kind-list b{font-size:15px}.kind-list small{color:#85858c;font-size:12px}
+.kind-list i{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#e98000;color:#171717;font-style:normal;font-weight:900}
+.region-entry{position:relative;width:100%;margin-top:12px;padding:14px 42px 14px 15px;border:0;border-radius:16px;background:#fff;text-align:left;font-size:16px;font-weight:800}
+.region-entry span{position:absolute;right:15px;top:13px;font-size:25px;color:#888}
+.region-entry small{display:block;margin-top:4px;color:#85858c;font-size:12px;font-weight:400}
+.region-search{width:100%;margin:7px 0 13px;padding:14px;border:1px solid #e1e1e7;border-radius:14px;background:#fff;font-size:16px;outline:none}
+.region-options button{display:grid;grid-template-columns:65px 1fr auto;align-items:center;gap:10px;min-height:58px;padding:9px 13px;border:0;border-bottom:1px solid #eeeef1;background:#fff;text-align:left}
+.region-options button.chosen{background:#fff8e9}
+.region-options button>b{font-size:17px}
+.region-options button span{display:flex;flex-direction:column;gap:2px}
+.region-options button strong{font-size:15px}
+.region-options button small{color:#888;font-size:11px}
+.region-options button em{color:#777;font-style:normal;font-weight:800}
+.wallet-note{display:block;margin:12px 4px;color:#777;text-align:center}
+@media(max-width:390px){.selector-sheet{padding-left:10px;padding-right:10px}.kind-list button{grid-template-columns:100px 1fr 20px;gap:8px}.kind-list b{font-size:14px}}
