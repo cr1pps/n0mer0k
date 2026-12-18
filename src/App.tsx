@@ -203,11 +203,7 @@ export default function App() {
         <div className={`active-stake rarity-${selectedTier}`}><span>ТЕКУЩАЯ СТАВКА</span><b>{BET_TIERS.find((tier) => tier.rarity === selectedTier)?.title}</b><strong>{(BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0).toLocaleString('ru-RU')} ₽ за номер</strong></div>
         <div className="plate-meta">Регион {region} · {region === '77' ? 'Москва' : 'Выбранный регион'}</div>
 
-        <div className="game-controls">
-          <button onClick={() => pushToast('Выбор страны: Россия')}>🇷🇺 Россия <span>Гражданский⌄</span></button>
-          <button onClick={() => setBetModalOpen(true)}>Ставка · {BET_TIERS.find((tier) => tier.rarity === selectedTier)?.title.replace(" крутка", "")}⌄</button>
-          <button onClick={() => setBatch(batch === 5 ? 10 : batch === 10 ? 1 : 5)}>{batch}×</button>
-        </div>
+
       </>
     );
     if (topTab === 'cars') return <div className="feature-page"><div className="feature-icon">🚘</div><h2>Машины</h2><p>Собирай автомобили и подбирай к ним красивые номера.</p><button className="gold-action" onClick={() => setBottomTab('garage')}>Открыть гараж</button></div>;
@@ -241,6 +237,19 @@ export default function App() {
         </section>
       )}
 
+      {bottomTab === 'play' && topTab === 'numbers' && (
+        <div className="bottom-roll-dock">
+          <div className="game-controls">
+            <button onClick={() => pushToast('Выбор страны: Россия')}>🇷🇺 Россия <span>Гражданский⌄</span></button>
+            <button onClick={() => setBetModalOpen(true)}>Ставка {BET_TIERS.find((tier) => tier.rarity === selectedTier)?.multiplier ?? '×1'}⌄</button>
+            <button onClick={() => setBatch(batch === 1 ? 5 : batch === 5 ? 10 : 1)}>{batch}×</button>
+          </div>
+          <button className="roll-now-button" disabled={isRolling} onClick={() => handleGenerate(1)}>
+            {isRolling ? 'Крутим номер…' : 'Крутить ещё'}
+            <span>{(BET_TIERS.find((tier) => tier.rarity === selectedTier)?.cost ?? 0).toLocaleString('ru-RU')} ₽</span>
+          </button>
+        </div>
+      )}
       <nav className="bottom-game-nav">
         {bottomItems.map(item=><button key={item.id} className={bottomTab===item.id?'active':''} onClick={()=>setBottomTab(item.id)}><span>{item.icon}</span><b>{item.label}</b></button>)}
       </nav>
