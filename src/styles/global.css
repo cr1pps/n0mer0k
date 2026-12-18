@@ -447,3 +447,14 @@ body{background-color:#f0f0f5!important}
 .plate-total-multiplier>small{grid-column:1/-1;color:#77716a;font-size:11px}
 .rarity-progress b{font-variant-numeric:tabular-nums}
 @media(max-width:390px){.plate-bonus-list{margin:8px auto 12px}.plate-bonus{padding:7px 10px;font-size:11px}.plate-total-multiplier{padding:9px 11px}}
+
+
+/* Compact, borderless multiplier lines directly under the number */
+.plate-bonus-list{width:min(100%,520px);margin:8px auto 12px;gap:3px;align-items:stretch}
+.plate-bonus{width:100%;padding:3px 2px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#666873;font-size:14px;line-height:1.35}
+.plate-bonus b{font-size:15px;color:#21864d}
+.plate-bonus.muted{background:transparent!important;color:#8a8d95}
+.plate-total-multiplier{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;width:100%;padding:7px 2px 3px;margin-top:3px;border:0!important;border-top:1px solid #dfe1e7!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.plate-total-multiplier>span{color:#626571;font-size:13px;font-weight:800}
+.plate-total-multiplier>b{color:#b87500;font-size:17px}
+.plate-total-multiplier>small{color:#77716a;font-size:12px}
