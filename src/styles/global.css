@@ -1829,3 +1829,116 @@ body::before, body::after, #root::before, #root::after,
   .main-plate { border-width: 2.5px !important; }
   .mini-registration-plate { min-height: 31px !important; }
 }
+
+
+/* Realistic compact Russian plates in the country/type selector.
+   Keep the selector preview at a true plate proportion instead of the old
+   tall 34px tile; scale the frame, characters and region block together. */
+.kind-list button {
+  grid-template-columns: 112px minmax(0, 1fr) 22px !important;
+  gap: 12px !important;
+  min-height: 66px !important;
+}
+.kind-list .kind-plate-preview {
+  width: 112px !important;
+  height: 25px !important;
+  min-height: 25px !important;
+  aspect-ratio: 4.48 / 1 !important;
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  flex: 0 0 112px !important;
+  padding: 0 !important;
+  border: 2px solid #252c32 !important;
+  border-radius: 3px !important;
+  overflow: hidden !important;
+  background:
+    linear-gradient(180deg, #fff 0%, #f7f9fa 18%, #e5eaed 52%, #f8f9fa 78%, #d7dee3 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.98),
+    inset 0 -2px 3px rgba(36,48,58,.17),
+    0 1px 0 #fff,
+    0 2px 0 #161c21,
+    0 4px 7px rgba(0,0,0,.2) !important;
+  outline: 1px solid rgba(255,255,255,.55) !important;
+  outline-offset: -4px !important;
+  line-height: 1 !important;
+  font-size: 12px !important;
+  text-shadow: 0 1px 0 #fff !important;
+}
+.kind-list .kind-plate-preview > span {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 3px !important;
+  white-space: nowrap !important;
+  font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 950 !important;
+  letter-spacing: .015em !important;
+  color: #101418 !important;
+  text-shadow: 0 1px 0 #fff, 0 -1px 0 rgba(0,0,0,.12) !important;
+}
+.kind-list .kind-plate-preview > i {
+  flex: 0 0 25px !important;
+  width: 25px !important;
+  min-width: 25px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1px !important;
+  padding: 1px 2px !important;
+  border-left: 1.5px solid #252c32 !important;
+  background: linear-gradient(90deg, rgba(25,35,43,.07), rgba(255,255,255,.42)) !important;
+  box-shadow: inset 1px 0 0 rgba(255,255,255,.75) !important;
+  font-style: normal !important;
+}
+.kind-list .kind-plate-preview > i b {
+  font-size: 10px !important;
+  line-height: 1 !important;
+  font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif !important;
+  font-weight: 950 !important;
+  color: #101418 !important;
+}
+.kind-list .kind-plate-preview > i em {
+  display: block !important;
+  width: 10px !important;
+  height: 2px !important;
+  flex: 0 0 2px !important;
+  background: #fff !important;
+}
+.kind-list .kind-plate-preview > i em:nth-of-type(2) { background: #0039a6 !important; }
+.kind-list .kind-plate-preview > i em:nth-of-type(3) { background: #d52b1e !important; }
+.kind-list .kind-plate-preview > i small {
+  margin: 0 !important;
+  font-size: 4px !important;
+  line-height: 1 !important;
+  color: #101418 !important;
+  font-weight: 950 !important;
+}
+.kind-list .kind-plate-preview::after {
+  inset: 2px !important;
+  border-radius: 1px !important;
+  background:
+    radial-gradient(circle at 2px 2px, #c2cbd1 0 .7px, #4a555e .9px 1.2px, transparent 1.4px),
+    radial-gradient(circle at calc(100% - 2px) 2px, #c2cbd1 0 .7px, #4a555e .9px 1.2px, transparent 1.4px),
+    radial-gradient(circle at 2px calc(100% - 2px), #c2cbd1 0 .7px, #4a555e .9px 1.2px, transparent 1.4px),
+    radial-gradient(circle at calc(100% - 2px) calc(100% - 2px), #c2cbd1 0 .7px, #4a555e .9px 1.2px, transparent 1.4px),
+    linear-gradient(110deg, rgba(255,255,255,.22), transparent 35%, transparent 75%, rgba(255,255,255,.14)) !important;
+}
+@media (max-width: 390px) {
+  .kind-list button {
+    grid-template-columns: 100px minmax(0, 1fr) 20px !important;
+    gap: 8px !important;
+  }
+  .kind-list .kind-plate-preview {
+    width: 100px !important;
+    height: 23px !important;
+    min-height: 23px !important;
+    flex-basis: 100px !important;
+  }
+  .kind-list .kind-plate-preview > span { font-size: 11px !important; }
+  .kind-list .kind-plate-preview > i { flex-basis: 23px !important; width: 23px !important; min-width: 23px !important; }
+}
