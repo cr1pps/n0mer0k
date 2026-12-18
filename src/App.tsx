@@ -64,6 +64,11 @@ function getPlateBonuses(plateValue: string, kind: PlateKind = 'civilian'): Plat
   if (['АМР','ЕКХ','САС','ССС','ООО','ААА','МММ','ВОВ','ХХХ','ТТТ','ККК','РРР','АОО','ВОО','МОО','ННН','УУУ'].includes(letterCode)) {
     bonuses.push({ label: 'Особая серия', multiplier: 3 });
   }
+  if (['АМР','ЕКХ','ХКХ','СКР'].includes(letterCode)) {
+    bonuses.push({ label: 'Престижная буквенная серия', multiplier: 3.5 });
+  } else if (['АОО','ВОО','МОО','ЕОО','КОО','НОО','ТОО','УОО','ХОО','СОО','РМР','КМР'].includes(letterCode)) {
+    bonuses.push({ label: 'Редкая буквенная серия', multiplier: 2.5 });
+  }
   if (display.region && digits.length >= 3 &&
       (number.slice(-3) === display.region.slice(-3) ||
        number.slice(-3).replace(/^0+/, '') === display.region.replace(/^0+/, ''))) {
