@@ -1015,3 +1015,65 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
 .new-year-claim-button:disabled{opacity:.72}
 .new-year-event-footnote{display:block;margin-top:10px;color:#b5a98f;font-size:10px}
 .event-garage-link{margin-top:12px;border:0;background:transparent;color:#e4c78e;font-size:12px;font-weight:800}
+
+
+/* ── New Year 2027: winter snowfall and advent calendar ── */
+.reference-app.winter-season-active{position:relative;background:linear-gradient(180deg,#edf6ff 0%,#f4f7fb 52%,#e9f1f8 100%)!important}
+.reference-app.winter-season-active:before,.reference-app.winter-season-active:after{content:"";position:fixed;inset:-110% 0 0;z-index:35;pointer-events:none;background-repeat:repeat;background-size:190px 190px;background-image:radial-gradient(2px 2px at 18px 26px,#fff 96%,transparent),radial-gradient(1.5px 1.5px at 88px 112px,#d8ecff 96%,transparent),radial-gradient(2px 2px at 152px 62px,#fff 96%,transparent),radial-gradient(1px 1px at 54px 164px,#c7e2f8 96%,transparent);animation:winter-snow-fall 22s linear infinite}
+.reference-app.winter-season-active:after{opacity:.55;background-size:270px 270px;background-position:80px 30px;animation-duration:34s;animation-delay:-13s}
+@keyframes winter-snow-fall{to{transform:translateY(100vh)}}
+.winter-snow-card{padding:12px!important;border:1px solid #b7d4e9!important;border-radius:24px!important;background:linear-gradient(145deg,#fafdff 0%,#e5f2fb 52%,#d4e7f5 100%)!important;box-shadow:0 12px 30px #4e8dbb30,inset 0 1px 0 #fff!important}
+.winter-snow-card .main-plate{border-color:#9fc4df!important;background:linear-gradient(180deg,#fff 0%,#eef8ff 54%,#dcebf6 100%)!important;box-shadow:0 9px 22px #5789ad30,inset 0 0 0 3px #fff!important}
+.winter-snow-card .main-plate:after{content:"❄   ✦       ❄       ✧   ❄";position:absolute;left:8px;right:8px;top:3px;color:#8ab7d7;font-size:12px;letter-spacing:7px;pointer-events:none;text-shadow:0 1px #fff}
+.winter-snow-card .plate-bonus-list,.winter-snow-card .plate-meta{color:#55738a}
+.new-year-event-page{position:relative;overflow:hidden;border-color:#b6d5e9!important;background:radial-gradient(ellipse at 50% 0%,#e8f7ff 0%,#f7fbff 48%,#e3eff8 100%)!important;color:#17364d!important;box-shadow:0 8px 26px #6b9dbb25!important}
+.new-year-event-page .feature-icon{filter:drop-shadow(0 5px 8px #8ab8d255)}
+.new-year-event-page h2{color:#173f5d!important}
+.new-year-event-page>p{color:#55748a!important}
+.new-year-event-page .event-season-tag{border-color:#a9cce3;color:#39759b;background:#ffffffa8}
+.new-year-event-page .new-year-plate{border-color:#9dc4df;background:linear-gradient(115deg,#fff,#e5f4ff 62%,#d4e9f8);color:#16344a;box-shadow:0 5px 15px #6c9cba30}
+.new-year-event-page .new-year-plate>small,.new-year-event-page .new-year-plate>span{color:#557d99}
+.advent-section{margin:22px 0 0;padding:16px 12px;border:1px solid #c5ddec;border-radius:20px;background:#ffffffc9;text-align:left;box-shadow:0 5px 16px #75a5c01a}
+.advent-section-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.advent-section-heading>span{font-size:29px}
+.advent-section-heading h3{margin:0;color:#204b68;font-size:16px;font-weight:950}
+.advent-section-heading small{display:block;margin-top:3px;color:#6b899e;font-size:10px}
+.advent-streak-panel{padding:11px 12px;margin:0 0 12px;border:1px solid #d5e7f2;border-radius:14px;background:linear-gradient(110deg,#f2faff,#fff)}
+.advent-streak-panel>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#285573;font-size:12px}
+.advent-streak-panel>div:first-child strong{font-size:12px;white-space:nowrap}
+.advent-streak-track{height:7px;margin:8px 0 5px;border-radius:8px;background:#dcebf5;overflow:hidden}
+.advent-streak-track i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#6ca9d2,#b6dff6);transition:width .3s ease}
+.advent-streak-panel>small{color:#6b899e;font-size:10px}
+.advent-houses{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.advent-house{min-width:0;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 3px;border:1px solid #cbdce8;border-radius:13px 13px 7px 7px;background:linear-gradient(180deg,#f8fcff,#e8f2f9);color:#7390a4;text-align:center;box-shadow:inset 0 3px 0 #fff}
+.advent-house>small{font-size:8px;font-weight:900;letter-spacing:.4px}
+.advent-house>span{font-size:22px;line-height:1.2}
+.advent-house>b{font-size:8px;letter-spacing:.2px}
+.advent-house.today{border:2px solid #d99d37;background:linear-gradient(180deg,#fff9e8,#f7e7c8);color:#8b5a15;box-shadow:0 0 0 3px #e6b75a30}
+.advent-house.claimed{border-color:#9bc9b2;background:linear-gradient(180deg,#f0fff7,#dff4e9);color:#347653}
+.advent-house.missed{opacity:.48;filter:grayscale(.45)}
+.advent-house.locked{opacity:.7}
+.advent-task-note{margin:10px 0 0!important;color:#6d8799!important;font-size:10px!important;line-height:1.45}
+.twelve-days-section{background:linear-gradient(145deg,#f8fcff,#f0f8ff)}
+.mini-streak-panel{border-color:#d6d2f0;background:linear-gradient(110deg,#f8f6ff,#fff)}
+.mini-streak-panel .advent-streak-track{background:#e8e4f6}
+.mini-streak-panel .advent-streak-track i{background:linear-gradient(90deg,#9b8bd8,#d4cafa)}
+.twelve-day-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.twelve-day-card{min-width:0;min-height:118px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 5px;border:1px solid #d5e1ed;border-radius:13px;background:#f7fbff;color:#617e93;text-align:center}
+.twelve-day-card>span{font-size:22px}
+.twelve-day-card>b{font-size:8px;letter-spacing:.5px}
+.twelve-day-card>strong{font-size:11px;color:#315b78}
+.twelve-day-card>small{font-size:9px;line-height:1.3}
+.twelve-day-card>em{margin-top:auto;color:#6b92ac;font-size:8px;font-style:normal;font-weight:950}
+.twelve-day-card.today{border:2px solid #d5a348;background:#fff8e9}
+.twelve-day-card.claimed{border-color:#9bc9b2;background:#effaf4}
+.twelve-day-card.missed{opacity:.45}
+.advent-daily-claim{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 0;padding:14px;border:1px solid #b9d5e8;border-radius:17px;background:linear-gradient(110deg,#e9f6ff,#fff)}
+.advent-daily-claim>div{display:flex;min-width:0;flex-direction:column;gap:4px;text-align:left}
+.advent-daily-claim>div b{color:#244e6b;font-size:13px}
+.advent-daily-claim>div small{color:#67869b;font-size:10px;line-height:1.35}
+.advent-daily-claim .gold-action{flex:0 0 auto;min-height:42px;padding:8px 12px;font-size:10px}
+.new-year-event-page .new-year-event-footnote{color:#6b879b}
+.new-year-event-page .event-garage-link{color:#32698d}
+@media(max-width:390px){.advent-houses{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.advent-house{min-height:76px}.twelve-day-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.twelve-day-card{min-height:125px;padding:7px 3px}.advent-daily-claim{align-items:stretch;flex-direction:column}.advent-daily-claim .gold-action{width:100%}}
+@media(prefers-reduced-motion:reduce){.reference-app.winter-season-active:before,.reference-app.winter-season-active:after{animation:none!important}.advent-streak-track i{transition:none!important}}
