@@ -417,7 +417,8 @@ export default function App() {
         const finalPlateSymbols = Array.from(finalPlateBody);
         // The server result is fixed before the reel animation begins.
         // Reveal its actual characters from left to right; never substitute a preview plate.
-        setRollingSymbols(finalPlateSymbols);
+        const reelCharacters = Array.from('АВЕКМНОРСТУХ0123456789');
+        setRollingSymbols(finalPlateSymbols.map(() => reelCharacters[Math.floor(Math.random() * reelCharacters.length)]));
         setRevealedSymbolCount(0);
         setDropRarity(resultRows[0]?.rarity ?? 'common');
         setDisplayedReward(resultRows[0]?.reward ?? RARITIES.common.reward);
@@ -427,9 +428,16 @@ export default function App() {
           showSaleNotice(Number(response.auto_sale));
           pushToast(`Автопродажа: +${Number(response.auto_sale).toLocaleString('ru-RU')} ₽`, 'success');
         }
-        for (let visible = 1; visible <= finalPlateSymbols.length; visible += 1) {
-          await new Promise<void>((resolve) => window.setTimeout(resolve, 95));
-          setRevealedSymbolCount(visible);
+        for (let index = 0; index < finalPlateSymbols.length; index += 1) {
+          setRevealedSymbolCount(index + 1);
+          // Spin this reel through changing letters/digits, then lock the exact server result.
+          for (let frame = 0; frame < 10; frame += 1) {
+            await new Promise<void>((resolve) => window.setTimeout(resolve, 55));
+            const spinningCharacter = reelCharacters[Math.floor(Math.random() * reelCharacters.length)];
+            setRollingSymbols((current) => current.map((symbol, symbolIndex) => symbolIndex === index ? spinningCharacter : symbol));
+          }
+          setRollingSymbols((current) => current.map((symbol, symbolIndex) => symbolIndex === index ? finalPlateSymbols[index] : symbol));
+          await new Promise<void>((resolve) => window.setTimeout(resolve, 110));
         }
         setIsRolling(false);
         hapticNotify('success');
@@ -642,9 +650,9 @@ export default function App() {
         <button className={`luck-banner luck-x5-banner ${luckActive ? 'is-active' : ''}`} disabled={luckActive} onClick={() => void claimLuck()}>🎁 <span><b>🍀 Удача x5 БЕСПЛАТНО</b><small>{luckActive ? 'Активна · осталось: ' + formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'Нажми, чтобы активировать на 1 час'}</small></span><strong>{luckActive ? formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
         <button className="hunt-banner" onClick={() => pushToast('Розыск — специальное игровое событие')}>🚨 <b>РОЗЫСК</b><span>{plate}</span><strong>ПОЙМАТЬ ▸</strong></button>
         <div className={`rarity-progress rarity-${dropRarity}`}><span>{rarityInfo.name}</span><b>{liveDisplayedReward.toLocaleString('ru-RU')} ₽</b></div>
-        <div className={`main-plate-card rarity-${dropRarity}${newYearSeasonActive ? ' winter-snow-card' : ''}`} role="button" tabIndex={0} aria-label="Открыть следующий номер" onClick={() => !isRolling && handleGenerate(1)} onKeyDown={(event) => { if (!isRolling && (event.key === 'Enter' || event.key === ' ')) handleGenerate(1); }}>
+        <div className={`main-plate-card rarity-${dropRarity}${isRolling ? ' is-rolling' : ''}${newYearSeasonActive ? ' winter-snow-card' : ''}`} role="button" tabIndex={0} aria-label="Открыть следующий номер" onClick={() => !isRolling && handleGenerate(1)} onKeyDown={(event) => { if (!isRolling && (event.key === 'Enter' || event.key === ' ')) handleGenerate(1); }}>
           <div className="main-plate">
-            <div className="main-plate-letters">{isRolling ? plateSymbols.map((symbol, index) => <span key={index} className={`plate-symbol ${isRolling && index === revealedSymbolCount - 1 ? 'is-locking' : ''}`} style={{ animationDelay: `${index * 95}ms`, visibility: index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol === ' ' ? '\u00a0' : symbol}</span>) : <span className="plate-full-text">{plateDisplay.body}</span>}</div>
+            <div className="main-plate-letters">{isRolling ? plateSymbols.map((symbol, index) => <span key={index} className={`plate-symbol ${isRolling && index === revealedSymbolCount - 1 ? 'is-spinning' : ''}`} style={{ animationDelay: `${index * 95}ms`, visibility: index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol === ' ' ? '\u00a0' : symbol}</span>) : <span className="plate-full-text">{plateDisplay.body}</span>}</div>
             {plateDisplay.region && <div className="main-plate-region"><b>{plateDisplay.region}</b><span className="main-plate-flag"><i /><i /><i /></span><small>RUS</small></div>}
           </div>
         </div>
