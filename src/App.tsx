@@ -122,6 +122,12 @@ export default function App() {
   const rollIntervalRef = useRef<number | null>(null);
   const [rollingSymbols, setRollingSymbols] = useState<string[]>(['А', '7', '7', '7', 'А', 'А']);
 
+  const pushToast = useCallback((text: string, type: ToastMessage['type'] = 'info') => {
+    const id = `${Date.now()}-${Math.random()}`;
+    setToasts((prev) => [...prev, { id, text, type }]);
+    setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 2200);
+  }, []);
+
   const sellResult = useCallback((plate: string) => {
     setBatchResults((rows) => rows.map((row) => row.plate === plate && row.status === 'pending' ? { ...row, status: 'sold' } : row));
     const item = batchResults.find((row) => row.plate === plate && row.status === 'pending');
@@ -137,12 +143,6 @@ export default function App() {
     setBatchResults((rows) => rows.map((row) => row.plate === plate && row.status === 'pending' ? { ...row, status: 'garage' } : row));
     pushToast('Номер отправлен в гараж', 'success');
   }, [batchResults, pushToast]);
-
-  const pushToast = useCallback((text: string, type: ToastMessage['type'] = 'info') => {
-    const id = `${Date.now()}-${Math.random()}`;
-    setToasts((prev) => [...prev, { id, text, type }]);
-    setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 2200);
-  }, []);
 
   const handleGenerate = useCallback((count = batch, rarityOverride: Rarity = selectedTier) => {
     if (generatingRef.current) return;
