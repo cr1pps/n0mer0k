@@ -284,11 +284,45 @@ export default function App() {
           status: item.status,
           kind: item.kind,
         }));
-        setBalance(Number(response.player.coins));
-        setXp(Number(response.player.xp));
-        setLevel(Number(response.player.level));
-        setAchievements(response.player.achievements || {});
+        // Apply the authoritative result returned by the generation transaction immediately.
+        if (response.player) {
+          setBalance(Number(response.player.coins));
+          setXp(Number(response.player.xp));
+          setLevel(Number(response.player.level));
+          setAchievements(response.player.achievements || {});
+        }
         setGaragePlates((rows) => [...resultRows.filter((row) => row.status === 'garage'), ...rows]);
+
+        // Re-read the persisted profile after generation so every profile field stays in sync.
+        // This is best-effort: a refresh failure must not turn a successful spin into an error.
+        try {
+          const freshProfile = await gameApi<{ player: GamePlayer; garage: SavedPlate[] }>(
+            tg.initData, 'profile',
+          );
+          setBalance(Number(freshProfile.player.coins));
+          setXp(Number(freshProfile.player.xp));
+          setLevel(Number(freshProfile.player.level));
+          setAchievements(freshProfile.player.achievements || {});
+          setLuckUntil(freshProfile.player.luck_until ? new Date(freshProfile.player.luck_until).getTime() : null);
+          setBonusCooldowns({
+            daily_bonus: freshProfile.player.daily_bonus_at
+              ? new Date(new Date(freshProfile.player.daily_bonus_at).getTime() + 24 * 60 * 60 * 1000).toISOString()
+              : null,
+            four_hour_bonus: freshProfile.player.four_hour_bonus_at
+              ? new Date(new Date(freshProfile.player.four_hour_bonus_at).getTime() + 4 * 60 * 60 * 1000).toISOString()
+              : null,
+          });
+          setGaragePlates((freshProfile.garage || []).map((item) => ({
+            id: Number(item.id),
+            plate: item.plate,
+            rarity: item.rarity as Rarity,
+            reward: Number(item.reward || RARITIES[item.rarity as Rarity]?.reward || 0),
+            status: 'garage' as const,
+            kind: item.plate_kind as PlateKind,
+          })));
+        } catch {
+          // The generation response above remains the source of truth for this spin.
+        }
         setBatchResults(resultRows);
         setPlates(resultRows.map((row) => row.plate));
         setDropRarity(resultRows[0]?.rarity ?? 'common');
