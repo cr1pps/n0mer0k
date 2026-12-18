@@ -77,12 +77,14 @@ Deno.serve(async (req) => {
 
     if (action === "profile") {
       const { data: garage, error } = await db.from("garage")
-        .select("id, plate, rarity, reward, plate_kind, created_at")
+        .select("id, plate, rarity, reward, plate_kind, created_at, seasonal_event_id")
         .eq("player_id", player.id).order("created_at", { ascending: false });
       if (error) throw error;
       const { data: luckProgress, error: luckError } = await db.rpc("get_player_luck_progress", { p_player_id: player.id });
       if (luckError) throw luckError;
-      return Response.json({ player, garage, luck_progress: luckProgress }, {
+      const { data: seasonalEvents, error: seasonalError } = await db.from("player_seasonal_events").select("event_id").eq("player_id", player.id);
+      if (seasonalError) throw seasonalError;
+      return Response.json({ player, garage, luck_progress: luckProgress, seasonal_event_ids: (seasonalEvents || []).map((row: { event_id: string }) => row.event_id) }, {
         headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
       });
     }
@@ -144,9 +146,20 @@ Deno.serve(async (req) => {
       });
     }
 
+    if (action === "claim_seasonal_event") {
+      const eventId = String(body.eventId || "");
+      if (eventId !== "new_year_2027") return jsonError("Unknown seasonal event", 400);
+      const { data, error } = await db.rpc("claim_new_year_2027_event", { p_player_id: player.id });
+      if (error) throw error;
+      return Response.json(data, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
+    }
+
     if (action === "delete_plate") {
       const id = Number(body.id);
       if (!Number.isSafeInteger(id) || id <= 0) return jsonError("Invalid saved plate ID", 400);
+      const { data: existingPlate, error: existingError } = await db.from("garage").select("seasonal_event_id").eq("id", id).eq("player_id", player.id).maybeSingle();
+      if (existingError) throw existingError;
+      if (existingPlate?.seasonal_event_id) return jsonError("Коллекционные номера события нельзя удалить", 403);
       const { error } = await db.from("garage").delete().eq("id", id).eq("player_id", player.id);
       if (error) throw error;
       return Response.json({ deleted: true }, { headers: cors });
@@ -155,6 +168,9 @@ Deno.serve(async (req) => {
     if (action === "sell_plate") {
       const id = Number(body.id);
       if (!Number.isSafeInteger(id) || id <= 0) return jsonError("Invalid saved plate ID", 400);
+      const { data: existingPlate, error: existingError } = await db.from("garage").select("seasonal_event_id").eq("id", id).eq("player_id", player.id).maybeSingle();
+      if (existingError) throw existingError;
+      if (existingPlate?.seasonal_event_id) return jsonError("Коллекционные номера события нельзя продать", 403);
       const { data, error } = await db.rpc("sell_player_plate", {
         p_player_id: player.id,
         p_plate_id: id,
