@@ -1615,3 +1615,18 @@ body::before, body::after, #root::before, #root::after,
   .main-plate-letters { font-size: clamp(34px, 10vw, 58px) !important; }
   .mini-registration-plate { min-width: 100px; font-size: 13px; }
 }
+
+.main-plate-flag {
+  display: flex;
+  flex-direction: column;
+  width: 18px;
+  height: 11px;
+  margin-top: 3px;
+  overflow: hidden;
+  border: 1px solid #303840;
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.55);
+}
+.main-plate-flag i { display: block; flex: 1; background: #fff; }
+.main-plate-flag i:nth-child(2) { background: #0039a6; }
+.main-plate-flag i:nth-child(3) { background: #d52b1e; }
