@@ -612,8 +612,14 @@ export default function App() {
   const activePlateKind = batchResults[0]?.kind ?? selectedKind;
   const plateDisplay = getPlateDisplay(plate, activePlateKind);
   const plateSymbols = isRolling ? rollingSymbols : plateDisplay.body.replace(/\s/g, '').slice(0, 6).split('');
-  const plateBonuses = getPlateBonuses(isRolling ? rollingSymbols.join('') : plate, activePlateKind);
+  const livePlateValue = isRolling
+    ? rollingSymbols.map((symbol, index) => index < revealedSymbolCount ? symbol : '·').join('')
+    : plate;
+  const plateBonuses = getPlateBonuses(livePlateValue, activePlateKind);
   const plateMultiplier = plateBonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
+  const liveDisplayedReward = isRolling
+    ? Math.round(RARITIES[dropRarity].reward * plateMultiplier)
+    : displayedReward;
   const rarityInfo = RARITIES[dropRarity];
   const region = plateDisplay.region ?? '—';
 
@@ -635,7 +641,7 @@ export default function App() {
                 <button className="daily-lottery" onClick={() => pushToast('Лотерея дня скоро начнётся!')}>🎟️ <span><b>Лотерея дня · <em>идёт сейчас</em></b><small>Банк 0 ⭐ · до розыгрыша 08:37:37 · билет 29 ⭐</small></span><strong>›</strong></button>
         <button className={`luck-banner luck-x5-banner ${luckActive ? 'is-active' : ''}`} disabled={luckActive} onClick={() => void claimLuck()}>🎁 <span><b>🍀 Удача x5 БЕСПЛАТНО</b><small>{luckActive ? 'Активна · осталось: ' + formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'Нажми, чтобы активировать на 1 час'}</small></span><strong>{luckActive ? formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
         <button className="hunt-banner" onClick={() => pushToast('Розыск — специальное игровое событие')}>🚨 <b>РОЗЫСК</b><span>{plate}</span><strong>ПОЙМАТЬ ▸</strong></button>
-        <div className={`rarity-progress rarity-${dropRarity}`}><span>{rarityInfo.name}</span><b>{displayedReward.toLocaleString('ru-RU')} ₽</b></div>
+        <div className={`rarity-progress rarity-${dropRarity}`}><span>{rarityInfo.name}</span><b>{liveDisplayedReward.toLocaleString('ru-RU')} ₽</b></div>
         <div className={`main-plate-card rarity-${dropRarity}${newYearSeasonActive ? ' winter-snow-card' : ''}`} role="button" tabIndex={0} aria-label="Открыть следующий номер" onClick={() => !isRolling && handleGenerate(1)} onKeyDown={(event) => { if (!isRolling && (event.key === 'Enter' || event.key === ' ')) handleGenerate(1); }}>
           <div className="main-plate">
             <div className="main-plate-letters">{isRolling ? plateSymbols.map((symbol, index) => <span key={index} className="plate-symbol" style={{ animationDelay: `${index * 35}ms`, visibility: index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol === ' ' ? '\u00a0' : symbol}</span>) : <span className="plate-full-text">{plateDisplay.body}</span>}</div>
@@ -643,8 +649,8 @@ export default function App() {
           </div>
         </div>
         <div className="plate-bonus-list compact-plate-bonuses" aria-live="polite">
-          <span>{isRolling ? 'Определяем комбинации…' : plateBonuses.length > 0 ? plateBonuses.map((bonus) => `${bonus.label} ×${bonus.multiplier.toLocaleString('ru-RU')}`).join(' · ') : 'Особых комбинаций нет'}</span>
-          <b>Общий множитель ×{isRolling ? '—' : plateMultiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</b>
+          <span>{plateBonuses.length > 0 ? plateBonuses.map((bonus) => `${bonus.label} ×${bonus.multiplier.toLocaleString('ru-RU')}`).join(' · ') : isRolling ? 'Комбинация формируется…' : 'Особых комбинаций нет'}</span>
+          <b>Общий множитель ×{plateMultiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</b>
         </div>
         <div className="plate-meta">Регион {region} · {region === '77' ? 'Москва' : 'Выбранный регион'}</div>
       </>
