@@ -665,3 +665,27 @@ body{background-color:#f0f0f5!important}
 .luck-banner>strong.bonus-claim-label{background:#f0a000;color:#241800}
 .daily-lottery>strong.bonus-claim-label:active,
 .luck-banner>strong.bonus-claim-label:active{transform:scale(.97)}
+
+
+/* Smaller footprint for the Luck x5 promotion */
+.luck-x5-banner{
+  width:auto;
+  min-height:0;
+  max-width:100%;
+  display:inline-flex;
+  gap:7px;
+  padding:6px 10px;
+  margin-top:8px;
+  border-width:1px;
+  border-radius:12px;
+  box-shadow:none;
+}
+.luck-x5-banner>span{gap:0}
+.luck-x5-banner b{font-size:11px}
+.luck-x5-banner small{font-size:9px}
+.luck-x5-banner>strong{font-size:16px}
+@media(max-width:420px){
+  .luck-x5-banner{padding:5px 8px;gap:6px}
+  .luck-x5-banner b{font-size:10px}
+  .luck-x5-banner small{font-size:8px}
+}
