@@ -1,4 +1,3 @@
-import React from 'react';
 import type { Rarity } from '../config/rarities';
 import { parsePlate } from '../lib/tapGenerator';
 
