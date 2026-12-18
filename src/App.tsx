@@ -644,7 +644,7 @@ export default function App() {
         <div className={`rarity-progress rarity-${dropRarity}`}><span>{rarityInfo.name}</span><b>{liveDisplayedReward.toLocaleString('ru-RU')} ₽</b></div>
         <div className={`main-plate-card rarity-${dropRarity}${newYearSeasonActive ? ' winter-snow-card' : ''}`} role="button" tabIndex={0} aria-label="Открыть следующий номер" onClick={() => !isRolling && handleGenerate(1)} onKeyDown={(event) => { if (!isRolling && (event.key === 'Enter' || event.key === ' ')) handleGenerate(1); }}>
           <div className="main-plate">
-            <div className="main-plate-letters">{isRolling ? plateSymbols.map((symbol, index) => <span key={index} className="plate-symbol" style={{ animationDelay: `${index * 35}ms`, visibility: index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol === ' ' ? '\u00a0' : symbol}</span>) : <span className="plate-full-text">{plateDisplay.body}</span>}</div>
+            <div className="main-plate-letters">{isRolling ? plateSymbols.map((symbol, index) => <span key={index} className={`plate-symbol ${isRolling && index === revealedSymbolCount - 1 ? 'is-locking' : ''}`} style={{ animationDelay: `${index * 95}ms`, visibility: index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol === ' ' ? '\u00a0' : symbol}</span>) : <span className="plate-full-text">{plateDisplay.body}</span>}</div>
             {plateDisplay.region && <div className="main-plate-region"><b>{plateDisplay.region}</b><span className="main-plate-flag"><i /><i /><i /></span><small>RUS</small></div>}
           </div>
         </div>
