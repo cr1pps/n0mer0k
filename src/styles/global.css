@@ -2261,3 +2261,18 @@ body::before, body::after, #root::before, #root::after,
   font-size: 4px !important;
   line-height: 1 !important;
 }
+
+
+/* Distinct mechanical flip and snap effect as each final character locks in. */
+.main-plate-card.is-rolling .plate-symbol.is-locking {
+  animation: plate-symbol-lock 280ms cubic-bezier(.16,.85,.25,1.25) both;
+  transform-origin: 50% 65%;
+  text-shadow: 0 2px 0 #fff, 0 4px 5px #0005;
+}
+@keyframes plate-symbol-lock {
+  0% { transform: translateY(-13px) rotateX(75deg) scale(.82); filter: blur(3px); opacity: .15; }
+  45% { transform: translateY(3px) rotateX(-12deg) scale(1.16); filter: blur(.3px); opacity: 1; }
+  72% { transform: translateY(-2px) rotateX(5deg) scale(.96); filter: blur(0); }
+  100% { transform: translateY(0) rotateX(0) scale(1); filter: none; opacity: 1; }
+}
+.main-plate-card.is-rolling .main-plate-letters { perspective: 500px; }
