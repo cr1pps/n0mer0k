@@ -163,7 +163,9 @@ const NEW_YEAR_TWELVE_DAYS = [
 ];
 
 function getNewYearDailyReward(dayIndex: number): number {
-  return dayIndex <= 14 ? 5000 + dayIndex * 1000 : 12000 + (dayIndex - 14) * 2500;
+  if (dayIndex <= 14) return 5000 + dayIndex * 1000;
+  if (dayIndex <= 26) return 12000 + (dayIndex - 14) * 2500;
+  return 42000 + (dayIndex - 26) * 5000;
 }
 
 export default function App() {
