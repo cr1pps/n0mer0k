@@ -952,3 +952,25 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
 .compact-plate-bonuses{display:flex!important;align-items:center!important;justify-content:center!important;flex-wrap:wrap!important;gap:3px 9px!important;margin:5px auto 0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;text-align:center!important;font-size:10px!important;line-height:1.35!important;color:#aaa49a!important}
 .compact-plate-bonuses>span{font-size:10px!important;font-weight:500!important;color:#aaa49a!important}
 .compact-plate-bonuses>b{font-size:10px!important;font-weight:700!important;color:#e2bf79!important;white-space:nowrap!important}
+
+
+/* Preserve the complete server-formatted plate for every plate type. */
+.main-plate-letters {
+  min-width: 0;
+  flex: 1 1 auto;
+  justify-content: center;
+}
+.plate-full-text {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+  white-space: pre-wrap;
+  font-size: clamp(15px, 4.5vw, 27px);
+  line-height: 1.1;
+  letter-spacing: .15px;
+}
+.main-plate-region {
+  flex: 0 0 auto;
+  min-width: 40px;
+}
