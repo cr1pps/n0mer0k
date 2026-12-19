@@ -31,6 +31,67 @@ const RARITIES: Record<Rarity, { name: string; reward: number }> = {
   mythic: { name: 'Мифический', reward: 1000000 },
 };
 
+// Regional game catalogue. Multiple registration codes can belong to one region.
+const specialByRegion = new Map<string,string[]>();
+for (const [codes,series] of [
+  ['10', 'ТТТ'],
+  ['11', 'ТТТ'],
+  ['14', 'ААА ОКО'],
+  ['18', 'ААА'],
+  ['29', 'РРР'],
+  ['35', 'АОО'],
+  ['39', 'ААЕ РРР'],
+  ['40', 'ААА'],
+  ['43', 'АКО'],
+  ['45', 'ТТТ'],
+  ['53', 'ААА'],
+  ['57', 'АОО'],
+  ['62', 'АРО'],
+  ['69', 'АТВ АТО ССС'],
+  ['70', 'АТО ОТО'],
+  ['71', 'ЕКХ ООО ТТТ'],
+  ['95', 'КРА ААА ЕЕЕ КАР ККР ООО РАМ РЕО УУУ ХОС'],
+  ['77 97 99 177 197 199 777 797 799 977 997', 'АММ АМО АМР ЕКХ ЕРЕ МОО СОО ССС ХКХ КМР МММ ООО СКР АКР АОО АРМ АТК ВКР ВМР ВОО ЕКР ЕОО ККК ККР ККХ КММ КОО ММР ОМО ОМР ОСС РМР САС СМЕ ТМР УМР УСУ'],
+  ['50 90 150 190 250 550 750 790', 'АММ АМО АМР ЕАН МММ ММР УТО'],
+  ['78 98 178 198 778', 'ААА НВВ ОКО ООО ОСА МММ ОКС ВВВ ОВО ОМР ООА ООН ООС ОРР ОСК ОСМ ОТТ'],
+  ['47 147', 'ОАО ОМО ООА'],
+  ['22 122', 'ООО'],
+  ['02 102 702', 'ААА УУУ АММ РКС РОО СКС ССС'],
+  ['31 131', 'ААА'],
+  ['33 133', 'АВО'],
+  ['34 134', 'ААА ААМ РАА УУУ'],
+  ['36 136', 'ААА ВОА МММ ХХХ'],
+  ['38 138', 'ААА'],
+  ['08', 'ААА ООО'],
+  ['23 93 123 193 323', 'ААВ ААС АСК КАА ККК МОС РРР ССМ ССС'],
+  ['24 124 224', 'КРК МКК АОО ВСР РКК'],
+  ['42 142', 'АКО ООО РРР СКК ТТТ'],
+  ['52 152 252', 'ААА ННН ООО РРР СНМ ТКА ТТТ ССС'],
+  ['54 154', 'АНО ННН ООО ВВВ АСК НСО'],
+  ['59 159', 'АМР МММ ООО'],
+  ['25 125', 'ААА ЕЕЕ МВК МММ ННН ООО ССС ТТТ МОО'],
+  ['04', 'ООО'],
+  ['61 161 761', 'АРО РОС ААА ККК ННН'],
+  ['63 163 763', 'ААР РАА'],
+  ['64 164', 'АСА РРР'],
+  ['66 96 166 196', 'ААА ЕАА ОСВ РРР'],
+  ['26 126', 'ТТТ'],
+  ['16 116 716', 'ВТМ ОАА НРО НРС ТОС ВКМ ВОВ ВРМ МММ МРТ РОА РСК'],
+  ['72 172', 'АТО РТО ААА ВСС'],
+  ['74 174 774', 'ООО РРР УУУ'],
+]) {
+  const values = series.split(' ');
+  for (const code of codes.split(' ')) specialByRegion.set(code,values);
+}
+const specialCount = Array.from(specialByRegion.values()).reduce((n,list)=>n+list.length,0);
+function regionalSeries(value:string,kind:PlateKind) {
+  if(kind!=='civilian') return '';
+  const match=/^([АВЕКМНОРСТУХ])\d{3}([АВЕКМНОРСТУХ]{2})\s+(\d{2,3})$/.exec(value.trim());
+  if(!match) return '';
+  const code=match[1]+match[2];
+  return specialByRegion.get(match[3])?.includes(code) ? code+' '+match[3] : '';
+}
+
 function getPlateBonuses(plateValue: string, kind: PlateKind = 'civilian'): PlateBonus[] {
   const display = getPlateDisplay(plateValue, kind);
   const body = display.body;
@@ -802,6 +863,7 @@ export default function App() {
   const livePlateValue = isRolling
     ? rollingSymbols.map((symbol, index) => index < revealedSymbolCount ? symbol : '·').join('')
     : plate;
+  const matchedSeries = !isRolling && batchResults[0]?.plate===plate ? regionalSeries(plate, activePlateKind) : '';
   const plateBonuses = getPlateBonuses(livePlateValue, activePlateKind);
   const plateMultiplier = plateBonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
   const previewReward = spinPrices
@@ -857,8 +919,8 @@ export default function App() {
         </div>
         {isRolling && <button type="button" className="skip-roll-button" onClick={() => { skipRollingRef.current = true; }}>Пропустить прокрутку</button>}
         <div className="plate-bonus-list compact-plate-bonuses" aria-live="polite">
-          <span>{plateBonuses.length > 0 ? plateBonuses.map((bonus) => `${bonus.label} ×${bonus.multiplier.toLocaleString('ru-RU')}`).join(' · ') : isRolling ? 'Комбинация формируется…' : 'Особых комбинаций нет'}</span>
-          <b>{spinPrices ? 'Бонус комбинации' : 'Общий множитель'} ×{plateMultiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</b>
+          <span>{matchedSeries && <strong style={{color:'#ffd47e'}}>Спецсерия {matchedSeries} </strong>}{plateBonuses.length > 0 ? plateBonuses.map((bonus) => `${bonus.label} ×${bonus.multiplier.toLocaleString('ru-RU')}`).join(' · ') : matchedSeries ? '' : isRolling ? 'Комбинация формируется…' : 'Особых комбинаций нет'}</span>
+          <b>{matchedSeries ? 'Цена ×3' : <>{spinPrices ? 'Бонус комбинации' : 'Общий множитель'} ×{plateMultiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</>}</b>
         </div>
         <div className="plate-meta">Регион {region} · {region === '77' ? 'Москва' : 'Выбранный регион'}</div>
       </>
@@ -1136,7 +1198,7 @@ bottomTab === 'market' ? (
               {batchResults.map((row,index)=>(
                 <div className="batch-summary-row" key={index}>
                   <div className="mini-registration-plate batch-registration-plate" aria-label={row.plate}><span className="mini-registration-body">{getPlateDisplay(row.plate, row.kind ?? 'civilian').body}</span>{getPlateDisplay(row.plate, row.kind ?? 'civilian').region && <span className="mini-registration-region"><b>{getPlateDisplay(row.plate, row.kind ?? 'civilian').region}</b><i className="mini-registration-flag"><em /><em /><em /></i><small>RUS</small></span>}</div>
-                  <span><b>{RARITIES[row.rarity].name}</b><small>{row.status === 'sold' ? 'автоматически продан' : row.status === 'garage' ? 'оставлен в гараже' : 'выбери: оставить или продать'}</small></span>
+                  <span><b>{RARITIES[row.rarity].name}{regionalSeries(row.plate,row.kind ?? 'civilian') && ' · Спецсерия ×3'}</b><small>{row.status === 'sold' ? 'автоматически продан' : row.status === 'garage' ? 'оставлен в гараже' : 'выбери: оставить или продать'}</small></span>
                   <div className="batch-result-actions"><strong>{row.reward.toLocaleString('ru-RU')} ₽</strong>{row.status === 'pending' && <><button onClick={()=>void sellResult(row.plate)}>Продать</button><button onClick={()=>keepResult(row.plate)}>Оставить</button></>}</div>
                 </div>
               ))}
@@ -1152,7 +1214,7 @@ bottomTab === 'market' ? (
       )}
       {countryModalOpen && <div className="selector-backdrop" onClick={()=>setCountryModalOpen(false)}><section className="selector-sheet country-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Какие номера крутить</h2><p>У каждой страны свой кошелёк</p><div className="country-grid">{COUNTRIES.map(x=><button key={x.code} disabled={!x.enabled} className={selectedCountry===x.code?'chosen':''} onClick={()=>{setSelectedCountry(x.code);setCountryModalOpen(false);setKindModalOpen(true);}}>{x.flag} {x.name}{!x.enabled&&<small>Скоро</small>}</button>)}</div><p className="selector-note">Иностранные форматы подключаются отдельно. Сейчас доступна генерация российских номеров.</p></section></div>}
       {kindModalOpen && <div className="selector-backdrop" onClick={()=>setKindModalOpen(false)}><section className="selector-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Тип номера</h2><div className="kind-list">{PLATE_KINDS.map(x=>{const sampleDisplay=getPlateDisplay(x.sample,x.id);return <button key={x.id} className={selectedKind===x.id?'chosen':''} onClick={()=>{setSelectedKind(x.id);setKindModalOpen(false);}}><span className="main-plate kind-plate-preview"><span className="main-plate-letters"><span className="plate-full-text">{sampleDisplay.body}</span></span>{sampleDisplay.region && <span className="main-plate-region"><b>{sampleDisplay.region}</b><span className="main-plate-flag"><i /><i /><i /></span><small>RUS</small></span>}</span><span><b>{x.name}</b><small>{x.sample}</small></span>{selectedKind===x.id&&<i>✓</i>}</button>})}</div><button className="region-entry" onClick={()=>{setKindModalOpen(false);setRegionModalOpen(true);}}>📍 Регион: {selectedRegion} <span>›</span></button></section></div>}
-      {regionModalOpen && <div className="selector-backdrop" onClick={()=>setRegionModalOpen(false)}><section className="selector-sheet region-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Регион</h2><p>Номера выпадут только выбранного региона. Стоимость фиксированная — 1 000 ₽ за номер.</p><input className="region-search" value={regionSearch} onChange={e=>setRegionSearch(e.target.value)} placeholder="Код или название: 77, Татарстан…"/><div className="region-options"><button className={selectedRegion==='*'?'chosen':''} onClick={()=>{setSelectedRegion('*');setRegionModalOpen(false);}}><b>🎲</b><span><strong>Любой регион</strong><small>Случайный регион</small></span></button>{REGIONS.filter(x=>(x.code+' '+x.name).toLowerCase().includes(regionSearch.toLowerCase())).map(x=><button key={x.code} className={selectedRegion===x.code?'chosen':''} onClick={()=>{setSelectedRegion(x.code);setRegionModalOpen(false);}}><b>{x.code}</b><span><strong>{x.name}</strong></span></button>)}</div><small className="wallet-note">Кошелёк: {balance.toLocaleString('ru-RU')} ₽</small></section></div>}
+      {regionModalOpen && <div className="selector-backdrop" onClick={()=>setRegionModalOpen(false)}><section className="selector-sheet region-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Регион</h2><p>{selectedKind==='civilian' ? <>Блатные номера и спецсерии · {specialCount} сочетание букв и региона. Введи серию, например АМР, чтобы найти регионы с бонусом ×3.</> : 'Номера выпадут только выбранного региона.'}</p><input className="region-search" value={regionSearch} onChange={e=>setRegionSearch(e.target.value)} placeholder="Код, название или серия"/><div className="region-options"><button className={selectedRegion==='*'?'chosen':''} onClick={()=>{setSelectedRegion('*');setRegionModalOpen(false);}}><b>🎲</b><span><strong>Любой регион</strong><small>Случайный регион</small></span></button>{REGIONS.filter(x=>(x.code+' '+x.name).toLowerCase().includes(regionSearch.trim().toLowerCase()) || (selectedKind==='civilian' && specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()))).map(x=><button key={x.code} className={selectedRegion===x.code?'chosen':''} onClick={()=>{setSelectedRegion(x.code);setRegionModalOpen(false);}}><b>{x.code}</b><span><strong>{x.name}</strong>{selectedKind==='civilian' && specialByRegion.has(x.code) && <small>{specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()) ? regionSearch.trim().toUpperCase() : specialByRegion.get(x.code)?.slice(0,3).join(' · ')} ×3</small>}</span></button>)}</div><small className="wallet-note">Кошелёк: {balance.toLocaleString('ru-RU')} ₽</small></section></div>}
       <Toast toasts={toasts}/>
     </div>
   );
