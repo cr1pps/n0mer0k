@@ -2971,3 +2971,58 @@ body::before, body::after, #root::before, #root::after,
 #root .reference-app .garage-main-plate .main-plate-letters .plate-full-text {
   text-shadow: none !important;
 }
+
+
+/* Fit the region code, flag and RUS label neatly inside each plate's right block. */
+#root .reference-app .main-plate-card .main-plate-region {
+  flex: 0 0 18% !important;
+  width: 18% !important;
+  min-width: 52px !important;
+  max-width: 76px !important;
+  grid-template-columns: auto auto !important;
+  grid-template-rows: minmax(0,1fr) auto !important;
+  column-gap: 3px !important;
+  row-gap: 1px !important;
+  padding: 3px 3px 2px !important;
+  overflow: hidden !important;
+}
+#root .reference-app .main-plate-card .main-plate-region > b {
+  font-size: clamp(22px, 6vw, 40px) !important;
+  line-height: .9 !important;
+  white-space: nowrap !important;
+}
+#root .reference-app .main-plate-card .main-plate-region .main-plate-flag {
+  width: clamp(15px, 4vw, 21px) !important;
+  height: clamp(9px, 2.2vw, 12px) !important;
+  min-width: 0 !important;
+}
+#root .reference-app .main-plate-card .main-plate-region > small {
+  font-size: clamp(7px, 1.8vw, 9px) !important;
+  letter-spacing: .06em !important;
+  white-space: nowrap !important;
+}
+#root .reference-app .mini-registration-region,
+#root .reference-app .kind-plate-preview > i {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  grid-template-columns: auto auto !important;
+  column-gap: 1px !important;
+  padding: 1px !important;
+}
+#root .reference-app .mini-registration-region b,
+#root .reference-app .kind-plate-preview > i b {
+  font-size: 9px !important;
+  line-height: .95 !important;
+  white-space: nowrap !important;
+}
+#root .reference-app .mini-registration-region .mini-registration-flag,
+#root .reference-app .kind-plate-preview > i .main-plate-flag {
+  width: 8px !important;
+  height: 5px !important;
+}
+#root .reference-app .mini-registration-region > small,
+#root .reference-app .kind-plate-preview > i small {
+  font-size: 4px !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+}
