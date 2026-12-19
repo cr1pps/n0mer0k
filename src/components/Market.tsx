@@ -16,6 +16,7 @@ type Listing = {
   created_at?: string;
 };
 
+type PublicProfile = { username: string | null; level: number; joined_at: string | null; plate_count: number; car_count: number; active_count: number; lots: Listing[] };
 type MarketProps = {
   initData: string;
   onRefresh: () => void | Promise<void>;
@@ -94,6 +95,26 @@ export function Market({ initData, onRefresh }: MarketProps) {
   const [notice,setNotice] = useState('');
   const [reload,setReload] = useState(0);
   const [selected,setSelected] = useState<Listing|null>(null);
+  const [profileTarget,setProfileTarget] = useState<{listingId:string|null; name:string}|null>(null);
+  const [profile,setProfile] = useState<PublicProfile|null>(null);
+  const [profileLoading,setProfileLoading] = useState(false);
+  const [profileError,setProfileError] = useState('');
+  const [profileRetry,setProfileRetry] = useState(0);
+  useEffect(()=>{
+    let active=true;
+    setProfile(null);setProfileError('');
+    if(!profileTarget){setProfileLoading(false);return;}
+    setProfileLoading(true);
+    void (async()=>{
+      try {
+        const data = await marketApi(initData,'profile',{listingId:profileTarget.listingId});
+        if(!data||typeof data!=='object'||!Array.isArray(data.lots)) throw new Error('Профиль недоступен');
+        if(active)setProfile(data as PublicProfile);
+      } catch(e){if(active)setProfileError(e instanceof Error?e.message:'Не удалось загрузить профиль');}
+      finally{if(active)setProfileLoading(false);}
+    })();
+    return()=>{active=false;};
+  },[initData,profileTarget,profileRetry,reload]);
   const generation = useRef(0);
   const moreLock = useRef(false);
   const confirmLock = useRef(false);
@@ -175,8 +196,25 @@ export function Market({ initData, onRefresh }: MarketProps) {
     finally{confirmLock.current=false;setBusy(false);}
   }
 
-  return <section className="market-page market-compact" aria-label="Рынок игроков">
-    <h2 className="mk-title">Рынок</h2>
+  function renderLot(item:Listing, showSeller=true){
+    return <article key={item.id} className="mk-row">
+      <div className="mk-visual">{item.item_type==='plate'?<div className="market-plate" title={item.item_name}>{item.item_name}</div>:<img width={112} height={55} loading="lazy" decoding="async" src={import.meta.env.BASE_URL+'assets/cars/'+encodeURIComponent(item.item_name)+'.png'} alt={item.item_name.replace(/_/g,' ')} onError={e=>{e.currentTarget.style.visibility='hidden';}}/>}</div>
+      <div className="mk-info"><strong className="mk-price">{money(item.price)} ₽</strong>{item.item_type==='car'&&<span className="mk-model">{item.item_name.replace(/_/g,' ').toUpperCase()}</span>}<span className="mk-rarity" style={{color:rarityColors[item.rarity]||'#bcbcbc'}}>{rarityNames[item.rarity]||item.rarity}</span>
+      {showSeller&&<button type="button" className="mk-seller" title="Открыть профиль продавца" onClick={()=>setProfileTarget({listingId:item.id,name:item.seller_name||'Игрок'})}>{item.seller_name||'Игрок'}{item.is_mine?' · ты':''} ›</button>}</div>
+      <button type="button" className={'mk-buy'+(item.is_mine?' mk-cancel':'')} disabled={busy} onClick={()=>{setActionError('');setSelected(item);}}>{item.is_mine?'Снять':'Купить'}</button>
+    </article>;
+  }
+  return <section className="market-page market-compact" aria-label={profileTarget?'Профиль игрока':'Рынок игроков'}>
+    {profileTarget?<>
+      <div className="mk-profile-head"><button type="button" className="mk-profile-back" onClick={()=>setProfileTarget(null)}>‹ Рынок</button><h2>Профиль игрока</h2></div>
+      {profileLoading?<div className="mk-empty" role="status">Загрузка профиля…</div>:profile?<>
+        <div className="mk-profile-card"><div className="mk-profile-identity"><div className="mk-profile-avatar">{(profile.username||profileTarget.name||'И').replace(/^@/,'').slice(0,1).toUpperCase()}</div><div><strong>{profile.username||profileTarget.name}</strong><small>Уровень {profile.level}{profile.joined_at?' · В игре с '+new Date(profile.joined_at).toLocaleDateString('ru-RU'):''}</small></div></div><div className="mk-profile-stats"><div><strong>{money(profile.plate_count)}</strong><small>Номера</small></div><div><strong>{money(profile.car_count)}</strong><small>Машины</small></div><div><strong>{money(profile.active_count)}</strong><small>Лоты</small></div></div></div>
+        <h3 className="mk-profile-lots-title">Активные лоты</h3>
+        {profile.lots.length?<div className="mk-list">{profile.lots.map(item=>renderLot(item,false))}</div>:<div className="mk-empty">Нет активных объявлений</div>}
+        {profile.active_count>profile.lots.length&&<p className="mk-note">Показано {profile.lots.length} из {profile.active_count} лотов.</p>}
+      </>:<div className="mk-empty"><h3>{profileTarget.name}</h3><p role="alert">{profileError||'Профиль пока недоступен'}</p><button type="button" className="mk-profile-back" onClick={()=>setProfileRetry(n=>n+1)}>Повторить</button></div>}
+    </>:<>
+    <div className="mk-profile-head"><h2 className="mk-title">Рынок</h2><button type="button" className="mk-profile-back" onClick={()=>setProfileTarget({listingId:null,name:'Мой профиль'})}>Мой профиль</button></div>
     <div className="mk-tabs" role="group" aria-label="Раздел рынка">
       {([['showcase','Витрина'],['bids','Ставки'],['mine','Мои лоты']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>{setTab(id);setNotice('');}}>{label}</button>)}
     </div>
@@ -206,22 +244,11 @@ export function Market({ initData, onRefresh }: MarketProps) {
       {loading?<div className="mk-empty" role="status">Загрузка рынка…</div>:items.length===0?
         (!error&&<div className="mk-empty"><h3>Лотов пока нет</h3><p>{tab==='mine'?'Выстави номер или машину из гаража.':'Попробуй изменить фильтры.'}</p></div>):
         <div className="mk-list">
-          {items.map(item=><article key={item.id} className="mk-row">
-            <div className="mk-visual">
-              {item.item_type==='plate'?<div className="market-plate" title={item.item_name}>{item.item_name}</div>:
-                <img width={112} height={55} loading="lazy" decoding="async" src={import.meta.env.BASE_URL+'assets/cars/'+encodeURIComponent(item.item_name)+'.png'} alt={item.item_name.replace(/_/g,' ')} onError={e=>{e.currentTarget.style.visibility='hidden';}}/>}
-            </div>
-            <div className="mk-info">
-              <strong className="mk-price">{money(item.price)} ₽</strong>
-              {item.item_type==='car'&&<span className="mk-model">{item.item_name.replace(/_/g,' ').toUpperCase()}</span>}
-              <span className="mk-rarity" style={{color:rarityColors[item.rarity]||'#bcbcbc'}}>{rarityNames[item.rarity]||item.rarity}</span>
-              <span className="mk-seller" title={item.seller_name||'Игрок'}>{item.seller_name||'Игрок'}{item.is_mine?' · ты':''}</span>
-            </div>
-            <button type="button" className={'mk-buy'+(item.is_mine?' mk-cancel':'')} disabled={busy} onClick={()=>{setActionError('');setSelected(item);}}>{item.is_mine?'Снять':'Купить'}</button>
-          </article>)}
+          {items.map(item=>renderLot(item))}
           {Object.keys(next).length>0&&<button type="button" className="mk-more" disabled={moreLoading||busy} onClick={()=>void loadMore()}>{moreLoading?'Загрузка…':'Показать ещё'}</button>}
         </div>}
       <p className="mk-note">Комиссия рынка — 5%</p>
+    </>}
     </>}
     {selected&&createPortal(
       <dialog ref={dialogRef} className="market-sell-dialog" aria-labelledby={dialogTitle} onCancel={e=>{e.preventDefault();if(!busy)setSelected(null);}} onClick={e=>{if(e.target===e.currentTarget&&!busy)setSelected(null);e.stopPropagation();}}>
