@@ -98,7 +98,8 @@
   font-size: 12px;
 }
 
-.market-list {
+.market-list,
+.market-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
@@ -130,9 +131,37 @@
 }
 
 .market-car {
+  display: grid;
+  grid-template-rows: 82px minmax(28px, auto);
+  justify-items: center;
+  align-items: center;
+  gap: 5px;
   width: 100%;
-  height: 100px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-align: center;
+}
+
+.market-car > img {
+  display: block;
+  width: 100%;
+  max-width: 132px;
+  height: 82px;
+  max-height: 82px;
+  min-width: 0;
   object-fit: contain;
+  object-position: center;
+}
+
+.market-car > strong {
+  display: block;
+  grid-row: 2;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 11px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .market-plate {
@@ -328,3 +357,45 @@ button.market-sell-trigger:disabled { opacity: .55; cursor: default; }
 .market-sell-actions { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 8px; }
 .market-sell-actions button { min-width: 0; min-height: 44px; margin: 0; padding: 9px 5px; font-size: 12px; white-space: normal; }
 .market-sell-dialog button:disabled { opacity: .5; cursor: default; }
+
+
+/* Keep marketplace cards inside the available Telegram viewport. */
+.market-page {
+  width: 100%;
+  max-width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+.market-page .market-grid {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  align-items: stretch;
+}
+.market-page .market-card {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  gap: 7px;
+  padding: 9px 7px;
+}
+.market-page .market-card > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.market-page .market-rarity {
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.market-page .market-card .market-buy {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 350px) {
+  .market-page .market-grid { gap: 6px; }
+  .market-page .market-card { padding: 7px 5px; }
+  .market-page .market-car { grid-template-rows: 68px minmax(28px, auto); }
+  .market-page .market-car > img { height: 68px; max-height: 68px; }
+}
