@@ -456,3 +456,8 @@ button.market-sell-trigger:disabled { opacity: .55; cursor: default; }
 .market-compact .mk-profile-stats strong { color:#f3cf86; font-size:15px; overflow-wrap:anywhere; }
 .market-compact .mk-profile-stats small { color:#a5a29d; font-size:10px; }
 .market-compact .mk-profile-lots-title { font-size:14px; margin:4px 0 0; }
+
+.market-sell-dialog .mk-chips { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+.market-sell-dialog .mk-chips button { min-height:36px; border:1px solid #49433c; border-radius:10px; background:#242321; color:#dedad3; font:inherit; font-size:13px; }
+.market-sell-dialog .mk-chips button[aria-pressed=true] { background:#f4d18c; color:#17120a; font-weight:750; }
+.market-compact .mk-note:first-child { font-size:12px; color:#f4d18c; }
