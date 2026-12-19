@@ -170,6 +170,8 @@ function getNewYearDailyReward(dayIndex: number): number {
 
 export default function App() {
   const { tg, ready } = useTelegram();
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [onboardingStep, setOnboardingStep] = useState(0);
   const [bottomTab, setBottomTab] = useState<BottomTab>('play');
   const [topTab, setTopTab] = useState<TopTab>('numbers');
   const [plates, setPlates] = useState<string[]>([]);
@@ -498,6 +500,15 @@ export default function App() {
 
   useEffect(() => {
     if (!ready) return;
+    try {
+      if (window.localStorage.getItem('n0merok-onboarding-v1') !== 'done') setShowOnboarding(true);
+    } catch {
+      setShowOnboarding(true);
+    }
+  }, [ready]);
+
+  useEffect(() => {
+    if (!ready) return;
     if (!tg?.initData) return;
     let cancelled = false;
     gameApi<{ player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress; new_year_daily_status?: NewYearDailyStatus }>(tg.initData, 'profile').then(async ({ player, garage, luck_progress, new_year_daily_status }) => {
@@ -693,6 +704,50 @@ export default function App() {
     ];
     return <div className="feature-page season-page"><div className="feature-icon">🏆</div><h2>Достижения</h2><p>Твой прогресс: уровень {level}, {xp} XP · за каждый новый уровень +25 000 монет</p><div className="xp-progress"><div><span>Опыт до следующего уровня</span><b>{xp % 100}/100 XP</b></div><i><span style={{ width: (xp % 100) + '%' }} /></i></div><div className="achievement-grid">{achievementItems.map((item) => <div key={item.id} className={achievements[item.id] ? 'achievement-card unlocked' : 'achievement-card'}><span>{item.icon}</span><div><b>{item.title}</b><small>{item.description}</small></div><strong>{achievements[item.id] ? '✓' : '🔒'}</strong></div>)}</div></div>;
   };
+
+  const finishOnboarding = () => {
+    try { window.localStorage.setItem('n0merok-onboarding-v1', 'done'); } catch { /* storage may be unavailable in private webviews */ }
+    setShowOnboarding(false);
+    setOnboardingStep(0);
+  };
+
+  if (showOnboarding) {
+    const steps = [
+      { eyebrow: 'ДОБРО ПОЖАЛОВАТЬ', title: 'Твоя коллекция начинается здесь', description: 'Открывай автомобильные номера, находи редкие комбинации и собирай собственный гараж.', icon: '🚘' },
+      { eyebrow: 'ПЕРВЫЙ ШАГ', title: 'Открывай новые номера', description: 'Каждое открытие стоит 1 000 ₽. Красивые цифры и буквы дают множители — чем интереснее комбинация, тем выше награда.', icon: '🎰' },
+      { eyebrow: 'ТВОЯ КОЛЛЕКЦИЯ', title: 'Решай, что оставить', description: 'Обычные номера продаются автоматически. Номера стоимостью от 1 000 000 ₽ можно оставить в гараже или продать. Собирай свою коллекцию!', icon: '🏆' },
+    ];
+    const step = steps[onboardingStep];
+    return (
+      <main className="onboarding-screen" role="dialog" aria-modal="true" aria-label="Знакомство с N0MEROK">
+        <section className="onboarding-card">
+          <div className="onboarding-topline"><span className="onboarding-brand">N<span>0</span>MEROK</span><button type="button" className="onboarding-skip" onClick={finishOnboarding}>Пропустить</button></div>
+          <div className="onboarding-visual" key={onboardingStep}>
+            <div className="onboarding-orbit orbit-one" /><div className="onboarding-orbit orbit-two" />
+            <span className="onboarding-main-icon">{step.icon}</span>
+            {onboardingStep === 0 && <div className="onboarding-sample-plate"><b>А777АА</b><span><strong>77</strong><small>RUS</small></span></div>}
+            {onboardingStep === 1 && <div className="onboarding-reward-chip">×2.5 <small>МНОЖИТЕЛЬ</small></div>}
+            {onboardingStep === 2 && <div className="onboarding-garage-chip"><span>🚗</span><span>💎</span><span>👑</span><small>ТВОЙ ГАРАЖ</small></div>}
+          </div>
+          <div className="onboarding-copy" key={onboardingStep + '-copy'}>
+            <span className="onboarding-eyebrow">{step.eyebrow} · 0{onboardingStep + 1}/03</span>
+            <h1>{step.title}</h1>
+            <p>{step.description}</p>
+          </div>
+          <div className="onboarding-progress" aria-label={`Шаг ${onboardingStep + 1} из 3`}>
+            {steps.map((_, index) => <span key={index} className={index === onboardingStep ? 'active' : index < onboardingStep ? 'complete' : ''} />)}
+          </div>
+          <div className="onboarding-actions">
+            {onboardingStep > 0 && <button type="button" className="onboarding-back" onClick={() => setOnboardingStep((value) => Math.max(0, value - 1))}>Назад</button>}
+            <button type="button" className="onboarding-next" onClick={() => onboardingStep < steps.length - 1 ? setOnboardingStep((value) => value + 1) : finishOnboarding()}>
+              {onboardingStep < steps.length - 1 ? 'Далее' : 'Начать игру'} <span>→</span>
+            </button>
+          </div>
+          <small className="onboarding-footer">Можно вернуться к игре в любой момент</small>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <div className={`app reference-app${newYearSeasonActive ? ' winter-season-active' : ''}`}>
