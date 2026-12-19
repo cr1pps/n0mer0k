@@ -522,3 +522,81 @@
   font-weight: 400 !important;
   font-synthesis: none !important;
 }
+
+
+/* Clean plate finish: Motor4F only; remove decorative text and surface effects. */
+#root .reference-app .main-plate,
+#root .reference-app .main-plate *,
+#root .reference-app .kind-plate-preview,
+#root .reference-app .kind-plate-preview *,
+#root .reference-app .mini-registration-plate,
+#root .reference-app .mini-registration-plate *,
+#root .reference-app .batch-registration-plate,
+#root .reference-app .batch-registration-plate *,
+#root .reference-app .batch-summary-plate,
+#root .reference-app .batch-summary-plate *,
+#root .reference-app .result-item .plate,
+#root .reference-app .result-item .plate *,
+#root .reference-app .plate-card,
+#root .reference-app .plate-card *,
+#root .reference-app .saved-number-copy > strong {
+  font-family: "MotorF4Plate" !important;
+  font-synthesis: none !important;
+  font-style: normal !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+  text-decoration: none !important;
+  filter: none !important;
+}
+#root .reference-app .main-plate,
+#root .reference-app .kind-plate-preview,
+#root .reference-app .mini-registration-plate,
+#root .reference-app .batch-registration-plate,
+#root .reference-app .batch-summary-plate,
+#root .reference-app .result-item .plate,
+#root .reference-app .plate-card,
+#root .reference-app .saved-number-copy > strong {
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+#root .reference-app .main-plate *,
+#root .reference-app .kind-plate-preview *,
+#root .reference-app .mini-registration-plate *,
+#root .reference-app .batch-registration-plate *,
+#root .reference-app .batch-summary-plate *,
+#root .reference-app .result-item .plate *,
+#root .reference-app .plate-card * {
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+#root .reference-app .main-plate:before,
+#root .reference-app .main-plate:after,
+#root .reference-app .main-plate-card:before,
+#root .reference-app .main-plate-card:after,
+#root .reference-app .kind-plate-preview:before,
+#root .reference-app .kind-plate-preview:after,
+#root .reference-app .plate-card:before,
+#root .reference-app .plate-card:after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+  opacity: 0 !important;
+}
+#root .reference-app .main-plate-letters *,
+#root .reference-app .main-plate-region > b,
+#root .reference-app .main-plate-region > small,
+#root .reference-app .mini-registration-body,
+#root .reference-app .mini-registration-region > b,
+#root .reference-app .mini-registration-region > small,
+#root .reference-app .kind-plate-preview *,
+#root .reference-app .batch-registration-plate *,
+#root .reference-app .batch-summary-plate *,
+#root .reference-app .result-item .plate *,
+#root .reference-app .plate-card * {
+  font-family: "MotorF4Plate" !important;
+  font-weight: 400 !important;
+  font-synthesis: none !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+  filter: none !important;
+}
