@@ -2926,3 +2926,33 @@ body::before, body::after, #root::before, #root::after,
   font-weight: 900 !important;
   text-shadow: 0 1px 0 #fff, 0 2px 0 #c5c9cc, 0 3px 2px rgba(0,0,0,.3) !important;
 }
+
+
+/* Final plate relief fix: rolling symbols are individual spans, not .plate-full-text.
+   Apply the same stamped-metal finish to every character in both states. */
+#root .reference-app .main-plate-card .main-plate-letters > span,
+#root .reference-app .main-plate-card .main-plate-region > b,
+#root .reference-app .mini-registration-plate .mini-registration-body,
+#root .reference-app .mini-registration-region > b,
+#root .reference-app .kind-plate-preview .plate-full-text,
+#root .reference-app .kind-plate-preview > span:first-child,
+#root .reference-app .kind-plate-preview > i > b {
+  color: #101010 !important;
+  -webkit-text-fill-color: #101010 !important;
+  -webkit-text-stroke: .4px rgba(0,0,0,.32) !important;
+  text-shadow:
+    0 -1px 0 rgba(255,255,255,.95),
+    0 1px 0 rgba(255,255,255,.9),
+    0 2px 0 #c5c9cc,
+    0 3px 1px rgba(0,0,0,.42),
+    0 4px 4px rgba(0,0,0,.22) !important;
+  filter: none !important;
+}
+#root .reference-app .main-plate-card.is-rolling .main-plate-letters > span {
+  opacity: 1;
+  background: transparent !important;
+}
+#root .reference-app .main-plate-card .main-plate-letters {
+  color: #101010 !important;
+  -webkit-text-fill-color: #101010 !important;
+}
