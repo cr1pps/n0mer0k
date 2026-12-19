@@ -2634,3 +2634,27 @@ body::before, body::after, #root::before, #root::after,
     font-size: 11px !important;
   }
 }
+
+
+/* Realistic stamped-metal relief on all rendered registration characters.
+   Visual-only: keeps plate geometry, values, and game logic unchanged. */
+.main-plate-letters .plate-full-text,
+.main-plate-region b {
+  color: #101419 !important;
+  -webkit-text-stroke: .28px rgba(0, 0, 0, .28);
+  text-shadow:
+    0 1px 0 rgba(255,255,255,.95),
+    0 2px 0 rgba(190,198,204,.9),
+    0 3px 1px rgba(25,32,38,.42),
+    0 4px 4px rgba(25,32,38,.22) !important;
+}
+.mini-registration-body,
+.mini-registration-region b,
+.kind-plate-preview .plate-full-text,
+.kind-plate-preview > i b {
+  -webkit-text-stroke: .18px rgba(0, 0, 0, .25);
+  text-shadow:
+    0 1px 0 rgba(255,255,255,.95),
+    0 1.5px 0 rgba(190,198,204,.85),
+    0 2.5px 2px rgba(25,32,38,.28) !important;
+}
