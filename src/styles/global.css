@@ -2658,3 +2658,166 @@ body::before, body::after, #root::before, #root::after,
     0 1.5px 0 rgba(190,198,204,.85),
     0 2.5px 2px rgba(25,32,38,.28) !important;
 }
+
+
+/* Unified Russian registration plate — reference-matched layout.
+   Applies to the main result, rolling animation, garage, batch results and type previews. */
+.main-plate,
+.kind-plate-preview,
+.mini-registration-plate {
+  border: 1.5px solid #111 !important;
+  border-radius: 5px !important;
+  background: #fff !important;
+  color: #101010 !important;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.06), 0 2px 5px rgba(0,0,0,.16) !important;
+}
+.main-plate:before { display: none !important; }
+.main-plate-card.rarity-rare .main-plate,
+.main-plate-card.rarity-epic .main-plate,
+.main-plate-card.rarity-legendary .main-plate,
+.main-plate-card.rarity-superrare .main-plate,
+.main-plate-card.rarity-mythic .main-plate {
+  border-color: #111 !important;
+  background: #fff !important;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.06), 0 2px 5px rgba(0,0,0,.16) !important;
+}
+.main-plate-letters {
+  min-width: 0;
+  padding: 5px 8px 4px !important;
+  gap: clamp(1px, .7vw, 7px) !important;
+  color: #101010 !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-stretch: condensed;
+  font-weight: 850 !important;
+  letter-spacing: .025em !important;
+  line-height: 1 !important;
+}
+.main-plate-letters .plate-full-text,
+.main-plate-letters .plate-symbol {
+  color: #101010 !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-weight: 850 !important;
+  letter-spacing: .025em !important;
+}
+.main-plate-region {
+  flex: 0 0 21% !important;
+  width: 21% !important;
+  min-width: 68px !important;
+  display: grid !important;
+  grid-template-columns: auto auto !important;
+  grid-template-rows: 1fr auto !important;
+  align-content: center !important;
+  justify-content: center !important;
+  align-items: center !important;
+  column-gap: 5px !important;
+  row-gap: 1px !important;
+  padding: 4px 5px 3px !important;
+  border-left: 1.5px solid #111 !important;
+  color: #101010 !important;
+}
+.main-plate-region b {
+  grid-column: 1 / -1 !important;
+  justify-self: center !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: clamp(28px, 7.5vw, 52px) !important;
+  font-weight: 850 !important;
+  line-height: .95 !important;
+}
+.main-plate-region .main-plate-flag {
+  display: flex !important;
+  flex-direction: column !important;
+  width: clamp(19px, 5vw, 29px) !important;
+  height: clamp(11px, 2.8vw, 16px) !important;
+  overflow: hidden !important;
+  border: 1px solid #343434 !important;
+  border-radius: 1px !important;
+}
+.main-plate-region .main-plate-flag i { display: block; flex: 1; background: #fff; }
+.main-plate-region .main-plate-flag i:nth-child(2) { background: #0039a6; }
+.main-plate-region .main-plate-flag i:nth-child(3) { background: #d52b1e; }
+.main-plate-region small {
+  margin: 0 !important;
+  font-size: clamp(9px, 2.5vw, 13px) !important;
+  font-weight: 850 !important;
+  letter-spacing: .12em !important;
+  line-height: 1 !important;
+}
+.main-plate-card.is-rolling .main-plate { border-color: #111 !important; }
+.main-plate-card.is-rolling .main-plate-letters { filter: none !important; }
+
+/* Compact plate variants share the same horizontal region block. */
+.mini-registration-plate,
+.kind-plate-preview {
+  min-height: 34px !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  border-radius: 4px !important;
+}
+.mini-registration-body,
+.kind-plate-preview > span:first-child {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  padding: 3px 6px !important;
+  color: #101010 !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-weight: 850 !important;
+  letter-spacing: .02em !important;
+}
+.mini-registration-region,
+.kind-plate-preview > i {
+  flex: 0 0 27px !important;
+  display: grid !important;
+  grid-template-columns: auto auto !important;
+  grid-template-rows: 1fr auto !important;
+  justify-content: center !important;
+  align-content: center !important;
+  align-items: center !important;
+  column-gap: 2px !important;
+  row-gap: 1px !important;
+  padding: 2px !important;
+  border-left: 1px solid #111 !important;
+}
+.mini-registration-region b,
+.kind-plate-preview > i b {
+  grid-column: 1 / -1 !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+}
+.mini-registration-region small,
+.kind-plate-preview > i small {
+  font-size: 5px !important;
+  font-weight: 900 !important;
+  letter-spacing: .05em !important;
+}
+.mini-registration-flag {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 10px !important;
+  height: 6px !important;
+  overflow: hidden !important;
+  border: 1px solid #303840 !important;
+}
+.kind-plate-preview > i .main-plate-flag { width: 10px !important; height: 6px !important; }
+
+.kind-plate-preview .main-plate-region {
+  flex: 0 0 25px !important;
+  width: 25px !important;
+  min-width: 25px !important;
+  grid-template-columns: auto auto !important;
+  grid-template-rows: 1fr auto !important;
+  column-gap: 2px !important;
+  row-gap: 1px !important;
+  padding: 2px !important;
+}
+.kind-plate-preview .main-plate-region b {
+  font-size: 11px !important;
+  line-height: 1 !important;
+}
+.kind-plate-preview .main-plate-region .main-plate-flag {
+  width: 10px !important;
+  height: 6px !important;
+}
+.kind-plate-preview .main-plate-region small {
+  font-size: 5px !important;
+  letter-spacing: .05em !important;
+}
