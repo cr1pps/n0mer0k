@@ -23,8 +23,7 @@ Deno.serve(async (req) => {
   try {
     const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
     const url = Deno.env.get("SUPABASE_URL");
-    const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
-    const serviceKey = secretKeys.default;
+    const serviceKey = Deno.env.get("SERVICE_ROLE_KEY");
     if (!token || !url || !serviceKey) throw new Error("Server secrets are not configured");
     const db = createClient(url, serviceKey, { auth: { persistSession: false } });
     const update = await req.json();
