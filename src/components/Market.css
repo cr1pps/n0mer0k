@@ -399,3 +399,42 @@ button.market-sell-trigger:disabled { opacity: .55; cursor: default; }
   .market-page .market-car { grid-template-rows: 68px minmax(28px, auto); }
   .market-page .market-car > img { height: 68px; max-height: 68px; }
 }
+
+
+/* Compact market storefront — single-column rows, independent of garage. */
+.market-page.market-compact { gap:8px; color:#f5f4f2; }
+.market-compact .mk-title { margin:4px 0; text-align:center; font-size:21px; line-height:1.2; }
+.market-compact .mk-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; padding:3px; background:#222120; border:1px solid #ffffff0d; border-radius:12px; }
+.market-compact .mk-tabs button { min-width:0; border:0; background:transparent; color:#aaa7a3; border-radius:9px; padding:9px 3px; font-size:12px; font-weight:700; white-space:nowrap; }
+.market-compact .mk-tabs button[aria-pressed=true] { background:#44423e; color:#fff; }
+.market-compact .mk-searchbar { display:grid; grid-template-columns:minmax(0,1fr) auto 34px; align-items:center; gap:5px; background:#222120; border-radius:12px; padding:4px 5px 4px 10px; }
+.market-compact .mk-searchbar input,.market-compact .mk-searchbar select { min-width:0; width:100%; border:0; border-radius:6px; background:transparent; color:#e7e5e0; padding:6px 0; font-size:12px; outline:none; }
+.market-compact .mk-searchbar input { font-size:16px; }
+.market-compact .mk-searchbar select { width:auto; max-width:93px; }
+.market-compact .mk-searchbar select option { background:#242320; color:#eee; }
+.market-compact .mk-searchbar button { padding:0; border:0; border-radius:8px; height:34px; background:#34312d; color:#e6c27a; font-size:18px; }
+.market-compact .mk-chips { display:flex; gap:5px; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain; padding:1px 0; }
+.market-compact .mk-chips::-webkit-scrollbar { display:none; }
+.market-compact .mk-chips button { display:flex; align-items:center; gap:5px; flex:none; border:0; border-radius:20px; min-height:32px; padding:6px 11px; background:#242321; color:#c2beb8; font-size:11px; font-weight:700; white-space:nowrap; }
+.market-compact .mk-chips button[aria-pressed=true] { background:#f0ede7; color:#181715; }
+.market-compact .mk-chips button:disabled { opacity:.45; }
+.market-compact .mk-dot { width:7px; height:7px; flex:none; border-radius:50%; background:var(--mk-rarity,#a8a8a8); }
+.market-compact .mk-list { display:flex; flex-direction:column; min-width:0; overflow:hidden; background:#201f1e; border:1px solid #ffffff0d; border-radius:15px; }
+.market-compact .mk-row { display:grid; grid-template-columns:minmax(0,32%) minmax(0,1fr) auto; align-items:center; gap:8px; padding:10px 8px; min-height:74px; border-bottom:1px solid #ffffff0c; }
+.market-compact .mk-row:last-child { border-bottom:0; }
+.market-compact .mk-visual { display:grid; place-items:center; min-width:0; width:100%; }
+.market-compact .mk-visual .market-plate { width:100%; min-height:0; height:auto; aspect-ratio:4.2/1; padding:2px; font-size:clamp(9px,2.7vw,15px); line-height:1; border-width:1px; border-radius:3px; }
+.market-compact .mk-visual img { display:block; width:100%; max-width:112px; height:55px; object-fit:contain; }
+.market-compact .mk-info { display:grid; gap:3px; min-width:0; }
+.market-compact .mk-price { font-size:14px; font-weight:800; line-height:1.15; color:#fff; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.market-compact .mk-model { font-size:10px; color:#e6e3de; line-height:1.2; overflow-wrap:anywhere; }
+.market-compact .mk-rarity { font-size:11px; font-weight:700; color:var(--mk-rarity,#bcbcbc); overflow-wrap:anywhere; }
+.market-compact .mk-seller { font-size:11px; color:#a5a29d; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.market-compact .mk-buy { min-width:60px; max-width:75px; padding:8px 10px; border:0; border-radius:18px; background:#ff9e22; color:#201409; font-size:11px; font-weight:800; white-space:nowrap; }
+.market-compact .mk-buy.mk-cancel { background:#35312b; color:#e7c37a; }
+.market-compact .mk-note { color:#a6a29a; font-size:10px; text-align:center; margin:0; }
+.market-compact .mk-more { padding:10px; border:0; border-top:1px solid #ffffff0d; color:#e7c37a; background:#282522; font-size:12px; }
+.market-compact .mk-empty { padding:25px 12px; background:#201f1e; border-radius:14px; text-align:center; color:#b5b0a7; font-size:12px; }
+.market-compact .mk-empty h3 { margin:0 0 6px; font-size:15px; color:#f3eee6; }
+.market-compact .mk-empty p { margin:0; line-height:1.4; }
+@media(max-width:350px) { .market-compact .mk-row { gap:5px; padding:8px 5px; } .market-compact .mk-buy { padding:7px 6px; min-width:49px; font-size:10px; } .market-compact .mk-price { font-size:12px; } }
