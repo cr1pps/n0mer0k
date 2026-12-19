@@ -2598,3 +2598,39 @@ body::before, body::after, #root::before, #root::after,
 .vault-share-link{display:inline-block;margin-top:11px;color:#aeb8ff;font-size:10px;font-weight:750;overflow-wrap:anywhere}
 .saved-number-row small{display:block}
 .saved-number-row button{white-space:nowrap}
+
+
+/* Garage mobile layout: keep the plate separate from its price and actions. */
+.saved-number-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto auto !important;
+  align-items: center !important;
+  column-gap: 8px !important;
+  row-gap: 9px !important;
+}
+.saved-number-copy {
+  grid-column: 1 / -1 !important;
+  min-width: 0 !important;
+}
+.saved-number-row > b {
+  grid-column: 1 !important;
+  justify-self: start !important;
+  white-space: nowrap !important;
+}
+.saved-number-row > button {
+  justify-self: end !important;
+}
+@media (max-width: 390px) {
+  .saved-number-row {
+    grid-template-columns: minmax(0, 1fr) auto auto !important;
+    column-gap: 7px !important;
+    padding: 9px !important;
+  }
+  .saved-number-row > b {
+    font-size: 12px !important;
+  }
+  .saved-number-row > button {
+    padding: 7px 9px !important;
+    font-size: 11px !important;
+  }
+}
