@@ -76,8 +76,7 @@ Deno.serve(async (req) => {
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
-    const serviceRoleKey = secretKeys["default"];
+    const serviceRoleKey = Deno.env.get("SERVICE_ROLE_KEY");
     const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN")!;
     if (!supabaseUrl || !serviceRoleKey || !botToken) throw new Error("Server secrets are not configured");
 
