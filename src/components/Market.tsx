@@ -395,3 +395,137 @@ export function Market({
     </div>
   );
 }
+
+export function MarketSellButton({
+  initData,
+  itemType,
+  itemId,
+  itemName,
+}: {
+  initData: string;
+  itemType: 'plate' | 'car';
+  itemId: string | number;
+  itemName: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [price, setPrice] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [listed, setListed] = useState(false);
+  const [error, setError] = useState('');
+
+  const amount = Number(price);
+  const valid =
+    Number.isSafeInteger(amount) &&
+    amount > 0 &&
+    amount <= 1000000000000;
+
+  const commission = valid
+    ? Math.ceil(amount * 0.05)
+    : 0;
+
+  async function submit() {
+    if (!valid || busy || listed) return;
+
+    setBusy(true);
+    setError('');
+
+    try {
+      await marketApi(initData, 'create', {
+        itemType,
+        itemId: String(itemId),
+        price: amount,
+      });
+
+      setListed(true);
+      setOpen(false);
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : 'Ошибка выставления на рынок'
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <button
+        disabled={listed}
+        onClick={() => {
+          setError('');
+          setOpen(true);
+        }}
+      >
+        {listed
+          ? 'На рынке'
+          : 'Выставить на рынок'}
+      </button>
+
+      {open && (
+        <div className="market-modal-backdrop">
+          <div className="market-modal">
+            <h3>Выставить на рынок</h3>
+
+            <div className="market-price">
+              {itemName}
+            </div>
+
+            <p>Укажи стоимость продажи</p>
+
+            <input
+              type="number"
+              inputMode="numeric"
+              min="1"
+              max="1000000000000"
+              step="1"
+              placeholder="Стоимость в ₽"
+              value={price}
+              disabled={busy}
+              onChange={e => setPrice(e.target.value)}
+            />
+
+            <p>Комиссия рынка: 5%</p>
+            <p>Комиссия: {money(commission)} ₽</p>
+
+            <div className="market-price">
+              Ты получишь: {money(
+                valid ? amount - commission : 0
+              )} ₽
+            </div>
+
+            <p>
+              Пока объявление активно, предмет
+              нельзя продать или передать другим способом.
+            </p>
+
+            {error && (
+              <div className="market-error">
+                {error}
+              </div>
+            )}
+
+            <button
+              className="market-buy"
+              disabled={!valid || busy}
+              onClick={() => void submit()}
+            >
+              {busy
+                ? 'Выставляем...'
+                : 'Подтвердить продажу'}
+            </button>
+
+            <button
+              className="market-cancel"
+              disabled={busy}
+              onClick={() => setOpen(false)}
+            >
+              Отмена
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
