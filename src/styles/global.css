@@ -2570,12 +2570,6 @@ body::before, body::after, #root::before, #root::after,
 .settings-switch.enabled { background:#6875e9; border-color:#8792ff; }
 .settings-switch.enabled i { transform:translateX(20px); }
 .settings-group-title { padding:13px 0 8px; color:var(--tg-hint); font-size:9px; font-weight:850; letter-spacing:1.4px; }
-.settings-theme-options { display:grid; grid-template-columns:1fr 1fr; gap:9px; padding:3px 0 12px; }
-.settings-theme-options button { min-height:94px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:1px solid var(--line); border-radius:14px; color:var(--tg-text); background:rgba(125,135,165,.06); cursor:pointer; }
-.settings-theme-options button.selected { border-color:#8b96ff; background:rgba(104,117,233,.13); box-shadow:inset 0 0 0 1px #8b96ff33; }
-.settings-theme-options button span { font-size:21px; }
-.settings-theme-options button b { font-size:12px; }
-.settings-theme-options button small { color:var(--tg-hint); font-size:9px; }
 .settings-saved-note { margin:15px 0 20px; color:var(--tg-hint); font-size:10px; text-align:center; }
 :root.n0merok-reduce-motion *, .settings-no-animations * { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
 
