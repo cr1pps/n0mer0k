@@ -13,3 +13,16 @@
 .cc-fallback{font-size:36px}
 .cc-card h4{font-size:12px;line-height:1.3;margin:0;color:#f0f3ff;overflow-wrap:anywhere}
 .cc-card small{font-size:11px;line-height:1.3}
+
+.cc-progress{height:8px;overflow:hidden;border-radius:20px;background:#303748}
+.cc-progress span{display:block;height:100%;background:#48a5ff;border-radius:20px;transition:width .25s}
+.cc-action{border:1px solid #485067;color:#f0f3ff;background:#263b65;border-radius:10px;padding:10px 12px;font:inherit;font-size:12px;cursor:pointer;min-height:44px}
+.cc-action:disabled{opacity:.5;cursor:default}
+.cc-card .cc-action{width:100%;margin-top:auto}
+.cc-card>div:first-child{width:min(100%,140px)}
+.cc-card>div:first-child .cc-sprite{width:100%}
+.cc-locked{filter:grayscale(1);opacity:.55}
+.cc-error{color:#ff9b9b;font-size:12px;line-height:1.5;margin:8px 0}
+.cc-reward{margin:12px 0;padding:12px;text-align:center;border:1px solid #ffaa00;border-radius:14px;background:#222839;color:#f0f3ff}
+.cc-reward .cc-sprite{margin:0 auto}
+@media(prefers-reduced-motion:reduce){.cc-progress span{transition:none}}
