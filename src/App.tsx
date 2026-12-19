@@ -890,7 +890,7 @@ export default function App() {
             </div>
             <div className="settings-group settings-theme-group"><div className="settings-group-title">ОФОРМЛЕНИЕ</div><div className="settings-theme-options"><button type="button" className={settings.theme==='dark'?'selected':''} onClick={() => updateSetting('theme','dark')}><span>🌙</span><b>Тёмная</b><small>Классический вид</small></button><button type="button" className={settings.theme==='light'?'selected':''} onClick={() => updateSetting('theme','light')}><span>☀️</span><b>Светлая</b><small>Светлое оформление</small></button></div></div>
             <div className="settings-saved-note">✓ Настройки сохраняются на этом устройстве</div><button className="event-garage-link" onClick={() => setBottomTab('play')}>Вернуться в игру ›</button>
-          </div> : {bottomTab === 'event' ? <div className="feature-page new-year-event-page">
+          </div> : bottomTab === 'event' ? <div className="feature-page new-year-event-page">
             <div className="feature-icon">🎄</div>
             <span className="event-season-tag">ЗИМНЯЯ СКАЗКА · СЕЗОННОЕ СОБЫТИЕ 2027</span>
             <h2>Новый Год 2027</h2>
