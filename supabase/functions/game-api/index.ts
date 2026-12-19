@@ -120,6 +120,25 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Isolate collection calls from the legacy profile and generation responses.
+    if (action === "car_collection") {
+      const { data, error } = await db.rpc("get_player_car_collection", { p_player_id: player.id });
+      if (error) throw error;
+      return Response.json(data, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
+    }
+
+    if (action === "open_car_container") {
+      const containerId = String(body.containerId ?? "");
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(containerId))
+        return jsonError("Неверный ID контейнера", 400);
+      const { data, error } = await db.rpc("open_player_car_container", {
+        p_player_id: player.id, p_container_id: containerId,
+      });
+      if (error) throw error;
+      if (!data?.ok) return jsonError("Контейнер не найден", 404);
+      return Response.json(data, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
+    }
+
     if (action === "apply_progress") {
       return jsonError("Direct progress updates are disabled. Use server-side game actions.", 403);
     }
