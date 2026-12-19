@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './styles/tap.css';
 import './styles/global.css';
+import './styles/motor4f.css';
 import { applyTelegramTheme, getTelegram } from './lib/telegram';
 
 const tg = getTelegram();
