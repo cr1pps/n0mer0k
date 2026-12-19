@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ToastMessage } from './types';
 import { useTelegram } from './hooks/useTelegram';
 import { Toast } from './components/Toast';
+import './styles/home.css';
 import { CarCollectionPreview } from './components/CarCollectionPreview';
 import { hapticImpact, hapticNotify } from './lib/telegram';
 import { gameApi, type GamePlayer, type SavedPlate, type LuckProgress } from './lib/gameApi';
@@ -242,7 +243,6 @@ export default function App() {
   const [level, setLevel] = useState(1);
   const [achievements, setAchievements] = useState<Record<string, boolean>>({});
   const luckActive = luckUntil !== null && luckUntil > bonusClock;
-  const [eventInfo, setEventInfo] = useState('Событие дня');
   const [newYearDailyStatus, setNewYearDailyStatus] = useState<NewYearDailyStatus | null>(null);
   const [claimingNewYearDaily, setClaimingNewYearDaily] = useState(false);
   const generatingRef = useRef(false);
@@ -823,11 +823,28 @@ export default function App() {
   const renderTopPage = () => {
     if (topTab === 'numbers') return (
       <>
-        <button className="daily-lottery" disabled={claimingBonus !== null || (bonusCooldowns.daily_bonus !== null && new Date(bonusCooldowns.daily_bonus).getTime() > bonusClock)} onClick={() => void claimBonus('daily_bonus')}>🎁 <span><b>Ежедневный вход · +50 000 ₽</b><small>{bonusCooldowns.daily_bonus && new Date(bonusCooldowns.daily_bonus).getTime() > bonusClock ? 'До следующей награды: ' + formatBonusCountdown(new Date(bonusCooldowns.daily_bonus).getTime() - bonusClock) : 'Награда доступна — забирай!'}</small></span><strong className="bonus-claim-label">{claimingBonus === 'daily_bonus' ? 'ЗАГРУЗКА…' : bonusCooldowns.daily_bonus && new Date(bonusCooldowns.daily_bonus).getTime() > bonusClock ? formatBonusCountdown(new Date(bonusCooldowns.daily_bonus).getTime() - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
-        <button className="luck-banner" disabled={claimingBonus !== null || (bonusCooldowns.four_hour_bonus !== null && new Date(bonusCooldowns.four_hour_bonus).getTime() > bonusClock)} onClick={() => void claimBonus('four_hour_bonus')}>🪙 <span><b>Бонус каждые 4 часа · +150 000 ₽</b><small>{bonusCooldowns.four_hour_bonus && new Date(bonusCooldowns.four_hour_bonus).getTime() > bonusClock ? 'До следующей награды: ' + formatBonusCountdown(new Date(bonusCooldowns.four_hour_bonus).getTime() - bonusClock) : 'Награда доступна — забирай!'}</small></span><strong className="bonus-claim-label">{claimingBonus === 'four_hour_bonus' ? 'ЗАГРУЗКА…' : bonusCooldowns.four_hour_bonus && new Date(bonusCooldowns.four_hour_bonus).getTime() > bonusClock ? formatBonusCountdown(new Date(bonusCooldowns.four_hour_bonus).getTime() - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
-                <button className="daily-lottery" onClick={() => pushToast('Лотерея дня скоро начнётся!')}>🎟️ <span><b>Лотерея дня · <em>идёт сейчас</em></b><small>Банк 0 ⭐ · до розыгрыша 08:37:37 · билет 29 ⭐</small></span><strong>›</strong></button>
-        <button className={`luck-banner luck-x5-banner ${luckActive ? 'is-active' : ''}`} disabled={luckActive} onClick={() => void claimLuck()}>🎁 <span><b>🍀 Удача x5 БЕСПЛАТНО</b><small>{luckActive ? 'Активна · осталось: ' + formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'Нажми, чтобы активировать на 1 час'}</small></span><strong>{luckActive ? formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
-        <button className="hunt-banner" onClick={() => pushToast('Розыск — специальное игровое событие')}>🚨 <b>РОЗЫСК</b><span>{plate}</span><strong>ПОЙМАТЬ ▸</strong></button>
+        <section className="home-rewards" aria-label="Бонусы и розыгрыши">
+          {([
+            ['daily_bonus', '🎁 Ежедневный вход', '+50 000 ₽'],
+            ['four_hour_bonus', '🪙 Каждые 4 часа', '+150 000 ₽'],
+          ] as const).map(([action, title, amount]) => {
+            const until = bonusCooldowns[action];
+            const wait = until ? Date.parse(until) - bonusClock : 0;
+            return <button key={action} disabled={claimingBonus !== null || wait > 0}
+              onClick={() => void claimBonus(action)}>
+              <b>{title}</b>
+              <span>{amount}</span>
+              <strong>{claimingBonus === action ? 'Загрузка…' : wait > 0 ? formatBonusCountdown(wait) : 'Забрать'}</strong>
+            </button>;
+          })}
+          <button onClick={() => pushToast('Лотерея дня скоро начнётся!')}>
+            <b>🎟️ Лотерея дня</b><span>Банк 0 ⭐</span><strong>Билет 29 ⭐</strong>
+          </button>
+          <button disabled={luckActive} onClick={() => void claimLuck()}>
+            <b>🍀 Удача ×5</b><span>{luckActive ? 'Активна' : 'На 1 час'}</span>
+            <strong>{luckActive ? formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'Бесплатно'}</strong>
+          </button>
+        </section>
         <div className={`rarity-progress rarity-${dropRarity}`}><span>{rarityInfo.name}</span><b>{liveDisplayedReward.toLocaleString('ru-RU')} ₽</b></div>
         <div className={`main-plate-card rarity-${dropRarity}${isRolling ? ' is-rolling' : ''}${newYearSeasonActive ? ' winter-snow-card' : ''}`} role="button" tabIndex={0} aria-label={isRolling ? 'Пропустить прокрутку номера' : 'Открыть следующий номер'} onClick={() => isRolling ? (skipRollingRef.current = true) : requestSpin(1)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (isRolling) skipRollingRef.current = true; else requestSpin(1); } }}>
           <div className="main-plate">
@@ -929,21 +946,20 @@ export default function App() {
   }
 
   return (
-    <div className={`app reference-app${newYearSeasonActive ? ' winter-season-active' : ''}${!settings.animations ? ' settings-no-animations' : ''}`}>
+    <div className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : ''}${newYearSeasonActive ? ' winter-season-active' : ''}${!settings.animations ? ' settings-no-animations' : ''}`}>
       <header className="game-topbar">
         <button className="menu-circle" onClick={() => setBottomTab('more')}>☰<i/></button>
         <div className="level-pill" title={xp + ' XP'}><b>Ур. {level}</b><span><i style={{ width: (xp % 100) + '%' }}/></span></div>
         <button type="button" className="clover-pill" aria-label="Открыть удачу и прогресс" title={`До удачи ×5: ${luckProgress.until_100} бросков · до суперудачи ×25: ${luckProgress.until_500} бросков`} onClick={() => setBottomTab('luck')}><span className="clover-ring" style={{ '--luck-progress': `${luckProgress.total_spins % 100}%` } as React.CSSProperties}><span>🍀</span></span><small>{luckProgress.total_spins % 100}/100</small></button>
-        <div className="balance"><small>Баланс ›</small><b>{balance.toLocaleString('ru-RU')} ₽</b><div className="balance-gains" aria-live="polite">{balanceGains.map((gain) => <span key={gain.id} className={gain.amount < 0 ? "balance-gain spin-loss" : "balance-gain"}>{formatDelta(gain.amount)}</span>)}</div></div>
+        <div className="balance"><small>Баланс ›</small><b>{balance.toLocaleString('ru-RU').replace(/\s/g, ' ')}&nbsp;₽</b><div className="balance-gains" aria-live="polite">{balanceGains.map((gain) => <span key={gain.id} className={gain.amount < 0 ? "balance-gain spin-loss" : "balance-gain"}>{formatDelta(gain.amount)}</span>)}</div></div>
       </header>
       <nav className="top-game-tabs">
         {topItems.map(item => <button key={item.id} className={topTab===item.id?'selected '+item.id:''} onClick={() => {setTopTab(item.id);setBottomTab('play')}}><span>{item.icon}</span>{item.label}</button>)}
       </nav>
       <div className="event-pills">
-        <button onClick={() => setEventInfo('Итоги 2026')}>🎁 Итоги 2026</button>
+        <button onClick={() => pushToast('Итоги 2026')}>🎁 Итоги 2026</button>
         <button className="new-year-event-pill" onClick={() => setBottomTab('event')}>🎄 Новый Год 2027 <span>Открыть ›</span></button>
       </div>
-      <div className="event-caption">{eventInfo}</div>
 
       {bottomTab === 'play' ? renderTopPage() : (
         <section className="bottom-page">
