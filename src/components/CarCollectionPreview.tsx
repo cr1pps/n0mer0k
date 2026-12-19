@@ -70,7 +70,7 @@ function Sprite({folder,id,name,eager=false}:{folder:'cars'|'containers';id:stri
   const [failed,setFailed] = useState(false);
   return <div className="cc-sprite">
     {failed ? <span className="cc-fallback" role="img" aria-label={name}>{folder==='cars'?'🚘':'📦'}</span>
-      : <img src={import.meta.env.BASE_URL+'assets/'+folder+'/'+id+(folder==='cars'&&newCars.some(c=>c.id===id)?'.svg':'.png')} alt={name} width={512} height={512} loading={eager?"eager":"lazy"} decoding="async" onError={()=>setFailed(true)} />}
+      : <img src={import.meta.env.BASE_URL+'assets/'+folder+'/'+id+'.png'} alt={name} width={512} height={512} loading={eager?"eager":"lazy"} decoding="async" onError={()=>setFailed(true)} />}
   </div>;
 }
 
