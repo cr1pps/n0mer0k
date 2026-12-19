@@ -4,6 +4,8 @@ import { useTelegram } from './hooks/useTelegram';
 import { Toast } from './components/Toast';
 import './styles/home.css';
 import { CarCollectionPreview } from './components/CarCollectionPreview';
+import { Market } from './components/Market';
+import './components/Market.css';
 import { hapticImpact, hapticNotify } from './lib/telegram';
 import { gameApi, type GamePlayer, type SavedPlate, type LuckProgress } from './lib/gameApi';
 import { Market, marketApi } from './components/Market';
