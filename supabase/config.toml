@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.vault-stars-webhook]
 verify_jwt = false
+
+[functions.vault-public]
+verify_jwt = false
