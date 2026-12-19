@@ -48,15 +48,27 @@ Deno.serve(async (req) => {
       return Response.json({ ok: true });
     }
 
+    if (message?.chat?.type === "private" && /^\/paysupport(?:@\w+)?(?:\s|$)/i.test(messageText)) {
+      const support = Deno.env.get("CAR_PAYMENT_SUPPORT");
+      await telegramCall(token,"sendMessage",{
+        chat_id:Number(message.chat.id),
+        text:support ? "Поддержка по оплате N0MEROK: "+support+". Укажи дату, сумму и ID платежа из чека Telegram. Не отправляй пароли или токены." : "Поддержка по оплате пока не настроена владельцем игры.",
+      });
+      return Response.json({ok:true});
+    }
+
     if (update?.pre_checkout_query) {
       const query = update.pre_checkout_query;
       let approved = false;
       try {
-        const { data, error } = await db.rpc("validate_vault_star_order", {
+        const carOrder = String(query.invoice_payload || "").startsWith("car:");
+        if (carOrder && (Deno.env.get("CAR_STARS_ENABLED") !== "true" || !Deno.env.get("CAR_PAYMENT_SUPPORT"))) throw new Error("Car Stars checkout disabled");
+        const { data, error } = await db.rpc(carOrder ? "validate_car_star_order" : "validate_vault_star_order", {
           p_payload: String(query.invoice_payload || ""),
           p_telegram_id: Number(query.from?.id),
           p_currency: String(query.currency || ""),
           p_total_amount: Number(query.total_amount),
+          ...(carOrder ? {p_checkout_id:String(query.id)} : {}),
         });
         if (error) throw error;
         approved = data === true;
@@ -74,7 +86,8 @@ Deno.serve(async (req) => {
     const payment = update?.message?.successful_payment;
     if (payment) {
       const telegramId = Number(update.message.from?.id);
-      const result = await db.rpc("complete_vault_star_order", {
+      const carOrder = String(payment.invoice_payload || "").startsWith("car:");
+      const result = await db.rpc(carOrder ? "complete_car_star_order" : "complete_vault_star_order", {
         p_payload: String(payment.invoice_payload || ""),
         p_telegram_id: telegramId,
         p_currency: String(payment.currency || ""),

@@ -120,6 +120,59 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Isolate collection calls from the legacy profile and generation responses.
+    if (action === "car_collection") {
+      const { data, error } = await db.rpc("get_player_car_collection", { p_player_id: player.id });
+      if (error) throw error;
+      return Response.json({ ...data, coins: Number(player.coins), stars_enabled: Deno.env.get("CAR_STARS_ENABLED") === "true" && Boolean(Deno.env.get("CAR_PAYMENT_SUPPORT")) }, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
+    }
+
+    if (action === "buy_car_container_coins" || action === "car_create_invoice") {
+      const rarity = String(body.rarity ?? "");
+      if (!["common","rare","epic","legendary"].includes(rarity)) return jsonError("Неизвестный контейнер",400);
+      if (action === "buy_car_container_coins") {
+        const requestId = String(body.requestId ?? "");
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId))
+          return jsonError("Неверный ID покупки",400);
+        const { data,error } = await db.rpc("buy_car_container_coins", {
+          p_player_id:player.id,p_rarity:rarity,p_request_id:requestId,
+        });
+        if (error) throw error;
+        // A definitive business failure is returned as JSON, so the client may safely clear the retry key.
+        return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+      }
+      if (Deno.env.get("CAR_STARS_ENABLED") !== "true" || !Deno.env.get("CAR_PAYMENT_SUPPORT"))
+        return jsonError("Покупки за Stars ещё не активированы",503);
+      const payload = "car:" + crypto.randomUUID();
+      const {data:price,error:orderError}=await db.rpc("create_car_star_order",{
+        p_player_id:player.id,p_rarity:rarity,p_payload:payload,
+      });
+      if(orderError) throw orderError;
+      const names:Record<string,string>={common:"Обычный",rare:"Редкий",epic:"Эпический",legendary:"Легендарный"};
+      const response=await fetch(`https://api.telegram.org/bot${botToken}/createInvoiceLink`,{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({title:names[rarity]+" автоконтейнер",description:"Один из двух автомобилей этой редкости, шанс каждого 50%. Только игровая коллекция, без вывода денег.",payload,currency:"XTR",provider_token:"",prices:[{label:"Автоконтейнер",amount:price}]}),
+      });
+      const invoice=await response.json();
+      if(!response.ok || invoice?.ok!==true || typeof invoice.result!=="string"){
+        await db.from("car_star_orders").update({status:"cancelled"}).eq("payload",payload).eq("status","pending");
+        throw new Error("Не удалось создать счёт Stars");
+      }
+      return Response.json({invoice_url:invoice.result},{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
+
+    if (action === "open_car_container") {
+      const containerId = String(body.containerId ?? "");
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(containerId))
+        return jsonError("Неверный ID контейнера", 400);
+      const { data, error } = await db.rpc("open_player_car_container", {
+        p_player_id: player.id, p_container_id: containerId,
+      });
+      if (error) throw error;
+      if (!data?.ok) return jsonError("Контейнер не найден", 404);
+      return Response.json(data, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
+    }
+
     if (action === "apply_progress") {
       return jsonError("Direct progress updates are disabled. Use server-side game actions.", 403);
     }
