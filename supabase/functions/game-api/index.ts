@@ -102,12 +102,12 @@ Deno.serve(async (req) => {
 
     const { data: player, error: playerError } = await db.from("players")
       .upsert({ telegram_id: user.id, username: user.username ?? null }, { onConflict: "telegram_id" })
-      .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until").single();
+      .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until, vault_slots, vault_public, vault_public_token").single();
     if (playerError) throw playerError;
 
     if (action === "profile") {
       const { data: garage, error } = await db.from("garage")
-        .select("id, plate, rarity, reward, plate_kind, created_at, seasonal_event_id")
+        .select("id, plate, rarity, reward, plate_kind, created_at, seasonal_event_id, is_vault")
         .eq("player_id", player.id).order("created_at", { ascending: false });
       if (error) throw error;
       const { data: luckProgress, error: luckError } = await db.rpc("get_player_luck_progress", { p_player_id: player.id });
@@ -198,12 +198,60 @@ Deno.serve(async (req) => {
       return Response.json(data, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
     }
 
+    if (action === "vault_add" || action === "vault_remove") {
+      const id = Number(body.id);
+      if (!Number.isSafeInteger(id) || id <= 0) return jsonError("Invalid saved plate ID", 400);
+      const { data, error } = await db.rpc("set_player_vault_plate", {
+        p_player_id: player.id, p_plate_id: id, p_in_vault: action === "vault_add",
+      });
+      if (error) throw error;
+      return Response.json({ ok: true, result: data }, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
+    }
+
+    if (action === "vault_toggle_public") {
+      const isPublic = body.isPublic === true;
+      const { data, error } = await db.from("players")
+        .update({ vault_public: isPublic })
+        .eq("id", player.id)
+        .select("vault_public, vault_public_token, vault_slots")
+        .single();
+      if (error) throw error;
+      return Response.json(data, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
+    }
+
+    if (action === "vault_create_invoice") {
+      const payload = crypto.randomUUID();
+      const { error: orderError } = await db.from("vault_star_orders").insert({
+        payload, player_id: player.id, telegram_id: Number(user.id),
+        currency: "XTR", total_amount: 119, status: "pending",
+      });
+      if (orderError) throw orderError;
+      const invoiceResponse = await fetch(`https://api.telegram.org/bot${botToken}/createInvoiceLink`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: "Расширение сейфа",
+          description: "Ещё 5 защищённых мест для автомобильных номеров",
+          payload,
+          currency: "XTR",
+          prices: [{ label: "Расширение сейфа +5", amount: 119 }],
+        }),
+      });
+      const invoiceResult = await invoiceResponse.json();
+      if (!invoiceResponse.ok || invoiceResult?.ok !== true || typeof invoiceResult.result !== "string") {
+        await db.from("vault_star_orders").update({ status: "cancelled" }).eq("payload", payload);
+        throw new Error("Не удалось создать счёт Telegram Stars");
+      }
+      return Response.json({ invoice_url: invoiceResult.result }, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
+    }
+
     if (action === "delete_plate") {
       const id = Number(body.id);
       if (!Number.isSafeInteger(id) || id <= 0) return jsonError("Invalid saved plate ID", 400);
-      const { data: existingPlate, error: existingError } = await db.from("garage").select("seasonal_event_id").eq("id", id).eq("player_id", player.id).maybeSingle();
+      const { data: existingPlate, error: existingError } = await db.from("garage").select("seasonal_event_id, is_vault").eq("id", id).eq("player_id", player.id).maybeSingle();
       if (existingError) throw existingError;
       if (existingPlate?.seasonal_event_id) return jsonError("Коллекционные номера события нельзя удалить", 403);
+      if (existingPlate?.is_vault) return jsonError("Сначала извлеки номер из сейфа", 403);
       const { error } = await db.from("garage").delete().eq("id", id).eq("player_id", player.id);
       if (error) throw error;
       return Response.json({ deleted: true }, { headers: cors });
@@ -212,9 +260,10 @@ Deno.serve(async (req) => {
     if (action === "sell_plate") {
       const id = Number(body.id);
       if (!Number.isSafeInteger(id) || id <= 0) return jsonError("Invalid saved plate ID", 400);
-      const { data: existingPlate, error: existingError } = await db.from("garage").select("seasonal_event_id").eq("id", id).eq("player_id", player.id).maybeSingle();
+      const { data: existingPlate, error: existingError } = await db.from("garage").select("seasonal_event_id, is_vault").eq("id", id).eq("player_id", player.id).maybeSingle();
       if (existingError) throw existingError;
       if (existingPlate?.seasonal_event_id) return jsonError("Коллекционные номера события нельзя продать", 403);
+      if (existingPlate?.is_vault) return jsonError("Номер находится в сейфе и защищён от продажи", 403);
       const { data, error } = await db.rpc("sell_player_plate", {
         p_player_id: player.id,
         p_plate_id: id,

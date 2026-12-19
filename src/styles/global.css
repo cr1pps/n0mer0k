@@ -2584,3 +2584,17 @@ body::before, body::after, #root::before, #root::after,
 .spin-confirm-actions { display:flex; gap:9px; margin-top:20px; }
 .spin-confirm-actions button { flex:1; min-height:44px; border:1px solid var(--line); border-radius:12px; color:var(--tg-text); background:rgba(125,135,165,.10); font-weight:800; }
 .spin-confirm-actions .gold-action { border:0; color:#17130a; }
+
+
+/* Player Vault */
+.vault-panel{margin:14px 0 17px;padding:15px;border:1px solid rgba(151,164,255,.24);border-radius:18px;background:linear-gradient(145deg,rgba(94,105,205,.16),rgba(17,24,39,.72));box-shadow:0 12px 30px rgba(0,0,0,.14)}
+.vault-panel-heading{display:flex;align-items:center;justify-content:space-between;color:#c5ccff;font-size:11px;font-weight:900;letter-spacing:1.3px}
+.vault-panel-heading b{color:var(--tg-text);font-size:13px;letter-spacing:0}
+.vault-panel p{margin:7px 0 12px;color:var(--tg-hint);font-size:11px;line-height:1.45}
+.vault-actions{display:flex;gap:8px;flex-wrap:wrap}
+.vault-actions button{min-height:38px;padding:8px 12px;border:1px solid var(--line);border-radius:11px;color:var(--tg-text);background:rgba(125,135,165,.10);font-size:11px;font-weight:850}
+.vault-actions .gold-action{border:0;color:#17130a}
+.vault-actions button:disabled,.saved-number-row button:disabled{opacity:.55}
+.vault-share-link{display:inline-block;margin-top:11px;color:#aeb8ff;font-size:10px;font-weight:750;overflow-wrap:anywhere}
+.saved-number-row small{display:block}
+.saved-number-row button{white-space:nowrap}

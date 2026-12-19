@@ -9,6 +9,7 @@ export interface TelegramWebApp {
   ready(): void;
   expand(): void;
   close(): void;
+  openInvoice(url: string, callback?: (status: 'paid' | 'cancelled' | 'failed' | 'pending') => void): void;
   onEvent(event: string, handler: () => void): void;
   offEvent?(event: string, handler: () => void): void;
   HapticFeedback?: {

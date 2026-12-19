@@ -13,6 +13,9 @@ export interface GamePlayer {
   daily_bonus_at?: string | null;
   four_hour_bonus_at?: string | null;
   luck_until?: string | null;
+  vault_slots?: number;
+  vault_public?: boolean;
+  vault_public_token?: string;
 }
 
 export interface LuckProgress {
@@ -29,6 +32,7 @@ export interface SavedPlate {
   plate_kind: string;
   created_at: string;
   seasonal_event_id?: string | null;
+  is_vault?: boolean;
 }
 
 export async function gameApi<T>(
