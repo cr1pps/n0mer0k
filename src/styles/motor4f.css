@@ -734,3 +734,17 @@
     animation-duration: .01ms !important;
   }
 }
+
+
+/* Subtle rounded corners on the Russian region flag, with stripes clipped cleanly. */
+#root#root .reference-app .main-plate-flag,
+#root#root .kind-plate-preview .main-plate-flag,
+#root#root .garage-main-plate .main-plate-flag,
+#root#root .mini-registration-flag {
+  border-radius: 3px !important;
+  overflow: hidden !important;
+}
+#root#root .reference-app .main-plate-flag > i,
+#root#root .reference-app .mini-registration-flag > i {
+  border-radius: 0 !important;
+}
