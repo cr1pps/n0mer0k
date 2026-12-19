@@ -10,7 +10,7 @@
 
 ## Before enabling payments
 1. Apply the additive SQL migration in `supabase/migrations/20261219090000_player_vault_stars.sql` using the Supabase SQL editor. It does not update balances, XP, levels, achievements, or existing garage contents.
-2. Deploy `game-api` and `vault-stars-webhook` after merging this PR.
+2. Deploy `game-api`, `vault-stars-webhook`, and `vault-public` after merging this PR.
 3. Add a Supabase Edge Function secret named `TELEGRAM_WEBHOOK_SECRET` (1-256 characters; only A-Z, a-z, 0-9, underscore and hyphen). Never put the bot token in client code.
 4. Keep the existing `TELEGRAM_BOT_TOKEN` secret. The webhook also uses the existing Supabase service-role secret configuration.
 5. Check the current bot webhook first with Telegram Bot API `getWebhookInfo`. Telegram allows one webhook URL per bot. **Do not call `setWebhook` blindly**: if the bot already points to another handler, merge the new update handling into that handler or route all existing updates through a combined endpoint before changing it.
@@ -22,4 +22,4 @@
 ## Important
 - Never share `TELEGRAM_BOT_TOKEN` or `TELEGRAM_WEBHOOK_SECRET` in chat, screenshots, source code, or the GitHub repository.
 - This PR does not apply the SQL migration, deploy Edge Functions, or replace the bot webhook.
-- The public showcase endpoint is not enabled by this server/payment foundation; it should be added only with a separate privacy-reviewed implementation.
+- The public showcase displays only plate text, rarity, and plate kind from the player's vault. It does not expose Telegram ID, username, balance, or private profile data.
