@@ -150,7 +150,7 @@ export function CarCollectionPreview({ initData,onBalance }: {initData:string;on
     {!initData && <p className="cc-note">Открой игру через Telegram для доступа к коллекции.</p>}
     <button className="cc-action" type="button" disabled={busy||!initData||!!pending} onClick={()=>void refresh()}>Обновить коллекцию</button>
     {pending && !busy && <button className="cc-action" type="button" onClick={()=>void openBox(pending)}>Повторить открытие</button>}
-    {reward && <div className="cc-reward" role="status"><Sprite folder="cars" id={reward} name={cars.find(c=>c.id===reward)?.name??reward}/><b>Получена машина: {cars.find(c=>c.id===reward)?.name??reward}</b></div>}
+    {reward && <div className="cc-reward cc-car-drop" style={{borderColor:tiers[cars.find(c=>c.id===reward)?.rarity??'common'].color,boxShadow:'0 0 24px '+tiers[cars.find(c=>c.id===reward)?.rarity??'common'].color+'66'}} role="status"><Sprite key={reward} folder="cars" id={reward} name={cars.find(c=>c.id===reward)?.name??reward}/><b>Получена машина: {cars.find(c=>c.id===reward)?.name??reward}</b></div>}
     <div className="cc-filters" aria-label="Редкость автомобилей">
       <button type="button" aria-pressed={filter==='all'} onClick={()=>setFilter('all')}>Все</button>
       {(Object.keys(tiers) as CarRarity[]).map(r=><button type="button" key={r} aria-pressed={filter===r} onClick={()=>setFilter(r)}>{tiers[r].label}</button>)}
