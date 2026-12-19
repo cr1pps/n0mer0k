@@ -53,7 +53,21 @@ function readPending(key:string):CoinPurchase|null {
     return value && Object.prototype.hasOwnProperty.call(tiers,value.rarity) && typeof value.id==='string' && /^[0-9a-f-]{36}$/i.test(value.id) ? value : null;
   } catch {return null;}
 }
-export function CarCollectionPreview({ initData,onBalance }: {initData:string;onBalance:(coins:number)=>void}) {
+export function CarCollectionPreview({ initData,onBalance,onBack }: {initData:string;onBalance:(coins:number)=>void;onBack:()=>void}) {
+  const [view,setView]=useState<'cars'|'containers'>('cars');
+  const [activeBox,setActiveBox]=useState(0);
+  const track=useRef<HTMLDivElement>(null);
+  function showBox(index:number){
+    const target=Math.max(0,Math.min(containers.length-1,index));
+    const el=track.current;
+    if(el)el.scrollTo({left:el.clientWidth*target,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    else setActiveBox(target);
+  }
+  function changeView(next:'cars'|'containers'){
+    if(next===view)return;
+    setView(next);setActiveBox(0);
+  }
+
   const key=purchaseKey(initData);
   const [coinPending,setCoinPending]=useState<CoinPurchase|null>(()=>readPending(key));
   const [confirm,setConfirm]=useState<{rarity:CarRarity;currency:'coins'|'stars'}|null>(null);
@@ -134,9 +148,11 @@ export function CarCollectionPreview({ initData,onBalance }: {initData:string;on
   const [filter,setFilter] = useState<CarRarity|'all'>('all');
   const visible = cars.filter(car=>filter==='all'||car.rarity===filter);
   return <section className="cc-panel" aria-label="Каталог автомобилей">
-    <div className="cc-heading"><h3>Коллекция автомобилей</h3><span>{collection ? cars.filter(c=>(collection.owned[c.id]??0)>0).length : '—'} / {cars.length}</span></div>
-    <p className="cc-note">Контейнеры доступны только за игровые монеты или Telegram Stars. Полученные автомобили сохраняются за Telegram-аккаунтом.</p>
-    <p className="cc-note">Баланс: {collection?.coins?.toLocaleString('ru-RU')??'—'} монет</p>
+    <div className="cc-screen-header"><button type="button" className="cc-back" disabled={busy} onClick={onBack} aria-label="Назад в гараж">‹ Назад</button><h2>Коллекция машин</h2></div>
+    <div className="cc-tabs" role="group" aria-label="Раздел коллекции"><button type="button" aria-pressed={view==='cars'} disabled={busy} onClick={()=>changeView('cars')}>Машины</button><button type="button" aria-pressed={view==='containers'} disabled={busy} onClick={()=>changeView('containers')}>Контейнеры</button></div>
+    <div className="cc-heading"><h3>{view==='cars'?'Мои машины':'Магазин контейнеров'}</h3><span>{view==='cars'?(collection?cars.filter(c=>(collection.owned[c.id]??0)>0).length:'—')+' / '+cars.length:(activeBox+1)+' / '+containers.length}</span></div>
+    
+    {view==='containers'&&<p className="cc-note cc-balance">Баланс: <b>{collection?.coins?.toLocaleString('ru-RU')??'—'}</b> монет</p>}
     {notice && <p className="cc-note" role="status">{notice}</p>}
     {coinPending && !busy && <button className="cc-action" type="button" onClick={()=>void buyCoins(coinPending)}>Проверить / повторить покупку за монеты</button>}
     {confirm && <div className="cc-reward" role="group" aria-label="Подтверждение покупки">
@@ -148,27 +164,29 @@ export function CarCollectionPreview({ initData,onBalance }: {initData:string;on
     {busy && <p className="cc-note" role="status">Загрузка…</p>}
     {error && <p className="cc-error" role="alert">{error}</p>}
     {!initData && <p className="cc-note">Открой игру через Telegram для доступа к коллекции.</p>}
-    <button className="cc-action" type="button" disabled={busy||!initData||!!pending} onClick={()=>void refresh()}>Обновить коллекцию</button>
+    {(error||view==='containers')&&<button className="cc-refresh" type="button" disabled={busy||!initData||!!pending} onClick={()=>void refresh()}>↻ Обновить</button>}
     {pending && !busy && <button className="cc-action" type="button" onClick={()=>void openBox(pending)}>Повторить открытие</button>}
     {reward && <div className="cc-reward cc-car-drop" style={{borderColor:tiers[cars.find(c=>c.id===reward)?.rarity??'common'].color,boxShadow:'0 0 24px '+tiers[cars.find(c=>c.id===reward)?.rarity??'common'].color+'66'}} role="status"><Sprite key={reward} folder="cars" id={reward} name={cars.find(c=>c.id===reward)?.name??reward}/><b>Получена машина: {cars.find(c=>c.id===reward)?.name??reward}</b></div>}
-    <div className="cc-filters" aria-label="Редкость автомобилей">
+    {view==='cars' ? <><div className="cc-filters" aria-label="Редкость автомобилей">
       <button type="button" aria-pressed={filter==='all'} onClick={()=>setFilter('all')}>Все</button>
       {(Object.keys(tiers) as CarRarity[]).map(r=><button type="button" key={r} aria-pressed={filter===r} onClick={()=>setFilter(r)}>{tiers[r].label}</button>)}
     </div>
-    <div className="cc-grid">{visible.map(car=><article key={car.id} className="cc-card" style={{borderColor:tiers[car.rarity].color}}>
+    <div className="cc-grid cc-car-grid">{visible.map(car=><article key={car.id} className="cc-card" style={{borderColor:tiers[car.rarity].color}}>
       <div className={collection && !collection.owned[car.id]?'cc-locked':''}><Sprite folder="cars" id={car.id} name={car.name}/></div>
       <h4>{car.name}</h4><small style={{color:tiers[car.rarity].color}}>{tiers[car.rarity].label}</small><small>{collection ? (collection.owned[car.id] ? 'В коллекции: ×'+collection.owned[car.id] : 'Не получена') : '—'}</small>
     </article>)}</div>
-    <div className="cc-heading"><h3>Контейнеры</h3><span>4 типа</span></div>
-    <div className="cc-grid">{containers.map(box=><article className="cc-card" key={box.id} style={{borderColor:tiers[box.rarity].color}}>
+    </> : <>
+    <div className="cc-carousel-nav"><button type="button" aria-label="Предыдущий контейнер" disabled={activeBox===0} onClick={()=>showBox(activeBox-1)}>‹</button><div className="cc-dots">{containers.map((b,i)=><button type="button" key={b.id} aria-label={b.name} aria-current={activeBox===i?'true':undefined} onClick={()=>showBox(i)} />)}</div><button type="button" aria-label="Следующий контейнер" disabled={activeBox===containers.length-1} onClick={()=>showBox(activeBox+1)}>›</button></div>
+    <div className="cc-swipe-hint">← Листай вправо и влево →</div>
+    <div className="cc-carousel" ref={track} onScroll={e=>{const el=e.currentTarget;if(el.clientWidth)setActiveBox(Math.max(0,Math.min(containers.length-1,Math.round(el.scrollLeft/el.clientWidth))));}}>{containers.map(box=><div className="cc-slide" key={box.id}><article className="cc-card cc-box-card" style={{borderColor:tiers[box.rarity].color}}>
       <Sprite folder="containers" id={box.id} name={box.name}/><h4>{box.name}</h4>
       <small style={{color:tiers[box.rarity].color}}>{tiers[box.rarity].label}</small>
-      <small>{cars.filter(c=>c.rarity===box.rarity).map(c=>c.name+' 50%').join(' / ')}</small>
+      <div className="cc-contents"><h4>Что внутри</h4><p>Один автомобиль этой редкости. Возможен дубликат.</p><div className="cc-drop-grid">{cars.filter(c=>c.rarity===box.rarity).map(c=><div key={c.id} className="cc-drop-car"><Sprite folder="cars" id={c.id} name={c.name}/><span>{c.name}</span><b>50%</b></div>)}</div></div><div className="cc-buy-row">
       <button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm||!collection||typeof collection.coins!=='number'||collection.coins<tiers[box.rarity].coins} onClick={()=>setConfirm({rarity:box.rarity,currency:'coins'})}>🪙 {tiers[box.rarity].coins.toLocaleString('ru-RU')}</button>
       <button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm||!collection?.stars_enabled} onClick={()=>setConfirm({rarity:box.rarity,currency:'stars'})}>⭐ {tiers[box.rarity].stars} Stars</button>
-      <small>Доступно: {collection?.boxes.find(b=>b.rarity===box.rarity)?.count??'—'}</small>
+      </div><small>Доступно: {collection?.boxes.find(b=>b.rarity===box.rarity)?.count??'—'}</small>
       <button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm||!collection?.boxes.find(b=>b.rarity===box.rarity)?.next_id} onClick={()=>{const entry=collection?.boxes.find(b=>b.rarity===box.rarity);if(entry)void openBox({id:entry.next_id,rarity:entry.rarity});}}>Открыть</button>
-    </article>)}</div>
-    <p className="cc-note">Каждый контейнер содержит одну из двух машин своего уровня с равными шансами. {collection?.stars_enabled ? 'Поддержка платежей: команда /paysupport в боте.' : 'Покупки за Stars пока не активированы.'}</p>
+    </article></div>)}</div>
+    <p className="cc-note">Каждый контейнер содержит одну из двух машин своего уровня с равными шансами. {collection?.stars_enabled ? 'Поддержка платежей: команда /paysupport в боте.' : 'Покупки за Stars пока не активированы.'}</p></>}
   </section>;
 }
