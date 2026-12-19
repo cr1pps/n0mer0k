@@ -8,10 +8,20 @@ import { applyTelegramTheme, getTelegram } from './lib/telegram';
 const tg = getTelegram();
 if (tg) {
   tg.ready();
-  tg.expand();
+
+  // Use native Telegram fullscreen where supported; keep the expanded
+  // viewport as a fallback for older Telegram clients.
+  if (tg.requestFullscreen && tg.isVersionAtLeast?.('8.0')) {
+    tg.onEvent('fullscreenFailed', () => tg.expand());
+    tg.requestFullscreen();
+  } else {
+    tg.expand();
+  }
 }
+
 applyTelegramTheme();
 tg?.onEvent?.('themeChanged', applyTelegramTheme);
+tg?.onEvent?.('viewportChanged', applyTelegramTheme);
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Не найден корневой элемент #root');
