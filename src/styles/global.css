@@ -259,10 +259,6 @@ body{background-color:#f0f0f5!important}
 .luck-banner{border:2px solid #ffc76c;background:linear-gradient(110deg,#fff7e7,#fff0e4);box-shadow:0 4px 12px #f4b52d1a;color:#171717;min-height:69px}
 .luck-banner.is-active{border-color:#f1ad00;background:#fff2c7}
 .luck-banner>strong{color:#f29a00}
-.hunt-banner{width:100%;height:78px;display:flex;align-items:center;gap:10px;margin:5px 0 0;padding:0 0 0 16px;border:1px solid #272b3b;border-radius:17px;background:linear-gradient(90deg,#12182a 0%,#101522 70%,#111 70%);color:#fff;box-shadow:0 8px 20px #d46b6b28;overflow:hidden}
-.hunt-banner>b{font-size:17px;letter-spacing:.5px}
-.hunt-banner>span{margin-left:auto;padding:6px 8px;border-radius:6px;background:#f8f7f1;color:#171717;font-size:14px;font-weight:900;white-space:nowrap}
-.hunt-banner>strong{height:100%;width:30%;display:grid;place-items:center;background:#111;color:#ffd21c;font-size:13px;white-space:nowrap}
 .rarity-progress{margin:85px 0 12px;min-height:56px;padding:9px 16px;border:1px solid #dedee4;border-radius:20px;background:#ffffffc9;box-shadow:0 2px 8px #2020300c;display:grid;grid-template-columns:1fr auto;align-items:center}
 .rarity-progress span{color:#85858d;font-size:13px;font-weight:750}
 .rarity-progress>b{color:#85858d;font-size:23px}
@@ -316,7 +312,6 @@ body{background-color:#f0f0f5!important}
  .top-game-tabs button span{font-size:14px;margin-right:2px}
  .event-pills button{font-size:11px;padding:6px 9px}
  .daily-lottery small{font-size:10px}
- .hunt-banner>strong{font-size:10px}
  .main-plate{min-height:96px}
  .main-plate-region{min-width:58px}
  .main-plate-region small{font-size:11px}
@@ -544,10 +539,6 @@ body{background-color:#f0f0f5!important}
 .daily-lottery small,.luck-banner small{font-size:10px}
 .daily-lottery>strong,.luck-banner>strong{font-size:22px}
 .luck-banner{min-height:57px;border-width:1.5px}
-.hunt-banner{height:64px;gap:8px;margin-top:5px;padding-left:12px;border-radius:15px}
-.hunt-banner>b{font-size:14px}
-.hunt-banner>span{padding:5px 7px;font-size:12px}
-.hunt-banner>strong{font-size:11px}
 @media(max-width:390px){
  .reference-app{padding-left:11px!important;padding-right:11px!important}
  .game-topbar{gap:5px}
@@ -563,10 +554,6 @@ body{background-color:#f0f0f5!important}
  .daily-lottery,.luck-banner{padding:8px 9px;margin-top:8px}
  .daily-lottery b,.luck-banner b{font-size:11px}
  .daily-lottery small,.luck-banner small{font-size:9px}
- .hunt-banner{height:58px;gap:6px;padding-left:9px}
- .hunt-banner>b{font-size:12px}
- .hunt-banner>span{font-size:10px;padding:4px 5px}
- .hunt-banner>strong{font-size:9px}
 }
 
 /* Automatic plate sales, rare-drop decisions and personal garage */
@@ -736,7 +723,6 @@ body{background-color:#f0f0f5!important}
   .daily-lottery, .luck-banner { min-height: 42px; padding: 5px 8px; margin-top: 5px; gap: 7px; }
   .daily-lottery b, .luck-banner b { font-size: 11px; }
   .daily-lottery small, .luck-banner small { font-size: 8px; }
-  .hunt-banner { min-height: 36px; margin-top: 5px; padding: 5px 8px; }
   .rarity-progress { margin-top: 6px; }
   .main-plate-card { padding: 5px 8px; margin-top: 4px; }
   .main-plate { min-height: 88px; }
@@ -776,7 +762,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
 .top-game-tabs button.shop{background:#c6a45f!important;color:#17130b!important;border-color:#c6a45f!important}
 .top-game-tabs button.season{background:#211d15!important;color:#e7c98e!important;border-color:#57472b!important}
 .event-pills button{min-height:31px;border-radius:10px!important;font-size:10px!important;color:#c5c1b8!important}
-.daily-lottery,.luck-banner,.hunt-banner{
+.daily-lottery,.luck-banner{
  border:1px solid rgba(218,184,113,.22)!important;border-radius:14px!important;
  background:#171613!important;color:#eee8db!important;box-shadow:none!important
 }
@@ -787,10 +773,6 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(191,155,83,.10),transpa
  background:#d2ae68!important;color:#17130b!important;border-radius:8px!important
 }
 .luck-banner.is-active{background:#201b11!important;border-color:#b28d48!important}
-.hunt-banner{background:#17191d!important;border-color:#2b2d31!important}
-.hunt-banner>b{color:#eee8db}
-.hunt-banner>span{background:#d8b66f!important;color:#17130b!important}
-.hunt-banner>strong{background:#101114!important;color:#e4c47f!important}
 .rarity-progress{
  margin-top:14px!important;background:#141619!important;border:1px solid var(--line)!important;
  border-radius:13px!important;box-shadow:none!important;color:#d4d0c7!important

@@ -1,0 +1,81 @@
+#root:has(> .home-screen) { padding-bottom: 0 !important; }
+.reference-app.home-screen {
+  /* Keep scrollable content above the fixed play controls, including on short phones. */
+  min-height: 0;
+  max-height: calc(100dvh - 174px - env(safe-area-inset-bottom, 0px));
+  overflow: hidden auto;
+  padding-bottom: 10px !important;
+}
+.home-screen .game-topbar { min-height: 42px; margin: 0 0 8px; gap: 6px; }
+.home-screen .level-pill { height: 36px; padding: 0 9px; gap: 5px; }
+.home-screen .level-pill > span { width: 28px; }
+.home-screen .balance { min-width: 0; }
+.home-screen .balance > b { font-size: clamp(13px, 4vw, 17px); white-space: normal; overflow-wrap: anywhere; text-align: right; text-wrap: balance; }
+.home-screen .top-game-tabs {
+  grid-template-columns: 1fr 1fr 1fr 1.28fr;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.home-screen .top-game-tabs button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  font-size: clamp(10px, 2.7vw, 12px);
+  min-height: 34px;
+  padding: 4px 2px;
+}
+.home-screen .top-game-tabs button span { margin: 0; font-size: 12px; }
+.home-screen .event-pills { gap: 6px; margin: 0 0 8px; }
+.home-screen .event-pills button { padding: 4px 8px; min-height: 30px; }
+.home-screen .new-year-event-pill { gap: 5px; }
+.home-rewards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.home-rewards button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 5px 3px;
+  padding: 8px 10px;
+  border-radius: 13px;
+  border: 1px solid #493c26;
+  background: linear-gradient(120deg,#201d17,#151514);
+  color: #f4e5c4;
+  font: 600 clamp(11px,3vw,13px)/1.2 system-ui,sans-serif;
+  text-align: left;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.home-rewards b { grid-column: 1 / -1; }
+.home-rewards span { font-size: .94em; color: #e2dfd8; }
+.home-rewards strong {
+  text-align: center;
+  font-size: .86em;
+  color: #211908;
+  background: #e0b969;
+  padding: 5px 6px;
+  border-radius: 7px;
+}
+.home-rewards button:disabled strong { color: #e7c583; background: #30291f; }
+.home-screen .rarity-progress { margin: 8px 0 0 !important; height: auto; min-height: 40px; padding: 7px 12px; gap: 5px; }
+.home-screen .rarity-progress b { font-size: clamp(15px,4.7vw,21px); }
+.home-screen .main-plate-card { margin-top: 9px; }
+.home-screen .compact-plate-bonuses { height: auto !important; max-height: none !important; white-space: normal; }
+.home-screen .compact-plate-bonuses > span { white-space: normal; overflow-wrap: anywhere; }
+.home-screen .plate-meta { margin: 5px 0; font-size: 11px; }
+.home-screen .bottom-game-nav { padding: 4px; bottom: calc(6px + env(safe-area-inset-bottom,0px)); }
+.home-screen .bottom-game-nav button { min-height: 48px; padding: 3px; }
+.home-screen .bottom-game-nav button span { font-size: 20px; }
+.home-screen .bottom-roll-dock { bottom: calc(70px + env(safe-area-inset-bottom,0px)); padding: 6px; }
+.home-screen .game-controls button:first-child { white-space: normal; overflow-wrap: anywhere; }
+.home-screen .roll-now-button { min-height: 40px; padding: 6px 8px; }
+@media (max-width: 370px) {
+  .home-screen .top-game-tabs button span { display: none; }
+  .home-screen .level-pill > span { width: 18px; }
+  .home-screen .event-pills button { padding: 4px 5px; }
+  .home-rewards button { padding: 7px 6px; font-size: 10px; }
+  .home-rewards strong { padding: 5px 4px; font-size: 9px; }
+}
