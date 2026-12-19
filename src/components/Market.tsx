@@ -5,6 +5,23 @@ import { createPortal } from 'react-dom';
 const MARKET_URL =
   'https://gudimsstrxjfoawmggab.supabase.co/functions/v1/market';
 
+function MarketPlate({ value }: { value: string }) {
+  const full = value.trim();
+  const match = /^(.*?)\s+(\d{2,3})$/.exec(full)
+    ?? /^([А-ЯA-Z]\d{3}[А-ЯA-Z]{2})(\d{2,3})$/i.exec(full);
+  const number = match?.[1] ?? full;
+  const region = match?.[2];
+  return <div className="mk-plate-frame" role="img" aria-label={full} title={full}>
+    <div className="mk-plate-face" aria-hidden="true">
+      <span className="mk-plate-body" style={{fontSize: (region ? Math.min(20, 148 / number.length) : Math.min(19, 130 / number.length)) + 'cqw'}}>{number}</span>
+      {region && <span className="mk-plate-code">
+        <span>{region}</span>
+        <span className="mk-plate-country">RUS<i /></span>
+      </span>}
+    </div>
+  </div>;
+}
+
 type Listing = {
   id: string;
   item_type: 'plate' | 'car';
@@ -223,7 +240,7 @@ export function Market({ initData, onRefresh }: MarketProps) {
 
   function renderLot(item:Listing, showSeller=true){
     return <article key={item.id} className="mk-row">
-      <div className="mk-visual">{item.item_type==='plate'?<div className="market-plate" title={item.item_name}>{item.item_name}</div>:<img width={112} height={55} loading="lazy" decoding="async" src={import.meta.env.BASE_URL+'assets/cars/'+encodeURIComponent(item.item_name)+'.png'} alt={item.item_name.replace(/_/g,' ')} onError={e=>{e.currentTarget.style.visibility='hidden';}}/>}</div>
+      <div className="mk-visual">{item.item_type==='plate'?<MarketPlate value={item.item_name} />:<img width={112} height={55} loading="lazy" decoding="async" src={import.meta.env.BASE_URL+'assets/cars/'+encodeURIComponent(item.item_name)+'.png'} alt={item.item_name.replace(/_/g,' ')} onError={e=>{e.currentTarget.style.visibility='hidden';}}/>}</div>
       <div className="mk-info"><strong className="mk-price">{money(item.price)} {item.stars?'⭐':'₽'}</strong>{item.item_type==='car'&&<span className="mk-model">{item.item_name.replace(/_/g,' ').toUpperCase()}</span>}<span className="mk-rarity" style={{color:rarityColors[item.rarity]||'#bcbcbc'}}>{rarityNames[item.rarity]||item.rarity}</span>
       {showSeller&&<button type="button" className="mk-seller" title="Открыть профиль продавца" onClick={()=>setProfileTarget({listingId:item.id,name:item.seller_name||'Игрок'})}>{item.seller_name||'Игрок'}{item.is_mine?' · ты':''} ›</button>}</div>
       <button type="button" className={'mk-buy'+(item.is_mine?' mk-cancel':'')} disabled={busy} onClick={()=>{setActionError('');setSelected(item);}}>{item.is_mine?'Снять':'Купить'}</button>
@@ -281,7 +298,7 @@ export function Market({ initData, onRefresh }: MarketProps) {
       <dialog ref={dialogRef} className="market-sell-dialog" aria-labelledby={dialogTitle} onCancel={e=>{e.preventDefault();if(!busy)setSelected(null);}} onClick={e=>{if(e.target===e.currentTarget&&!busy)setSelected(null);e.stopPropagation();}}>
         <div className="market-sell-body">
           <header className="market-sell-header"><div><small>РЫНОК ИГРОКОВ</small><h3 id={dialogTitle}>{selected.is_mine?'Снять объявление?':'Подтверждение покупки'}</h3></div><button type="button" className="market-sell-close" disabled={busy} aria-label="Закрыть" onClick={()=>setSelected(null)}>×</button></header>
-          <div className="market-sell-preview">{selected.item_type==='plate'?<div className="market-plate">{selected.item_name}</div>:<strong>{selected.item_name.replace(/_/g,' ')}</strong>}<strong className="market-price">{money(selected.price)} {selected.stars?'⭐':'₽'}</strong></div>
+          <div className="market-sell-preview">{selected.item_type==='plate'?<MarketPlate value={selected.item_name} />:<strong>{selected.item_name.replace(/_/g,' ')}</strong>}<strong className="market-price">{money(selected.price)} {selected.stars?'⭐':'₽'}</strong></div>
           <p className="market-sell-note">{selected.is_mine?'Предмет останется в твоей коллекции.':'Предмет будет добавлен в твою коллекцию.'}</p>
           {selected.stars&&!selected.is_mine&&<>
             <p className="market-sell-note">Игровые звёзды можно потратить только в игре. Вывода в Telegram нет.</p>
@@ -394,7 +411,7 @@ export function MarketSellButton({
               <button type="button" className="market-sell-close" aria-label="Закрыть" disabled={busy} onClick={() => setOpen(false)}>×</button>
             </header>
             <div className="market-sell-preview">
-              {itemType === 'plate' ? <div className="market-plate">{itemName}</div> : <strong>{itemName}</strong>}
+              {itemType === 'plate' ? <MarketPlate value={itemName} /> : <strong>{itemName}</strong>}
               <small>{itemType === 'plate' ? 'Номерной знак' : 'Автомобиль'}</small>
             </div>
             <div className="mk-chips" role="group" aria-label="Валюта продажи">
