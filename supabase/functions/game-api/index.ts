@@ -126,18 +126,19 @@ Deno.serve(async (req) => {
     if (action === "car_collection") {
       const { data, error } = await db.rpc("get_player_car_collection", { p_player_id: player.id });
       if (error) throw error;
-      return Response.json({ ...data, purchase_version: data?.catalog_version === 2 ? 2 : 1, coins: Number(player.coins), stars_enabled: Deno.env.get("CAR_STARS_ENABLED") === "true" && Boolean(Deno.env.get("CAR_PAYMENT_SUPPORT")) }, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
+      return Response.json({ ...data, purchase_version: data?.catalog_version === 3 ? 3 : data?.catalog_version === 2 ? 2 : 1, coins: Number(player.coins), stars_enabled: Deno.env.get("CAR_STARS_ENABLED") === "true" && Boolean(Deno.env.get("CAR_PAYMENT_SUPPORT")) }, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
     }
 
     if (action === "buy_car_container_coins" || action === "car_create_invoice") {
       const rarity = String(body.rarity ?? "");
       if (!["common","rare","epic","legendary"].includes(rarity)) return jsonError("Неизвестный контейнер",400);
-      const version = body.catalogVersion === 2 ? 2 : 1;
+      if (body.catalogVersion !== 3) return jsonError("Обнови игру, чтобы увидеть новые машины и шансы",409);
+
       if (action === "buy_car_container_coins") {
         const requestId = String(body.requestId ?? "");
         if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId))
           return jsonError("Неверный ID покупки",400);
-        const { data,error } = await db.rpc(version === 2 ? "buy_car_container_coins_v2" : "buy_car_container_coins", {
+        const { data,error } = await db.rpc("buy_car_container_coins_v3", {
           p_player_id:player.id,p_rarity:rarity,p_request_id:requestId,
         });
         if (error) throw error;
@@ -147,14 +148,14 @@ Deno.serve(async (req) => {
       if (Deno.env.get("CAR_STARS_ENABLED") !== "true" || !Deno.env.get("CAR_PAYMENT_SUPPORT"))
         return jsonError("Покупки за Stars ещё не активированы",503);
       const payload = "car:" + crypto.randomUUID();
-      const {data:price,error:orderError}=await db.rpc(version === 2 ? "create_car_star_order_v2" : "create_car_star_order",{
+      const {data:price,error:orderError}=await db.rpc("create_car_star_order_v3",{
         p_player_id:player.id,p_rarity:rarity,p_payload:payload,
       });
       if(orderError) throw orderError;
       const names:Record<string,string>={common:"Обычный",rare:"Редкий",epic:"Эпический",legendary:"Легендарный"};
       const response=await fetch(`https://api.telegram.org/bot${botToken}/createInvoiceLink`,{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({title:names[rarity]+" автоконтейнер",description:version===2?(rarity==="legendary"?"Один из 3 автомобилей; шанс каждого 1/3.":"Один из 5 автомобилей; шанс каждого 20%.")+" Только игровая коллекция, без вывода денег.":"Один из двух автомобилей этой редкости, шанс каждого 50%. Только игровая коллекция, без вывода денег.",payload,currency:"XTR",provider_token:"",prices:[{label:"Автоконтейнер",amount:price}]}),
+        body:JSON.stringify({title:names[rarity]+" автоконтейнер",description:"Одна случайная машина. Шансы различаются и указаны перед покупкой. Возможны повторы. Без вывода денег.",payload,currency:"XTR",provider_token:"",prices:[{label:"Автоконтейнер",amount:price}]}),
       });
       const invoice=await response.json();
       if(!response.ok || invoice?.ok!==true || typeof invoice.result!=="string"){

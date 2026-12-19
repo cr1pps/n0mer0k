@@ -36,16 +36,60 @@ const newCars: typeof cars = [
   {id:'mclaren_f1',name:'McLaren F1',rarity:'legendary'},
   {id:'porsche_918',name:'Porsche 918 Spyder',rarity:'legendary'},
 ];
-const allCars=[...cars,...newCars].sort((a,b)=>Object.keys(tiers).indexOf(a.rarity)-Object.keys(tiers).indexOf(b.rarity));
+const addedCars:typeof cars=[
+  {id:'lada_vesta',name:'Lada Vesta',rarity:'common'},
+  {id:'kia_rio',name:'Kia Rio',rarity:'common'},
+  {id:'hyundai_solaris',name:'Hyundai Solaris',rarity:'common'},
+  {id:'renault_logan',name:'Renault Logan',rarity:'common'},
+  {id:'lada_2107',name:'Lada 2107',rarity:'common'},
+  {id:'lada_kalina',name:'Lada Kalina',rarity:'common'},
+  {id:'volkswagen_polo',name:'Volkswagen Polo',rarity:'common'},
+  {id:'skoda_octavia',name:'Skoda Octavia',rarity:'common'},
+  {id:'renault_duster',name:'Renault Duster',rarity:'common'},
+  {id:'toyota_camry_xv70',name:'Toyota Camry XV70',rarity:'rare'},
+  {id:'bmw_e34',name:'BMW E34',rarity:'rare'},
+  {id:'mercedes_benz_w140',name:'Mercedes-Benz W140',rarity:'rare'},
+  {id:'toyota_mark_ii_jzx90',name:'Toyota Mark II JZX90',rarity:'rare'},
+  {id:'honda_civic_ek9',name:'Honda Civic EK9',rarity:'rare'},
+  {id:'subaru_impreza_wrx',name:'Subaru Impreza WRX',rarity:'rare'},
+  {id:'mitsubishi_lancer_evo_ix',name:'Mitsubishi Lancer Evo IX',rarity:'rare'},
+  {id:'toyota_land_cruiser_100',name:'Toyota Land Cruiser 100',rarity:'rare'},
+  {id:'mazda_rx_7_fd',name:'Mazda RX-7 FD',rarity:'rare'},
+  {id:'nissan_gt_r_r35',name:'Nissan GT-R R35',rarity:'epic'},
+  {id:'bmw_m3_e46',name:'BMW M3 E46',rarity:'epic'},
+  {id:'bmw_m5_f90',name:'BMW M5 F90',rarity:'epic'},
+  {id:'mercedes_amg_g63',name:'Mercedes-AMG G63',rarity:'epic'},
+  {id:'audi_rs6_c8',name:'Audi RS6 C8',rarity:'epic'},
+  {id:'dodge_challenger',name:'Dodge Challenger',rarity:'epic'},
+  {id:'lamborghini_huracan',name:'Lamborghini Huracán',rarity:'epic'},
+  {id:'chevrolet_corvette_c8',name:'Chevrolet Corvette C8',rarity:'epic'},
+  {id:'audi_r8',name:'Audi R8',rarity:'epic'},
+  {id:'bugatti_chiron',name:'Bugatti Chiron',rarity:'legendary'},
+  {id:'ferrari_laferrari',name:'Ferrari LaFerrari',rarity:'legendary'},
+  {id:'mclaren_p1',name:'McLaren P1',rarity:'legendary'},
+  {id:'koenigsegg_jesko',name:'Koenigsegg Jesko',rarity:'legendary'},
+  {id:'mercedes_benz_300_sl',name:'Mercedes-Benz 300 SL',rarity:'legendary'},
+  {id:'lamborghini_countach',name:'Lamborghini Countach',rarity:'legendary'},
+  {id:'pagani_zonda',name:'Pagani Zonda',rarity:'legendary'},
+  {id:'porsche_carrera_gt',name:'Porsche Carrera GT',rarity:'legendary'},
+  {id:'lamborghini_miura',name:'Lamborghini Miura',rarity:'legendary'},
+];
+const allCars=[...cars,...newCars,...addedCars].sort((a,b)=>Object.keys(tiers).indexOf(a.rarity)-Object.keys(tiers).indexOf(b.rarity));
 const carById=(id:string)=>allCars.find(c=>c.id===id);
 const legacyLegendary=(id:string)=>id==='tesla_cybertruck'||id==='chevrolet_impala_1967';
 const odds=(n:number)=>n===3?'1/3 (≈33,33%)':n>0?(100/n).toLocaleString('ru-RU',{maximumFractionDigits:2})+'%':'—';
-type RewardPool={rarity:CarRarity;version:number;cars:string[]};
+type RewardPool={rarity:CarRarity;version:number;cars:string[];weights?:Record<string,number|null>};
 type InventoryBox={rarity:CarRarity;count:number;next_id:string;pool_version?:number};
 function poolFor(collection:Collection|null,rarity:CarRarity,version:number){
   const pool = collection?.pools?.find(p=>p.rarity===rarity&&p.version===version);
   if (pool) return pool.cars;
   return version === 1 ? cars.filter(c=>c.rarity===rarity).map(c=>c.id) : [];
+}
+function chance(c:Collection|null,tier:CarRarity,v:number,id:string) {
+  const pool=c?.pools?.find(p=>p.rarity===tier && p.version===v);
+  if(v<3)return odds(poolFor(c,tier,v).length);
+  const w=pool?.weights?.[id];
+  return w ? (w/100).toLocaleString('ru-RU',{maximumFractionDigits:2})+'%' : '—';
 }
 function entriesFor(collection:Collection|null,rarity:CarRarity){
   return (collection?.box_pools??collection?.boxes??[]).filter(b=>b.rarity===rarity);
@@ -92,7 +136,7 @@ function purchaseKey(initData:string) {
 function readPending(key:string):CoinPurchase|null {
   try {
     const value=JSON.parse(key?localStorage.getItem(key)??'null':'null');
-    return value && Object.prototype.hasOwnProperty.call(tiers,value.rarity) && typeof value.id==='string' && /^[0-9a-f-]{36}$/i.test(value.id) ? value : null;
+    return value && value.version===3 && Object.prototype.hasOwnProperty.call(tiers,value.rarity) && typeof value.id==='string' && /^[0-9a-f-]{36}$/i.test(value.id) ? value : null;
   } catch {return null;}
 }
 type Purchase = { rarity: CarRarity; currency: 'coins' | 'stars'; version: number };
@@ -128,7 +172,7 @@ function PurchaseDialog({order, collection, onCancel, onBuy}:{
         <ul>{pool.map(id => {
           const name = carById(id)?.name ?? id;
           return <li key={id}><Sprite folder="cars" id={id} name="" eager/>
-            <span>{name}</span><b>{odds(pool.length)}</b></li>;
+            <span>{name}</span><b>{chance(collection,order.rarity,order.version,id)}</b></li>;
         })}</ul>
         {!pool.length && <p>Шансы недоступны. Обнови коллекцию.</p>}
       </div>
@@ -198,7 +242,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
     const token = ++request.current;
     setBusy(true);setError('');
     try {
-      const result = await gameApi<Collection>(initData,'car_collection');
+      const result = await gameApi<Collection>(initData,'car_collection',{catalogVersion:3});
       if(request.current===token) {setCollection(result);if(typeof result.coins==='number')onBalance(result.coins);}
     } catch(e) { if(request.current===token) setError(e instanceof Error?e.message:'Не удалось загрузить коллекцию'); }
     finally { if(request.current===token){lock.current=false;setBusy(false);} }
@@ -266,8 +310,8 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
     finally{if(request.current===token){lock.current=false;setBusy(false);void refresh();}}
   }
   const [filter,setFilter] = useState<CarRarity|'all'>('all');
-  const catalog=collection?.catalog_version===2?allCars:cars;
-  const version=collection?.purchase_version===2?2:1;
+  const catalog=collection?.catalog_version===3?allCars:collection?.catalog_version===2?[...cars,...newCars]:cars;
+  const version=collection?.purchase_version===3?3:collection?.purchase_version===2?2:1;
   const visible=catalog.filter(car=>filter==='all'||car.rarity===filter);
   const pageCount=Math.max(1,Math.ceil(visible.length/8));
   const currentPage=Math.min(page,pageCount-1);
@@ -305,7 +349,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
     </div>
     <div className="cc-grid cc-car-grid">{shown.map(car=>{const owned=marketCars?.filter(item=>item.car_id===car.id)??[];const available=owned.find(item=>!item.is_listed);const listed=owned.filter(item=>item.is_listed).length;return <article key={car.id} className="cc-card" style={{borderColor:tiers[car.rarity].color}}>
       <div className={collection && !collection.owned[car.id]?'cc-locked':''}><Sprite folder="cars" id={car.id} name={car.name}/></div>
-      <h4>{car.name}</h4><small style={{color:tiers[car.rarity].color}}>{tiers[car.rarity].label}{collection?.catalog_version===2&&legacyLegendary(car.id)?' · архив':''}</small><small>{collection ? (collection.owned[car.id] ? 'В коллекции: ×'+collection.owned[car.id] : 'Не получена') : '—'}</small>
+      <h4>{car.name}</h4><small style={{color:tiers[car.rarity].color}}>{tiers[car.rarity].label}{(collection?.catalog_version??1)>=2&&legacyLegendary(car.id)?' · архив':''}</small><small>{collection ? (collection.owned[car.id] ? 'В коллекции: ×'+collection.owned[car.id] : 'Не получена') : '—'}</small>
       {listed>0&&<small>На рынке: ×{listed}</small>}
       {available&&!busy&&<MarketSellButton key={available.id} initData={initData} itemType="car" itemId={available.id} itemName={car.name} className="cc-action" onListed={()=>setMarketCars(prev=>prev?.map(item=>item.id===available.id?{...item,is_listed:true}:item)??null)}/>}
     </article>})}</div>
@@ -332,27 +376,28 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
         {collection && <small className="pit-count">В наличии: {count}</small>}
       </> : <><Sprite folder="containers" id={box.id} name={box.name}/><h4>{box.name}</h4>
       <small style={{color:tiers[box.rarity].color}}>{tiers[box.rarity].label}</small>
-      <div className="cc-contents"><h4>Что внутри</h4><p>Один из {poolFor(collection,box.rarity,version).length} автомобилей. Возможен дубликат.</p><div className="cc-drop-grid cc-expanded-drops">{poolFor(collection,box.rarity,version).map(id=><div key={id} className="cc-drop-car"><Sprite folder="cars" id={id} name={carById(id)?.name??id}/><span>{carById(id)?.name??id}</span><b>{odds(poolFor(collection,box.rarity,version).length)}</b></div>)}</div></div></>}
+      <div className="cc-contents"><h4>Что внутри</h4><p>Один из {poolFor(collection,box.rarity,version).length} автомобилей. Возможен дубликат.</p><div className="cc-drop-grid cc-expanded-drops">{poolFor(collection,box.rarity,version).map(id=><div key={id} className="cc-drop-car"><Sprite folder="cars" id={id} name={carById(id)?.name??id}/><span>{carById(id)?.name??id}</span><b>{chance(collection,box.rarity,version,id)}</b></div>)}</div></div></>}
       <div className="cc-buy-row">
       <button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm||!collection||typeof collection.coins!=='number'||collection.coins<tiers[box.rarity].coins} onClick={()=>setConfirm({rarity:box.rarity,currency:'coins',version})}>{playMode?'Купить · ':''}{tiers[box.rarity].coins.toLocaleString('ru-RU')} ₽</button>
       {(!playMode||collection?.stars_enabled)&&<button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm||!collection?.stars_enabled} onClick={()=>setConfirm({rarity:box.rarity,currency:'stars',version})}>⭐ {tiers[box.rarity].stars} Stars</button>}
       </div>{!playMode&&<small>Доступно: {collection?entriesFor(collection,box.rarity).reduce((sum,b)=>sum+b.count,0):'—'}</small>}
       {entriesFor(collection,box.rarity).map(entry=><div className="cc-inventory-open" key={entry.next_id}>
-        {collection?.catalog_version===2&&(entry.pool_version??1)===1&&<p className="cc-note">Ранее купленный контейнер: {poolFor(collection,box.rarity,1).map(id=>carById(id)?.name??id).join(' / ')} — по 50%.</p>}
-        <button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm} onClick={()=>void openBox({id:entry.next_id,rarity:entry.rarity,version:entry.pool_version??1})}>{playMode?'Крутить':'Открыть'}{collection?.catalog_version===2&&(entry.pool_version??1)===1?' старый':''} · {entry.count}</button>
+        {(entry.pool_version??1)<version&&<p className="cc-note">Ранее купленный контейнер: {poolFor(collection,box.rarity,entry.pool_version??1).map(id=>carById(id)?.name??id).join(' / ')} — по {odds(poolFor(collection,box.rarity,entry.pool_version??1).length)}.</p>}
+        <button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm} onClick={()=>void openBox({id:entry.next_id,rarity:entry.rarity,version:entry.pool_version??1})}>{playMode?'Крутить':'Открыть'}{(entry.pool_version??1)<version?' старый':''} · {entry.count}</button>
       </div>)}
       {!playMode&&entriesFor(collection,box.rarity).length===0&&<button className="cc-action" type="button" disabled>Открыть</button>}
 
       </article>
       {playMode && collection && pool.length>0 && <div className="pit-pool">
-        <div className="pit-title"><h4>Что внутри</h4><span>Шанс каждой · {odds(pool.length)}</span></div>
+        <div className="pit-title"><h4>Что внутри</h4><span>{pool.length} моделей</span></div>
         <div className="pit-grid">{pool.map(id=><div key={id} className="pit-model">
           <Sprite folder="cars" id={id} name={carById(id)?.name??id}/>
           <span>{carById(id)?.name??id}</span>
+          <small style={{color:'var(--tone)',fontSize:12,fontWeight:700,marginTop:4}}>{chance(collection,box.rarity,version,id)}</small>
           {!!collection?.owned[id] && <b aria-label="В коллекции">✓</b>}
         </div>)}</div>
       </div>}
       </div>})}</div>
-    {playMode ? <p className="cc-note pit-note">Выпадает одна машина. Возможны повторы.{collection?.stars_enabled?' Поддержка: /paysupport':''}</p> : <p className="cc-note">Внутри каждого контейнера — один автомобиль из указанного набора, с равными шансами. {collection?.stars_enabled ? 'Поддержка платежей: команда /paysupport в боте.' : 'Покупки за Stars пока не активированы.'}</p>}</>}
+    {playMode ? <p className="cc-note pit-note">Выпадает одна машина. Возможны повторы.{collection?.stars_enabled?' Поддержка: /paysupport':''}</p> : <p className="cc-note">Внутри каждого контейнера — один автомобиль из указанного набора. Шансы указаны под моделями. {collection?.stars_enabled ? 'Поддержка платежей: команда /paysupport в боте.' : 'Покупки за Stars пока не активированы.'}</p>}</>}
   </section>;
 }

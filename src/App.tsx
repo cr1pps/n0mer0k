@@ -249,7 +249,7 @@ export default function App() {
 
   const [batch, setBatch] = useState(() => settings.defaultBatch);
   type ResultStatus = 'sold' | 'pending' | 'garage';
-  type PlateItem = { plate: string; rarity: Rarity; reward: number; status: ResultStatus; id?: number; kind?: PlateKind; seasonalEventId?: string | null; isVault?: boolean };
+  type PlateItem = { collectible?: boolean; plate: string; rarity: Rarity; reward: number; status: ResultStatus; id?: number; kind?: PlateKind; seasonalEventId?: string | null; isVault?: boolean };
   const [batchResults, setBatchResults] = useState<PlateItem[]>([]);
   const [garagePlates, setGaragePlates] = useState<PlateItem[]>([]);
   const [vaultSlots, setVaultSlots] = useState(3);
@@ -449,7 +449,7 @@ export default function App() {
 
     void (async () => {
       try {
-        const response = await gameApi<{ items: Array<{ id: number | null; plate: string; rarity: Rarity; reward: number; status: 'sold' | 'pending' | 'garage'; kind: PlateKind; luck_candidates?: number; spin_number?: number }>; player: GamePlayer; spent: number; auto_sale: number; luck_progress: LuckProgress }>(
+        const response = await gameApi<{ items: Array<{ collectible?: boolean; id: number | null; plate: string; rarity: Rarity; reward: number; status: 'sold' | 'pending' | 'garage'; kind: PlateKind; luck_candidates?: number; spin_number?: number }>; player: GamePlayer; spent: number; auto_sale: number; luck_progress: LuckProgress }>(
           tg.initData, 'generate', {
             count,
             rarity: minimum,
@@ -460,6 +460,7 @@ export default function App() {
           },
         );
         const resultRows: PlateItem[] = response.items.map((item) => ({
+          collectible: item.collectible,
           id: item.id ?? undefined,
           plate: item.plate,
           rarity: item.rarity,
@@ -887,6 +888,7 @@ export default function App() {
             <div className="market-sell-totals">
               {plateBonuses.map(b=><div key={b.label}><span>{b.label}</span><b>×{b.multiplier.toLocaleString('ru-RU')}</b></div>)}
               {!plateBonuses.length && <div>Особых сочетаний букв и цифр нет</div>}
+              {batchResults[0]?.collectible && batchResults[0]?.plate===plate && <div><span>Коллекционный номер</span><b>Повторно не выпадет</b></div>}
               {matchedSeries && <div><span>Спецсерия {matchedSeries}</span><b>×3 к цене</b></div>}
               <div><span>{batchResults[0]?.plate===plate?'Цена номера':'Пример номера'}</span><b>{batchResults[0]?.plate===plate ? displayedReward.toLocaleString('ru-RU')+' ₽' : '—'}</b></div>
             </div>
@@ -1174,7 +1176,7 @@ bottomTab === 'market' ? (
               {batchResults.map((row,index)=>(
                 <div className="batch-summary-row" key={index}>
                   <div className="mini-registration-plate batch-registration-plate" aria-label={row.plate}><span className="mini-registration-body">{getPlateDisplay(row.plate, row.kind ?? 'civilian').body}</span>{getPlateDisplay(row.plate, row.kind ?? 'civilian').region && <span className="mini-registration-region"><b>{getPlateDisplay(row.plate, row.kind ?? 'civilian').region}</b><i className="mini-registration-flag"><em /><em /><em /></i><small>RUS</small></span>}</div>
-                  <span><b>{RARITIES[row.rarity].name}{regionalSeries(row.plate,row.kind ?? 'civilian') && ' · Спецсерия ×3'}</b><small>{row.status === 'sold' ? 'автоматически продан' : row.status === 'garage' ? 'оставлен в гараже' : 'выбери: оставить или продать'}</small></span>
+                  <span><b>{RARITIES[row.rarity].name}{regionalSeries(row.plate,row.kind ?? 'civilian') && ' · Спецсерия ×3'}</b><small>{row.collectible && 'Коллекционный · '}{row.status === 'sold' ? 'автоматически продан' : row.status === 'garage' ? 'оставлен в гараже' : 'выбери: оставить или продать'}</small></span>
                   <div className="batch-result-actions"><strong>{row.reward.toLocaleString('ru-RU')} ₽</strong>{row.status === 'pending' && <><button onClick={()=>void sellResult(row.plate)}>Продать</button><button onClick={()=>keepResult(row.plate)}>Оставить</button></>}</div>
                 </div>
               ))}
