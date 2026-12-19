@@ -8,7 +8,6 @@ import { Market } from './components/Market';
 import './components/Market.css';
 import { hapticImpact, hapticNotify } from './lib/telegram';
 import { gameApi, type GamePlayer, type SavedPlate, type LuckProgress } from './lib/gameApi';
-import { Market, marketApi } from './components/Market';
 import './components/Market.css';
 
 type Rarity = 'common' | 'uncommon' | 'rare' | 'superrare' | 'epic' | 'legendary' | 'mythic';
