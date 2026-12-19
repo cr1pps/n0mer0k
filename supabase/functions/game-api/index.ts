@@ -260,7 +260,7 @@ Deno.serve(async (req) => {
     if (action === "sell_plate") {
       const id = Number(body.id);
       if (!Number.isSafeInteger(id) || id <= 0) return jsonError("Invalid saved plate ID", 400);
-      const { data: existingPlate, error: existingError } = await db.from("garage").select("seasonal_event_id").eq("id", id).eq("player_id", player.id).maybeSingle();
+      const { data: existingPlate, error: existingError } = await db.from("garage").select("seasonal_event_id, is_vault").eq("id", id).eq("player_id", player.id).maybeSingle();
       if (existingError) throw existingError;
       if (existingPlate?.seasonal_event_id) return jsonError("Коллекционные номера события нельзя продать", 403);
       if (existingPlate?.is_vault) return jsonError("Номер находится в сейфе и защищён от продажи", 403);
