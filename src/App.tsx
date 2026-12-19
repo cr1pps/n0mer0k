@@ -186,8 +186,8 @@ export default function App() {
   const [settings, setSettings] = useState(() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem('n0merok-settings') || '{}');
-      return { sound: saved.sound !== false, haptics: saved.haptics !== false, animations: saved.animations !== false, theme: saved.theme === 'light' ? 'light' : 'dark' as 'light' | 'dark' };
-    } catch { return { sound: true, haptics: true, animations: true, theme: 'dark' as 'light' | 'dark' }; }
+      return { sound: saved.sound !== false, haptics: saved.haptics !== false, animations: saved.animations !== false, confirmSpend: saved.confirmSpend === true, defaultBatch: [1, 5, 10].includes(saved.defaultBatch) ? saved.defaultBatch : 1 };
+    } catch { return { sound: true, haptics: true, animations: true, confirmSpend: false, defaultBatch: 1 }; }
   });
   const updateSetting = <K extends keyof typeof settings>(key: K, value: (typeof settings)[K]) => setSettings(current => ({ ...current, [key]: value }));
   const [topTab, setTopTab] = useState<TopTab>('numbers');
@@ -206,13 +206,14 @@ export default function App() {
   const spinUnitCost = 1000;
   const regions = REGIONS.map((item)=>item.code);
 
-  const [batch, setBatch] = useState(1);
+  const [batch, setBatch] = useState(() => settings.defaultBatch);
   type ResultStatus = 'sold' | 'pending' | 'garage';
   type PlateItem = { plate: string; rarity: Rarity; reward: number; status: ResultStatus; id?: number; kind?: PlateKind; seasonalEventId?: string | null };
   const [batchResults, setBatchResults] = useState<PlateItem[]>([]);
   const [garagePlates, setGaragePlates] = useState<PlateItem[]>([]);
   const [isSellingAll, setIsSellingAll] = useState(false);
   const [batchSummaryOpen, setBatchSummaryOpen] = useState(false);
+  const [pendingSpinCount, setPendingSpinCount] = useState<number | null>(null);
   const [balance, setBalance] = useState(100000);
   const [balanceGains, setBalanceGains] = useState<Array<{ id: number; amount: number }>>([]);
   const balanceGainIdRef = useRef(0);
@@ -528,7 +529,6 @@ export default function App() {
 
   useEffect(() => {
     try { window.localStorage.setItem('n0merok-settings', JSON.stringify(settings)); } catch {}
-    document.documentElement.dataset.theme = settings.theme;
     document.documentElement.classList.toggle('n0merok-reduce-motion', !settings.animations);
   }, [settings]);
 
@@ -887,8 +887,9 @@ export default function App() {
               <div className="settings-row"><span className="settings-icon">🔊</span><span className="settings-copy"><b>Звуки</b><small>Звуковое сопровождение игры</small></span><button type="button" className={'settings-switch'+(settings.sound?' enabled':'')} role="switch" aria-checked={settings.sound} onClick={() => updateSetting('sound', !settings.sound)}><i/></button></div>
               <div className="settings-row"><span className="settings-icon">📳</span><span className="settings-copy"><b>Вибрация</b><small>Тактильный отклик при действиях</small></span><button type="button" className={'settings-switch'+(settings.haptics?' enabled':'')} role="switch" aria-checked={settings.haptics} onClick={() => updateSetting('haptics', !settings.haptics)}><i/></button></div>
               <div className="settings-row"><span className="settings-icon">✨</span><span className="settings-copy"><b>Анимации</b><small>Плавность и визуальные эффекты</small></span><button type="button" className={'settings-switch'+(settings.animations?' enabled':'')} role="switch" aria-checked={settings.animations} onClick={() => updateSetting('animations', !settings.animations)}><i/></button></div>
+              <div className="settings-row"><span className="settings-icon">🛡️</span><span className="settings-copy"><b>Подтверждать открытие</b><small>Показывать стоимость до списания монет</small></span><button type="button" className={'settings-switch'+(settings.confirmSpend?' enabled':'')} role="switch" aria-checked={settings.confirmSpend} onClick={() => updateSetting('confirmSpend', !settings.confirmSpend)}><i/></button></div>
             </div>
-            <div className="settings-group settings-theme-group"><div className="settings-group-title">ОФОРМЛЕНИЕ</div><div className="settings-theme-options"><button type="button" className={settings.theme==='dark'?'selected':''} onClick={() => updateSetting('theme','dark')}><span>🌙</span><b>Тёмная</b><small>Классический вид</small></button><button type="button" className={settings.theme==='light'?'selected':''} onClick={() => updateSetting('theme','light')}><span>☀️</span><b>Светлая</b><small>Светлое оформление</small></button></div></div>
+            <div className="settings-group"><div className="settings-group-title">ИГРОВОЙ ПРОЦЕСС</div><div className="settings-row settings-batch-row"><span className="settings-icon">🎰</span><span className="settings-copy"><b>Количество открытий</b><small>Выбранное значение будет включаться при запуске игры</small></span><div className="settings-choice">{[1,5,10].map((count) => <button type="button" key={count} className={settings.defaultBatch===count?'selected':''} onClick={() => { updateSetting('defaultBatch', count); setBatch(count); }}>{count}×</button>)}</div></div></div>
             <div className="settings-saved-note">✓ Настройки сохраняются на этом устройстве</div><button className="event-garage-link" onClick={() => setBottomTab('play')}>Вернуться в игру ›</button>
           </div> : bottomTab === 'event' ? <div className="feature-page new-year-event-page">
             <div className="feature-icon">🎄</div>
@@ -982,12 +983,13 @@ export default function App() {
             <button onClick={() => setCountryModalOpen(true)}>{COUNTRIES.find((x)=>x.code===selectedCountry)?.flag} {COUNTRIES.find((x)=>x.code===selectedCountry)?.name} <span>{PLATE_KINDS.find((x)=>x.id===selectedKind)?.name}⌄</span></button>
             <button onClick={() => setBatch(batch === 1 ? 5 : batch === 5 ? 10 : 1)}>{batch}×</button>
           </div>
-          <button className="roll-now-button" disabled={isRolling} onClick={() => handleGenerate(batch)}>
+          <button className="roll-now-button" disabled={isRolling} onClick={() => settings.confirmSpend ? setPendingSpinCount(batch) : handleGenerate(batch)}>
             {isRolling ? `Открываем ${batch}…` : `Открыть ${batch}× · 1 000 ₽/шт.`}
             <span>{(spinUnitCost * batch).toLocaleString('ru-RU')} ₽ всего</span>
           </button>
         </div>
       )}
+      {pendingSpinCount !== null && <div className="batch-summary-backdrop"><section className="spin-confirm-dialog" role="dialog" aria-modal="true"><div className="feature-icon">🎰</div><h2>Подтвердить открытие?</h2><p>Будет открыто <b>{pendingSpinCount} {pendingSpinCount === 1 ? 'номер' : 'номеров'}</b>. Стоимость: <b>{(spinUnitCost * pendingSpinCount).toLocaleString('ru-RU')} ₽</b>.</p><div className="spin-confirm-actions"><button type="button" onClick={() => setPendingSpinCount(null)}>Отмена</button><button type="button" className="gold-action" onClick={() => { const count = pendingSpinCount; setPendingSpinCount(null); handleGenerate(count); }}>Подтвердить</button></div></section></div>}
       <nav className="bottom-game-nav">
         {bottomItems.map(item=><button key={item.id} className={bottomTab===item.id?'active':''} onClick={()=>setBottomTab(item.id)}><span>{item.icon}</span><b>{item.label}</b></button>)}
       </nav>
