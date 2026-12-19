@@ -300,7 +300,7 @@ export default function App() {
       const remainingText = hours >= 24
         ? `${Math.floor(hours / 24)} д. ${hours % 24} ч.`
         : hours > 0 ? `${hours} ч. ${minutes} мин.` : `${minutes} мин.`;
-      if (result.claimed) pushToast(`+ ${Number(result.reward).toLocaleString('ru-RU')} монет! Следующая награда через ${remainingText}.`, 'success');
+      if (result.claimed) pushToast(`+ ${Number(result.reward).toLocaleString('ru-RU')} ₽! Следующая награда через ${remainingText}.`, 'success');
       else pushToast(`До следующей награды: ${remainingText}.`, 'info');
     } catch (error) {
       pushToast(error instanceof Error ? error.message : 'Не удалось получить бонус. Проверь подключение к серверу.', 'error');
@@ -347,7 +347,7 @@ export default function App() {
       else if (result.twelve_day_reward) pushToast('12 дней Нового года завершены! Эксклюзивный номер в гараже!', 'success');
       else if (result.streak_reward) pushToast('7 дней подряд! Эксклюзивный номер добавлен в гараж!', 'success');
       else if ((result as typeof result & { thirty_one_day_reward?: boolean }).thirty_one_day_reward) pushToast('🎄 Все 31 подарка собраны! Номер с гирляндой и праздничной рамкой в гараже!', 'success');
-      else pushToast(`Подарок получен: +${Number(result.reward).toLocaleString('ru-RU')} монет!`, 'success');
+      else pushToast(`Подарок получен: +${Number(result.reward).toLocaleString('ru-RU')} ₽!`, 'success');
     } catch (error) {
       pushToast(error instanceof Error ? error.message : 'Не удалось получить новогодний подарок', 'error');
     } finally {
@@ -804,8 +804,8 @@ export default function App() {
   const renderTopPage = () => {
     if (topTab === 'numbers') return (
       <>
-        <button className="daily-lottery" disabled={claimingBonus !== null || (bonusCooldowns.daily_bonus !== null && new Date(bonusCooldowns.daily_bonus).getTime() > bonusClock)} onClick={() => void claimBonus('daily_bonus')}>🎁 <span><b>Ежедневный вход · +50 000 монет</b><small>{bonusCooldowns.daily_bonus && new Date(bonusCooldowns.daily_bonus).getTime() > bonusClock ? 'До следующей награды: ' + formatBonusCountdown(new Date(bonusCooldowns.daily_bonus).getTime() - bonusClock) : 'Награда доступна — забирай!'}</small></span><strong className="bonus-claim-label">{claimingBonus === 'daily_bonus' ? 'ЗАГРУЗКА…' : bonusCooldowns.daily_bonus && new Date(bonusCooldowns.daily_bonus).getTime() > bonusClock ? formatBonusCountdown(new Date(bonusCooldowns.daily_bonus).getTime() - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
-        <button className="luck-banner" disabled={claimingBonus !== null || (bonusCooldowns.four_hour_bonus !== null && new Date(bonusCooldowns.four_hour_bonus).getTime() > bonusClock)} onClick={() => void claimBonus('four_hour_bonus')}>🪙 <span><b>Бонус каждые 4 часа · +150 000 монет</b><small>{bonusCooldowns.four_hour_bonus && new Date(bonusCooldowns.four_hour_bonus).getTime() > bonusClock ? 'До следующей награды: ' + formatBonusCountdown(new Date(bonusCooldowns.four_hour_bonus).getTime() - bonusClock) : 'Награда доступна — забирай!'}</small></span><strong className="bonus-claim-label">{claimingBonus === 'four_hour_bonus' ? 'ЗАГРУЗКА…' : bonusCooldowns.four_hour_bonus && new Date(bonusCooldowns.four_hour_bonus).getTime() > bonusClock ? formatBonusCountdown(new Date(bonusCooldowns.four_hour_bonus).getTime() - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
+        <button className="daily-lottery" disabled={claimingBonus !== null || (bonusCooldowns.daily_bonus !== null && new Date(bonusCooldowns.daily_bonus).getTime() > bonusClock)} onClick={() => void claimBonus('daily_bonus')}>🎁 <span><b>Ежедневный вход · +50 000 ₽</b><small>{bonusCooldowns.daily_bonus && new Date(bonusCooldowns.daily_bonus).getTime() > bonusClock ? 'До следующей награды: ' + formatBonusCountdown(new Date(bonusCooldowns.daily_bonus).getTime() - bonusClock) : 'Награда доступна — забирай!'}</small></span><strong className="bonus-claim-label">{claimingBonus === 'daily_bonus' ? 'ЗАГРУЗКА…' : bonusCooldowns.daily_bonus && new Date(bonusCooldowns.daily_bonus).getTime() > bonusClock ? formatBonusCountdown(new Date(bonusCooldowns.daily_bonus).getTime() - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
+        <button className="luck-banner" disabled={claimingBonus !== null || (bonusCooldowns.four_hour_bonus !== null && new Date(bonusCooldowns.four_hour_bonus).getTime() > bonusClock)} onClick={() => void claimBonus('four_hour_bonus')}>🪙 <span><b>Бонус каждые 4 часа · +150 000 ₽</b><small>{bonusCooldowns.four_hour_bonus && new Date(bonusCooldowns.four_hour_bonus).getTime() > bonusClock ? 'До следующей награды: ' + formatBonusCountdown(new Date(bonusCooldowns.four_hour_bonus).getTime() - bonusClock) : 'Награда доступна — забирай!'}</small></span><strong className="bonus-claim-label">{claimingBonus === 'four_hour_bonus' ? 'ЗАГРУЗКА…' : bonusCooldowns.four_hour_bonus && new Date(bonusCooldowns.four_hour_bonus).getTime() > bonusClock ? formatBonusCountdown(new Date(bonusCooldowns.four_hour_bonus).getTime() - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
                 <button className="daily-lottery" onClick={() => pushToast('Лотерея дня скоро начнётся!')}>🎟️ <span><b>Лотерея дня · <em>идёт сейчас</em></b><small>Банк 0 ⭐ · до розыгрыша 08:37:37 · билет 29 ⭐</small></span><strong>›</strong></button>
         <button className={`luck-banner luck-x5-banner ${luckActive ? 'is-active' : ''}`} disabled={luckActive} onClick={() => void claimLuck()}>🎁 <span><b>🍀 Удача x5 БЕСПЛАТНО</b><small>{luckActive ? 'Активна · осталось: ' + formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'Нажми, чтобы активировать на 1 час'}</small></span><strong>{luckActive ? formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
         <button className="hunt-banner" onClick={() => pushToast('Розыск — специальное игровое событие')}>🚨 <b>РОЗЫСК</b><span>{plate}</span><strong>ПОЙМАТЬ ▸</strong></button>
@@ -827,18 +827,18 @@ export default function App() {
     if (topTab === 'cars') return <div className="feature-page"><div className="feature-icon">🚘</div><h2>Машины</h2><p>Собирай автомобили и подбирай к ним красивые номера.</p><button className="gold-action" onClick={() => setBottomTab('garage')}>Открыть гараж</button></div>;
     if (topTab === 'shop') return <div className="feature-page"><div className="feature-icon">⭐</div><h2>Магазин</h2><p>Игровые предметы, оформление и бонусы.</p><div className="coming-soon">Раздел магазина подключается</div></div>;
     const achievementItems = [
-      { id: 'first_roll', icon: '🎲', title: 'Первый номер', description: 'Открой первый номер · награда 10 000 монет' },
-      { id: 'collector_10', icon: '🔟', title: 'Коллекционер', description: 'Сгенерируй 10 номеров · награда 25 000 монет' },
-      { id: 'collector_100', icon: '💯', title: 'Фанат номеров', description: 'Сгенерируй 100 номеров · награда 100 000 монет' },
-      { id: 'rare_find', icon: '💎', title: 'Редкая находка', description: 'Найди редкий номер или выше · награда 15 000 монет' },
-      { id: 'epic_find', icon: '🌟', title: 'Эпическая удача', description: 'Найди эпический номер или выше · награда 50 000 монет' },
-      { id: 'legendary_find', icon: '👑', title: 'Легенда', description: 'Найди легендарный номер или выше · награда 150 000 монет' },
-      { id: 'mythic_find', icon: '🔥', title: 'Миф', description: 'Найди мифический номер · награда 500 000 монет' },
-      { id: 'millionaire', icon: '💰', title: 'Миллионер', description: 'Накопи 1 000 000 ₽ · награда 100 000 монет' },
-      { id: 'level_5', icon: '🏅', title: 'Пятый уровень', description: 'Достигни 5 уровня · награда 50 000 монет' },
-      { id: 'garage_10', icon: '🚘', title: 'Своя коллекция', description: 'Сохрани 10 номеров · награда 30 000 монет' },
+      { id: 'first_roll', icon: '🎲', title: 'Первый номер', description: 'Открой первый номер · награда 10 000 ₽' },
+      { id: 'collector_10', icon: '🔟', title: 'Коллекционер', description: 'Сгенерируй 10 номеров · награда 25 000 ₽' },
+      { id: 'collector_100', icon: '💯', title: 'Фанат номеров', description: 'Сгенерируй 100 номеров · награда 100 000 ₽' },
+      { id: 'rare_find', icon: '💎', title: 'Редкая находка', description: 'Найди редкий номер или выше · награда 15 000 ₽' },
+      { id: 'epic_find', icon: '🌟', title: 'Эпическая удача', description: 'Найди эпический номер или выше · награда 50 000 ₽' },
+      { id: 'legendary_find', icon: '👑', title: 'Легенда', description: 'Найди легендарный номер или выше · награда 150 000 ₽' },
+      { id: 'mythic_find', icon: '🔥', title: 'Миф', description: 'Найди мифический номер · награда 500 000 ₽' },
+      { id: 'millionaire', icon: '💰', title: 'Миллионер', description: 'Накопи 1 000 000 ₽ · награда 100 000 ₽' },
+      { id: 'level_5', icon: '🏅', title: 'Пятый уровень', description: 'Достигни 5 уровня · награда 50 000 ₽' },
+      { id: 'garage_10', icon: '🚘', title: 'Своя коллекция', description: 'Сохрани 10 номеров · награда 30 000 ₽' },
     ];
-    return <div className="feature-page season-page"><div className="feature-icon">🏆</div><h2>Достижения</h2><p>Твой прогресс: уровень {level}, {xp} XP · за каждый новый уровень +25 000 монет</p><div className="xp-progress"><div><span>Опыт до следующего уровня</span><b>{xp % 100}/100 XP</b></div><i><span style={{ width: (xp % 100) + '%' }} /></i></div><div className="achievement-grid">{achievementItems.map((item) => <div key={item.id} className={achievements[item.id] ? 'achievement-card unlocked' : 'achievement-card'}><span>{item.icon}</span><div><b>{item.title}</b><small>{item.description}</small></div><strong>{achievements[item.id] ? '✓' : '🔒'}</strong></div>)}</div></div>;
+    return <div className="feature-page season-page"><div className="feature-icon">🏆</div><h2>Достижения</h2><p>Твой прогресс: уровень {level}, {xp} XP · за каждый новый уровень +25 000 ₽</p><div className="xp-progress"><div><span>Опыт до следующего уровня</span><b>{xp % 100}/100 XP</b></div><i><span style={{ width: (xp % 100) + '%' }} /></i></div><div className="achievement-grid">{achievementItems.map((item) => <div key={item.id} className={achievements[item.id] ? 'achievement-card unlocked' : 'achievement-card'}><span>{item.icon}</span><div><b>{item.title}</b><small>{item.description}</small></div><strong>{achievements[item.id] ? '✓' : '🔒'}</strong></div>)}</div></div>;
   };
 
   const finishOnboarding = () => {
@@ -934,7 +934,7 @@ export default function App() {
               <div className="settings-row"><span className="settings-icon">🔊</span><span className="settings-copy"><b>Звуки</b><small>Звуковое сопровождение игры</small></span><button type="button" className={'settings-switch'+(settings.sound?' enabled':'')} role="switch" aria-checked={settings.sound} onClick={() => updateSetting('sound', !settings.sound)}><i/></button></div>
               <div className="settings-row"><span className="settings-icon">📳</span><span className="settings-copy"><b>Вибрация</b><small>Тактильный отклик при действиях</small></span><button type="button" className={'settings-switch'+(settings.haptics?' enabled':'')} role="switch" aria-checked={settings.haptics} onClick={() => updateSetting('haptics', !settings.haptics)}><i/></button></div>
               <div className="settings-row"><span className="settings-icon">✨</span><span className="settings-copy"><b>Анимации</b><small>Плавность и визуальные эффекты</small></span><button type="button" className={'settings-switch'+(settings.animations?' enabled':'')} role="switch" aria-checked={settings.animations} onClick={() => updateSetting('animations', !settings.animations)}><i/></button></div>
-              <div className="settings-row"><span className="settings-icon">🛡️</span><span className="settings-copy"><b>Подтверждать открытие</b><small>Показывать стоимость до списания монет</small></span><button type="button" className={'settings-switch'+(settings.confirmSpend?' enabled':'')} role="switch" aria-checked={settings.confirmSpend} onClick={() => updateSetting('confirmSpend', !settings.confirmSpend)}><i/></button></div>
+              <div className="settings-row"><span className="settings-icon">🛡️</span><span className="settings-copy"><b>Подтверждать открытие</b><small>Показывать стоимость до списания средств</small></span><button type="button" className={'settings-switch'+(settings.confirmSpend?' enabled':'')} role="switch" aria-checked={settings.confirmSpend} onClick={() => updateSetting('confirmSpend', !settings.confirmSpend)}><i/></button></div>
             </div>
             <div className="settings-group"><div className="settings-group-title">ИГРОВОЙ ПРОЦЕСС</div><div className="settings-row settings-batch-row"><span className="settings-icon">🎰</span><span className="settings-copy"><b>Количество открытий</b><small>Выбранное значение будет включаться при запуске игры</small></span><div className="settings-choice">{[1,5,10].map((count) => <button type="button" key={count} className={settings.defaultBatch===count?'selected':''} onClick={() => { updateSetting('defaultBatch', count); setBatch(count); }}>{count}×</button>)}</div></div></div>
             <div className="settings-saved-note">✓ Настройки сохраняются на этом устройстве</div><button className="event-garage-link" onClick={() => setBottomTab('play')}>Вернуться в игру ›</button>
@@ -978,7 +978,7 @@ export default function App() {
                   return <button type="button" key={day.date} className={`advent-house${claimed ? ' claimed' : today ? ' today' : missed ? ' missed' : locked ? ' locked' : ''}`} disabled={!canClaim || claimingNewYearDaily} onClick={() => void claimNewYearDaily(day.date)}>
                     <small>ДЕНЬ {day.label} · {day.dateLabel}</small><span>{claimed ? '🎁' : day.icon}</span>
                     <b>{claimed ? 'ОТКРЫТО' : today ? 'ЗАБРАТЬ СЕГОДНЯ' : missed ? 'ЗАБРАТЬ ПРОПУЩЕННЫЙ' : 'СКОРО'}</b>
-                    <em>{getNewYearDailyReward(rewardIndex).toLocaleString('ru-RU')} монет</em>
+                    <em>{getNewYearDailyReward(rewardIndex).toLocaleString('ru-RU')} ₽</em>
                     <small className="advent-house-task">{day.task}</small>
                   </button>;
                 })}
@@ -1000,7 +1000,7 @@ export default function App() {
                   const missed = !claimed && !today && !!newYearDailyStatus?.current_day && day.date < newYearDailyStatus.current_day;
                   return <div key={day.date} className={`twelve-day-card${claimed ? ' claimed' : today ? ' today' : missed ? ' missed' : ' locked'}`}>
                     <span>{day.icon}</span><b>ДЕНЬ {index + 1}</b><strong>{day.title}</strong><small>{day.task}</small>
-                    <small>{getNewYearDailyReward(index + 15).toLocaleString('ru-RU')} монет</small>
+                    <small>{getNewYearDailyReward(index + 15).toLocaleString('ru-RU')} ₽</small>
                     <em>{claimed ? '✓ ПОЛУЧЕНО' : today ? 'СЕГОДНЯ' : missed ? 'ПРОПУЩЕНО' : 'СКОРО'}</em>
                   </div>;
                 })}
@@ -1009,7 +1009,7 @@ export default function App() {
 
             <div className="advent-daily-claim">
               <div><b>{newYearDailyStatus?.claimed_today ? '🎁 Подарок на сегодня получен' : '🎁 Твой подарок ждёт!'}</b>
-                <small>{newYearDailyStatus?.event_active ? `Награда дня: ${getNewYearDailyReward(newYearDailyStatus.day_index).toLocaleString('ru-RU')} монет · серия сохраняется на сервере` : 'Подарки доступны с 18 декабря по 17 января. Пропущенные дни можно наверстать в календаре.'}</small>
+                <small>{newYearDailyStatus?.event_active ? `Награда дня: ${getNewYearDailyReward(newYearDailyStatus.day_index).toLocaleString('ru-RU')} ₽ · серия сохраняется на сервере` : 'Подарки доступны с 18 декабря по 17 января. Пропущенные дни можно наверстать в календаре.'}</small>
               </div>
               <button className="gold-action" disabled={!newYearDailyStatus?.event_active || newYearDailyStatus.claimed_today || claimingNewYearDaily} onClick={() => void claimNewYearDaily()}>
                 {claimingNewYearDaily ? 'ОТКРЫВАЕМ…' : newYearDailyStatus?.claimed_today ? '✓ ПОЛУЧЕНО' : 'ОТКРЫТЬ ДОМИК'}

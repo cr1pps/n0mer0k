@@ -42,7 +42,9 @@ const odds=(n:number)=>n===3?'1/3 (≈33,33%)':n>0?(100/n).toLocaleString('ru-RU
 type RewardPool={rarity:CarRarity;version:number;cars:string[]};
 type InventoryBox={rarity:CarRarity;count:number;next_id:string;pool_version?:number};
 function poolFor(collection:Collection|null,rarity:CarRarity,version:number){
-  return collection?.pools?.find(p=>p.rarity===rarity&&p.version===version)?.cars??cars.filter(c=>c.rarity===rarity).map(c=>c.id);
+  const pool = collection?.pools?.find(p=>p.rarity===rarity&&p.version===version);
+  if (pool) return pool.cars;
+  return version === 1 ? cars.filter(c=>c.rarity===rarity).map(c=>c.id) : [];
 }
 function entriesFor(collection:Collection|null,rarity:CarRarity){
   return (collection?.box_pools??collection?.boxes??[]).filter(b=>b.rarity===rarity);
@@ -91,6 +93,51 @@ function readPending(key:string):CoinPurchase|null {
     return value && Object.prototype.hasOwnProperty.call(tiers,value.rarity) && typeof value.id==='string' && /^[0-9a-f-]{36}$/i.test(value.id) ? value : null;
   } catch {return null;}
 }
+type Purchase = { rarity: CarRarity; currency: 'coins' | 'stars'; version: number };
+
+function PurchaseDialog({order, collection, onCancel, onBuy}:{
+  order: Purchase;
+  collection: Collection;
+  onCancel: () => void;
+  onBuy: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const box = containers.find(item => item.rarity === order.rarity)!;
+  const tier = tiers[order.rarity];
+  const pool = poolFor(collection, order.rarity, order.version);
+  const price = order.currency === 'coins' ? tier.coins.toLocaleString('ru-RU') + ' ₽' : tier.stars + ' Stars';
+  useEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    dialog.querySelector("button")?.focus({preventScroll:true});
+    return () => dialog.close();
+  }, []);
+  return <dialog ref={ref} className="cc-purchase" aria-labelledby="cc-purchase-title"
+    onCancel={onCancel} onClick={e => {if (e.target === e.currentTarget) onCancel();}}>
+    <div className="cc-purchase-body">
+      <header>
+        <Sprite folder="containers" id={box.id} name={box.name} eager/>
+        <div><small style={{color:tier.color}}>{tier.label} контейнер</small>
+          <h3 id="cc-purchase-title">Купить «{box.name}»?</h3></div>
+      </header>
+      <div className="cc-purchase-info">
+        <p>Контейнер появится в инвентаре. При открытии выпадет одна случайная машина. Возможен повтор. Обменять машину на деньги нельзя.</p>
+        <h4>Шансы выпадения</h4>
+        <ul>{pool.map(id => {
+          const name = carById(id)?.name ?? id;
+          return <li key={id}><Sprite folder="cars" id={id} name="" eager/>
+            <span>{name}</span><b>{odds(pool.length)}</b></li>;
+        })}</ul>
+        {!pool.length && <p>Шансы недоступны. Обнови коллекцию.</p>}
+      </div>
+      <footer>
+        <button type="button" className="cc-action" onClick={onCancel}>Отмена</button>
+        <button type="button" className="cc-action" disabled={!pool.length} onClick={onBuy}>Купить за {price}</button>
+      </footer>
+    </div>
+  </dialog>;
+}
+
 export function CarCollectionPreview({ initData,onBalance,onBack }: {initData:string;onBalance:(coins:number)=>void;onBack:()=>void}) {
   const [view,setView]=useState<'cars'|'containers'>('cars');
   const [activeBox,setActiveBox]=useState(0);
@@ -108,7 +155,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack }: {initData:st
 
   const key=purchaseKey(initData);
   const [coinPending,setCoinPending]=useState<CoinPurchase|null>(()=>readPending(key));
-  const [confirm,setConfirm]=useState<{rarity:CarRarity;currency:'coins'|'stars';version:number}|null>(null);
+  const [confirm,setConfirm]=useState<Purchase|null>(null);
   const [notice,setNotice]=useState('');
   function remember(value:CoinPurchase|null){
     setCoinPending(value);
@@ -176,7 +223,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack }: {initData:st
     try {
       const result=await gameApi<CoinResult>(initData,'buy_car_container_coins',{rarity:order.rarity,requestId:order.id,catalogVersion:order.version??1});
       if(request.current!==token)return;
-      if(!result.ok){remember(null);setError(result.error??'Покупка отклонена');return;}
+      if(!result.ok){remember(null);setError(result.error?.replace('Недостаточно монет','Недостаточно игровых рублей')??'Покупка отклонена');return;}
       setCollection(old=>({...result.collection,coins:result.coins,stars_enabled:old?.stars_enabled,purchase_version:old?.purchase_version}));
       onBalance(result.coins);remember(null);setNotice('Контейнер добавлен в инвентарь.');
     }catch(e){if(request.current===token)setError((e instanceof Error?e.message:'Ошибка покупки')+'. Повтори тот же запрос — повторного списания не будет.');}
@@ -212,15 +259,15 @@ export function CarCollectionPreview({ initData,onBalance,onBack }: {initData:st
     <div className="cc-tabs" role="group" aria-label="Раздел коллекции"><button type="button" aria-pressed={view==='cars'} disabled={busy} onClick={()=>changeView('cars')}>Машины</button><button type="button" aria-pressed={view==='containers'} disabled={busy} onClick={()=>changeView('containers')}>Контейнеры</button></div>
     <div className="cc-heading"><h3>{view==='cars'?'Мои машины':'Магазин контейнеров'}</h3><span>{view==='cars'?(collection?catalog.filter(c=>(collection.owned[c.id]??0)>0).length:'—')+' / '+catalog.length:(activeBox+1)+' / '+containers.length}</span></div>
     
-    {view==='containers'&&<p className="cc-note cc-balance">Баланс: <b>{collection?.coins?.toLocaleString('ru-RU')??'—'}</b> монет</p>}
+    {view==='containers'&&<p className="cc-note cc-balance">Баланс: <b>{collection?.coins?.toLocaleString('ru-RU')??'—'} ₽</b></p>}
     {notice && <p className="cc-note" role="status">{notice}</p>}
-    {coinPending && !busy && <button className="cc-action" type="button" onClick={()=>void buyCoins(coinPending)}>Проверить / повторить покупку за монеты</button>}
-    {confirm && <div className="cc-reward" role="group" aria-label="Подтверждение покупки">
-      <b>{tiers[confirm.rarity].label} контейнер: {confirm.currency==='coins'?tiers[confirm.rarity].coins.toLocaleString('ru-RU')+' монет':tiers[confirm.rarity].stars+' Stars'}</b>
-      <p className="cc-note">{poolFor(collection,confirm.rarity,confirm.version).map(id=>(carById(id)?.name??id)+' — '+odds(poolFor(collection,confirm.rarity,confirm.version).length)).join(' · ')}. Возможен дубликат, без обмена на деньги.</p>
-      <button className="cc-action" type="button" disabled={busy} onClick={()=>{if(confirm.currency==='coins')void buyCoins({rarity:confirm.rarity,id:crypto.randomUUID(),version:confirm.version});else void buyStars(confirm.rarity,confirm.version);}}>Подтвердить покупку</button>
-      <button className="cc-action" type="button" onClick={()=>setConfirm(null)}>Отмена</button>
-    </div>}
+    {coinPending && !busy && <button className="cc-action" type="button" onClick={()=>void buyCoins(coinPending)}>Проверить / повторить покупку за игровые рубли</button>}
+    {confirm && collection && <PurchaseDialog order={confirm} collection={collection}
+      onCancel={()=>setConfirm(null)}
+      onBuy={()=>{
+        if(confirm.currency==='coins') void buyCoins({rarity:confirm.rarity,id:crypto.randomUUID(),version:confirm.version});
+        else void buyStars(confirm.rarity,confirm.version);
+      }}/>}
     {busy && <p className="cc-note" role="status">Загрузка…</p>}
     {error && <p className="cc-error" role="alert">{error}</p>}
     {!initData && <p className="cc-note">Открой игру через Telegram для доступа к коллекции.</p>}
@@ -243,7 +290,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack }: {initData:st
       <Sprite folder="containers" id={box.id} name={box.name}/><h4>{box.name}</h4>
       <small style={{color:tiers[box.rarity].color}}>{tiers[box.rarity].label}</small>
       <div className="cc-contents"><h4>Что внутри</h4><p>Один из {poolFor(collection,box.rarity,version).length} автомобилей. Возможен дубликат.</p><div className="cc-drop-grid cc-expanded-drops">{poolFor(collection,box.rarity,version).map(id=><div key={id} className="cc-drop-car"><Sprite folder="cars" id={id} name={carById(id)?.name??id}/><span>{carById(id)?.name??id}</span><b>{odds(poolFor(collection,box.rarity,version).length)}</b></div>)}</div></div><div className="cc-buy-row">
-      <button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm||!collection||typeof collection.coins!=='number'||collection.coins<tiers[box.rarity].coins} onClick={()=>setConfirm({rarity:box.rarity,currency:'coins',version})}>🪙 {tiers[box.rarity].coins.toLocaleString('ru-RU')}</button>
+      <button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm||!collection||typeof collection.coins!=='number'||collection.coins<tiers[box.rarity].coins} onClick={()=>setConfirm({rarity:box.rarity,currency:'coins',version})}>{tiers[box.rarity].coins.toLocaleString('ru-RU')} ₽</button>
       <button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm||!collection?.stars_enabled} onClick={()=>setConfirm({rarity:box.rarity,currency:'stars',version})}>⭐ {tiers[box.rarity].stars} Stars</button>
       </div><small>Доступно: {collection?entriesFor(collection,box.rarity).reduce((sum,b)=>sum+b.count,0):'—'}</small>
       {entriesFor(collection,box.rarity).map(entry=><div className="cc-inventory-open" key={entry.next_id}>
