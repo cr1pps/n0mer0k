@@ -183,6 +183,13 @@ export default function App() {
   const [subscriptionCheckVersion, setSubscriptionCheckVersion] = useState(0);
   const [subscriptionMessage, setSubscriptionMessage] = useState('');
   const [bottomTab, setBottomTab] = useState<BottomTab>('play');
+  const [settings, setSettings] = useState(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem('n0merok-settings') || '{}');
+      return { sound: saved.sound !== false, haptics: saved.haptics !== false, animations: saved.animations !== false, theme: saved.theme === 'light' ? 'light' : 'dark' as 'light' | 'dark' };
+    } catch { return { sound: true, haptics: true, animations: true, theme: 'dark' as 'light' | 'dark' }; }
+  });
+  const updateSetting = <K extends keyof typeof settings>(key: K, value: (typeof settings)[K]) => setSettings(current => ({ ...current, [key]: value }));
   const [topTab, setTopTab] = useState<TopTab>('numbers');
   const [plates, setPlates] = useState<string[]>([]);
   const [isRolling, setIsRolling] = useState(false);
@@ -384,7 +391,18 @@ export default function App() {
     // The animation will reveal that exact result instead of showing a fake plate first.
     setRollingSymbols([]);
     setRevealedSymbolCount(0);
-    hapticImpact('medium');
+    if (settings.sound) {
+      try {
+        const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (AudioContextClass) {
+          const audio = new AudioContextClass(); const oscillator = audio.createOscillator(); const gain = audio.createGain();
+          oscillator.type = 'sine'; oscillator.frequency.setValueAtTime(660, audio.currentTime); oscillator.frequency.exponentialRampToValueAtTime(440, audio.currentTime + 0.09);
+          gain.gain.setValueAtTime(0.045, audio.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.11);
+          oscillator.connect(gain); gain.connect(audio.destination); oscillator.start(); oscillator.stop(audio.currentTime + 0.12); oscillator.onended = () => { void audio.close(); };
+        }
+      } catch {}
+    }
+    if (settings.haptics) hapticImpact('medium');
 
     void (async () => {
       try {
@@ -467,7 +485,7 @@ export default function App() {
             }, 1900);
           }
         }
-        hapticNotify('success');
+        if (settings.haptics) hapticNotify('success');
 
         // Refresh profile in the background; it must not delay or alter the displayed result.
         void gameApi<{ player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress }>(tg.initData, 'profile').then((freshProfile) => {
@@ -500,13 +518,19 @@ export default function App() {
       } catch (error) {
         pushToast(error instanceof Error ? error.message : 'Не удалось сгенерировать номер', 'error');
         setIsRolling(false);
-        hapticNotify('error');
+        if (settings.haptics) hapticNotify('error');
       } finally {
         generatingRef.current = false;
       }
     })();
-  }, [batch, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions]);
+  }, [batch, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, settings.haptics, settings.sound]);
 
+
+  useEffect(() => {
+    try { window.localStorage.setItem('n0merok-settings', JSON.stringify(settings)); } catch {}
+    document.documentElement.dataset.theme = settings.theme;
+    document.documentElement.classList.toggle('n0merok-reduce-motion', !settings.animations);
+  }, [settings]);
 
   useEffect(() => {
     if (!ready) return;
@@ -839,7 +863,7 @@ export default function App() {
   }
 
   return (
-    <div className={`app reference-app${newYearSeasonActive ? ' winter-season-active' : ''}`}>
+    <div className={`app reference-app${newYearSeasonActive ? ' winter-season-active' : ''}${!settings.animations ? ' settings-no-animations' : ''}`}>
       <header className="game-topbar">
         <button className="menu-circle" onClick={() => setBottomTab('more')}>☰<i/></button>
         <div className="level-pill" title={xp + ' XP'}><b>Ур. {level}</b><span><i style={{ width: (xp % 100) + '%' }}/></span></div>
@@ -857,7 +881,16 @@ export default function App() {
 
       {bottomTab === 'play' ? renderTopPage() : (
         <section className="bottom-page">
-          {bottomTab === 'event' ? <div className="feature-page new-year-event-page">
+          {bottomTab === 'settings' ? <div className="feature-page settings-page">
+            <div className="feature-icon">⚙️</div><span className="event-season-tag">ПЕРСОНАЛИЗАЦИЯ</span><h2>Настройки</h2><p>Настрой игру под себя. Изменения сохраняются автоматически.</p>
+            <div className="settings-group">
+              <div className="settings-row"><span className="settings-icon">🔊</span><span className="settings-copy"><b>Звуки</b><small>Звуковое сопровождение игры</small></span><button type="button" className={'settings-switch'+(settings.sound?' enabled':'')} role="switch" aria-checked={settings.sound} onClick={() => updateSetting('sound', !settings.sound)}><i/></button></div>
+              <div className="settings-row"><span className="settings-icon">📳</span><span className="settings-copy"><b>Вибрация</b><small>Тактильный отклик при действиях</small></span><button type="button" className={'settings-switch'+(settings.haptics?' enabled':'')} role="switch" aria-checked={settings.haptics} onClick={() => updateSetting('haptics', !settings.haptics)}><i/></button></div>
+              <div className="settings-row"><span className="settings-icon">✨</span><span className="settings-copy"><b>Анимации</b><small>Плавность и визуальные эффекты</small></span><button type="button" className={'settings-switch'+(settings.animations?' enabled':'')} role="switch" aria-checked={settings.animations} onClick={() => updateSetting('animations', !settings.animations)}><i/></button></div>
+            </div>
+            <div className="settings-group settings-theme-group"><div className="settings-group-title">ОФОРМЛЕНИЕ</div><div className="settings-theme-options"><button type="button" className={settings.theme==='dark'?'selected':''} onClick={() => updateSetting('theme','dark')}><span>🌙</span><b>Тёмная</b><small>Классический вид</small></button><button type="button" className={settings.theme==='light'?'selected':''} onClick={() => updateSetting('theme','light')}><span>☀️</span><b>Светлая</b><small>Светлое оформление</small></button></div></div>
+            <div className="settings-saved-note">✓ Настройки сохраняются на этом устройстве</div><button className="event-garage-link" onClick={() => setBottomTab('play')}>Вернуться в игру ›</button>
+          </div> : {bottomTab === 'event' ? <div className="feature-page new-year-event-page">
             <div className="feature-icon">🎄</div>
             <span className="event-season-tag">ЗИМНЯЯ СКАЗКА · СЕЗОННОЕ СОБЫТИЕ 2027</span>
             <h2>Новый Год 2027</h2>
@@ -939,7 +972,7 @@ export default function App() {
           </div> : bottomTab === 'luck' ? <div className="feature-page luck-progress-page"><div className="feature-icon">🍀</div><h2>Удача</h2><p>Бесплатные гарантированные усиленные броски. Счётчик сохраняется за твоим аккаунтом.</p><div className="luck-milestone-card"><div><b>Удача ×5</b><strong>через {luckProgress.until_100} брос.</strong></div><div className="luck-progress-track"><i style={{width: `${(luckProgress.total_spins % 100)}%`}} /></div><small>{luckProgress.total_spins % 100}/100 до следующей удачи</small></div><div className="luck-milestone-card super"><div><b>Суперудача ×25</b><strong>через {luckProgress.until_500} брос.</strong></div><div className="luck-progress-track"><i style={{width: `${(luckProgress.total_spins % 500) / 5}%`}} /></div><small>{luckProgress.total_spins % 500}/500 до суперудачи</small></div><p className="luck-progress-total">Всего бросков: <b>{luckProgress.total_spins.toLocaleString('ru-RU')}</b></p><p className="luck-progress-note">На каждом 100-м броске выбирается самый дорогой из 5 сгенерированных номеров. На каждом 500-м — самый дорогой из 25. На 500-м срабатывает только суперудача ×25.</p><button className="gold-action" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>К генерации номеров</button></div> : bottomTab === 'garage' ? <><h2>🚗 Гараж</h2><section className="saved-numbers-section garage-saved-numbers"><div className="saved-numbers-heading"><h3>Мои номера</h3><b>{garagePlates.length}</b>{garagePlates.some((item) => !item.seasonalEventId) && <button className="gold-action sell-all-button" disabled={isSellingAll} onClick={() => void sellAllGaragePlates()}>{isSellingAll ? 'Продаём…' : 'Продать всё'}</button>}</div>{garagePlates.length === 0 ? <div className="saved-numbers-empty">Сохраняй редкие номера после генерации — они появятся здесь.</div> : <div className="saved-numbers-list">{garagePlates.map((item, index) => <div className="saved-number-row" key={(item.id ?? item.plate) + '-' + index}><div className="saved-number-copy"><div className="main-plate garage-main-plate" aria-label={item.plate}><div className="main-plate-letters"><span className="plate-full-text">{getPlateDisplay(item.plate, item.kind ?? 'civilian').body}</span></div>{getPlateDisplay(item.plate, item.kind ?? 'civilian').region && <div className="main-plate-region"><b>{getPlateDisplay(item.plate, item.kind ?? 'civilian').region}</b><span className="main-plate-flag"><i /><i /><i /></span><small>RUS</small></div>}</div><small>{item.seasonalEventId ? '🎄 Новогодняя коллекция · навсегда' : RARITIES[item.rarity].name}</small></div><b>{item.seasonalEventId ? 'ЭКСКЛЮЗИВ' : item.reward.toLocaleString('ru-RU') + ' ₽'}</b>{!item.seasonalEventId && <button onClick={() => void sellSavedPlate(item)}>Продать</button>}</div>)}</div>}</section><div className="coming-soon">Раздел автомобилей скоро появится.</div></> :
           bottomTab === 'market' ? <><h2>▣ Рынок</h2><p>Обменивайся и следи за предложениями игроков.</p><div className="coming-soon">Рынок скоро откроется</div></> :
           bottomTab === 'friends' ? <><h2>♧ Друзья</h2><p>Приглашай друзей и получай игровые бонусы.</p><button className="gold-action" onClick={() => pushToast('Приглашение друзей скоро станет доступно')}>Пригласить друзей</button></> :
-          <><h2>••• Ещё</h2><button className="more-row" onClick={() => setBottomTab('luck')}>🍀 Удача и прогресс</button><button className="more-row" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>🎰 Играть</button><button className="more-row" onClick={() => setBottomTab('garage')}>🚗 Гараж</button><button className="more-row" onClick={() => setBottomTab('market')}>▣ Рынок</button><button className="more-row" onClick={() => setBottomTab('friends')}>♧ Друзья</button><button className="more-row" onClick={() => pushToast('Настройки скоро появятся')}>⚙️ Настройки</button></>}
+          <><h2>••• Ещё</h2><button className="more-row" onClick={() => setBottomTab('luck')}>🍀 Удача и прогресс</button><button className="more-row" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>🎰 Играть</button><button className="more-row" onClick={() => setBottomTab('garage')}>🚗 Гараж</button><button className="more-row" onClick={() => setBottomTab('market')}>▣ Рынок</button><button className="more-row" onClick={() => setBottomTab('friends')}>♧ Друзья</button><button className="more-row" onClick={() => setBottomTab('settings')}>⚙️ Настройки</button></>}
         </section>
       )}
 
