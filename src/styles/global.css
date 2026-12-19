@@ -2541,3 +2541,21 @@ body::before, body::after, #root::before, #root::after,
   .onboarding-main-icon,.onboarding-copy { animation:none !important; }
   .onboarding-progress span,.onboarding-next span { transition:none !important; }
 }
+
+
+/* Mandatory Telegram channel subscription gate */
+.subscription-screen { min-height:100vh; min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:24px 18px; color:#f3f0e8; background:radial-gradient(ellipse at 50% 20%,rgba(180,137,67,.16),transparent 48%),#090b0b; }
+.subscription-card { width:min(100%,430px); padding:30px 24px 25px; border:1px solid rgba(218,184,119,.24); border-radius:27px; background:linear-gradient(160deg,rgba(30,33,30,.98),rgba(15,18,17,.99)); box-shadow:0 24px 80px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.035); text-align:center; }
+.subscription-brand { color:#eee6d4; font-size:14px; font-weight:850; letter-spacing:.19em; }.subscription-brand span { color:#d5ae6e; }
+.subscription-emblem { width:76px; height:76px; display:grid; place-items:center; margin:30px auto 20px; border:1px solid rgba(224,190,126,.36); border-radius:24px; color:#e7c98e; background:radial-gradient(circle,rgba(211,170,99,.18),rgba(211,170,99,.035)); box-shadow:0 0 38px rgba(195,153,82,.12); font-size:36px; }
+.subscription-eyebrow { color:#c8a66d; font-size:10px; font-weight:800; letter-spacing:.2em; }
+.subscription-card h1 { margin:11px 0 9px; color:#f4efe5; font-size:27px; line-height:1.13; letter-spacing:-.035em; }
+.subscription-card p { max-width:320px; margin:0 auto 24px; color:#aeb3ad; font-size:14px; line-height:1.55; }
+.subscription-join,.subscription-check { min-height:52px; width:100%; display:flex; align-items:center; justify-content:center; gap:10px; border-radius:15px; font:inherit; font-size:14px; font-weight:750; text-decoration:none; }
+.subscription-join { color:#211a10; background:linear-gradient(180deg,#f0d7a2,#c59b57); box-shadow:0 8px 24px rgba(193,149,75,.18); }.subscription-join span { font-size:18px; }
+.subscription-check { margin-top:11px; border:1px solid #444a43; color:#e6e5dc; background:#202522; cursor:pointer; }.subscription-check:disabled { opacity:.72; cursor:default; }
+.subscription-message { min-height:34px; margin:15px 0 8px; color:#9fa89f; font-size:12px; line-height:1.45; }.subscription-message.error { color:#e2a39b; }
+.subscription-card > small { display:block; color:#707972; font-size:10px; line-height:1.45; }
+.subscription-spinner { width:14px; height:14px; border:2px solid rgba(255,255,255,.25); border-top-color:#e8c98e; border-radius:50%; animation:subscription-spin .75s linear infinite; }
+@keyframes subscription-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .subscription-spinner { animation:none; } }
