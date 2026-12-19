@@ -799,14 +799,14 @@
 
 /* Reliable plate halo: support every rarity and trigger the reveal when rolling ends.
    The plate sits above the light, while the blurred light remains visible around it. */
-#root#root .reference-app .main-plate-card.rarity-common { --plate-rarity-glow: #dce8f7; }
-#root#root .reference-app .main-plate-card.rarity-uncommon { --plate-rarity-glow: #54c77b; }
-#root#root .reference-app .main-plate-card.rarity-rare { --plate-rarity-glow: #55a9ef; }
-#root#root .reference-app .main-plate-card.rarity-superrare { --plate-rarity-glow: #25bed0; }
-#root#root .reference-app .main-plate-card.rarity-epic { --plate-rarity-glow: #a66be8; }
-#root#root .reference-app .main-plate-card.rarity-legendary { --plate-rarity-glow: #ffc32f; }
-#root#root .reference-app .main-plate-card.rarity-mythic,
-#root#root .reference-app .main-plate-card.rarity-secret { --plate-rarity-glow: #ed4b91; }
+#root#root .reference-app :is(.main-plate-card, .garage-saved-numbers .saved-number-copy).rarity-common { --plate-rarity-glow: #dce8f7; }
+#root#root .reference-app :is(.main-plate-card, .garage-saved-numbers .saved-number-copy).rarity-uncommon { --plate-rarity-glow: #54c77b; }
+#root#root .reference-app :is(.main-plate-card, .garage-saved-numbers .saved-number-copy).rarity-rare { --plate-rarity-glow: #55a9ef; }
+#root#root .reference-app :is(.main-plate-card, .garage-saved-numbers .saved-number-copy).rarity-superrare { --plate-rarity-glow: #25bed0; }
+#root#root .reference-app :is(.main-plate-card, .garage-saved-numbers .saved-number-copy).rarity-epic { --plate-rarity-glow: #a66be8; }
+#root#root .reference-app :is(.main-plate-card, .garage-saved-numbers .saved-number-copy).rarity-legendary { --plate-rarity-glow: #ffc32f; }
+#root#root .reference-app :is(.main-plate-card, .garage-saved-numbers .saved-number-copy).rarity-mythic,
+#root#root .reference-app :is(.main-plate-card, .garage-saved-numbers .saved-number-copy).rarity-secret { --plate-rarity-glow: #ed4b91; }
 
 #root#root .reference-app .main-plate-card {
   position: relative !important;
@@ -891,4 +891,16 @@
 #root#root .reference-app .saved-number-row .saved-number-copy > .garage-main-plate > .main-plate-region > .main-plate-flag {
   width: clamp(9px, 8.2cqw, 30px) !important;
   height: auto !important;
+}
+
+/* Garage uses the same rarity palette as the generator, without animation. */
+#root#root .reference-app .garage-saved-numbers .saved-number-row .saved-number-copy > .garage-main-plate {
+  box-shadow: 0 0 0 2px var(--plate-rarity-glow),
+              0 0 12px var(--plate-rarity-glow) !important;
+  box-shadow: 0 0 0 2px var(--plate-rarity-glow),
+              0 0 14px 2px color-mix(in srgb, var(--plate-rarity-glow) 65%, transparent) !important;
+}
+#root .reference-app .garage-saved-numbers .saved-number-copy > small {
+  color: var(--plate-rarity-glow) !important;
+  color: color-mix(in srgb, var(--plate-rarity-glow) 78%, white) !important;
 }
