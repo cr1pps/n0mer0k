@@ -135,3 +135,238 @@
   0%, 100% { transform: translateY(0); opacity: 1; }
   50% { transform: translateY(0); opacity: 1; }
 }
+
+
+/* Match the supplied full-size Russian plate reference proportions. */
+#root .reference-app .main-plate {
+  container-type: inline-size !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  aspect-ratio: 4.14 / 1 !important;
+  display: flex !important;
+  align-items: stretch !important;
+  overflow: hidden !important;
+}
+#root .reference-app .main-plate-letters {
+  flex: 1 1 76.5% !important;
+  width: 76.5% !important;
+  min-width: 0 !important;
+  padding: 0 1.2% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-evenly !important;
+  gap: 0 !important;
+  font-family: "MotorF4Plate" !important;
+  font-size: clamp(24px, 18cqw, 132px) !important;
+  font-weight: 400 !important;
+  line-height: .9 !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+}
+#root .reference-app .main-plate-letters > span,
+#root .reference-app .main-plate-letters .plate-full-text,
+#root .reference-app .main-plate-letters .plate-symbol {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  font-family: "MotorF4Plate" !important;
+  font-size: 1em !important;
+  font-weight: 400 !important;
+  line-height: .9 !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+  text-align: center !important;
+}
+#root .reference-app .main-plate-region {
+  flex: 0 0 23.5% !important;
+  width: 23.5% !important;
+  min-width: 0 !important;
+  padding: 0 1% !important;
+  border-left: 2px solid #171717 !important;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  justify-items: center !important;
+  align-content: stretch !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+}
+#root .reference-app .main-plate-region > b {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+  align-self: end !important;
+  justify-self: center !important;
+  width: 100% !important;
+  font-family: "MotorF4Plate" !important;
+  font-size: clamp(22px, 14cqw, 100px) !important;
+  font-weight: 400 !important;
+  line-height: .88 !important;
+  letter-spacing: 0 !important;
+  text-align: center !important;
+}
+#root .reference-app .main-plate-region > small {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  align-self: center !important;
+  justify-self: end !important;
+  margin: 0 !important;
+  padding-right: 5% !important;
+  font-family: "MotorF4Plate" !important;
+  font-size: clamp(8px, 4.2cqw, 31px) !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+}
+#root .reference-app .main-plate-region > .main-plate-flag {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  justify-self: start !important;
+  align-self: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: clamp(14px, 8.2cqw, 58px) !important;
+  height: auto !important;
+  aspect-ratio: 1.65 / 1 !important;
+  margin: 0 !important;
+  border: 1px solid #171717 !important;
+  overflow: hidden !important;
+}
+#root .reference-app .main-plate-region > .main-plate-flag > i {
+  display: block !important;
+  flex: 1 1 0 !important;
+  width: 100% !important;
+  min-height: 0 !important;
+}
+#root .reference-app .main-plate-card .main-plate:before,
+#root .reference-app .main-plate-card.is-rolling:after,
+#root .reference-app .main-plate-card.is-revealed:after {
+  display: none !important;
+  content: none !important;
+  animation: none !important;
+  opacity: 0 !important;
+}
+#root .reference-app .garage-main-plate {
+  aspect-ratio: 4.14 / 1 !important;
+}
+#root .reference-app .kind-plate-preview {
+  container-type: inline-size !important;
+  aspect-ratio: 4.14 / 1 !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+#root .reference-app .kind-plate-preview .main-plate-letters {
+  font-size: clamp(10px, 18cqw, 30px) !important;
+}
+#root .reference-app .kind-plate-preview .main-plate-region > b {
+  font-size: clamp(9px, 14cqw, 22px) !important;
+}
+#root .reference-app .kind-plate-preview .main-plate-region > small {
+  font-size: clamp(4px, 4.2cqw, 8px) !important;
+}
+#root .reference-app .kind-plate-preview .main-plate-region > .main-plate-flag {
+  width: clamp(7px, 8.2cqw, 14px) !important;
+}
+
+
+/* Type selector and garage reuse the same complete plate geometry as the home screen. */
+#root .reference-app .kind-list button > .kind-plate-preview {
+  box-sizing: border-box !important;
+  container-type: inline-size !important;
+  display: flex !important;
+  flex: 0 1 124px !important;
+  width: 124px !important;
+  max-width: 124px !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 4.14 / 1 !important;
+  align-items: stretch !important;
+  overflow: hidden !important;
+  border: 1.5px solid #111 !important;
+  border-radius: 4px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+#root .reference-app .kind-list button > .kind-plate-preview > .main-plate-letters {
+  flex: 1 1 76.5% !important;
+  width: 76.5% !important;
+  min-width: 0 !important;
+  padding: 0 1% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-evenly !important;
+  overflow: hidden !important;
+  font-size: clamp(12px, 18cqw, 24px) !important;
+}
+#root .reference-app .kind-list button > .kind-plate-preview > .main-plate-letters .plate-full-text {
+  font-size: 1em !important;
+  line-height: .9 !important;
+  font-family: "MotorF4Plate" !important;
+  font-weight: 400 !important;
+}
+#root .reference-app .kind-list button > .kind-plate-preview > .main-plate-region {
+  flex: 0 0 23.5% !important;
+  width: 23.5% !important;
+  min-width: 0 !important;
+  padding: 0 1% !important;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  justify-items: center !important;
+  border-left: 1px solid #171717 !important;
+  overflow: hidden !important;
+}
+#root .reference-app .kind-list button > .kind-plate-preview > .main-plate-region > b {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+  align-self: end !important;
+  width: 100% !important;
+  font-size: clamp(10px, 14cqw, 18px) !important;
+  line-height: .88 !important;
+  text-align: center !important;
+}
+#root .reference-app .kind-list button > .kind-plate-preview > .main-plate-region > small {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  justify-self: end !important;
+  margin: 0 !important;
+  padding-right: 4% !important;
+  font-size: clamp(4px, 4.2cqw, 6px) !important;
+  line-height: 1 !important;
+}
+#root .reference-app .kind-list button > .kind-plate-preview > .main-plate-region > .main-plate-flag {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  justify-self: start !important;
+  width: clamp(7px, 8.2cqw, 11px) !important;
+  min-width: 0 !important;
+  height: auto !important;
+  aspect-ratio: 1.65 / 1 !important;
+  margin: 0 !important;
+}
+#root .reference-app .saved-number-copy > .garage-main-plate {
+  box-sizing: border-box !important;
+  display: flex !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 4.14 / 1 !important;
+  container-type: inline-size !important;
+}
+#root .reference-app .saved-number-copy > .garage-main-plate > .main-plate-letters {
+  font-size: clamp(18px, 18cqw, 56px) !important;
+}
+#root .reference-app .saved-number-copy > .garage-main-plate > .main-plate-region > b {
+  font-size: clamp(16px, 14cqw, 42px) !important;
+}
+#root .reference-app .saved-number-copy > .garage-main-plate > .main-plate-region > small {
+  font-size: clamp(6px, 4.2cqw, 16px) !important;
+}
+#root .reference-app .saved-number-copy > .garage-main-plate > .main-plate-region > .main-plate-flag {
+  width: clamp(10px, 8.2cqw, 30px) !important;
+}
