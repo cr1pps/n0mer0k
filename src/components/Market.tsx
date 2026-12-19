@@ -401,11 +401,15 @@ export function MarketSellButton({
   itemType,
   itemId,
   itemName,
+  onListed,
+  className,
 }: {
   initData: string;
   itemType: 'plate' | 'car';
   itemId: string | number;
   itemName: string;
+  onListed?: () => void;
+  className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [price, setPrice] = useState('');
@@ -438,6 +442,7 @@ export function MarketSellButton({
 
       setListed(true);
       setOpen(false);
+      onListed?.();
     } catch (e) {
       setError(
         e instanceof Error
@@ -452,6 +457,8 @@ export function MarketSellButton({
   return (
     <>
       <button
+        type="button"
+        className={className}
         disabled={listed}
         onClick={() => {
           setError('');
