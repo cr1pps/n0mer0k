@@ -789,9 +789,9 @@ export default function App() {
 
   const newYearSeasonActive = bonusClock >= Date.parse('2026-12-18T00:00:00Z') && bonusClock < Date.parse('2027-01-13T00:00:00Z');
   const plate = plates[0] ?? 'А777АА 77';
-  const requestSingleSpin = () => {
-    if (settings.confirmSpend || minimum !== 'common') setPendingSpinCount(1);
-    else handleGenerate(1);
+  const requestSpin = (count: number) => {
+    if (settings.confirmSpend) setPendingSpinCount(count);
+    else handleGenerate(count);
   };
   const activePlateKind = batchResults[0]?.kind ?? selectedKind;
   const plateDisplay = getPlateDisplay(plate, activePlateKind);
@@ -829,7 +829,7 @@ export default function App() {
         <button className={`luck-banner luck-x5-banner ${luckActive ? 'is-active' : ''}`} disabled={luckActive} onClick={() => void claimLuck()}>🎁 <span><b>🍀 Удача x5 БЕСПЛАТНО</b><small>{luckActive ? 'Активна · осталось: ' + formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'Нажми, чтобы активировать на 1 час'}</small></span><strong>{luckActive ? formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
         <button className="hunt-banner" onClick={() => pushToast('Розыск — специальное игровое событие')}>🚨 <b>РОЗЫСК</b><span>{plate}</span><strong>ПОЙМАТЬ ▸</strong></button>
         <div className={`rarity-progress rarity-${dropRarity}`}><span>{rarityInfo.name}</span><b>{liveDisplayedReward.toLocaleString('ru-RU')} ₽</b></div>
-        <div className={`main-plate-card rarity-${dropRarity}${isRolling ? ' is-rolling' : ''}${newYearSeasonActive ? ' winter-snow-card' : ''}`} role="button" tabIndex={0} aria-label={isRolling ? 'Пропустить прокрутку номера' : 'Открыть следующий номер'} onClick={() => isRolling ? (skipRollingRef.current = true) : requestSingleSpin()} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (isRolling) skipRollingRef.current = true; else requestSingleSpin(); } }}>
+        <div className={`main-plate-card rarity-${dropRarity}${isRolling ? ' is-rolling' : ''}${newYearSeasonActive ? ' winter-snow-card' : ''}`} role="button" tabIndex={0} aria-label={isRolling ? 'Пропустить прокрутку номера' : 'Открыть следующий номер'} onClick={() => isRolling ? (skipRollingRef.current = true) : requestSpin(1)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (isRolling) skipRollingRef.current = true; else requestSpin(1); } }}>
           <div className="main-plate">
             <div className="main-plate-letters">{isRolling ? plateSymbols.map((symbol, index) => <span key={index} className={`plate-symbol ${isRolling && index === revealedSymbolCount - 1 ? 'is-spinning' : ''}`} style={{ animationDelay: `${index * 95}ms`, visibility: index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol === ' ' ? '\u00a0' : symbol}</span>) : <span className="plate-full-text">{plateDisplay.body}</span>}</div>
             {plateDisplay.region && <div className="main-plate-region"><b>{plateDisplay.region}</b><span className="main-plate-flag"><i /><i /><i /></span><small>RUS</small></div>}
@@ -1054,7 +1054,7 @@ export default function App() {
             </select></label>}
             <button disabled={isRolling} onClick={() => setBatch(batch === 1 ? 5 : batch === 5 ? 10 : 1)}>{batch}×</button>
           </div>
-          <button className="roll-now-button" disabled={isRolling} onClick={() => (settings.confirmSpend || minimum !== 'common') ? setPendingSpinCount(batch) : handleGenerate(batch)}>
+          <button className="roll-now-button" disabled={isRolling} onClick={() => requestSpin(batch)}>
             {isRolling ? `Открываем ${batch}…` : `Открыть ${batch}×`}
             <span>{(spinUnitCost * batch).toLocaleString('ru-RU')} ₽ всего</span>
           </button>
