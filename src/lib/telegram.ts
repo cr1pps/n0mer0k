@@ -8,6 +8,8 @@ export interface TelegramWebApp {
   viewportHeight: number;
   ready(): void;
   expand(): void;
+  requestFullscreen?(): void;
+  isVersionAtLeast?(version: string): boolean;
   close(): void;
   openInvoice(url: string, callback?: (status: 'paid' | 'cancelled' | 'failed' | 'pending') => void): void;
   onEvent(event: string, handler: () => void): void;
