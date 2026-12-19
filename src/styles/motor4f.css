@@ -904,3 +904,56 @@
   color: var(--plate-rarity-glow) !important;
   color: color-mix(in srgb, var(--plate-rarity-glow) 78%, white) !important;
 }
+
+/* Reserve the full preview width even on phones. Only the caption may wrap. */
+.reference-app .kind-list button {
+  grid-template-columns: 124px minmax(0, 1fr) 25px !important;
+  gap: clamp(6px, 2.5vw, 12px) !important;
+  height: auto !important;
+  flex-shrink: 0;
+}
+.reference-app .kind-list button > span:nth-child(2) {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 370px) {
+  .reference-app .kind-list button { padding-inline: 6px; }
+  .reference-app .kind-list button > span:nth-child(2) b { font-size: 12px; }
+}
+
+/* Scale the large plate's corners and region layout to the 124px frame. */
+#root#root .reference-app .kind-list .kind-plate-preview {
+  border-radius: 3px !important;
+  padding: 0 !important;
+}
+#root#root .reference-app .kind-list .kind-plate-preview > .main-plate-region {
+  grid-template-columns: 10px 10px !important;
+  grid-template-rows: 15px 6px !important;
+  justify-content: center !important;
+  align-content: center !important;
+  gap: 1px !important;
+  padding: 0 !important;
+}
+#root#root .reference-app .kind-list .kind-plate-preview > .main-plate-region > b {
+  font-size: 16px !important;
+  transform: none !important;
+}
+#root#root .reference-app .kind-list .kind-plate-preview > .main-plate-region > small,
+#root#root .reference-app .kind-list .kind-plate-preview > .main-plate-region > .main-plate-flag {
+  position: static !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 6px !important;
+}
+#root#root .reference-app .kind-list .kind-plate-preview .main-plate-flag {
+  width: 10px !important;
+  height: 6px !important;
+  border-radius: 1px !important;
+}
+#root#root .reference-app .kind-list .kind-plate-preview .main-plate-flag > i {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  flex: 1 !important;
+}
