@@ -144,7 +144,7 @@ export function CarCollectionPreview({ initData,onBalance }: {initData:string;on
       <p className="cc-note">{cars.filter(c=>c.rarity===confirm.rarity).map(c=>c.name+' — 50%').join(' · ')}. Возможен дубликат, без обмена на деньги.</p>
       <button className="cc-action" type="button" disabled={busy} onClick={()=>{if(confirm.currency==='coins')void buyCoins({rarity:confirm.rarity,id:crypto.randomUUID()});else void buyStars(confirm.rarity);}}>Подтвердить покупку</button>
       <button className="cc-action" type="button" onClick={()=>setConfirm(null)}>Отмена</button>
-    </div>
+    </div>}
     {busy && <p className="cc-note" role="status">Загрузка…</p>}
     {error && <p className="cc-error" role="alert">{error}</p>}
     {!initData && <p className="cc-note">Открой игру через Telegram для доступа к коллекции.</p>}
