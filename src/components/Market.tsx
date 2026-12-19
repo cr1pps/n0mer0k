@@ -13,6 +13,7 @@ type Listing = {
   price: number;
   seller_name: string;
   is_mine: boolean;
+  created_at?: string;
 };
 
 type MarketProps = {
@@ -59,342 +60,180 @@ export async function marketApi(
   return result.data;
 }
 
-export function Market({
-  initData,
-  onRefresh,
-}: MarketProps) {
-  const [itemType, setItemType] =
-    useState<'plate' | 'car'>('plate');
 
-  const [mine, setMine] = useState(false);
-  const [search, setSearch] = useState('');
-  const [rarity, setRarity] = useState('');
-  const [sort, setSort] = useState('newest');
-  const [items, setItems] = useState<Listing[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-  const [reload, setReload] = useState(0);
-  const [selected, setSelected] =
-    useState<Listing | null>(null);
+const rarityColors: Record<string, string> = {
+  common: '#a4a4a7', uncommon: '#42ca68', rare: '#4d9dff',
+  epic: '#bd86ff', legendary: '#f5cb4e', mythic: '#ff527f', exclusive: '#ff9e22',
+};
+type MarketTab = 'showcase' | 'bids' | 'mine';
+type MarketType = 'plate' | 'car';
+type TypeFilter = MarketType | 'all';
+const pageSize = 30;
 
-  useEffect(() => {
-    let active = true;
+function orderedListings(rows: Listing[], sort: string) {
+  return [...rows].sort((a,b) => {
+    if(sort === 'price_asc') return Number(a.price)-Number(b.price);
+    if(sort === 'price_desc') return Number(b.price)-Number(a.price);
+    return (Date.parse(b.created_at || '') || 0)-(Date.parse(a.created_at || '') || 0);
+  });
+}
 
-    setLoading(true);
-    setError('');
-    setItems([]);
+export function Market({ initData, onRefresh }: MarketProps) {
+  const [tab,setTab] = useState<MarketTab>('showcase');
+  const [itemType,setItemType] = useState<TypeFilter>('all');
+  const [search,setSearch] = useState('');
+  const [rarity,setRarity] = useState('');
+  const [sort,setSort] = useState('newest');
+  const [items,setItems] = useState<Listing[]>([]);
+  const [next,setNext] = useState<Partial<Record<MarketType,number>>>({});
+  const [loading,setLoading] = useState(true);
+  const [moreLoading,setMoreLoading] = useState(false);
+  const [busy,setBusy] = useState(false);
+  const [error,setError] = useState('');
+  const [actionError,setActionError] = useState('');
+  const [notice,setNotice] = useState('');
+  const [reload,setReload] = useState(0);
+  const [selected,setSelected] = useState<Listing|null>(null);
+  const generation = useRef(0);
+  const moreLock = useRef(false);
+  const confirmLock = useRef(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogTitle = useId();
 
-    const timer = setTimeout(async () => {
-      try {
-        if (!initData) {
-          throw new Error('Открой игру через Telegram');
-        }
-
-        const data = await marketApi(
-          initData,
-          'list',
-          {
-            itemType,
-            search,
-            rarity: rarity || null,
-            sort,
-            mine,
-            offset: 0,
-          }
-        );
-
-        if (active) {
-          setItems(Array.isArray(data) ? data : []);
-        }
-      } catch (e) {
-        if (active) {
-          setError(
-            e instanceof Error
-              ? e.message
-              : 'Ошибка загрузки рынка'
-          );
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    }, 250);
-
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [
-    initData,
-    itemType,
-    search,
-    rarity,
-    sort,
-    mine,
-    reload,
-  ]);
-
-  async function confirmAction() {
-    if (!selected || busy) return;
-
-    setBusy(true);
-    setError('');
-    setNotice('');
-
-    try {
-      await marketApi(
-        initData,
-        selected.is_mine ? 'cancel' : 'buy',
-        { listingId: selected.id }
-      );
-
-      setNotice(
-        selected.is_mine
-          ? 'Объявление снято с продажи'
-          : 'Покупка успешно завершена'
-      );
-
-      setSelected(null);
-      setReload(value => value + 1);
-
-      try {
-        await onRefresh();
-      } catch {
-        setNotice(
-          'Операция выполнена. Перезайди в игру для обновления гаража и баланса.'
-        );
-      }
-    } catch (e) {
-      setError(
-        e instanceof Error
-          ? e.message
-          : 'Не удалось выполнить операцию'
-      );
-    } finally {
-      setBusy(false);
-    }
+  async function fetchPage(type:MarketType, offset:number):Promise<Listing[]> {
+    const data:unknown = await marketApi(initData,'list',{
+      itemType:type, search:search.trim(), rarity:rarity||null, sort,
+      mine:tab==='mine', offset, limit:pageSize,
+    });
+    if(!Array.isArray(data)) throw new Error('Некорректный ответ рынка');
+    return data as Listing[];
   }
 
-  return (
-    <div className="market-page">
-      <div className="market-header">
-        <small>N0MER0K MARKET</small>
-        <h2>Рынок</h2>
-        <p>
-          Покупай и продавай номера и автомобили
-          другим игрокам.
-        </p>
-        <span>Комиссия с продажи — 5%</span>
-      </div>
+  useEffect(()=>{
+    const token=++generation.current;
+    moreLock.current=false;
+    setMoreLoading(false);setError('');setNext({});setItems([]);
+    if(tab==='bids'){setLoading(false);return;}
+    setLoading(true);
+    const types:MarketType[]=itemType==='all'?['plate','car']:[itemType];
+    const timer=setTimeout(async()=>{
+      try{
+        if(!initData)throw new Error('Открой игру через Telegram');
+        const result=await Promise.all(types.map(async type=>({type,rows:await fetchPage(type,0)})));
+        if(generation.current!==token)return;
+        const offsets:Partial<Record<MarketType,number>>={};
+        for(const entry of result)if(entry.rows.length>=pageSize)offsets[entry.type]=entry.rows.length;
+        setNext(offsets);
+        setItems(orderedListings(result.flatMap(entry=>entry.rows),sort));
+      }catch(e){if(generation.current===token)setError(e instanceof Error?e.message:'Ошибка загрузки рынка');}
+      finally{if(generation.current===token)setLoading(false);}
+    },search?180:0);
+    return()=>{clearTimeout(timer);++generation.current;};
+  },[initData,tab,itemType,search,rarity,sort,reload]);
 
-      <div className="market-tabs">
-        <button
-          className={itemType === 'plate' ? 'active' : ''}
-          onClick={() => setItemType('plate')}
-        >
-          Номера
-        </button>
+  async function loadMore(){
+    if(moreLock.current||loading||busy)return;
+    const types=(Object.keys(next) as MarketType[]);
+    if(!types.length)return;
+    moreLock.current=true;
+    const token=generation.current;
+    setMoreLoading(true);setError('');
+    try{
+      const result=await Promise.all(types.map(async type=>({type,offset:next[type]!,rows:await fetchPage(type,next[type]!)})));
+      if(generation.current!==token)return;
+      const offsets:Partial<Record<MarketType,number>>={};
+      for(const entry of result)if(entry.rows.length>=pageSize)offsets[entry.type]=entry.offset+entry.rows.length;
+      setNext(offsets);
+      setItems(previous=>{
+        const combined=new Map(previous.map(item=>[item.id,item]));
+        for(const entry of result)for(const item of entry.rows)combined.set(item.id,item);
+        return orderedListings([...combined.values()],sort);
+      });
+    }catch(e){if(generation.current===token)setError(e instanceof Error?e.message:'Не удалось загрузить ещё лоты');}
+    finally{if(generation.current===token){moreLock.current=false;setMoreLoading(false);}}
+  }
 
-        <button
-          className={itemType === 'car' ? 'active' : ''}
-          onClick={() => setItemType('car')}
-        >
-          Автомобили
-        </button>
-      </div>
+  useEffect(()=>{
+    if(!selected)return;
+    const dialog=dialogRef.current;
+    if(!dialog)return;
+    dialog.showModal();
+    return()=>{if(dialog.open)dialog.close();};
+  },[selected]);
 
-      <div className="market-tabs">
-        <button
-          className={!mine ? 'active' : ''}
-          onClick={() => setMine(false)}
-        >
-          Все объявления
-        </button>
+  async function confirmAction(){
+    if(!selected||confirmLock.current)return;
+    confirmLock.current=true;
+    setBusy(true);setActionError('');setNotice('');
+    try{
+      await marketApi(initData,selected.is_mine?'cancel':'buy',{listingId:selected.id});
+      setNotice(selected.is_mine?'Объявление снято с продажи':'Покупка успешно завершена');
+      setSelected(null);setReload(value=>value+1);
+      try{await onRefresh();}
+      catch{setNotice('Операция выполнена. Перезайди в игру для обновления гаража и баланса.');}
+    }catch(e){setActionError(e instanceof Error?e.message:'Не удалось выполнить операцию');}
+    finally{confirmLock.current=false;setBusy(false);}
+  }
 
-        <button
-          className={mine ? 'active' : ''}
-          onClick={() => setMine(true)}
-        >
-          Мои объявления
-        </button>
-      </div>
-
-      <div className="market-filters">
-        <input
-          value={search}
-          placeholder="Поиск..."
-          onChange={e => setSearch(e.target.value)}
-        />
-
-        <select
-          value={rarity}
-          onChange={e => setRarity(e.target.value)}
-        >
-          <option value="">Все редкости</option>
-
-          {Object.entries(rarityNames).map(
-            ([key, name]) => (
-              <option key={key} value={key}>
-                {name}
-              </option>
-            )
-          )}
-        </select>
-
-        <select
-          value={sort}
-          onChange={e => setSort(e.target.value)}
-        >
-          <option value="newest">Сначала новые</option>
-          <option value="price_asc">Сначала дешёвые</option>
-          <option value="price_desc">Сначала дорогие</option>
-        </select>
-
-        <button
-          onClick={() => setReload(value => value + 1)}
-        >
-          Обновить
-        </button>
-      </div>
-
-      {error && (
-        <div className="market-error">{error}</div>
-      )}
-
-      {notice && (
-        <div className="market-notice">{notice}</div>
-      )}
-
-      {loading ? (
-        <div className="market-empty">
-          Загрузка рынка...
-        </div>
-      ) : !error && items.length === 0 ? (
-        <div className="market-empty">
-          <h3>Объявлений пока нет</h3>
-          <p>Здесь появятся предложения игроков.</p>
-        </div>
-      ) : (
-        <div className="market-grid">
-          {items.map(item => (
-            <article
-              key={item.id}
-              className={`market-card ${item.rarity}`}
-            >
-              <div className="market-rarity">
-                {rarityNames[item.rarity] || item.rarity}
-              </div>
-
-              {item.item_type === 'plate' ? (
-                <div className="market-plate">
-                  {item.item_name}
-                </div>
-              ) : (
-                <div className="market-car">
-                  <img
-                    src={
-                      import.meta.env.BASE_URL +
-                      'assets/cars/' +
-                      encodeURIComponent(item.item_name) +
-                      '.png'
-                    }
-                    alt={item.item_name}
-                    onError={e => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
-                  <strong>
-                    {item.item_name
-                      .replace(/_/g, ' ')
-                      .toUpperCase()}
-                  </strong>
-                </div>
-              )}
-
-              <div className="market-seller">
-                {item.is_mine
-                  ? 'Твоё объявление'
-                  : item.seller_name || 'Игрок'}
-              </div>
-
-              <div className="market-price">
-                {money(item.price)} ₽
-              </div>
-
-              <button
-                className="market-buy"
-                onClick={() => {
-                  setError('');
-                  setSelected(item);
-                }}
-              >
-                {item.is_mine
-                  ? 'Снять с продажи'
-                  : 'Купить'}
-              </button>
-            </article>
-          ))}
-        </div>
-      )}
-
-      {selected && (
-        <div
-          className="market-modal-backdrop"
-          onClick={() => {
-            if (!busy) setSelected(null);
-          }}
-        >
-          <div
-            className="market-modal"
-            onClick={e => e.stopPropagation()}
-          >
-            <h3>
-              {selected.is_mine
-                ? 'Снять объявление?'
-                : 'Подтверждение покупки'}
-            </h3>
-
-            <p>{selected.item_name}</p>
-
-            <div className="market-price">
-              {money(selected.price)} ₽
-            </div>
-
-            <p>
-              {selected.is_mine
-                ? 'Предмет останется в твоей коллекции.'
-                : 'Предмет будет добавлен в твою коллекцию.'}
-            </p>
-
-            {error && (
-              <div className="market-error">
-                {error}
-              </div>
-            )}
-
-            <button
-              className="market-buy"
-              disabled={busy}
-              onClick={() => void confirmAction()}
-            >
-              {busy
-                ? 'Подождите...'
-                : 'Подтвердить'}
-            </button>
-
-            <button
-              className="market-cancel"
-              disabled={busy}
-              onClick={() => setSelected(null)}
-            >
-              Отмена
-            </button>
-          </div>
-        </div>
-      )}
+  return <section className="market-page market-compact" aria-label="Рынок игроков">
+    <h2 className="mk-title">Рынок</h2>
+    <div className="mk-tabs" role="group" aria-label="Раздел рынка">
+      {([['showcase','Витрина'],['bids','Ставки'],['mine','Мои лоты']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>{setTab(id);setNotice('');}}>{label}</button>)}
     </div>
-  );
+    {tab==='bids'?<div className="mk-empty">
+      <h3>Ставки и аукционы</h3>
+      <p>Аукционы ещё не подключены к серверу. Здесь будут активные лоты и твои ставки.</p>
+    </div>:<>
+      <div className="mk-searchbar">
+        <input aria-label="Поиск лотов" value={search} placeholder="Поиск: 777, BMW…" onChange={e=>setSearch(e.target.value)}/>
+        <select aria-label="Сортировка" value={sort} onChange={e=>setSort(e.target.value)}>
+          <option value="newest">Новые</option>
+          <option value="price_asc">Дешевле</option>
+          <option value="price_desc">Дороже</option>
+        </select>
+        <button type="button" aria-label="Обновить рынок" disabled={loading||moreLoading||busy} onClick={()=>setReload(n=>n+1)}>↻</button>
+      </div>
+      <div className="mk-chips" role="group" aria-label="Тип лота">
+        {([['all','Всё'],['plate','Номера'],['car','Машины']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={itemType===id} onClick={()=>setItemType(id)}>{label}</button>)}
+        <button type="button" disabled title="Продажа за Stars ещё не подключена">⭐ За звёзды</button>
+      </div>
+      <div className="mk-chips" role="group" aria-label="Редкость">
+        <button type="button" aria-pressed={rarity===''} onClick={()=>setRarity('')}>Любая редкость</button>
+        {Object.entries(rarityNames).map(([id,label])=><button type="button" key={id} aria-pressed={rarity===id} onClick={()=>setRarity(id)}><span className="mk-dot" style={{background:rarityColors[id]}}/>{label}</button>)}
+      </div>
+      {notice&&<div className="market-notice" role="status">{notice}</div>}
+      {error&&<div className="market-error" role="alert">{error}</div>}
+      {loading?<div className="mk-empty" role="status">Загрузка рынка…</div>:items.length===0?
+        (!error&&<div className="mk-empty"><h3>Лотов пока нет</h3><p>{tab==='mine'?'Выстави номер или машину из гаража.':'Попробуй изменить фильтры.'}</p></div>):
+        <div className="mk-list">
+          {items.map(item=><article key={item.id} className="mk-row">
+            <div className="mk-visual">
+              {item.item_type==='plate'?<div className="market-plate" title={item.item_name}>{item.item_name}</div>:
+                <img width={112} height={55} loading="lazy" decoding="async" src={import.meta.env.BASE_URL+'assets/cars/'+encodeURIComponent(item.item_name)+'.png'} alt={item.item_name.replace(/_/g,' ')} onError={e=>{e.currentTarget.style.visibility='hidden';}}/>}
+            </div>
+            <div className="mk-info">
+              <strong className="mk-price">{money(item.price)} ₽</strong>
+              {item.item_type==='car'&&<span className="mk-model">{item.item_name.replace(/_/g,' ').toUpperCase()}</span>}
+              <span className="mk-rarity" style={{color:rarityColors[item.rarity]||'#bcbcbc'}}>{rarityNames[item.rarity]||item.rarity}</span>
+              <span className="mk-seller" title={item.seller_name||'Игрок'}>{item.seller_name||'Игрок'}{item.is_mine?' · ты':''}</span>
+            </div>
+            <button type="button" className={'mk-buy'+(item.is_mine?' mk-cancel':'')} disabled={busy} onClick={()=>{setActionError('');setSelected(item);}}>{item.is_mine?'Снять':'Купить'}</button>
+          </article>)}
+          {Object.keys(next).length>0&&<button type="button" className="mk-more" disabled={moreLoading||busy} onClick={()=>void loadMore()}>{moreLoading?'Загрузка…':'Показать ещё'}</button>}
+        </div>}
+      <p className="mk-note">Комиссия рынка — 5%</p>
+    </>}
+    {selected&&createPortal(
+      <dialog ref={dialogRef} className="market-sell-dialog" aria-labelledby={dialogTitle} onCancel={e=>{e.preventDefault();if(!busy)setSelected(null);}} onClick={e=>{if(e.target===e.currentTarget&&!busy)setSelected(null);e.stopPropagation();}}>
+        <div className="market-sell-body">
+          <header className="market-sell-header"><div><small>РЫНОК ИГРОКОВ</small><h3 id={dialogTitle}>{selected.is_mine?'Снять объявление?':'Подтверждение покупки'}</h3></div><button type="button" className="market-sell-close" disabled={busy} aria-label="Закрыть" onClick={()=>setSelected(null)}>×</button></header>
+          <div className="market-sell-preview">{selected.item_type==='plate'?<div className="market-plate">{selected.item_name}</div>:<strong>{selected.item_name.replace(/_/g,' ')}</strong>}<strong className="market-price">{money(selected.price)} ₽</strong></div>
+          <p className="market-sell-note">{selected.is_mine?'Предмет останется в твоей коллекции.':'Предмет будет добавлен в твою коллекцию.'}</p>
+          {actionError&&<div className="market-error" role="alert">{actionError}</div>}
+          <div className="market-sell-actions"><button type="button" className="market-cancel" disabled={busy} onClick={()=>setSelected(null)}>Отмена</button><button type="button" className="market-buy" disabled={busy} onClick={()=>void confirmAction()}>{busy?'Подождите…':'Подтвердить'}</button></div>
+        </div>
+      </dialog>,document.body)}
+  </section>;
 }
 
 export function MarketSellButton({
