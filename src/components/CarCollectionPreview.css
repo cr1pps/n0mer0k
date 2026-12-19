@@ -103,3 +103,40 @@
 .cc-roll-pointer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #f4ce79}
 @keyframes cc-roulette-spin{from{transform:translateX(-46px)}to{transform:translateX(-1846px)}}
 @media(prefers-reduced-motion:reduce){.cc-roll-track{animation:none;transform:translateX(-1846px)}}
+
+/* Native modal keeps the shop inert while the player reviews the purchase. */
+.cc-purchase {
+  width:min(390px,calc(100vw - 28px));
+  max-width:none;
+  max-height:none;
+  padding:0;
+  margin:auto;
+  border:1px solid #494539;
+  border-radius:22px;
+  background:#1b1b1a;
+  color:#faf8f3;
+  box-shadow:0 20px 70px #0009;
+  text-align:left;
+}
+.cc-purchase::backdrop {background:rgba(4,6,10,.78)}
+.cc-purchase-body {
+  display:flex;
+  flex-direction:column;
+  max-height:80vh;
+  max-height:min(86dvh,calc(100dvh - 2 * max(16px,env(safe-area-inset-top),env(safe-area-inset-bottom))));
+  font-size:14px;
+}
+.cc-purchase header,.cc-purchase footer {display:flex;align-items:center;gap:10px;padding:12px 16px}
+.cc-purchase header {border-bottom:1px solid #ffffff16}
+.cc-purchase header .cc-sprite {width:64px;flex:none}
+.cc-purchase h3 {margin:3px 0 0;font-size:17px;line-height:1.2}
+.cc-purchase-info {padding:0 16px;overflow:auto;overscroll-behavior:contain}
+.cc-purchase-info p {color:#c6c4bf;font-size:13px;line-height:1.4;margin:12px 0}
+.cc-purchase h4 {margin:0 0 6px;font-size:14px}
+.cc-purchase ul {margin:0;padding:0;list-style:none}
+.cc-purchase li {display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:8px;font-size:13px;border-top:1px solid #ffffff10}
+.cc-purchase li .cc-sprite {width:52px;height:46px}
+.cc-purchase li b {color:#f7d58a;font-variant-numeric:tabular-nums}
+.cc-purchase footer {border-top:1px solid #ffffff16}
+.cc-purchase footer button {background:#323230;border:none;font-size:13px}
+.cc-purchase footer button:last-child {flex:1;background:#f7d58a;color:#221c11;font-weight:700}
