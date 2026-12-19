@@ -115,7 +115,9 @@ Deno.serve(async (req) => {
       if (seasonalError) throw seasonalError;
       const { data: newYearDailyStatus, error: newYearDailyError } = await db.rpc("get_new_year_daily_status", { p_player_id: player.id });
       if (newYearDailyError) throw newYearDailyError;
-      return Response.json({ player, garage, luck_progress: luckProgress, seasonal_event_ids: (seasonalEvents || []).map((row: { event_id: string }) => row.event_id), new_year_daily_status: newYearDailyStatus }, {
+      const { data: spin_prices, error: pricesError } = await db.rpc("spin_prices");
+      if (pricesError) throw pricesError;
+      return Response.json({ player, garage, spin_prices, luck_progress: luckProgress, seasonal_event_ids: (seasonalEvents || []).map((row: { event_id: string }) => row.event_id), new_year_daily_status: newYearDailyStatus }, {
         headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
       });
     }
@@ -180,7 +182,7 @@ Deno.serve(async (req) => {
 
     if (action === "generate") {
       const count = Number(body.count ?? 1);
-      const rarity = "common";
+      const rarity = String(body.rarity ?? "common");
       const plateKind = String(body.plateKind ?? "civilian");
       const region = String(body.region ?? "77");
       const regions = Array.isArray(body.regions)
@@ -190,6 +192,14 @@ Deno.serve(async (req) => {
           !RARITIES.includes(rarity) || !PLATE_KINDS.includes(plateKind) ||
           (region !== "*" && !/^[0-9]{2,3}$/.test(region)) || regions.length === 0) {
         return jsonError("Invalid generation settings", 400);
+      }
+      // Legacy clients only know the standard 1,000 ₽ roll.
+      if (rarity !== "common" || body.unitCost !== undefined) {
+        const { data: prices, error: priceError } = await db.rpc("spin_prices");
+        if (priceError) throw priceError;
+        if (!prices?.[rarity] || prices[rarity].cost !== body.unitCost) {
+          return jsonError("Цена изменилась. Обнови игру перед открытием.", 409);
+        }
       }
       const { data, error } = await db.rpc("generate_player_plates", {
         p_player_id: player.id,
