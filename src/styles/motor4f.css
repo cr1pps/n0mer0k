@@ -655,3 +655,26 @@
   align-self: center !important;
   transform: translateY(-2%) !important;
 }
+
+
+/* Lift only the RUS label and flag; keep the region digits centered as-is. */
+#root#root .reference-app .main-plate > .main-plate-region > small,
+#root#root .kind-plate-preview > .main-plate-region > small,
+#root#root .garage-main-plate > .main-plate-region > small {
+  position: relative !important;
+  top: -4px !important;
+  transform: none !important;
+}
+#root#root .reference-app .main-plate > .main-plate-region > .main-plate-flag,
+#root#root .kind-plate-preview > .main-plate-region > .main-plate-flag,
+#root#root .garage-main-plate > .main-plate-region > .main-plate-flag {
+  position: relative !important;
+  top: -4px !important;
+  transform: none !important;
+}
+#root#root .reference-app .mini-registration-region > small,
+#root#root .reference-app .mini-registration-region > .mini-registration-flag {
+  position: relative !important;
+  top: -3px !important;
+  transform: none !important;
+}
