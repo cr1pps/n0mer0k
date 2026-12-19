@@ -258,3 +258,73 @@
   background: #222938;
   color: #c4ccda;
 }
+
+/* Compact listing controls, independent of garage and catalogue layout. */
+button.market-sell-trigger,
+.saved-number-row > button.market-sell-trigger,
+.cc-car-grid .cc-card button.market-sell-trigger {
+  box-sizing: border-box;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  height: auto;
+  padding: 5px 8px;
+  border: 1px solid #816331;
+  border-radius: 7px;
+  background: #302719;
+  color: #f3cf86;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.cc-car-grid .cc-card button.market-sell-trigger {
+  width: 100%;
+  margin-top: auto;
+  padding: 4px 2px;
+  font-size: 10px;
+}
+button.market-sell-trigger:disabled { opacity: .55; cursor: default; }
+.market-sell-dialog {
+  box-sizing: border-box;
+  width: min(390px, calc(100vw - 28px));
+  max-width: none;
+  max-height: 85vh;
+  max-height: 85dvh;
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #78613d;
+  border-radius: 20px;
+  background: #201f1d;
+  color: #f7f2e9;
+  box-shadow: 0 18px 70px #0009;
+  text-align: left;
+}
+.market-sell-dialog::backdrop { background: #08090bd9; }
+.market-sell-dialog * { box-sizing: border-box; }
+.market-sell-body { display: grid; gap: 12px; padding: 16px; }
+.market-sell-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.market-sell-header small { font-size: 10px; color: #d7b574; letter-spacing: 1px; }
+.market-sell-header h3 { margin: 3px 0 0; font-size: 18px; line-height: 1.2; }
+.market-sell-close { flex: none; width: 36px; height: 36px; border: 1px solid #4d473d; border-radius: 10px; background: #2d2b26; color: #eee; font-size: 22px; }
+.market-sell-preview { min-width: 0; display: grid; justify-items: center; gap: 6px; padding: 10px; border: 1px solid #484237; border-radius: 12px; background: #191816; text-align: center; overflow-wrap: anywhere; }
+.market-sell-preview img { width: 100%; max-width: 130px; height: 82px; object-fit: contain; }
+.market-sell-preview strong { font-size: 14px; }
+.market-sell-preview .market-plate { width: min(100%, 220px); font-size: 19px; }
+.market-sell-label { display: grid; gap: 6px; font-size: 12px; color: #d1cbc0; }
+.market-sell-label input { width: 100%; min-width: 0; padding: 12px; border: 1px solid #5b5140; border-radius: 10px; background: #171715; color: #fff; font: inherit; font-size: 16px; }
+.market-sell-label input:focus { outline: 1px solid #ebc477; }
+.market-sell-totals { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: #29261f; font-size: 12px; }
+.market-sell-totals > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.market-sell-totals > div:last-child { padding-top: 8px; border-top: 1px solid #514739; color: #f3cf86; font-size: 14px; }
+.market-sell-totals b { text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.market-sell-note { margin: 0; color: #b6afa4; font-size: 11px; line-height: 1.45; }
+.market-sell-actions { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 8px; }
+.market-sell-actions button { min-width: 0; min-height: 44px; margin: 0; padding: 9px 5px; font-size: 12px; white-space: normal; }
+.market-sell-dialog button:disabled { opacity: .5; cursor: default; }
