@@ -471,16 +471,16 @@ export default function App() {
           if (skipRollingRef.current) break;
           setRevealedSymbolCount(index + 1);
           // Spin this reel through changing letters/digits, then lock the exact server result.
-          for (let frame = 0; frame < 10; frame += 1) {
+          for (let frame = 0; frame < 5; frame += 1) {
             if (skipRollingRef.current) break;
-            await new Promise<void>((resolve) => window.setTimeout(resolve, 55));
+            await new Promise<void>((resolve) => window.setTimeout(resolve, 40));
             if (skipRollingRef.current) break;
             const spinningCharacter = reelCharacters[Math.floor(Math.random() * reelCharacters.length)];
             setRollingSymbols((current) => current.map((symbol, symbolIndex) => symbolIndex === index ? spinningCharacter : symbol));
           }
           if (skipRollingRef.current) break;
           setRollingSymbols((current) => current.map((symbol, symbolIndex) => symbolIndex === index ? finalPlateSymbols[index] : symbol));
-          await new Promise<void>((resolve) => window.setTimeout(resolve, 110));
+          await new Promise<void>((resolve) => window.setTimeout(resolve, 50));
         }
         // Skipping only ends the visual reveal; the server-generated result stays unchanged.
         if (skipRollingRef.current) {
@@ -848,7 +848,7 @@ export default function App() {
         <div className={`rarity-progress rarity-${dropRarity}`}><span>{rarityInfo.name}</span><b>{liveDisplayedReward.toLocaleString('ru-RU')} ₽</b></div>
         <div className={`main-plate-card rarity-${dropRarity}${isRolling ? ' is-rolling' : ''}${newYearSeasonActive ? ' winter-snow-card' : ''}`} role="button" tabIndex={0} aria-label={isRolling ? 'Пропустить прокрутку номера' : 'Открыть следующий номер'} onClick={() => isRolling ? (skipRollingRef.current = true) : requestSpin(1)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (isRolling) skipRollingRef.current = true; else requestSpin(1); } }}>
           <div className="main-plate">
-            <div className="main-plate-letters">{isRolling ? plateSymbols.map((symbol, index) => <span key={index} className={`plate-symbol ${isRolling && index === revealedSymbolCount - 1 ? 'is-spinning' : ''}`} style={{ animationDelay: `${index * 95}ms`, visibility: index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol === ' ' ? '\u00a0' : symbol}</span>) : <span className="plate-full-text">{plateDisplay.body}</span>}</div>
+            <div className="main-plate-letters">{isRolling ? plateSymbols.map((symbol, index) => <span key={index} className={`plate-symbol ${isRolling && index === revealedSymbolCount - 1 ? 'is-spinning' : ''}`} style={{ visibility: index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol === ' ' ? '\u00a0' : symbol}</span>) : <span className="plate-full-text">{plateDisplay.body}</span>}</div>
             {plateDisplay.region && <div className="main-plate-region"><b>{plateDisplay.region}</b><span className="main-plate-flag"><i /><i /><i /></span><small>RUS</small></div>}
           </div>
         </div>
