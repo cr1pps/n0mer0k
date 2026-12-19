@@ -3026,3 +3026,27 @@ body::before, body::after, #root::before, #root::after,
   letter-spacing: 0 !important;
   white-space: nowrap !important;
 }
+
+
+/* Reference plate typography: condensed, rounded registration lettering.
+   Font-only update; plate dimensions, layout and animation remain unchanged. */
+#root .reference-app .main-plate-letters,
+#root .reference-app .main-plate-letters > span,
+#root .reference-app .main-plate-letters .plate-full-text,
+#root .reference-app .main-plate-letters .plate-symbol,
+#root .reference-app .main-plate-region > b,
+#root .reference-app .mini-registration-body,
+#root .reference-app .mini-registration-region > b,
+#root .reference-app .kind-plate-preview .plate-full-text,
+#root .reference-app .kind-plate-preview > span:first-child,
+#root .reference-app .kind-plate-preview > i > b,
+#root .reference-app .garage-main-plate .main-plate-letters,
+#root .reference-app .garage-main-plate .main-plate-letters > span,
+#root .reference-app .garage-main-plate .main-plate-letters .plate-full-text,
+#root .reference-app .result-item .plate {
+  font-family: "Roboto Condensed", "Arial Narrow", Arial, sans-serif !important;
+  font-weight: 700 !important;
+  font-stretch: condensed !important;
+  letter-spacing: .015em !important;
+  font-synthesis: none;
+}
