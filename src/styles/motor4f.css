@@ -637,3 +637,21 @@
   font-style: normal !important;
   font-synthesis: none !important;
 }
+
+
+/* Center the complete region group vertically inside the right plate panel. */
+#root#root .reference-app .main-plate > .main-plate-region {
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  align-content: center !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+#root#root .reference-app .main-plate > .main-plate-region > b {
+  align-self: center !important;
+  transform: translateY(-2%) !important;
+}
+#root#root .reference-app .main-plate > .main-plate-region > small,
+#root#root .reference-app .main-plate > .main-plate-region > .main-plate-flag {
+  align-self: center !important;
+  transform: translateY(-2%) !important;
+}
