@@ -461,3 +461,28 @@ button.market-sell-trigger:disabled { opacity: .55; cursor: default; }
 .market-sell-dialog .mk-chips button { min-height:36px; border:1px solid #49433c; border-radius:10px; background:#242321; color:#dedad3; font:inherit; font-size:13px; }
 .market-sell-dialog .mk-chips button[aria-pressed=true] { background:#f4d18c; color:#17120a; font-weight:750; }
 .market-compact .mk-note:first-child { font-size:12px; color:#f4d18c; }
+
+/* Market previews scale as a single registration plate, including in portals. */
+.mk-plate-frame {
+  container-type:inline-size; width:100%; max-width:160px; min-width:0;
+  aspect-ratio:4.14/1; align-self:center;
+}
+.market-sell-preview .mk-plate-frame { max-width:220px; }
+.mk-plate-face {
+  display:flex; align-items:stretch; width:100%; height:100%; box-sizing:border-box;
+  background:#fafafa; color:#111; border:max(1px,.8cqw) solid #111;
+  border-radius:3cqw; font:400 20cqw/1 "MotorF4Plate",sans-serif;
+  letter-spacing:0; white-space:nowrap; overflow:hidden; font-synthesis:none;
+}
+.mk-plate-body { display:grid; place-items:center; flex:1; min-width:0; }
+.mk-plate-code {
+  display:grid; grid-template-rows: 65% 35%; place-items:center;
+  flex:0 0 25%; border-left:max(1px,.65cqw) solid #111;
+  font-size:14.5cqw; box-sizing:border-box;
+}
+.mk-plate-country { display:flex; align-items:center; gap:1cqw; font-size:5.7cqw; }
+.mk-plate-country i {
+  display:block; width:9cqw; height:5.5cqw; border-radius:.7cqw;
+  background:linear-gradient(#fff 33.33%,#164eb5 33.33% 66.66%,#d82733 66.66%);
+  box-shadow:inset 0 0 0 .35cqw #1115;
+}
