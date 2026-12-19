@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
 
     const { data: player, error: playerError } = await db.from("players")
       .upsert({ telegram_id: user.id, username: user.username ?? null }, { onConflict: "telegram_id" })
-      .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until, vault_slots, vault_public, vault_public_token").single();
+      .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until, vault_slots").single();
     if (playerError) throw playerError;
 
     if (action === "profile") {
@@ -205,17 +205,6 @@ Deno.serve(async (req) => {
       });
       if (error) throw error;
       return Response.json({ ok: true, result: data }, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
-    }
-
-    if (action === "vault_toggle_public") {
-      const isPublic = body.isPublic === true;
-      const { data, error } = await db.from("players")
-        .update({ vault_public: isPublic })
-        .eq("id", player.id)
-        .select("vault_public, vault_public_token, vault_slots")
-        .single();
-      if (error) throw error;
-      return Response.json(data, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
     }
 
     if (action === "vault_create_invoice") {
