@@ -32,10 +32,10 @@ Deno.serve(async (req) => {
     // endpoint as the single webhook receiver for both bot and payment updates.
     const message = update?.message;
     const messageText = typeof message?.text === "string" ? message.text : "";
-    if (message?.chat?.type === "private" && /^\/start(?:@\\w+)?(?:\\s|$)/i.test(messageText)) {
+    if (message?.chat?.type === "private" && /^\/start(?:@\w+)?(?:\s|$)/i.test(messageText)) {
       await telegramCall(token, "sendMessage", {
         chat_id: Number(message.chat.id),
-        text: "Добро пожаловать в N0MEROK! 🚘\\n\\nГенерируй автомобильные номера, собирай редкие экземпляры и сохраняй любимые номера в личном Сейфе.",
+        text: "Добро пожаловать в N0MEROK! 🚘\n\nГенерируй автомобильные номера, собирай редкие экземпляры и сохраняй любимые номера в личном Сейфе.",
         reply_markup: {
           inline_keyboard: [[
             {
