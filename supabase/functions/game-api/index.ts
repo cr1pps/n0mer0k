@@ -9,6 +9,24 @@ const cors = {
 const RARITIES = ["common", "uncommon", "rare", "superrare", "epic", "legendary", "mythic"];
 const PLATE_KINDS = ["civilian", "taxi", "police", "military", "diplomatic", "motorcycle", "trailer", "transit", "scooter", "courier", "tractor", "soviet"];
 
+
+async function checkTelegramChannelMembership(botToken: string, userId: number) {
+  const channel = Deno.env.get("TELEGRAM_CHANNEL_USERNAME") || "@n0mer0k2027";
+  const url = new URL(`https://api.telegram.org/bot${botToken}/getChatMember`);
+  url.searchParams.set("chat_id", channel);
+  url.searchParams.set("user_id", String(userId));
+  const response = await fetch(url);
+  const payload = await response.json();
+  if (!response.ok || payload?.ok !== true || !payload?.result) {
+    console.error("Telegram membership check failed", { status: response.status, description: payload?.description });
+    return { ok: false, subscribed: false };
+  }
+  const member = payload.result;
+  const subscribed = ["creator", "administrator", "member"].includes(member.status) ||
+    (member.status === "restricted" && member.is_member === true);
+  return { ok: true, subscribed };
+}
+
 async function verifyTelegramInitData(initData: string, botToken: string) {
   const params = new URLSearchParams(initData);
   const hash = params.get("hash");
@@ -68,6 +86,18 @@ Deno.serve(async (req) => {
     // Log the operation name only; never log initData, bot tokens, or user payloads.
     console.info("game-api request", { action });
     const user = await verifyTelegramInitData(String(body.initData || ""), botToken);
+    const membership = await checkTelegramChannelMembership(botToken, Number(user.id));
+    if (!membership.ok) {
+      return jsonError("Не удалось проверить подписку. Убедись, что бот @n0mer0k2027_bot добавлен администратором канала и попробуй снова.", 503);
+    }
+    if (action === "check_subscription") {
+      return Response.json({ subscribed: membership.subscribed }, {
+        headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
+      });
+    }
+    if (!membership.subscribed) {
+      return jsonError("Сначала подпишись на Telegram-канал N0MEROK: https://t.me/n0mer0k2027", 403);
+    }
     const db = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
 
     const { data: player, error: playerError } = await db.from("players")
