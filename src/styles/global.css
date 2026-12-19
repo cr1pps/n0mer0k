@@ -2956,3 +2956,18 @@ body::before, body::after, #root::before, #root::after,
   color: #101010 !important;
   -webkit-text-fill-color: #101010 !important;
 }
+
+
+/* Remove drop shadows from registration characters only; keep plate surfaces unchanged. */
+#root .reference-app .main-plate-card .main-plate-letters > span,
+#root .reference-app .main-plate-card .main-plate-letters .plate-full-text,
+#root .reference-app .main-plate-card .main-plate-region > b,
+#root .reference-app .mini-registration-plate .mini-registration-body,
+#root .reference-app .mini-registration-region > b,
+#root .reference-app .kind-plate-preview .plate-full-text,
+#root .reference-app .kind-plate-preview > span:first-child,
+#root .reference-app .kind-plate-preview > i b,
+#root .reference-app .garage-main-plate .main-plate-letters > span,
+#root .reference-app .garage-main-plate .main-plate-letters .plate-full-text {
+  text-shadow: none !important;
+}
