@@ -2,3 +2,6 @@ project_id = "gudimsstrxjfoawmggab"
 
 [functions.game-api]
 verify_jwt = false
+
+[functions.vault-stars-webhook]
+verify_jwt = false
