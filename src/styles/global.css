@@ -2364,3 +2364,92 @@ body::before, body::after, #root::before, #root::after,
     filter: blur(.5px);
   }
 }
+
+
+/* New Year 2027 calendar: compact, aligned layout for Telegram/mobile screens. */
+.new-year-event-page {
+  box-sizing: border-box !important;
+  width: 100%;
+  min-width: 0 !important;
+  padding: clamp(12px, 3vw, 20px) !important;
+}
+.new-year-event-page > * { min-width: 0; }
+.new-year-event-page .feature-icon { margin: 0 0 4px !important; font-size: 42px !important; line-height: 1.05; }
+.new-year-event-page h2 { margin: 6px 0 !important; font-size: 22px !important; line-height: 1.15; }
+.new-year-event-page > p { margin: 0 auto 10px !important; font-size: 11px !important; line-height: 1.4 !important; }
+.new-year-event-page .event-garage-link { margin-top: 6px !important; }
+.new-year-event-page .advent-section {
+  box-sizing: border-box !important;
+  width: 100%;
+  margin: 12px 0 0 !important;
+  padding: 10px !important;
+  border-radius: 15px !important;
+}
+.new-year-event-page .advent-section-heading { gap: 7px !important; margin-bottom: 8px !important; }
+.new-year-event-page .advent-section-heading > span { flex: 0 0 auto; font-size: 23px !important; }
+.new-year-event-page .advent-section-heading h3 { font-size: 14px !important; line-height: 1.2; }
+.new-year-event-page .advent-section-heading small { font-size: 9px !important; line-height: 1.25; }
+.new-year-event-page .garland-grand-prize {
+  box-sizing: border-box !important;
+  margin: 9px 0 10px !important;
+  padding: 8px 7px !important;
+  border-radius: 13px !important;
+}
+.new-year-event-page .garland-grand-prize > small { font-size: 8px !important; letter-spacing: .8px !important; }
+.new-year-event-page .event-grand-prize-plate { margin: 10px 0 8px !important; transform: scale(.88); transform-origin: center; }
+.new-year-event-page .garland-grand-prize > span { margin-bottom: 7px !important; font-size: 9px !important; line-height: 1.25; }
+.new-year-event-page .garland-grand-prize > b { margin-bottom: 5px !important; font-size: 10px !important; }
+.new-year-event-page .advent-streak-panel { margin-bottom: 8px !important; padding: 8px 9px !important; border-radius: 11px !important; }
+.new-year-event-page .advent-streak-panel > div:first-child,
+.new-year-event-page .advent-streak-panel > div:first-child strong { font-size: 10px !important; }
+.new-year-event-page .advent-streak-track { height: 5px !important; margin: 6px 0 4px !important; }
+.new-year-event-page .advent-streak-panel > small { font-size: 9px !important; line-height: 1.25; }
+.new-year-event-page .advent-houses {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+}
+.new-year-event-page .advent-house {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 76px;
+  gap: 2px !important;
+  padding: 5px 2px !important;
+  border-radius: 9px 9px 6px 6px !important;
+  overflow: hidden;
+}
+.new-year-event-page .advent-house > small { max-width: 100%; font-size: 7px !important; line-height: 1.1; letter-spacing: 0 !important; }
+.new-year-event-page .advent-house > span { font-size: 17px !important; line-height: 1 !important; }
+.new-year-event-page .advent-house > b { max-width: 100%; font-size: 7px !important; line-height: 1.1; overflow-wrap: anywhere; }
+.new-year-event-page .advent-house > em { font-size: 7px !important; line-height: 1.1; }
+.new-year-event-page .advent-house-task { display: none !important; }
+.new-year-event-page .advent-task-note { margin-top: 7px !important; font-size: 9px !important; line-height: 1.3 !important; }
+.new-year-event-page .twelve-day-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 5px !important; }
+.new-year-event-page .twelve-day-card {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 112px;
+  gap: 3px !important;
+  padding: 6px 4px !important;
+  border-radius: 9px !important;
+  overflow: hidden;
+}
+.new-year-event-page .twelve-day-card > span { font-size: 17px !important; line-height: 1 !important; }
+.new-year-event-page .twelve-day-card > b { font-size: 7px !important; }
+.new-year-event-page .twelve-day-card > strong { font-size: 9px !important; line-height: 1.15; overflow-wrap: anywhere; }
+.new-year-event-page .twelve-day-card > small { font-size: 8px !important; line-height: 1.15 !important; overflow-wrap: anywhere; }
+.new-year-event-page .twelve-day-card > em { font-size: 7px !important; line-height: 1.1; }
+.new-year-event-page .advent-daily-claim { gap: 8px !important; margin-top: 10px !important; padding: 10px !important; border-radius: 12px !important; }
+.new-year-event-page .advent-daily-claim > div b { font-size: 11px !important; }
+.new-year-event-page .advent-daily-claim > div small { font-size: 9px !important; line-height: 1.25 !important; }
+.new-year-event-page .advent-daily-claim .gold-action { min-height: 36px !important; padding: 7px 10px !important; font-size: 9px !important; }
+.new-year-event-page .new-year-event-footnote { display: block; margin-top: 8px; font-size: 9px; line-height: 1.3; }
+@media (max-width: 360px) {
+  .new-year-event-page { padding: 10px !important; }
+  .new-year-event-page .advent-section { padding: 8px !important; }
+  .new-year-event-page .advent-houses { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 4px !important; }
+  .new-year-event-page .advent-house { height: 72px; }
+  .new-year-event-page .twelve-day-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .new-year-event-page .twelve-day-card { height: 104px; }
+}
