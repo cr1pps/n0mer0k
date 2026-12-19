@@ -838,10 +838,6 @@ export default function App() {
   const rarityInfo = RARITIES[dropRarity];
   const region = plateDisplay.region ?? '—';
 
-  const topItems: {id:TopTab;label:string;icon:string}[] = [
-    {id:'numbers',label:'Номера',icon:'▤'}, {id:'cars',label:'Машины',icon:'🚘'},
-    {id:'shop',label:'Магазин',icon:'⭐'}, {id:'season',label:'Достижения',icon:'🏆'}
-  ];
   const bottomItems: {id:BottomTab;label:string;icon:string}[] = [
     {id:'play',label:'Играть',icon:'▷'}, {id:'garage',label:'Гараж',icon:'⌂'},
     {id:'market',label:'Рынок',icon:'▣'}, {id:'friends',label:'Друзья',icon:'♧'},
@@ -900,7 +896,7 @@ export default function App() {
         {plateDisplay.region && <div className="plate-meta">Регион {region} · {REGIONS.find(r=>r.code===region)?.name ?? 'Россия'}</div>}
       </>
     );
-    if (topTab === 'cars') return <div className="feature-page"><div className="feature-icon">🚘</div><h2>Машины</h2><p>Собирай автомобили и подбирай к ним красивые номера.</p><button className="gold-action" onClick={() => setBottomTab('garage')}>Открыть гараж</button></div>;
+    if (topTab === 'cars') return <CarCollectionPreview key="play-containers" playMode initData={tg?.initData ?? ''} onBalance={setBalance} onBack={()=>{setGarageView('cars');setBottomTab('garage');}} />;
     if (topTab === 'shop') return <div className="feature-page"><div className="feature-icon">⭐</div><h2>Магазин</h2><p>Игровые предметы, оформление и бонусы.</p><div className="coming-soon">Раздел магазина подключается</div></div>;
     const achievementItems = [
       { id: 'first_roll', icon: '🎲', title: 'Первый номер', description: 'Открой первый номер · награда 10 000 ₽' },
@@ -986,15 +982,20 @@ export default function App() {
   }
 
   return (
-    <div className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : ''}${newYearSeasonActive ? ' winter-season-active' : ''}${!settings.animations ? ' settings-no-animations' : ''}`}>
+    <div className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${newYearSeasonActive ? ' winter-season-active' : ''}${!settings.animations ? ' settings-no-animations' : ''}`}>
       <header className="game-topbar">
         <button className="menu-circle" onClick={() => setBottomTab('more')}>☰<i/></button>
         <div className="level-pill" title={xp + ' XP'}><b>Ур. {level}</b><span><i style={{ width: (xp % 100) + '%' }}/></span></div>
         <button type="button" className="clover-pill" aria-label="Открыть удачу и прогресс" title={`До удачи ×5: ${luckProgress.until_100} бросков · до суперудачи ×25: ${luckProgress.until_500} бросков`} onClick={() => setBottomTab('luck')}><span className="clover-ring" style={{ '--luck-progress': `${luckProgress.total_spins % 100}%` } as React.CSSProperties}><span>🍀</span></span><small>{luckProgress.total_spins % 100}/100</small></button>
         <div className="balance"><small>Баланс ›</small><b>{balance.toLocaleString('ru-RU').replace(/\s/g, ' ')}&nbsp;₽</b><div className="balance-gains" aria-live="polite">{balanceGains.map((gain) => <span key={gain.id} className={gain.amount < 0 ? "balance-gain spin-loss" : "balance-gain"}>{formatDelta(gain.amount)}</span>)}</div></div>
       </header>
-      <nav className="top-game-tabs">
-        {topItems.map(item => <button key={item.id} className={topTab===item.id?'selected '+item.id:''} onClick={() => {setTopTab(item.id);setBottomTab('play')}}><span>{item.icon}</span>{item.label}</button>)}
+      <nav className="play-switch" aria-label="Режим игры" data-mode={bottomTab==='play'?topTab:''}>
+        {(['numbers','cars'] as const).map(mode=><button type="button" key={mode}
+          aria-pressed={bottomTab==='play' && topTab===mode}
+          disabled={isRolling}
+          onClick={()=>{setTopTab(mode);setBottomTab('play')}}>
+          {mode==='numbers'?'Номера':'Машины'}
+        </button>)}
       </nav>
       <div className="event-pills">
         <button onClick={() => pushToast('Итоги 2026')}>🎁 Итоги 2026</button>
@@ -1139,7 +1140,7 @@ bottomTab === 'market' ? (
 ) :
 
           bottomTab === 'friends' ? <><h2>♧ Друзья</h2><p>Приглашай друзей и получай игровые бонусы.</p><button className="gold-action" onClick={() => pushToast('Приглашение друзей скоро станет доступно')}>Пригласить друзей</button></> :
-          <><h2>••• Ещё</h2><button className="more-row" onClick={() => setBottomTab('luck')}>🍀 Удача и прогресс</button><button className="more-row" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>🎰 Играть</button><button className="more-row" onClick={() => setBottomTab('garage')}>🚗 Гараж</button><button className="more-row" onClick={() => setBottomTab('market')}>▣ Рынок</button><button className="more-row" onClick={() => setBottomTab('friends')}>♧ Друзья</button><button className="more-row" onClick={() => setBottomTab('settings')}>⚙️ Настройки</button></>}
+          <><h2>••• Ещё</h2><button className="more-row" onClick={()=>{setTopTab('season');setBottomTab('play')}}>🏆 Достижения</button><button className="more-row" onClick={()=>{setTopTab('shop');setBottomTab('play')}}>⭐ Магазин</button><button className="more-row" onClick={() => setBottomTab('luck')}>🍀 Удача и прогресс</button><button className="more-row" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>🎰 Играть</button><button className="more-row" onClick={() => setBottomTab('garage')}>🚗 Гараж</button><button className="more-row" onClick={() => setBottomTab('market')}>▣ Рынок</button><button className="more-row" onClick={() => setBottomTab('friends')}>♧ Друзья</button><button className="more-row" onClick={() => setBottomTab('settings')}>⚙️ Настройки</button></>}
         </section>
       )}
 
@@ -1162,7 +1163,7 @@ bottomTab === 'market' ? (
       )}
       {pendingSpinCount !== null && <div className="batch-summary-backdrop"><section className="spin-confirm-dialog" role="dialog" aria-modal="true"><div className="feature-icon">🎰</div><h2>Подтвердить открытие?</h2>{spinPrices && <p><b>{spinLabels[minimum]}</b> · Гарантия редкости. Цена продажи может быть ниже стоимости открытия.</p>}<p>Будет открыто <b>{pendingSpinCount} {pendingSpinCount === 1 ? 'номер' : 'номеров'}</b>. Стоимость: <b>{(spinUnitCost * pendingSpinCount).toLocaleString('ru-RU')} ₽</b>.</p><div className="spin-confirm-actions"><button type="button" onClick={() => setPendingSpinCount(null)}>Отмена</button><button type="button" className="gold-action" onClick={() => { const count = pendingSpinCount; setPendingSpinCount(null); handleGenerate(count); }}>Подтвердить</button></div></section></div>}
       <nav className="bottom-game-nav">
-        {bottomItems.map(item=><button key={item.id} className={bottomTab===item.id?'active':''} onClick={()=>setBottomTab(item.id)}><span>{item.icon}</span><b>{item.label}</b></button>)}
+        {bottomItems.map(item=><button key={item.id} className={bottomTab===item.id?'active':''} onClick={()=>{if(item.id==='play' && (topTab==='shop'||topTab==='season'))setTopTab('numbers');setBottomTab(item.id)}}><span>{item.icon}</span><b>{item.label}</b></button>)}
       </nav>
       {batchSummaryOpen && batchResults.length > 0 && (
         <div className="batch-summary-backdrop">
