@@ -212,8 +212,6 @@ export default function App() {
   const [batchResults, setBatchResults] = useState<PlateItem[]>([]);
   const [garagePlates, setGaragePlates] = useState<PlateItem[]>([]);
   const [vaultSlots, setVaultSlots] = useState(3);
-  const [vaultPublic, setVaultPublic] = useState(false);
-  const [vaultPublicToken, setVaultPublicToken] = useState('');
   const [vaultBusy, setVaultBusy] = useState(false);
   const [isSellingAll, setIsSellingAll] = useState(false);
   const [batchSummaryOpen, setBatchSummaryOpen] = useState(false);
@@ -612,8 +610,6 @@ export default function App() {
       setLevel(Number(player.level));
       setAchievements(player.achievements || {});
       setVaultSlots(Number(player.vault_slots || 3));
-      setVaultPublic(Boolean(player.vault_public));
-      setVaultPublicToken(player.vault_public_token || '');
       setLuckUntil(player.luck_until ? new Date(player.luck_until).getTime() : null);
       if (luck_progress) setLuckProgress(luck_progress);
       if (new_year_daily_status) setNewYearDailyStatus(new_year_daily_status);
@@ -721,8 +717,6 @@ export default function App() {
         if (status === 'paid') {
           void gameApi<{ player: GamePlayer; garage: SavedPlate[] }>(tg.initData, 'profile').then((profile) => {
             setVaultSlots(Number(profile.player.vault_slots || 3));
-            setVaultPublic(Boolean(profile.player.vault_public));
-            setVaultPublicToken(profile.player.vault_public_token || '');
             setGaragePlates((profile.garage || []).map((item) => ({
               id: Number(item.id), plate: item.plate, rarity: item.rarity as Rarity,
               reward: Number(item.reward || 0), status: 'garage' as const,
@@ -737,21 +731,6 @@ export default function App() {
       pushToast(error instanceof Error ? error.message : 'Не удалось открыть оплату', 'error');
     } finally { setVaultBusy(false); }
   }, [tg, vaultBusy, pushToast]);
-
-  const toggleVaultPublic = useCallback(async () => {
-    if (!tg?.initData || vaultBusy) return;
-    setVaultBusy(true);
-    try {
-      const result = await gameApi<{ vault_public: boolean; vault_public_token: string; vault_slots: number }>(
-        tg.initData, 'vault_toggle_public', { isPublic: !vaultPublic },
-      );
-      setVaultPublic(Boolean(result.vault_public));
-      setVaultPublicToken(result.vault_public_token);
-      pushToast(result.vault_public ? 'Публичная витрина включена' : 'Публичная витрина выключена', 'success');
-    } catch (error) {
-      pushToast(error instanceof Error ? error.message : 'Не удалось изменить доступ к витрине', 'error');
-    } finally { setVaultBusy(false); }
-  }, [tg, vaultBusy, vaultPublic, pushToast]);
 
   const sellAllGaragePlates = useCallback(async () => {
     const itemsToSell = garagePlates.filter((item) => !item.seasonalEventId && !item.isVault);
@@ -1035,7 +1014,7 @@ export default function App() {
             </div>
             <small className="new-year-event-footnote">Каждый день календаря можно забрать только один раз. Пропущенные дни доступны для догоняющего получения. Эксклюзивные номера нельзя продать или удалить.</small>
             <button className="event-garage-link" onClick={() => setBottomTab('garage')}>Открыть коллекцию в гараже ›</button>
-          </div> : bottomTab === 'luck' ? <div className="feature-page luck-progress-page"><div className="feature-icon">🍀</div><h2>Удача</h2><p>Бесплатные гарантированные усиленные броски. Счётчик сохраняется за твоим аккаунтом.</p><div className="luck-milestone-card"><div><b>Удача ×5</b><strong>через {luckProgress.until_100} брос.</strong></div><div className="luck-progress-track"><i style={{width: `${(luckProgress.total_spins % 100)}%`}} /></div><small>{luckProgress.total_spins % 100}/100 до следующей удачи</small></div><div className="luck-milestone-card super"><div><b>Суперудача ×25</b><strong>через {luckProgress.until_500} брос.</strong></div><div className="luck-progress-track"><i style={{width: `${(luckProgress.total_spins % 500) / 5}%`}} /></div><small>{luckProgress.total_spins % 500}/500 до суперудачи</small></div><p className="luck-progress-total">Всего бросков: <b>{luckProgress.total_spins.toLocaleString('ru-RU')}</b></p><p className="luck-progress-note">На каждом 100-м броске выбирается самый дорогой из 5 сгенерированных номеров. На каждом 500-м — самый дорогой из 25. На 500-м срабатывает только суперудача ×25.</p><button className="gold-action" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>К генерации номеров</button></div> : bottomTab === 'garage' ? <><h2>🚗 Гараж</h2><section className="saved-numbers-section garage-saved-numbers"><div className="saved-numbers-heading"><h3>Мои номера</h3><b>{garagePlates.length}</b>{garagePlates.some((item) => !item.seasonalEventId && !item.isVault) && <button className="gold-action sell-all-button" disabled={isSellingAll} onClick={() => void sellAllGaragePlates()}>{isSellingAll ? 'Продаём…' : 'Продать всё'}</button>}</div><div className="vault-panel"><div className="vault-panel-heading"><span>🔐 СЕЙФ</span><b>{garagePlates.filter((item) => item.isVault).length} / {vaultSlots}</b></div><p>Личная защищённая витрина. Номера здесь нельзя случайно продать или удалить.</p><div className="vault-actions"><button className="gold-action" disabled={vaultBusy} onClick={() => void buyVaultSlots()}>+5 мест · 119 ⭐</button><button disabled={vaultBusy} onClick={() => void toggleVaultPublic()}>{vaultPublic ? 'Скрыть витрину' : 'Открыть друзьям'}</button></div>{vaultPublic && vaultPublicToken && <a className="vault-share-link" href={`https://n0mer0k.vercel.app/api/vault-public?token=${vaultPublicToken}`} target="_blank" rel="noreferrer">Ссылка на публичную витрину ↗</a>}</div>{garagePlates.length === 0 ? <div className="saved-numbers-empty">Сохраняй редкие номера после генерации — они появятся здесь.</div> : <div className="saved-numbers-list">{garagePlates.map((item, index) => <div className="saved-number-row" key={(item.id ?? item.plate) + '-' + index}><div className="saved-number-copy"><div className="main-plate garage-main-plate" aria-label={item.plate}><div className="main-plate-letters"><span className="plate-full-text">{getPlateDisplay(item.plate, item.kind ?? 'civilian').body}</span></div>{getPlateDisplay(item.plate, item.kind ?? 'civilian').region && <div className="main-plate-region"><b>{getPlateDisplay(item.plate, item.kind ?? 'civilian').region}</b><span className="main-plate-flag"><i /><i /><i /></span><small>RUS</small></div>}</div><small>{item.isVault ? '🔒 В сейфе' : item.seasonalEventId ? '🎄 Новогодняя коллекция · навсегда' : RARITIES[item.rarity].name}</small></div><b>{item.seasonalEventId ? 'ЭКСКЛЮЗИВ' : item.reward.toLocaleString('ru-RU') + ' ₽'}</b>{!item.seasonalEventId && <><button disabled={vaultBusy} onClick={() => void toggleVaultPlate(item)}>{item.isVault ? 'Извлечь' : 'В сейф'}</button>{!item.isVault && <button onClick={() => void sellSavedPlate(item)}>Продать</button>}</>}</div>)}</div>}</section><div className="coming-soon">Раздел автомобилей скоро появится.</div></> :
+          </div> : bottomTab === 'luck' ? <div className="feature-page luck-progress-page"><div className="feature-icon">🍀</div><h2>Удача</h2><p>Бесплатные гарантированные усиленные броски. Счётчик сохраняется за твоим аккаунтом.</p><div className="luck-milestone-card"><div><b>Удача ×5</b><strong>через {luckProgress.until_100} брос.</strong></div><div className="luck-progress-track"><i style={{width: `${(luckProgress.total_spins % 100)}%`}} /></div><small>{luckProgress.total_spins % 100}/100 до следующей удачи</small></div><div className="luck-milestone-card super"><div><b>Суперудача ×25</b><strong>через {luckProgress.until_500} брос.</strong></div><div className="luck-progress-track"><i style={{width: `${(luckProgress.total_spins % 500) / 5}%`}} /></div><small>{luckProgress.total_spins % 500}/500 до суперудачи</small></div><p className="luck-progress-total">Всего бросков: <b>{luckProgress.total_spins.toLocaleString('ru-RU')}</b></p><p className="luck-progress-note">На каждом 100-м броске выбирается самый дорогой из 5 сгенерированных номеров. На каждом 500-м — самый дорогой из 25. На 500-м срабатывает только суперудача ×25.</p><button className="gold-action" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>К генерации номеров</button></div> : bottomTab === 'garage' ? <><h2>🚗 Гараж</h2><section className="saved-numbers-section garage-saved-numbers"><div className="saved-numbers-heading"><h3>Мои номера</h3><b>{garagePlates.length}</b>{garagePlates.some((item) => !item.seasonalEventId && !item.isVault) && <button className="gold-action sell-all-button" disabled={isSellingAll} onClick={() => void sellAllGaragePlates()}>{isSellingAll ? 'Продаём…' : 'Продать всё'}</button>}</div><div className="vault-panel"><div className="vault-panel-heading"><span>🔐 СЕЙФ</span><b>{garagePlates.filter((item) => item.isVault).length} / {vaultSlots}</b></div><p>Личная защищённая витрина. Номера здесь нельзя случайно продать или удалить.</p><div className="vault-actions"><button className="gold-action" disabled={vaultBusy} onClick={() => void buyVaultSlots()}>+5 мест · 119 ⭐</button></div></div>{garagePlates.length === 0 ? <div className="saved-numbers-empty">Сохраняй редкие номера после генерации — они появятся здесь.</div> : <div className="saved-numbers-list">{garagePlates.map((item, index) => <div className="saved-number-row" key={(item.id ?? item.plate) + '-' + index}><div className="saved-number-copy"><div className="main-plate garage-main-plate" aria-label={item.plate}><div className="main-plate-letters"><span className="plate-full-text">{getPlateDisplay(item.plate, item.kind ?? 'civilian').body}</span></div>{getPlateDisplay(item.plate, item.kind ?? 'civilian').region && <div className="main-plate-region"><b>{getPlateDisplay(item.plate, item.kind ?? 'civilian').region}</b><span className="main-plate-flag"><i /><i /><i /></span><small>RUS</small></div>}</div><small>{item.isVault ? '🔒 В сейфе' : item.seasonalEventId ? '🎄 Новогодняя коллекция · навсегда' : RARITIES[item.rarity].name}</small></div><b>{item.seasonalEventId ? 'ЭКСКЛЮЗИВ' : item.reward.toLocaleString('ru-RU') + ' ₽'}</b>{!item.seasonalEventId && <><button disabled={vaultBusy} onClick={() => void toggleVaultPlate(item)}>{item.isVault ? 'Извлечь' : 'В сейф'}</button>{!item.isVault && <button onClick={() => void sellSavedPlate(item)}>Продать</button>}</>}</div>)}</div>}</section><div className="coming-soon">Раздел автомобилей скоро появится.</div></> :
           bottomTab === 'market' ? <><h2>▣ Рынок</h2><p>Обменивайся и следи за предложениями игроков.</p><div className="coming-soon">Рынок скоро откроется</div></> :
           bottomTab === 'friends' ? <><h2>♧ Друзья</h2><p>Приглашай друзей и получай игровые бонусы.</p><button className="gold-action" onClick={() => pushToast('Приглашение друзей скоро станет доступно')}>Пригласить друзей</button></> :
           <><h2>••• Ещё</h2><button className="more-row" onClick={() => setBottomTab('luck')}>🍀 Удача и прогресс</button><button className="more-row" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>🎰 Играть</button><button className="more-row" onClick={() => setBottomTab('garage')}>🚗 Гараж</button><button className="more-row" onClick={() => setBottomTab('market')}>▣ Рынок</button><button className="more-row" onClick={() => setBottomTab('friends')}>♧ Друзья</button><button className="more-row" onClick={() => setBottomTab('settings')}>⚙️ Настройки</button></>}
