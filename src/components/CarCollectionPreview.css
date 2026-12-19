@@ -26,3 +26,7 @@
 .cc-reward{margin:12px 0;padding:12px;text-align:center;border:1px solid #ffaa00;border-radius:14px;background:#222839;color:#f0f3ff}
 .cc-reward .cc-sprite{margin:0 auto}
 @media(prefers-reduced-motion:reduce){.cc-progress span{transition:none}}
+
+.cc-car-drop{animation:cc-car-reveal .4s ease-out both}
+@keyframes cc-car-reveal{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.cc-car-drop{animation:none}}
