@@ -28,6 +28,26 @@ Deno.serve(async (req) => {
     const db = createClient(url, serviceKey, { auth: { persistSession: false } });
     const update = await req.json();
 
+    // Handle the bot's /start command in private chats while keeping this
+    // endpoint as the single webhook receiver for both bot and payment updates.
+    const message = update?.message;
+    const messageText = typeof message?.text === "string" ? message.text : "";
+    if (message?.chat?.type === "private" && /^\/start(?:@\w+)?(?:\s|$)/i.test(messageText)) {
+      await telegramCall(token, "sendMessage", {
+        chat_id: Number(message.chat.id),
+        text: "Добро пожаловать в N0MEROK! 🚘\n\nГенерируй автомобильные номера, собирай редкие экземпляры и сохраняй любимые номера в личном Сейфе.",
+        reply_markup: {
+          inline_keyboard: [[
+            {
+              text: "🎮 Открыть игру",
+              web_app: { url: "https://cr1pps.github.io/n0mer0k/" },
+            },
+          ]],
+        },
+      });
+      return Response.json({ ok: true });
+    }
+
     if (update?.pre_checkout_query) {
       const query = update.pre_checkout_query;
       let approved = false;
