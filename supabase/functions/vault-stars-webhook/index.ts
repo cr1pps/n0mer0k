@@ -62,6 +62,7 @@ Deno.serve(async (req) => {
       let approved = false;
       try {
         const carOrder = String(query.invoice_payload || "").startsWith("car:");
+        if (carOrder && (Deno.env.get("CAR_STARS_ENABLED") !== "true" || !Deno.env.get("CAR_PAYMENT_SUPPORT"))) throw new Error("Car Stars checkout disabled");
         const { data, error } = await db.rpc(carOrder ? "validate_car_star_order" : "validate_vault_star_order", {
           p_payload: String(query.invoice_payload || ""),
           p_telegram_id: Number(query.from?.id),
