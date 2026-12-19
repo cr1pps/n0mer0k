@@ -849,3 +849,46 @@
   42% { opacity: 1; transform: scale(1.2); filter: blur(29px); }
   100% { opacity: .92; transform: scale(1); filter: blur(21px); }
 }
+
+
+/* Restore the real license-plate proportions in the garage.
+   Older global rules force a 112x24px box; override them with a stable 4.14:1 frame. */
+#root#root .reference-app .saved-number-row .saved-number-copy > .garage-main-plate {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex: 0 0 auto !important;
+  width: min(100%, 220px) !important;
+  min-width: 0 !important;
+  max-width: 220px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: 4.14 / 1 !important;
+  container-type: inline-size !important;
+  overflow: hidden !important;
+}
+#root#root .reference-app .saved-number-row .saved-number-copy > .garage-main-plate > .main-plate-letters {
+  flex: 1 1 76.5% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  font-size: clamp(18px, 18cqw, 56px) !important;
+  line-height: 1 !important;
+}
+#root#root .reference-app .saved-number-row .saved-number-copy > .garage-main-plate > .main-plate-region {
+  box-sizing: border-box !important;
+  flex: 0 0 23.5% !important;
+  width: 23.5% !important;
+  min-width: 0 !important;
+  max-width: 23.5% !important;
+  height: 100% !important;
+}
+#root#root .reference-app .saved-number-row .saved-number-copy > .garage-main-plate > .main-plate-region > b {
+  font-size: clamp(10px, 14cqw, 42px) !important;
+}
+#root#root .reference-app .saved-number-row .saved-number-copy > .garage-main-plate > .main-plate-region > small {
+  font-size: clamp(5px, 4.2cqw, 16px) !important;
+}
+#root#root .reference-app .saved-number-row .saved-number-copy > .garage-main-plate > .main-plate-region > .main-plate-flag {
+  width: clamp(9px, 8.2cqw, 30px) !important;
+  height: auto !important;
+}
