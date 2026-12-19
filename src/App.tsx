@@ -7,6 +7,14 @@ import { hapticImpact, hapticNotify } from './lib/telegram';
 import { gameApi, type GamePlayer, type SavedPlate, type LuckProgress } from './lib/gameApi';
 
 type Rarity = 'common' | 'uncommon' | 'rare' | 'superrare' | 'epic' | 'legendary' | 'mythic';
+type SpinPrices = Record<Rarity, {cost: number; base: number}>;
+const spinLabels: Record<Rarity,string> = {
+  common: 'Обычные+', uncommon: 'Необычные+', rare: 'Редкие+', superrare: 'Сверхредкие+',
+  epic: 'Эпические+', legendary: 'Легендарные+', mythic: 'Мифические',
+};
+function formatDelta(amount: number) {
+  return (amount > 0 ? '+' : amount < 0 ? '−' : '') + Math.abs(amount).toLocaleString('ru-RU') + ' ₽';
+}
 type PlateBonus = { label: string; multiplier: number };
 
 const RARITIES: Record<Rarity, { name: string; reward: number }> = {
@@ -206,7 +214,10 @@ export default function App() {
   const [selectedKind,setSelectedKind]=useState<PlateKind>('civilian');
   const [selectedRegion,setSelectedRegion]=useState('77');
   const [regionSearch,setRegionSearch]=useState('');
-  const spinUnitCost = 1000;
+  const [spinPrices, setSpinPrices] = useState<SpinPrices | null>(null);
+  const [minimum, setMinimum] = useState<Rarity>('common');
+  const [batchSpent, setBatchSpent] = useState(0);
+  const spinUnitCost = spinPrices?.[minimum].cost ?? 1000;
   const regions = REGIONS.map((item)=>item.code);
 
   const [batch, setBatch] = useState(() => settings.defaultBatch);
@@ -415,7 +426,8 @@ export default function App() {
         const response = await gameApi<{ items: Array<{ id: number | null; plate: string; rarity: Rarity; reward: number; status: 'sold' | 'pending' | 'garage'; kind: PlateKind; luck_candidates?: number; spin_number?: number }>; player: GamePlayer; spent: number; auto_sale: number; luck_progress: LuckProgress }>(
           tg.initData, 'generate', {
             count,
-            rarity: 'common',
+            rarity: minimum,
+            unitCost: spinUnitCost,
             plateKind: selectedKind,
             region: selectedRegion,
             regions,
@@ -438,6 +450,7 @@ export default function App() {
         }
         setGaragePlates((rows) => [...resultRows.filter((row) => row.status === 'garage' || row.status === 'pending'), ...rows]);
 
+        setBatchSpent(response.spent);
         setBatchResults(resultRows);
         setPlates(resultRows.map((row) => row.plate));
         const finalPlateBody = getPlateDisplay(
@@ -452,10 +465,8 @@ export default function App() {
         setRevealedSymbolCount(0);
         setDropRarity(resultRows[0]?.rarity ?? 'common');
         setDisplayedReward(resultRows[0]?.reward ?? RARITIES.common.reward);
-        setBatchSummaryOpen(count > 1 || resultRows.some((row) => row.status === 'pending'));
 
-        // Auto-sale proceeds are included in the single balance-gain animation
-        // shown after the complete plate reveal; avoid the old early duplicate notice.
+        // Show the net result only after the plate is fully revealed.
         for (let index = 0; index < finalPlateSymbols.length; index += 1) {
           if (skipRollingRef.current) break;
           setRevealedSymbolCount(index + 1);
@@ -477,13 +488,13 @@ export default function App() {
           setRevealedSymbolCount(finalPlateSymbols.length);
         }
         setIsRolling(false);
+        setBatchSummaryOpen(count > 1 || resultRows.some(row => row.status === 'pending'));
         if (response.player) {
           const updatedBalance = Number(response.player.coins);
-          // Use the server-reported auto-sale proceeds, not the net balance delta
-          // which also includes the cost of the roll.
-          const gained = Math.max(0, Number(response.auto_sale ?? 0));
+          // Unsold plates are assets, not cash. Show their potential result in the summary.
+          const gained = response.auto_sale - response.spent;
           setBalance(updatedBalance);
-          if (gained > 0) {
+          if (resultRows.every(row => row.status === 'sold')) {
             const gainId = ++balanceGainIdRef.current;
             setBalanceGains((current) => [{ id: gainId, amount: gained }, ...current].slice(0, 3));
             window.setTimeout(() => {
@@ -530,7 +541,7 @@ export default function App() {
         generatingRef.current = false;
       }
     })();
-  }, [batch, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, settings.haptics, settings.sound]);
+  }, [batch, minimum, spinUnitCost, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, settings.haptics, settings.sound]);
 
 
   useEffect(() => {
@@ -606,8 +617,9 @@ export default function App() {
     if (!ready) return;
     if (!tg?.initData || subscriptionStatus !== 'subscribed') return;
     let cancelled = false;
-    gameApi<{ player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress; new_year_daily_status?: NewYearDailyStatus }>(tg.initData, 'profile').then(async ({ player, garage, luck_progress, new_year_daily_status }) => {
+    gameApi<{ player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress; new_year_daily_status?: NewYearDailyStatus; spin_prices?: SpinPrices }>(tg.initData, 'profile').then(async ({ player, garage, luck_progress, new_year_daily_status, spin_prices }) => {
       if (cancelled) return;
+      if (spin_prices) setSpinPrices(spin_prices);
       setBalance(Number(player.coins));
       setXp(Number(player.xp));
       setLevel(Number(player.level));
@@ -777,6 +789,10 @@ export default function App() {
 
   const newYearSeasonActive = bonusClock >= Date.parse('2026-12-18T00:00:00Z') && bonusClock < Date.parse('2027-01-13T00:00:00Z');
   const plate = plates[0] ?? 'А777АА 77';
+  const requestSingleSpin = () => {
+    if (settings.confirmSpend || minimum !== 'common') setPendingSpinCount(1);
+    else handleGenerate(1);
+  };
   const activePlateKind = batchResults[0]?.kind ?? selectedKind;
   const plateDisplay = getPlateDisplay(plate, activePlateKind);
   const plateSymbols = isRolling ? rollingSymbols : plateDisplay.body.replace(/\s/g, '').slice(0, 6).split('');
@@ -785,8 +801,11 @@ export default function App() {
     : plate;
   const plateBonuses = getPlateBonuses(livePlateValue, activePlateKind);
   const plateMultiplier = plateBonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
+  const previewReward = spinPrices
+    ? spinPrices[dropRarity].base * (1 + 5 * plateMultiplier / (20 + plateMultiplier))
+    : RARITIES[dropRarity].reward * plateMultiplier;
   const liveDisplayedReward = isRolling
-    ? Math.round(RARITIES[dropRarity].reward * plateMultiplier)
+    ? Math.round(previewReward)
     : displayedReward;
   const rarityInfo = RARITIES[dropRarity];
   const region = plateDisplay.region ?? '—';
@@ -810,7 +829,7 @@ export default function App() {
         <button className={`luck-banner luck-x5-banner ${luckActive ? 'is-active' : ''}`} disabled={luckActive} onClick={() => void claimLuck()}>🎁 <span><b>🍀 Удача x5 БЕСПЛАТНО</b><small>{luckActive ? 'Активна · осталось: ' + formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'Нажми, чтобы активировать на 1 час'}</small></span><strong>{luckActive ? formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'ЗАБРАТЬ'}</strong></button>
         <button className="hunt-banner" onClick={() => pushToast('Розыск — специальное игровое событие')}>🚨 <b>РОЗЫСК</b><span>{plate}</span><strong>ПОЙМАТЬ ▸</strong></button>
         <div className={`rarity-progress rarity-${dropRarity}`}><span>{rarityInfo.name}</span><b>{liveDisplayedReward.toLocaleString('ru-RU')} ₽</b></div>
-        <div className={`main-plate-card rarity-${dropRarity}${isRolling ? ' is-rolling' : ''}${newYearSeasonActive ? ' winter-snow-card' : ''}`} role="button" tabIndex={0} aria-label={isRolling ? 'Пропустить прокрутку номера' : 'Открыть следующий номер'} onClick={() => isRolling ? (skipRollingRef.current = true) : handleGenerate(1)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (isRolling) skipRollingRef.current = true; else handleGenerate(1); } }}>
+        <div className={`main-plate-card rarity-${dropRarity}${isRolling ? ' is-rolling' : ''}${newYearSeasonActive ? ' winter-snow-card' : ''}`} role="button" tabIndex={0} aria-label={isRolling ? 'Пропустить прокрутку номера' : 'Открыть следующий номер'} onClick={() => isRolling ? (skipRollingRef.current = true) : requestSingleSpin()} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (isRolling) skipRollingRef.current = true; else requestSingleSpin(); } }}>
           <div className="main-plate">
             <div className="main-plate-letters">{isRolling ? plateSymbols.map((symbol, index) => <span key={index} className={`plate-symbol ${isRolling && index === revealedSymbolCount - 1 ? 'is-spinning' : ''}`} style={{ animationDelay: `${index * 95}ms`, visibility: index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol === ' ' ? '\u00a0' : symbol}</span>) : <span className="plate-full-text">{plateDisplay.body}</span>}</div>
             {plateDisplay.region && <div className="main-plate-region"><b>{plateDisplay.region}</b><span className="main-plate-flag"><i /><i /><i /></span><small>RUS</small></div>}
@@ -819,7 +838,7 @@ export default function App() {
         {isRolling && <button type="button" className="skip-roll-button" onClick={() => { skipRollingRef.current = true; }}>Пропустить прокрутку</button>}
         <div className="plate-bonus-list compact-plate-bonuses" aria-live="polite">
           <span>{plateBonuses.length > 0 ? plateBonuses.map((bonus) => `${bonus.label} ×${bonus.multiplier.toLocaleString('ru-RU')}`).join(' · ') : isRolling ? 'Комбинация формируется…' : 'Особых комбинаций нет'}</span>
-          <b>Общий множитель ×{plateMultiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</b>
+          <b>{spinPrices ? 'Бонус комбинации' : 'Общий множитель'} ×{plateMultiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</b>
         </div>
         <div className="plate-meta">Регион {region} · {region === '77' ? 'Москва' : 'Выбранный регион'}</div>
       </>
@@ -850,7 +869,7 @@ export default function App() {
   if (showOnboarding) {
     const steps = [
       { eyebrow: 'ДОБРО ПОЖАЛОВАТЬ', title: 'Твоя коллекция начинается здесь', description: 'Открывай автомобильные номера, находи редкие комбинации и собирай собственный гараж.', icon: '🚘' },
-      { eyebrow: 'ПЕРВЫЙ ШАГ', title: 'Открывай новые номера', description: 'Каждое открытие стоит 1 000 ₽. Красивые цифры и буквы дают множители — чем интереснее комбинация, тем выше награда.', icon: '🎰' },
+      { eyebrow: 'ПЕРВЫЙ ШАГ', title: 'Открывай новые номера', description: 'Открытие стоит от 1 000 ₽. Красивые цифры и буквы дают множители — чем интереснее комбинация, тем выше награда.', icon: '🎰' },
       { eyebrow: 'ТВОЯ КОЛЛЕКЦИЯ', title: 'Решай, что оставить', description: 'Обычные номера продаются автоматически. Номера стоимостью от 1 000 000 ₽ можно оставить в гараже или продать. Собирай свою коллекцию!', icon: '🏆' },
     ];
     const step = steps[onboardingStep];
@@ -915,7 +934,7 @@ export default function App() {
         <button className="menu-circle" onClick={() => setBottomTab('more')}>☰<i/></button>
         <div className="level-pill" title={xp + ' XP'}><b>Ур. {level}</b><span><i style={{ width: (xp % 100) + '%' }}/></span></div>
         <button type="button" className="clover-pill" aria-label="Открыть удачу и прогресс" title={`До удачи ×5: ${luckProgress.until_100} бросков · до суперудачи ×25: ${luckProgress.until_500} бросков`} onClick={() => setBottomTab('luck')}><span className="clover-ring" style={{ '--luck-progress': `${luckProgress.total_spins % 100}%` } as React.CSSProperties}><span>🍀</span></span><small>{luckProgress.total_spins % 100}/100</small></button>
-        <div className="balance"><small>Баланс ›</small><b>{balance.toLocaleString('ru-RU')} ₽</b><div className="balance-gains" aria-live="polite">{balanceGains.map((gain) => <span key={gain.id} className="balance-gain">+{gain.amount.toLocaleString('ru-RU')} ₽</span>)}</div></div>
+        <div className="balance"><small>Баланс ›</small><b>{balance.toLocaleString('ru-RU')} ₽</b><div className="balance-gains" aria-live="polite">{balanceGains.map((gain) => <span key={gain.id} className={gain.amount < 0 ? "balance-gain spin-loss" : "balance-gain"}>{formatDelta(gain.amount)}</span>)}</div></div>
       </header>
       <nav className="top-game-tabs">
         {topItems.map(item => <button key={item.id} className={topTab===item.id?'selected '+item.id:''} onClick={() => {setTopTab(item.id);setBottomTab('play')}}><span>{item.icon}</span>{item.label}</button>)}
@@ -1028,15 +1047,20 @@ export default function App() {
         <div className="bottom-roll-dock">
           <div className="game-controls">
             <button onClick={() => setCountryModalOpen(true)}>{COUNTRIES.find((x)=>x.code===selectedCountry)?.flag} {COUNTRIES.find((x)=>x.code===selectedCountry)?.name} <span>{PLATE_KINDS.find((x)=>x.id===selectedKind)?.name}⌄</span></button>
-            <button onClick={() => setBatch(batch === 1 ? 5 : batch === 5 ? 10 : 1)}>{batch}×</button>
+            {spinPrices && <label className="spin-tier">{spinLabels[minimum]} ⌄<select aria-label="Минимальная редкость" value={minimum}
+              disabled={isRolling} onChange={event => setMinimum(event.target.value as Rarity)}>
+              {(Object.keys(spinLabels) as Rarity[]).map(tier =>
+                <option key={tier} value={tier}>{spinLabels[tier]}</option>)}
+            </select></label>}
+            <button disabled={isRolling} onClick={() => setBatch(batch === 1 ? 5 : batch === 5 ? 10 : 1)}>{batch}×</button>
           </div>
-          <button className="roll-now-button" disabled={isRolling} onClick={() => settings.confirmSpend ? setPendingSpinCount(batch) : handleGenerate(batch)}>
-            {isRolling ? `Открываем ${batch}…` : `Открыть ${batch}× · 1 000 ₽/шт.`}
+          <button className="roll-now-button" disabled={isRolling} onClick={() => (settings.confirmSpend || minimum !== 'common') ? setPendingSpinCount(batch) : handleGenerate(batch)}>
+            {isRolling ? `Открываем ${batch}…` : `Открыть ${batch}×`}
             <span>{(spinUnitCost * batch).toLocaleString('ru-RU')} ₽ всего</span>
           </button>
         </div>
       )}
-      {pendingSpinCount !== null && <div className="batch-summary-backdrop"><section className="spin-confirm-dialog" role="dialog" aria-modal="true"><div className="feature-icon">🎰</div><h2>Подтвердить открытие?</h2><p>Будет открыто <b>{pendingSpinCount} {pendingSpinCount === 1 ? 'номер' : 'номеров'}</b>. Стоимость: <b>{(spinUnitCost * pendingSpinCount).toLocaleString('ru-RU')} ₽</b>.</p><div className="spin-confirm-actions"><button type="button" onClick={() => setPendingSpinCount(null)}>Отмена</button><button type="button" className="gold-action" onClick={() => { const count = pendingSpinCount; setPendingSpinCount(null); handleGenerate(count); }}>Подтвердить</button></div></section></div>}
+      {pendingSpinCount !== null && <div className="batch-summary-backdrop"><section className="spin-confirm-dialog" role="dialog" aria-modal="true"><div className="feature-icon">🎰</div><h2>Подтвердить открытие?</h2>{spinPrices && <p><b>{spinLabels[minimum]}</b> · Гарантия редкости. Цена продажи может быть ниже стоимости открытия.</p>}<p>Будет открыто <b>{pendingSpinCount} {pendingSpinCount === 1 ? 'номер' : 'номеров'}</b>. Стоимость: <b>{(spinUnitCost * pendingSpinCount).toLocaleString('ru-RU')} ₽</b>.</p><div className="spin-confirm-actions"><button type="button" onClick={() => setPendingSpinCount(null)}>Отмена</button><button type="button" className="gold-action" onClick={() => { const count = pendingSpinCount; setPendingSpinCount(null); handleGenerate(count); }}>Подтвердить</button></div></section></div>}
       <nav className="bottom-game-nav">
         {bottomItems.map(item=><button key={item.id} className={bottomTab===item.id?'active':''} onClick={()=>setBottomTab(item.id)}><span>{item.icon}</span><b>{item.label}</b></button>)}
       </nav>
@@ -1054,7 +1078,11 @@ export default function App() {
                 </div>
               ))}
             </div>
-            <div className="batch-summary-total">Автопродажа <b>{batchResults.filter((row)=>row.status==='sold').reduce((sum,row)=>sum+row.reward,0).toLocaleString('ru-RU')} ₽</b></div>
+            <div className="batch-summary-total">Потрачено <b>{batchSpent.toLocaleString('ru-RU')} ₽</b></div>
+            <div className="batch-summary-total">
+              {batchResults.some(row => row.status !== 'sold') ? 'При продаже всех' : 'Итог продажи'}
+              <b>{formatDelta(batchResults.reduce((sum,row)=>sum+row.reward,0)-batchSpent)}</b>
+            </div>
             <button className="batch-summary-close" onClick={()=>setBatchSummaryOpen(false)}>Отлично</button>
           </section>
         </div>
