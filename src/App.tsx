@@ -170,8 +170,11 @@ function getNewYearDailyReward(dayIndex: number): number {
 
 export default function App() {
   const { tg, ready } = useTelegram();
-  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(true);
   const [onboardingStep, setOnboardingStep] = useState(0);
+  const [subscriptionStatus, setSubscriptionStatus] = useState<'checking' | 'required' | 'subscribed' | 'error'>('checking');
+  const [subscriptionCheckVersion, setSubscriptionCheckVersion] = useState(0);
+  const [subscriptionMessage, setSubscriptionMessage] = useState('');
   const [bottomTab, setBottomTab] = useState<BottomTab>('play');
   const [topTab, setTopTab] = useState<TopTab>('numbers');
   const [plates, setPlates] = useState<string[]>([]);
@@ -501,15 +504,53 @@ export default function App() {
   useEffect(() => {
     if (!ready) return;
     try {
-      if (window.localStorage.getItem('n0merok-onboarding-v1') !== 'done') setShowOnboarding(true);
+      setShowOnboarding(window.localStorage.getItem('n0merok-onboarding-v1') !== 'done');
     } catch {
       setShowOnboarding(true);
     }
   }, [ready]);
 
   useEffect(() => {
+    if (!ready || !tg?.initData) return;
+    const initData = tg.initData;
+    let active = true;
+    let inFlight = false;
+    const verify = async () => {
+      if (inFlight) return;
+      inFlight = true;
+      if (active) {
+        setSubscriptionStatus('checking');
+        setSubscriptionMessage('');
+      }
+      try {
+        const result = await gameApi<{ subscribed: boolean }>(initData, 'check_subscription');
+        if (!active) return;
+        setSubscriptionStatus(result.subscribed ? 'subscribed' : 'required');
+        setSubscriptionMessage(result.subscribed ? '' : 'Подписка пока не обнаружена. Подпишись на канал и проверь ещё раз.');
+      } catch (error) {
+        if (!active) return;
+        setSubscriptionStatus('error');
+        setSubscriptionMessage(error instanceof Error ? error.message : 'Не удалось проверить подписку. Попробуй ещё раз.');
+      } finally {
+        inFlight = false;
+      }
+    };
+    void verify();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void verify();
+    };
+    window.addEventListener('focus', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [ready, tg, subscriptionCheckVersion]);
+
+  useEffect(() => {
     if (!ready) return;
-    if (!tg?.initData) return;
+    if (!tg?.initData || subscriptionStatus !== 'subscribed') return;
     let cancelled = false;
     gameApi<{ player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress; new_year_daily_status?: NewYearDailyStatus }>(tg.initData, 'profile').then(async ({ player, garage, luck_progress, new_year_daily_status }) => {
       if (cancelled) return;
@@ -564,7 +605,7 @@ export default function App() {
         }
     });
     return () => { cancelled = true; };
-  }, [ready, tg, pushToast]);
+  }, [ready, tg, pushToast, subscriptionStatus]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setBonusClock(Date.now()), 1000);
@@ -744,6 +785,30 @@ export default function App() {
             </button>
           </div>
           <small className="onboarding-footer">Можно вернуться к игре в любой момент</small>
+        </section>
+      </main>
+    );
+  }
+
+  if (subscriptionStatus !== 'subscribed') {
+    const checking = subscriptionStatus === 'checking';
+    const failed = subscriptionStatus === 'error';
+    return (
+      <main className="subscription-screen" role="dialog" aria-modal="true" aria-label="Подписка на Telegram-канал">
+        <section className="subscription-card">
+          <div className="subscription-brand">N<span>0</span>MEROK</div>
+          <div className="subscription-emblem">✦</div>
+          <span className="subscription-eyebrow">ПОСЛЕДНИЙ ШАГ</span>
+          <h1>Вступи в наше сообщество</h1>
+          <p>Подпишись на официальный Telegram-канал N0MEROK, чтобы открыть доступ к игре.</p>
+          <a className="subscription-join" href="https://t.me/n0mer0k2027" target="_blank" rel="noopener noreferrer">Подписаться на канал <span>↗</span></a>
+          <button type="button" className="subscription-check" disabled={checking} onClick={() => setSubscriptionCheckVersion((value) => value + 1)}>
+            {checking ? <><span className="subscription-spinner" /> Проверяем подписку…</> : failed ? 'Повторить проверку' : 'Я подписался — проверить'}
+          </button>
+          <div className={failed ? 'subscription-message error' : 'subscription-message'} aria-live="polite">
+            {checking ? 'Проверяем статус подписки через Telegram…' : subscriptionMessage || 'После подписки нажми кнопку проверки. Доступ откроется автоматически.'}
+          </div>
+          <small>Если ты только что подписался, подожди несколько секунд и проверь ещё раз.</small>
         </section>
       </main>
     );
