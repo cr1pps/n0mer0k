@@ -124,7 +124,7 @@ Deno.serve(async (req) => {
     if (action === "car_collection") {
       const { data, error } = await db.rpc("get_player_car_collection", { p_player_id: player.id });
       if (error) throw error;
-      return Response.json({ ...data, coins: Number(player.coins), stars_enabled: Deno.env.get("CAR_STARS_ENABLED") === "true" && Boolean(Deno.env.get("CAR_PAYMENT_SUPPORT")) }, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
+      return Response.json({ ...data, purchase_version: data?.catalog_version === 2 ? 2 : 1, coins: Number(player.coins), stars_enabled: Deno.env.get("CAR_STARS_ENABLED") === "true" && Boolean(Deno.env.get("CAR_PAYMENT_SUPPORT")) }, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
     }
 
     if (action === "buy_car_container_coins" || action === "car_create_invoice") {
