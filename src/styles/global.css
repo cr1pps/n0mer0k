@@ -2821,3 +2821,108 @@ body::before, body::after, #root::before, #root::after,
   font-size: 5px !important;
   letter-spacing: .05em !important;
 }
+
+
+/* FIX: force the reference plate skin on settled and rolling characters.
+   High-specificity selectors override rarity and legacy plate themes. */
+#root .reference-app .main-plate-card .main-plate {
+  display: flex !important;
+  align-items: stretch !important;
+  background: #fff !important;
+  border: 2px solid #111 !important;
+  border-radius: 5px !important;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.05), 0 2px 5px rgba(0,0,0,.16) !important;
+  color: #101010 !important;
+}
+#root .reference-app .main-plate-card .main-plate::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+#root .reference-app .main-plate-card .main-plate-letters {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  padding: 4px 7px !important;
+  color: #101010 !important;
+  background: #fff !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: .015em !important;
+}
+#root .reference-app .main-plate-card .main-plate-letters .plate-full-text,
+#root .reference-app .main-plate-card .main-plate-letters .plate-symbol {
+  color: #101010 !important;
+  -webkit-text-fill-color: #101010 !important;
+  -webkit-text-stroke: .35px rgba(0,0,0,.35) !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 0 #fff, 0 2px 0 #c5c9cc, 0 3px 2px rgba(0,0,0,.35) !important;
+  filter: none !important;
+}
+#root .reference-app .main-plate-card .main-plate-region {
+  display: grid !important;
+  flex: 0 0 21% !important;
+  width: 21% !important;
+  min-width: 68px !important;
+  grid-template-columns: auto auto !important;
+  grid-template-rows: 1fr auto !important;
+  align-content: center !important;
+  justify-content: center !important;
+  align-items: center !important;
+  column-gap: 5px !important;
+  row-gap: 1px !important;
+  padding: 3px 5px !important;
+  border-left: 1.5px solid #111 !important;
+  background: #fff !important;
+  color: #101010 !important;
+}
+#root .reference-app .main-plate-card .main-plate-region b {
+  grid-column: 1 / -1 !important;
+  color: #101010 !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: clamp(28px, 7.5vw, 52px) !important;
+  font-weight: 900 !important;
+  line-height: .95 !important;
+  text-shadow: 0 1px 0 #fff, 0 2px 0 #c5c9cc, 0 3px 2px rgba(0,0,0,.35) !important;
+}
+#root .reference-app .main-plate-card .main-plate-region .main-plate-flag {
+  display: flex !important;
+  flex-direction: column !important;
+  width: clamp(19px, 5vw, 29px) !important;
+  height: clamp(11px, 2.8vw, 16px) !important;
+  overflow: hidden !important;
+  border: 1px solid #343434 !important;
+}
+#root .reference-app .main-plate-card .main-plate-region .main-plate-flag i { display:block !important; flex:1 !important; background:#fff !important; }
+#root .reference-app .main-plate-card .main-plate-region .main-plate-flag i:nth-child(2) { background:#0039a6 !important; }
+#root .reference-app .main-plate-card .main-plate-region .main-plate-flag i:nth-child(3) { background:#d52b1e !important; }
+#root .reference-app .main-plate-card .main-plate-region small {
+  margin: 0 !important;
+  color: #101010 !important;
+  font-size: clamp(9px, 2.5vw, 13px) !important;
+  font-weight: 900 !important;
+  letter-spacing: .12em !important;
+  line-height: 1 !important;
+}
+#root .reference-app .main-plate-card.is-rolling .main-plate,
+#root .reference-app .main-plate-card[class*="rarity-"] .main-plate {
+  background: #fff !important;
+  border-color: #111 !important;
+}
+#root .reference-app .mini-registration-plate,
+#root .reference-app .kind-plate-preview {
+  background: #fff !important;
+  border: 1.5px solid #111 !important;
+  color: #101010 !important;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.05), 0 2px 4px rgba(0,0,0,.14) !important;
+}
+#root .reference-app .mini-registration-body,
+#root .reference-app .kind-plate-preview > span:first-child {
+  color: #101010 !important;
+  -webkit-text-fill-color: #101010 !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 0 #fff, 0 2px 0 #c5c9cc, 0 3px 2px rgba(0,0,0,.3) !important;
+}
