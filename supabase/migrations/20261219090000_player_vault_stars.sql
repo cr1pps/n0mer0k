@@ -130,3 +130,37 @@ revoke all on function public.validate_vault_star_order(text,bigint,text,integer
 revoke all on function public.complete_vault_star_order(text,bigint,text,integer,text) from public, anon, authenticated;
 grant execute on function public.validate_vault_star_order(text,bigint,text,integer) to service_role;
 grant execute on function public.complete_vault_star_order(text,bigint,text,integer,text) to service_role;
+
+
+create or replace function public.set_player_vault_plate(
+  p_player_id bigint,
+  p_plate_id bigint,
+  p_in_vault boolean
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_slots integer;
+  v_count integer;
+begin
+  perform 1 from public.players where id = p_player_id for update;
+  if not found then raise exception 'Player not found'; end if;
+  if not exists (select 1 from public.garage where id = p_plate_id and player_id = p_player_id) then
+    raise exception 'Номер не найден в гараже';
+  end if;
+  if p_in_vault then
+    select vault_slots into v_slots from public.players where id = p_player_id;
+    select count(*) into v_count from public.garage where player_id = p_player_id and is_vault = true;
+    if exists (select 1 from public.garage where id = p_plate_id and is_vault = true) then
+      return jsonb_build_object('ok', true, 'already_in_vault', true);
+    end if;
+    if v_count >= v_slots then raise exception 'Сейф заполнен'; end if;
+  end if;
+  update public.garage set is_vault = p_in_vault where id = p_plate_id and player_id = p_player_id;
+  return jsonb_build_object('ok', true, 'is_vault', p_in_vault);
+end;
+$$;
+revoke all on function public.set_player_vault_plate(bigint,bigint,boolean) from public, anon, authenticated;
+grant execute on function public.set_player_vault_plate(bigint,bigint,boolean) to service_role;
