@@ -35,7 +35,7 @@ const newCars: typeof cars = [
   {id:'mclaren_f1',name:'McLaren F1',rarity:'legendary'},
   {id:'porsche_918',name:'Porsche 918 Spyder',rarity:'legendary'},
 ];
-const allCars=[...cars,...newCars];
+const allCars=[...cars,...newCars].sort((a,b)=>Object.keys(tiers).indexOf(a.rarity)-Object.keys(tiers).indexOf(b.rarity));
 const carById=(id:string)=>allCars.find(c=>c.id===id);
 const legacyLegendary=(id:string)=>id==='tesla_cybertruck'||id==='chevrolet_impala_1967';
 const odds=(n:number)=>n===3?'1/3 (≈33,33%)':n>0?(100/n).toLocaleString('ru-RU',{maximumFractionDigits:2})+'%':'—';
@@ -53,7 +53,7 @@ function CarRoulette({roll}:{roll:Roll}){
     <div className="cc-roll-dialog" style={{borderColor:tiers[roll.rarity].color}}>
       <h3>Открытие контейнера</h3><p>Показываем полученную на сервере награду</p>
       <div className="cc-roll-window"><div className="cc-roll-track" aria-hidden="true">
-        {roll.items.map((id,i)=><div className="cc-roll-tile" key={i} style={{borderColor:tiers[roll.rarity].color}}><Sprite folder="cars" id={id} name={carById(id)?.name??id}/><small>{carById(id)?.name??id}</small></div>)}
+        {roll.items.map((id,i)=><div className="cc-roll-tile" key={i} style={{borderColor:tiers[roll.rarity].color}}><Sprite folder="cars" id={id} name={carById(id)?.name??id} eager/><small>{carById(id)?.name??id}</small></div>)}
       </div><span className="cc-roll-pointer" aria-hidden="true"/></div>
       <p className="cc-roll-label">Результат сохранён в коллекции</p>
     </div>
@@ -66,11 +66,11 @@ const containers: {id:string; name:string; rarity:CarRarity}[] = [
   {id:'vault_legendary',name:'Автомобильный сейф',rarity:'legendary'},
 ];
 
-function Sprite({folder,id,name}:{folder:'cars'|'containers';id:string;name:string}) {
+function Sprite({folder,id,name,eager=false}:{folder:'cars'|'containers';id:string;name:string;eager?:boolean}) {
   const [failed,setFailed] = useState(false);
   return <div className="cc-sprite">
     {failed ? <span className="cc-fallback" role="img" aria-label={name}>{folder==='cars'?'🚘':'📦'}</span>
-      : <img src={import.meta.env.BASE_URL+'assets/'+folder+'/'+id+(folder==='cars'&&newCars.some(c=>c.id===id)?'.svg':'.png')} alt={name} width={512} height={512} loading="lazy" decoding="async" onError={()=>setFailed(true)} />}
+      : <img src={import.meta.env.BASE_URL+'assets/'+folder+'/'+id+(folder==='cars'&&newCars.some(c=>c.id===id)?'.svg':'.png')} alt={name} width={512} height={512} loading={eager?"eager":"lazy"} decoding="async" onError={()=>setFailed(true)} />}
   </div>;
 }
 
@@ -160,7 +160,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack }: {initData:st
         const items=Array.from({length:22},(_,i)=>pool[i%pool.length]);
         items[18]=result.car_id;
         setRoll({items,winner:result.car_id,rarity:box.rarity});
-        await new Promise<void>(resolve=>window.setTimeout(resolve,2400));
+        await new Promise<void>(resolve=>window.setTimeout(resolve,2700));
         if(request.current!==token)return;
         setRoll(null);
       }
@@ -235,7 +235,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack }: {initData:st
       <div className={collection && !collection.owned[car.id]?'cc-locked':''}><Sprite folder="cars" id={car.id} name={car.name}/></div>
       <h4>{car.name}</h4><small style={{color:tiers[car.rarity].color}}>{tiers[car.rarity].label}{collection?.catalog_version===2&&legacyLegendary(car.id)?' · архив':''}</small><small>{collection ? (collection.owned[car.id] ? 'В коллекции: ×'+collection.owned[car.id] : 'Не получена') : '—'}</small>
     </article>)}</div>
-    {pageCount>1&&<div className="cc-page-nav"><button type="button" className="cc-refresh" disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>‹</button><small>{currentPage+1} / {pageCount}</small><button type="button" className="cc-refresh" disabled={currentPage===pageCount-1} onClick={()=>setPage(currentPage+1)}>›</button></div>}
+    {pageCount>1&&<div className="cc-page-nav"><button type="button" className="cc-refresh" aria-label="Предыдущая страница машин" disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>‹</button><small>{currentPage+1} / {pageCount}</small><button type="button" className="cc-refresh" aria-label="Следующая страница машин" disabled={currentPage===pageCount-1} onClick={()=>setPage(currentPage+1)}>›</button></div>}
     </> : <>
     <div className="cc-carousel-nav"><button type="button" aria-label="Предыдущий контейнер" disabled={activeBox===0} onClick={()=>showBox(activeBox-1)}>‹</button><div className="cc-dots">{containers.map((b,i)=><button type="button" key={b.id} aria-label={b.name} aria-current={activeBox===i?'true':undefined} onClick={()=>showBox(i)} />)}</div><button type="button" aria-label="Следующий контейнер" disabled={activeBox===containers.length-1} onClick={()=>showBox(activeBox+1)}>›</button></div>
     <div className="cc-swipe-hint">← Листай вправо и влево →</div>
