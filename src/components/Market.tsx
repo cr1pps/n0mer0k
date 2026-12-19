@@ -529,8 +529,3 @@ export function MarketSellButton({
     </>
   );
 }
-    </div>
-  );
-}
-
-export function MarketSellButton({
