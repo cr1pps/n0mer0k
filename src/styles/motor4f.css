@@ -600,3 +600,40 @@
   -webkit-text-stroke: 0 !important;
   filter: none !important;
 }
+
+
+/* Highest-priority final override: older global.css rules use more specific
+   selectors and were winning over the previous broad font-family rule. */
+#root#root .reference-app .main-plate-card .main-plate-letters,
+#root#root .reference-app .main-plate-card .main-plate-letters > span,
+#root#root .reference-app .main-plate-card .main-plate-letters .plate-full-text,
+#root#root .reference-app .main-plate-card .main-plate-letters .plate-symbol,
+#root#root .reference-app .main-plate-card .main-plate-region > b,
+#root#root .reference-app .main-plate-card .main-plate-region > small,
+#root#root .reference-app .garage-main-plate .main-plate-letters,
+#root#root .reference-app .garage-main-plate .main-plate-letters > span,
+#root#root .reference-app .garage-main-plate .main-plate-letters .plate-full-text,
+#root#root .reference-app .garage-main-plate .main-plate-region > b,
+#root#root .reference-app .garage-main-plate .main-plate-region > small,
+#root#root .reference-app .kind-plate-preview .main-plate-letters,
+#root#root .reference-app .kind-plate-preview .main-plate-letters > span,
+#root#root .reference-app .kind-plate-preview .main-plate-letters .plate-full-text,
+#root#root .reference-app .kind-plate-preview .main-plate-region > b,
+#root#root .reference-app .kind-plate-preview .main-plate-region > small,
+#root#root .reference-app .mini-registration-plate .mini-registration-body,
+#root#root .reference-app .mini-registration-plate .mini-registration-region > b,
+#root#root .reference-app .mini-registration-plate .mini-registration-region > small,
+#root#root .reference-app .batch-registration-plate .mini-registration-body,
+#root#root .reference-app .batch-registration-plate .mini-registration-region > b,
+#root#root .reference-app .batch-registration-plate .mini-registration-region > small,
+#root#root .reference-app .result-item .plate,
+#root#root .reference-app .result-item .plate *,
+#root#root .reference-app .batch-summary-plate,
+#root#root .reference-app .batch-summary-plate *,
+#root#root .reference-app .plate-card,
+#root#root .reference-app .plate-card * {
+  font-family: "MotorF4Plate" !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  font-synthesis: none !important;
+}
