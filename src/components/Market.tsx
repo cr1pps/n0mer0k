@@ -1,343 +1,260 @@
- 
-import { useEffect, useState } from 'react';
 
-type ItemType = 'plate' | 'car';
-
-type Listing = {
-  id: string;
-  item_type: ItemType;
-  item_name: string;
-  rarity: string;
-  price: number;
-  seller_name: string;
-  is_mine: boolean;
-};
-
-type Props = {
-  initData: string;
-  onRefresh: () => void | Promise<void>;
-};
-
-const API = 'https://gudimsstrxjfoawmggab.supabase.co/functions/v1/market';
-
-const rarities: Record<string, string> = {
-  common: 'Обычный',
-  uncommon: 'Необычный',
-  rare: 'Редкий',
-  superrare: 'Сверхредкий',
-  epic: 'Эпический',
-  legendary: 'Легендарный',
-  mythic: 'Мифический',
-};
-
-const colors: Record<string, string> = {
-  common: '#a0a0a0',
-  uncommon: '#42d392',
-  rare: '#38a8ff',
-  superrare: '#6574ff',
-  epic: '#bd65ff',
-  legendary: '#ffb52e',
-  mythic: '#ff4778',
-};
-
-const money = (value: number) =>
-  Number(value).toLocaleString('ru-RU') + ' ₽';
-
-export async function marketApi(
-  initData: string,
-  action: string,
-  payload: Record<string, unknown> = {}
-) {
-  const response = await fetch(API, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      initData,
-      action,
-      ...payload,
-    }),
-  });
-
-  const result = await response.json();
-
-  if (!response.ok || !result.success) {
-    throw new Error(result.error || 'Ошибка рынка');
-  }
-
-  return result.data;
+.market-page {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  color: #f5f7ff;
 }
 
-export function Market({ initData, onRefresh }: Props) {
-  const [type, setType] = useState<ItemType>('plate');
-  const [mine, setMine] = useState(false);
-  const [search, setSearch] = useState('');
-  const [rarity, setRarity] = useState('');
-  const [sort, setSort] = useState('newest');
-  const [items, setItems] = useState<Listing[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-  const [version, setVersion] = useState(0);
-  const [selected, setSelected] = useState<Listing | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError('');
-    setItems([]);
-
-    const timer = window.setTimeout(async () => {
-      try {
-        const data = await marketApi(initData, 'list', {
-          itemType: type,
-          mine,
-          search,
-          rarity: rarity || null,
-          sort,
-          offset: 0,
-        });
-
-        if (active) {
-          setItems(Array.isArray(data) ? data : []);
-        }
-      } catch (e) {
-        if (active) {
-          setError(e instanceof Error ? e.message : 'Ошибка загрузки');
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    }, 250);
-
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-    };
-  }, [initData, type, mine, search, rarity, sort, version]);
-
-  async function completeDeal() {
-    if (!selected || busy) return;
-
-    setBusy(true);
-    setError('');
-    setNotice('');
-
-    try {
-      await marketApi(
-        initData,
-        selected.is_mine ? 'cancel' : 'buy',
-        { listingId: selected.id }
-      );
-
-      setNotice(
-        selected.is_mine
-          ? 'Объявление снято с продажи'
-          : 'Покупка успешно совершена!'
-      );
-
-      setSelected(null);
-      setVersion(v => v + 1);
-
-      try {
-        await onRefresh();
-      } catch {
-        setNotice('Сделка выполнена. Обнови приложение.');
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Ошибка сделки');
-      setSelected(null);
-      setVersion(v => v + 1);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="market-page">
-      <header className="market-header">
-        <small>ТОРГОВАЯ ПЛОЩАДКА</small>
-        <h2>Рынок</h2>
-        <p>Покупай и продавай номера и автомобили.</p>
-        <span>Комиссия продавца — 5%</span>
-      </header>
-
-      <div className="market-tabs">
-        <button
-          className={type === 'plate' ? 'active' : ''}
-          onClick={() => setType('plate')}
-        >
-          Номера
-        </button>
-        <button
-          className={type === 'car' ? 'active' : ''}
-          onClick={() => setType('car')}
-        >
-          Автомобили
-        </button>
-      </div>
-
-      <div className="market-tabs">
-        <button
-          className={!mine ? 'active' : ''}
-          onClick={() => setMine(false)}
-        >
-          Все объявления
-        </button>
-        <button
-          className={mine ? 'active' : ''}
-          onClick={() => setMine(true)}
-        >
-          Мои объявления
-        </button>
-      </div>
-
-      <input
-        className="market-search"
-        placeholder={type === 'plate' ? 'Поиск номера' : 'Поиск автомобиля'}
-        value={search}
-        onChange={e => setSearch(e.target.value)}
-      />
-
-      <div className="market-filters">
-        <select
-          value={rarity}
-          onChange={e => setRarity(e.target.value)}
-        >
-          <option value="">Все редкости</option>
-          {Object.entries(rarities).map(([id, name]) => (
-            <option key={id} value={id}>{name}</option>
-          ))}
-        </select>
-
-        <select
-          value={sort}
-          onChange={e => setSort(e.target.value)}
-        >
-          <option value="newest">Сначала новые</option>
-          <option value="price_asc">Сначала дешёвые</option>
-          <option value="price_desc">Сначала дорогие</option>
-        </select>
-      </div>
-
-      <button
-        className="market-refresh"
-        onClick={() => setVersion(v => v + 1)}
-        disabled={loading || busy}
-      >
-        ↻ Обновить объявления
-      </button>
-
-      {error && <div className="market-error">{error}</div>}
-      {notice && <div className="market-notice">{notice}</div>}
-
-      {loading ? (
-        <div className="market-empty">Загрузка рынка...</div>
-      ) : items.length === 0 ? (
-        <div className="market-empty">
-          {mine ? 'У тебя пока нет объявлений' : 'Объявлений пока нет'}
-        </div>
-      ) : (
-        <div className="market-list">
-          {items.map(item => (
-            <article
-              className="market-card"
-              key={item.id}
-              style={{
-                borderColor: colors[item.rarity] || '#555',
-              }}
-            >
-              <small style={{ color: colors[item.rarity] }}>
-                {rarities[item.rarity] || item.rarity}
-              </small>
-
-              {item.item_type === 'car' ? (
-                <>
-                  <img
-                    className="market-car"
-                    src={
-                      import.meta.env.BASE_URL +
-                      'assets/cars/' +
-                      encodeURIComponent(item.item_name) +
-                      '.png'
-                    }
-                    alt={item.item_name}
-                    loading="lazy"
-                  />
-                  <h3>{item.item_name.replace(/_/g, ' ').toUpperCase()}</h3>
-                </>
-              ) : (
-                <div className="market-plate">
-                  {item.item_name}
-                </div>
-              )}
-
-              <div className="market-seller">
-                {item.is_mine
-                  ? 'Твоё объявление'
-                  : 'Продавец: ' + (item.seller_name || 'Игрок')}
-              </div>
-
-              <strong className="market-price">
-                {money(item.price)}
-              </strong>
-
-              <button
-                className="market-buy"
-                disabled={busy}
-                onClick={() => setSelected(item)}
-              >
-                {item.is_mine ? 'Снять с продажи' : 'Купить'}
-              </button>
-            </article>
-          ))}
-        </div>
-      )}
-
-      {selected && (
-        <div className="market-overlay">
-          <div
-            className="market-dialog"
-            role="dialog"
-            aria-modal="true"
-          >
-            <h3>
-              {selected.is_mine
-                ? 'Снять объявление?'
-                : 'Подтверждение покупки'}
-            </h3>
-
-            <p>{selected.item_name.replace(/_/g, ' ')}</p>
-
-            <strong>{money(selected.price)}</strong>
-
-            <p>
-              {selected.is_mine
-                ? 'Предмет останется в твоей коллекции.'
-                : 'Предмет будет добавлен в твой гараж.'}
-            </p>
-
-            <button
-              className="market-buy"
-              disabled={busy}
-              onClick={() => void completeDeal()}
-            >
-              {busy ? 'Обработка...' : 'Подтвердить'}
-            </button>
-
-            <button
-              className="market-cancel"
-              disabled={busy}
-              onClick={() => setSelected(null)}
-            >
-              Отмена
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
+.market-page * {
+  box-sizing: border-box;
 }
 
+.market-header {
+  padding: 20px;
+  border: 1px solid #34394a;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #242b40, #11151e);
+}
+
+.market-header small {
+  color: #e8ba63;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.market-header h2 {
+  margin: 8px 0;
+  font-size: 28px;
+}
+
+.market-header p {
+  margin: 6px 0 12px;
+  color: #a4adbf;
+  font-size: 13px;
+}
+
+.market-header span {
+  color: #e8ba63;
+  font-size: 12px;
+}
+
+.market-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  border-radius: 13px;
+  background: #10141d;
+  border: 1px solid #292e3a;
+}
+
+.market-tabs button {
+  min-width: 0;
+  padding: 12px 5px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #929bad;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.market-tabs button.active {
+  background: linear-gradient(135deg, #f1ce86, #bc893e);
+  color: #17120a;
+}
+
+.market-search,
+.market-filters select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #303747;
+  border-radius: 12px;
+  background: #171c27;
+  color: #f5f7ff;
+  font-size: 13px;
+  outline: none;
+}
+
+.market-search:focus {
+  border-color: #e8ba63;
+}
+
+.market-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.market-refresh {
+  padding: 10px;
+  background: #1b2130;
+  border: 1px solid #343b4c;
+  border-radius: 12px;
+  color: #c4ccda;
+  font-size: 12px;
+}
+
+.market-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.market-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 8px;
+  border: 1px solid #343b4c;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #222938, #11151e);
+}
+
+.market-card small {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.market-card h3 {
+  margin: 0;
+  font-size: 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.market-car {
+  width: 100%;
+  height: 100px;
+  object-fit: contain;
+}
+
+.market-plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 36px;
+  padding: 5px 3px;
+  background: #f4f4f4;
+  color: #111;
+  border: 2px solid #151515;
+  border-radius: 5px;
+  font-size: clamp(10px, 3.2vw, 18px);
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.market-seller {
+  width: 100%;
+  color: #8d97aa;
+  font-size: 10px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.market-price {
+  color: #f1ce86;
+  font-size: 15px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.market-buy {
+  width: 100%;
+  margin-top: auto;
+  padding: 11px 5px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f4d18c, #c18b3b);
+  color: #17120a;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.market-page button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.market-empty {
+  padding: 35px 15px;
+  text-align: center;
+  color: #8d97aa;
+  border: 1px dashed #343b4c;
+  border-radius: 16px;
+  font-size: 13px;
+}
+
+.market-error,
+.market-notice {
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.market-error {
+  background: #381b26;
+  color: #ff8296;
+}
+
+.market-notice {
+  background: #17362c;
+  color: #71e6ad;
+}
+
+.market-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, .8);
+  backdrop-filter: blur(7px);
+}
+
+.market-dialog {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 360px;
+  padding: 24px;
+  border: 1px solid #b88d4b;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #252b39, #11151e);
+  text-align: center;
+  box-shadow: 0 20px 70px #0008;
+}
+
+.market-dialog h3,
+.market-dialog p {
+  margin: 0;
+}
+
+.market-dialog p {
+  color: #aab3c4;
+  font-size: 13px;
+}
+
+.market-dialog strong {
+  color: #f1ce86;
+  font-size: 26px;
+}
+
+.market-cancel {
+  padding: 12px;
+  border: 1px solid #3b4355;
+  border-radius: 10px;
+  background: #222938;
+  color: #c4ccda;
+}
