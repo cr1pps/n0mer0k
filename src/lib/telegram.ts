@@ -8,6 +8,7 @@ export interface TelegramWebApp {
   viewportHeight: number;
   ready(): void;
   expand(): void;
+  disableVerticalSwipes?(): void;
   requestFullscreen?(): void;
   isVersionAtLeast?(version: string): boolean;
   close(): void;

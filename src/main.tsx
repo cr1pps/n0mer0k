@@ -9,6 +9,9 @@ const tg = getTelegram();
 if (tg) {
   tg.ready();
 
+  // Keep downward scrolling inside the game instead of minimizing the Mini App.
+  if (tg.isVersionAtLeast?.('7.7')) tg.disableVerticalSwipes?.();
+
   // Use native Telegram fullscreen where supported; keep the expanded
   // viewport as a fallback for older Telegram clients.
   if (tg.requestFullscreen && tg.isVersionAtLeast?.('8.0')) {
