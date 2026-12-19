@@ -7,11 +7,6 @@
   --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
   --line:rgba(177,190,224,.13); --shadow:0 20px 55px rgba(0,0,0,.26);
 }
-:root[data-theme='light'] {
-  color-scheme:light; --tg-bg:#f3f5fa; --tg-secondary-bg:#e9edf6; --tg-text:#151a29;
-  --tg-hint:#68748a; --tg-section-bg:#fff; --tg-section-header:#68748a;
-  --line:rgba(35,45,75,.12); --shadow:0 14px 36px rgba(35,45,75,.08);
-}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;min-height:100%;background:var(--tg-bg);color:var(--tg-text);font-family:Inter,-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
 body{background:radial-gradient(ellipse at 12% 0%,rgba(91,92,230,.19),transparent 38%),radial-gradient(ellipse at 100% 23%,rgba(32,190,208,.10),transparent 32%),linear-gradient(180deg,#0b1020 0%,#080b12 62%);background-attachment:fixed}
@@ -2582,7 +2577,16 @@ body::before, body::after, #root::before, #root::after,
 .settings-theme-options button b { font-size:12px; }
 .settings-theme-options button small { color:var(--tg-hint); font-size:9px; }
 .settings-saved-note { margin:15px 0 20px; color:var(--tg-hint); font-size:10px; text-align:center; }
-:root[data-theme='light'] body { background:linear-gradient(180deg,#f7f8fc,#edf0f7); }
-:root[data-theme='light'] .settings-group { background:rgba(255,255,255,.72); }
-:root[data-theme='light'] .settings-theme-options button { background:#fff; }
 :root.n0merok-reduce-motion *, .settings-no-animations * { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+
+.settings-batch-row { flex-wrap:wrap; padding:10px 0; }
+.settings-choice { display:flex; gap:5px; }
+.settings-choice button { min-width:34px; padding:7px 9px; border:1px solid var(--line); border-radius:9px; color:var(--tg-hint); background:rgba(125,135,165,.08); font-size:11px; font-weight:800; }
+.settings-choice button.selected { color:#fff; border-color:#8792ff; background:#6875e9; }
+.spin-confirm-dialog { width:min(100%,390px); padding:25px 20px 20px; border:1px solid var(--line); border-radius:22px; background:var(--tg-secondary-bg); text-align:center; box-shadow:var(--shadow); }
+.spin-confirm-dialog h2 { margin:8px 0; color:var(--tg-text); font-size:20px; }
+.spin-confirm-dialog p { color:var(--tg-hint); font-size:13px; }
+.spin-confirm-dialog p b { color:var(--tg-text); }
+.spin-confirm-actions { display:flex; gap:9px; margin-top:20px; }
+.spin-confirm-actions button { flex:1; min-height:44px; border:1px solid var(--line); border-radius:12px; color:var(--tg-text); background:rgba(125,135,165,.10); font-weight:800; }
+.spin-confirm-actions .gold-action { border:0; color:#17130a; }
