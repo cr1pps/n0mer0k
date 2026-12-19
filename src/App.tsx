@@ -93,77 +93,39 @@ function regionalSeries(value:string,kind:PlateKind) {
 }
 
 function getPlateBonuses(plateValue: string, kind: PlateKind = 'civilian'): PlateBonus[] {
-  const display = getPlateDisplay(plateValue, kind);
-  const body = display.body;
-  const letters: string[] = body.match(/[А-ЯЁ]/g) ?? [];
-  const digits: string[] = body.match(/[0-9]/g) ?? [];
-  if (!letters.length && !digits.length) return [];
-  const countMax = (values: string[]) => Math.max(0, ...Array.from(
-    values.reduce((map, value) => map.set(value, (map.get(value) ?? 0) + 1), new Map<string, number>()).values()
-  ));
-  const maxLetters = countMax(letters);
-  const maxDigits = countMax(digits);
-  const number = digits.join('');
+  const {body, region} = getPlateDisplay(plateValue,kind);
+  const d = body.replace(/[^0-9]/g,'');
+  const l = body.replace(/[^АВЕКМНОРСТУХ]/g,'');
+  const pair = l+d;
   const bonuses: PlateBonus[] = [];
-  if (maxLetters >= 3) bonuses.push({ label: 'Три одинаковые буквы', multiplier: 4 });
-  else if (maxLetters === 2) bonuses.push({ label: '2 одинаковые буквы', multiplier: 1.8 });
-  if (maxDigits >= 3) bonuses.push({ label: 'Три одинаковые цифры', multiplier: 3 });
-  else if (maxDigits === 2) bonuses.push({ label: '2 одинаковые цифры', multiplier: 1.5 });
-  if (digits.length >= 3 && number === [...number].reverse().join('')) {
-    bonuses.push({ label: 'Цифровой палиндром', multiplier: 2.5 });
-  }
-  if (/^(012|123|234|345|456|567|678|789|0123|1234|2345|3456|4567|5678|6789)$/.test(number)) {
-    bonuses.push({ label: 'Цифры по порядку', multiplier: 2.5 });
-  } else if (/^(987|876|765|654|543|432|321|210|9876|8765|7654|6543|5432|4321|3210)$/.test(number)) {
-    bonuses.push({ label: 'Цифры в обратном порядке', multiplier: 2.5 });
-  }
-  if (/^0[0-9]{2,3}$/.test(number)) bonuses.push({ label: 'Номер с ведущим нулём', multiplier: 1.6 });
-  if (['001','007','010','050','070','100','200','300','400','500','600','700','800','900','1000','2000','3000','5000','7000','9000'].includes(number)) {
-    bonuses.push({ label: 'Круглый или малый номер', multiplier: 2.2 });
-  }
-  if (['007','100','200','300','500','700','800','900'].includes(number)) {
-    bonuses.push({ label: 'Автомобильный VIP-номер', multiplier: 2.5 });
-  }
-  if (/^([1-9])00$/.test(number)) {
-    bonuses.push({ label: 'Красивая круглая сотня', multiplier: 1.8 });
-  }
-  if (/^(101|202|303|404|505|606|707|808|909)$/.test(number)) {
-    bonuses.push({ label: 'Зеркальная комбинация', multiplier: 2.5 });
-  }
-  if (/^(19[0-9]{2}|20[0-2][0-9])$/.test(number)) bonuses.push({ label: 'Номер как год', multiplier: 2 });
-  const letterCode = letters.join('');
-  if (letterCode.length >= 3 && letterCode === [...letterCode].reverse().join('')) {
-    bonuses.push({ label: 'Буквенный палиндром', multiplier: 2.5 });
-  }
-  if (['АМР','ЕКХ','САС','ССС','ООО','ААА','МММ','ВОВ','ХХХ','ТТТ','ККК','РРР','АОО','ВОО','МОО','ННН','УУУ','ААМ'].includes(letterCode)) {
-    bonuses.push({ label: 'Особая серия', multiplier: 3 });
-  }
-  if (['АМР','ЕКХ','ХКХ','СКР'].includes(letterCode)) {
-    bonuses.push({ label: 'Престижная буквенная серия', multiplier: 3.5 });
-  } else if (['АОО','ВОО','МОО','ЕОО','КОО','НОО','ТОО','УОО','ХОО','СОО','РМР','КМР'].includes(letterCode)) {
-    bonuses.push({ label: 'Редкая буквенная серия', multiplier: 2.5 });
-  }
-  if (['ААА','ВВВ','ЕЕЕ','ККК','МММ','ННН','ООО','РРР','ССС','ТТТ','УУУ','ХХХ','ВОВ','АВА','КОК','ТАТ','ХАХ'].includes(letterCode)) {
-    bonuses.push({ label: 'Коллекционная буквенная комбинация', multiplier: 2.5 });
-  }
-  if (['ВАУ','МУР'].includes(letterCode)) {
-    bonuses.push({ label: 'Визуальная буквенная комбинация', multiplier: 2.5 });
-  }
-  if (display.region && digits.length >= 3 &&
-      (number.slice(-3) === display.region.slice(-3) ||
-       number.slice(-3).replace(/^0+/, '') === display.region.replace(/^0+/, ''))) {
-    bonuses.push({ label: 'Совпадение с регионом', multiplier: 2.5 });
-  }
-  if ((letters.includes('В') && digits.includes('8')) ||
-      (letters.includes('Т') && digits.includes('7')) ||
-      (letters.includes('О') && digits.includes('0')) ||
-      (letters.includes('А') && digits.includes('4'))) {
-    bonuses.push({ label: 'Похожие буквы и цифры', multiplier: 1.5 });
-  }
-  if (/^(888|777|000)$/.test(number) && ['ВВВ','ТТТ','ООО'].includes(letterCode)) {
-    bonuses.push({ label: 'Идеальное визуальное совпадение', multiplier: 2 });
-  }
-  return bonuses;
+  if (/^([0-9])\1\1\1$/.test(d)) bonuses.push({label:'Четыре одинаковые цифры',multiplier:5});
+  else if (/([0-9]).*\1.*\1/.test(d)) bonuses.push({label:'Три одинаковые цифры',multiplier:3});
+  else if (/([0-9]).*\1/.test(d)) bonuses.push({label:'Две одинаковые цифры',multiplier:1.5});
+  if (/^(.)\1\1$/.test(l)) bonuses.push({label:'Три одинаковые буквы',multiplier:4});
+  else if (/(.).*\1/.test(l)) bonuses.push({label:'Две одинаковые буквы',multiplier:1.8});
+  if (/^([0-9])([0-9])\2?\1$/.test(d)) bonuses.push({label:'Цифровой палиндром',multiplier:2.5});
+  if (/^(.).\1$/.test(l)) bonuses.push({label:'Буквенный палиндром',multiplier:1.8});
+  if (/^0[0-9]{2,3}$/.test(d)) bonuses.push({label:'Ведущий ноль',multiplier:2});
+  if (/^(123|234|345|456|567|678|789|987|876|765|654|543|432|321)$/.test(d)) bonuses.push({label:'Цифры по порядку',multiplier:6.25});
+  if (/^(012|210|0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321|3210)$/.test(d)) bonuses.push({label:'Цифры по порядку',multiplier:2.5});
+  if (/^(024|135|246|357|468|579|975|864|753|642|531|420)$/.test(d)) bonuses.push({label:'Шаг через цифру',multiplier:1.6});
+  if (/^(001|007|010|050|070|[1-9]00|[1-9]000|999)$/.test(d)) bonuses.push({label:'Коллекционное число',multiplier:2.2});
+  if (/^(007|[1235789]00)$/.test(d)) bonuses.push({label:'Автомобильный VIP-номер',multiplier:2.5});
+  if (/^[1-9]00$/.test(d)) bonuses.push({label:'Круглая сотня',multiplier:1.8});
+  if (/^([1-9])0\1$/.test(d)) bonuses.push({label:'Зеркало с нулём',multiplier:2.5});
+  if (/^(19[0-9]{2}|20[0-2][0-9])$/.test(d)) bonuses.push({label:'Номер как год',multiplier:2});
+  if (/^(АМР|ЕКХ|САС|ССС|ООО|ААА|МММ|ХХХ|ВВВ|ТТТ|ААМ)$/.test(l)) bonuses.push({label:'Особая серия',multiplier:2});
+  if (/^(АМР|ЕКХ|ХКХ|СКР)$/.test(l)) bonuses.push({label:'Престижная серия',multiplier:3.5});
+  if (/^(АОО|ВОО|МОО|ЕОО|КОО|НОО|ТОО|УОО|ХОО|СОО|РМР|КМР)$/.test(l)) bonuses.push({label:'Редкая серия',multiplier:2.5});
+  if (/^(ААА|ВВВ|ЕЕЕ|ККК|МММ|ННН|ООО|РРР|ССС|ТТТ|УУУ|ХХХ|ВОВ|АВА|КОК|ТАТ|ХАХ)$/.test(l)) bonuses.push({label:'Коллекционные буквы',multiplier:2.5});
+  if (/^(ВАУ|МУР)$/.test(l)) bonuses.push({label:'Визуальная серия',multiplier:2.5});
+  if (/^(ВВВ888|ТТТ777|ООО000|ААА444)$/.test(pair)) bonuses.push({label:'Идеальное совпадение',multiplier:2});
+  if (/^[АВЕКМНОРСТУХ]*В[АВЕКМНОРСТУХ]*[0-9]*8|^[АВЕКМНОРСТУХ]*Т[АВЕКМНОРСТУХ]*[0-9]*7|^[АВЕКМНОРСТУХ]*О[АВЕКМНОРСТУХ]*[0-9]*0|^[АВЕКМНОРСТУХ]*А[АВЕКМНОРСТУХ]*[0-9]*4/.test(pair)) bonuses.push({label:'Похожие буквы и цифры',multiplier:1.5});
+  if (/^(.)(.)\1\2$/.test(d) && d[0]!==d[1]) bonuses.push({label:'Повтор пары',multiplier:2});
+  if (/^(.)\1(.)\2$/.test(d) && d[0]!==d[3]) bonuses.push({label:'Две пары',multiplier:1.8});
+  if (/^(.).\1$/.test(d) && /^(.).\1$/.test(l) && l[0]!==l[1] && d[0]!==d[1]) bonuses.push({label:'Двойное зеркало',multiplier:2});
+  if (d.length>=3 && !!region && d.slice(-2)===region.slice(-2)) bonuses.push({label:'Концовка как у региона',multiplier:2.5});
+  return bonuses.sort((a,b)=>b.multiplier-a.multiplier);
 }
 
 type PlateKind='civilian'|'taxi'|'police'|'military'|'diplomatic'|'motorcycle'|'trailer'|'transit'|'scooter'|'courier'|'tractor'|'soviet';
@@ -852,6 +814,7 @@ export default function App() {
   }, [garagePlates, isSellingAll, tg, pushToast]);
 
   const newYearSeasonActive = bonusClock >= Date.parse('2026-12-18T00:00:00Z') && bonusClock < Date.parse('2027-01-13T00:00:00Z');
+  const comboRef = useRef<HTMLDialogElement>(null);
   const plate = plates[0] ?? 'А777АА 77';
   const requestSpin = (count: number) => {
     if (settings.confirmSpend) setPendingSpinCount(count);
@@ -919,10 +882,22 @@ export default function App() {
         </div>
         {isRolling && <button type="button" className="skip-roll-button" onClick={() => { skipRollingRef.current = true; }}>Пропустить прокрутку</button>}
         <div className="plate-bonus-list compact-plate-bonuses" aria-live="polite">
-          <span>{matchedSeries && <strong style={{color:'#ffd47e'}}>Спецсерия {matchedSeries} </strong>}{plateBonuses.length > 0 ? plateBonuses.map((bonus) => `${bonus.label} ×${bonus.multiplier.toLocaleString('ru-RU')}`).join(' · ') : matchedSeries ? '' : isRolling ? 'Комбинация формируется…' : 'Особых комбинаций нет'}</span>
-          <b>{matchedSeries ? 'Цена ×3' : <>{spinPrices ? 'Бонус комбинации' : 'Общий множитель'} ×{plateMultiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</>}</b>
+          <span>{matchedSeries ? 'Спецсерия '+matchedSeries+' ×3' : plateBonuses.length ? plateBonuses.slice(0,2).map(b=>b.label).join(' · ') : isRolling ? 'Комбинация формируется…' : 'Особых комбинаций нет'}</span>
+          {!isRolling && <button type="button" style={{background:'transparent',color:'#f4d18c',border:0,padding:'6px',fontSize:12}} onClick={()=>comboRef.current?.showModal()}>Комбинации ({plateBonuses.length+(matchedSeries?1:0)}) ›</button>}
         </div>
-        <div className="plate-meta">Регион {region} · {region === '77' ? 'Москва' : 'Выбранный регион'}</div>
+        <dialog ref={comboRef} className="market-sell-dialog" aria-label="Комбинации номера" onClick={e=>{if(e.target===e.currentTarget)comboRef.current?.close();e.stopPropagation();}}>
+          <div className="market-sell-body">
+            <header className="market-sell-header"><div><small>КОМБИНАЦИИ</small><h3>{plate}</h3></div><button type="button" className="market-sell-close" aria-label="Закрыть" onClick={()=>comboRef.current?.close()}>×</button></header>
+            <div className="market-sell-totals">
+              {plateBonuses.map(b=><div key={b.label}><span>{b.label}</span><b>×{b.multiplier.toLocaleString('ru-RU')}</b></div>)}
+              {!plateBonuses.length && <div>Особых сочетаний букв и цифр нет</div>}
+              {matchedSeries && <div><span>Спецсерия {matchedSeries}</span><b>×3 к цене</b></div>}
+              <div><span>{batchResults[0]?.plate===plate?'Цена номера':'Пример номера'}</span><b>{batchResults[0]?.plate===plate ? displayedReward.toLocaleString('ru-RU')+' ₽' : '—'}</b></div>
+            </div>
+            <p className="market-sell-note">Бонусы букв и цифр повышают оценку с учётом редкости. Чем выше оценка, тем меньше прибавка от следующего бонуса. Спецсерия утраивает итоговую цену.</p>
+          </div>
+        </dialog>
+        {plateDisplay.region && <div className="plate-meta">Регион {region} · {REGIONS.find(r=>r.code===region)?.name ?? 'Россия'}</div>}
       </>
     );
     if (topTab === 'cars') return <div className="feature-page"><div className="feature-icon">🚘</div><h2>Машины</h2><p>Собирай автомобили и подбирай к ним красивые номера.</p><button className="gold-action" onClick={() => setBottomTab('garage')}>Открыть гараж</button></div>;
