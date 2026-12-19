@@ -748,3 +748,50 @@
 #root#root .reference-app .mini-registration-flag > i {
   border-radius: 0 !important;
 }
+
+
+/* Put the rarity light behind the plate itself, not on top of its lettering. */
+#root#root .reference-app .main-plate-card {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: visible !important;
+  filter: none !important;
+  transform: none !important;
+}
+#root#root .reference-app .main-plate-card::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: -18px -22px !important;
+  z-index: -1 !important;
+  border-radius: 32px !important;
+  background: radial-gradient(ellipse at center, var(--plate-rarity-glow) 0%, transparent 72%) !important;
+  filter: blur(18px) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  animation: none !important;
+  transition: opacity .25s ease !important;
+}
+#root#root .reference-app .main-plate-card[class*="rarity-"]:not(.rarity-common).is-rolling::before {
+  opacity: .68 !important;
+  animation: plate-halo-roll 1.15s ease-in-out infinite !important;
+}
+#root#root .reference-app .main-plate-card[class*="rarity-"]:not(.rarity-common).is-revealed::before {
+  opacity: .95 !important;
+  animation: plate-halo-reveal 1.05s cubic-bezier(.16,1,.3,1) both !important;
+}
+@keyframes plate-halo-roll {
+  0%, 100% { opacity: .38; transform: scale(.94); filter: blur(16px); }
+  50% { opacity: .82; transform: scale(1.08); filter: blur(23px); }
+}
+@keyframes plate-halo-reveal {
+  0% { opacity: 0; transform: scale(.78); filter: blur(10px); }
+  45% { opacity: 1; transform: scale(1.14); filter: blur(25px); }
+  100% { opacity: .9; transform: scale(1); filter: blur(19px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root#root .reference-app .main-plate-card[class*="rarity-"]:not(.rarity-common).is-rolling::before,
+  #root#root .reference-app .main-plate-card[class*="rarity-"]:not(.rarity-common).is-revealed::before {
+    animation-duration: .01ms !important;
+  }
+}
