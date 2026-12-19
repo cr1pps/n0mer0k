@@ -81,3 +81,25 @@
 .cc-box-card>.cc-action{background:#2b2924;border-color:#494237}
 .cc-balance{display:inline-block;margin-right:8px!important}
 @media(max-width:350px){.cc-car-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-car-grid .cc-card h4{min-height:0}.cc-screen-header h2{font-size:16px!important}}
+
+/* Compact catalogue pagination and expanded reward previews. */
+.cc-page-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:9px 0}
+.cc-page-nav small{min-width:40px;text-align:center;color:#b9b1a3}
+.cc-expanded-drops{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.cc-expanded-drops .cc-drop-car .cc-sprite{width:min(100%,52px)}
+.cc-expanded-drops .cc-drop-car span{font-size:9px}
+.cc-expanded-drops .cc-drop-car b{font-size:10px}
+.cc-inventory-open{width:100%;min-width:0}
+.cc-roll-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:12px;background:rgba(6,8,12,.84);box-sizing:border-box}
+.cc-roll-dialog{width:min(100%,420px);box-sizing:border-box;border:1px solid;border-radius:20px;padding:14px 0;background:#201f1d;color:#f0eee8;text-align:center;overflow:hidden;box-shadow:0 12px 42px #0008}
+.cc-roll-dialog h3{margin:0 12px 6px;font-size:17px}
+.cc-roll-dialog p{font-size:11px!important;margin:6px 12px!important;color:#aaa49a}
+.cc-roll-window{height:116px;position:relative;overflow:hidden;background:#151513;margin:12px 0}
+.cc-roll-track{display:flex;gap:8px;position:absolute;top:8px;left:50%;width:max-content;transform:translateX(-46px);animation:cc-roulette-spin 2.4s cubic-bezier(.12,.7,.08,1) forwards}
+.cc-roll-tile{box-sizing:border-box;flex:0 0 92px;width:92px;height:99px;display:grid;justify-items:center;align-content:center;gap:3px;border:1px solid;border-radius:11px;background:#282722;padding:4px}
+.cc-roll-tile .cc-sprite{width:62px}
+.cc-roll-tile small{font-size:9px;line-height:1.1;max-width:100%;overflow-wrap:anywhere}
+.cc-roll-pointer{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#f4ce79;transform:translateX(-50%);box-shadow:0 0 8px #f4ce79;pointer-events:none}
+.cc-roll-pointer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #f4ce79}
+@keyframes cc-roulette-spin{from{transform:translateX(-46px)}to{transform:translateX(-1846px)}}
+@media(prefers-reduced-motion:reduce){.cc-roll-track{animation:none;transform:translateX(-1846px)}}
