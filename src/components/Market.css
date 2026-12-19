@@ -438,3 +438,21 @@ button.market-sell-trigger:disabled { opacity: .55; cursor: default; }
 .market-compact .mk-empty h3 { margin:0 0 6px; font-size:15px; color:#f3eee6; }
 .market-compact .mk-empty p { margin:0; line-height:1.4; }
 @media(max-width:350px) { .market-compact .mk-row { gap:5px; padding:8px 5px; } .market-compact .mk-buy { padding:7px 6px; min-width:49px; font-size:10px; } .market-compact .mk-price { font-size:12px; } }
+
+
+/* Player profile opened from a marketplace seller nickname. */
+.market-compact button.mk-seller { padding:0; border:0; background:none; text-align:left; color:#d5b578; font:inherit; font-size:11px; text-decoration:underline; text-underline-offset:2px; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
+.market-compact .mk-profile-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.market-compact .mk-profile-head h2 { margin:0; font-size:19px; }
+.market-compact .mk-profile-back { border:1px solid #49433a; border-radius:10px; padding:8px 11px; color:#e7c37a; background:#282522; font-size:12px; }
+.market-compact .mk-profile-card { display:grid; gap:12px; padding:14px; border:1px solid #ffffff0d; background:#201f1e; border-radius:15px; }
+.market-compact .mk-profile-identity { display:flex; align-items:center; gap:12px; min-width:0; }
+.market-compact .mk-profile-avatar { flex:0 0 46px; height:46px; display:grid; place-items:center; border-radius:15px; background:#3a3020; color:#f3cf86; font-size:21px; font-weight:800; }
+.market-compact .mk-profile-identity div:last-child { min-width:0; display:grid; gap:4px; }
+.market-compact .mk-profile-identity strong { font-size:17px; overflow-wrap:anywhere; }
+.market-compact .mk-profile-identity small { font-size:11px; color:#a5a29d; }
+.market-compact .mk-profile-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.market-compact .mk-profile-stats div { padding:9px 5px; background:#171715; border-radius:9px; text-align:center; display:grid; gap:4px; min-width:0; }
+.market-compact .mk-profile-stats strong { color:#f3cf86; font-size:15px; overflow-wrap:anywhere; }
+.market-compact .mk-profile-stats small { color:#a5a29d; font-size:10px; }
+.market-compact .mk-profile-lots-title { font-size:14px; margin:4px 0 0; }
