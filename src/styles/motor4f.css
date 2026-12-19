@@ -678,3 +678,59 @@
   top: -3px !important;
   transform: none !important;
 }
+
+
+/* Slightly round the plate's outer corners without changing its dimensions. */
+#root#root .reference-app .main-plate,
+#root#root .reference-app .kind-plate-preview,
+#root#root .reference-app .mini-registration-plate,
+#root#root .reference-app .batch-registration-plate,
+#root#root .reference-app .batch-summary-plate,
+#root#root .reference-app .result-item .plate {
+  border-radius: 9px !important;
+  overflow: hidden !important;
+}
+
+/* Raise RUS and the flag toward the region digits, keeping a clear gap. */
+#root#root .reference-app .main-plate > .main-plate-region > small,
+#root#root .reference-app .main-plate > .main-plate-region > .main-plate-flag,
+#root#root .reference-app .kind-plate-preview > .main-plate-region > small,
+#root#root .reference-app .kind-plate-preview > .main-plate-region > .main-plate-flag,
+#root#root .reference-app .mini-registration-region > small,
+#root#root .reference-app .mini-registration-region > .mini-registration-flag {
+  position: relative !important;
+  top: -8px !important;
+}
+
+/* Rarity-colored glow while the number is rolling and a stronger final reveal. */
+#root#root .reference-app .main-plate-card.rarity-uncommon { --plate-rarity-glow: #54c77b; }
+#root#root .reference-app .main-plate-card.rarity-rare { --plate-rarity-glow: #55a9ef; }
+#root#root .reference-app .main-plate-card.rarity-superrare { --plate-rarity-glow: #25bed0; }
+#root#root .reference-app .main-plate-card.rarity-epic { --plate-rarity-glow: #a66be8; }
+#root#root .reference-app .main-plate-card.rarity-legendary { --plate-rarity-glow: #ffc32f; }
+#root#root .reference-app .main-plate-card.rarity-mythic,
+#root#root .reference-app .main-plate-card.rarity-secret { --plate-rarity-glow: #ed4b91; }
+
+#root#root .reference-app .main-plate-card[class*="rarity-"]:not(.rarity-common).is-rolling {
+  animation: plate-rarity-roll-glow 1.05s ease-in-out infinite !important;
+  will-change: filter;
+}
+#root#root .reference-app .main-plate-card[class*="rarity-"]:not(.rarity-common):not(.is-rolling) {
+  animation: plate-rarity-result-glow .9s cubic-bezier(.16,1,.3,1) both !important;
+  will-change: filter;
+}
+@keyframes plate-rarity-roll-glow {
+  0%, 100% { filter: drop-shadow(0 0 3px var(--plate-rarity-glow)); }
+  50% { filter: drop-shadow(0 0 13px var(--plate-rarity-glow)) drop-shadow(0 0 22px var(--plate-rarity-glow)); }
+}
+@keyframes plate-rarity-result-glow {
+  0% { filter: drop-shadow(0 0 2px var(--plate-rarity-glow)); transform: scale(1); }
+  55% { filter: drop-shadow(0 0 18px var(--plate-rarity-glow)) drop-shadow(0 0 30px var(--plate-rarity-glow)); transform: scale(1.018); }
+  100% { filter: drop-shadow(0 0 10px var(--plate-rarity-glow)) drop-shadow(0 0 18px var(--plate-rarity-glow)); transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root#root .reference-app .main-plate-card[class*="rarity-"]:not(.rarity-common).is-rolling,
+  #root#root .reference-app .main-plate-card[class*="rarity-"]:not(.rarity-common):not(.is-rolling) {
+    animation-duration: .01ms !important;
+  }
+}
