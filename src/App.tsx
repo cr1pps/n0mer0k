@@ -172,7 +172,14 @@ export default function App() {
   const { tg, ready } = useTelegram();
   const [showOnboarding, setShowOnboarding] = useState(true);
   const [onboardingStep, setOnboardingStep] = useState(0);
-  const [subscriptionStatus, setSubscriptionStatus] = useState<'checking' | 'required' | 'subscribed' | 'error'>('checking');
+  const [subscriptionStatus, setSubscriptionStatus] = useState<'checking' | 'required' | 'subscribed' | 'error'>(() => {
+    try {
+      const verifiedAt = Number(window.localStorage.getItem('n0merok-channel-subscribed-at'));
+      return verifiedAt > 0 && Date.now() - verifiedAt < 12 * 60 * 60 * 1000 ? 'subscribed' : 'checking';
+    } catch {
+      return 'checking';
+    }
+  });
   const [subscriptionCheckVersion, setSubscriptionCheckVersion] = useState(0);
   const [subscriptionMessage, setSubscriptionMessage] = useState('');
   const [bottomTab, setBottomTab] = useState<BottomTab>('play');
@@ -513,6 +520,23 @@ export default function App() {
   useEffect(() => {
     if (!ready || !tg?.initData) return;
     const initData = tg.initData;
+    const cacheKey = 'n0merok-channel-subscribed-at';
+    const cacheIsValid = () => {
+      try {
+        const verifiedAt = Number(window.localStorage.getItem(cacheKey));
+        return verifiedAt > 0 && Date.now() - verifiedAt < 12 * 60 * 60 * 1000;
+      } catch {
+        return false;
+      }
+    };
+
+    // A successful check is remembered for 12 hours. Category changes and
+    // returning to the Mini App do not trigger another visible subscription gate.
+    if (subscriptionCheckVersion === 0 && cacheIsValid()) {
+      setSubscriptionStatus('subscribed');
+      return;
+    }
+
     let active = true;
     let inFlight = false;
     const verify = async () => {
@@ -525,8 +549,15 @@ export default function App() {
       try {
         const result = await gameApi<{ subscribed: boolean }>(initData, 'check_subscription');
         if (!active) return;
-        setSubscriptionStatus(result.subscribed ? 'subscribed' : 'required');
-        setSubscriptionMessage(result.subscribed ? '' : 'Подписка пока не обнаружена. Подпишись на канал и проверь ещё раз.');
+        if (result.subscribed) {
+          try { window.localStorage.setItem(cacheKey, String(Date.now())); } catch { /* storage may be unavailable */ }
+          setSubscriptionStatus('subscribed');
+          setSubscriptionMessage('');
+        } else {
+          try { window.localStorage.removeItem(cacheKey); } catch { /* storage may be unavailable */ }
+          setSubscriptionStatus('required');
+          setSubscriptionMessage('Подписка пока не обнаружена. Подпишись на канал и проверь ещё раз.');
+        }
       } catch (error) {
         if (!active) return;
         setSubscriptionStatus('error');
@@ -536,15 +567,8 @@ export default function App() {
       }
     };
     void verify();
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') void verify();
-    };
-    window.addEventListener('focus', onVisible);
-    document.addEventListener('visibilitychange', onVisible);
     return () => {
       active = false;
-      window.removeEventListener('focus', onVisible);
-      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [ready, tg, subscriptionCheckVersion]);
 
