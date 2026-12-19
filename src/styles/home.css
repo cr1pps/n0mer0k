@@ -103,3 +103,31 @@
 .bottom-game-nav > button:nth-child(4) > span { background-image:url("data:image/webp;base64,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"); }
 
 .bottom-game-nav > button.active:nth-child(-n+4) > span { filter:drop-shadow(0 0 4px #e6a54466); }
+
+.reference-app .play-switch {
+  position:relative; isolation:isolate; display:grid; grid-template-columns:1fr 1fr;
+  margin:0 0 9px; padding:3px; border-radius:13px; background:#201f20;
+  box-shadow:inset 0 0 0 1px #ffffff08;
+}
+.play-switch::before {
+  content:""; position:absolute; inset:3px auto 3px 3px; width:calc(50% - 3px);
+  border-radius:10px; background:#484644; box-shadow:inset 0 1px #ffffff24,0 1px 5px #0004;
+  opacity:0; transition:transform .19s cubic-bezier(.22,.85,.3,1), opacity .14s;
+}
+.play-switch[data-mode=numbers]::before,.play-switch[data-mode=cars]::before {opacity:1}
+.play-switch[data-mode=cars]::before {transform:translateX(100%)}
+.reference-app .play-switch button {
+  position:relative; z-index:1; min-height:36px; border:0; border-radius:10px; background:transparent;
+  line-height:1.2; font-family:inherit; font-size:14px; font-weight:600;
+  color:#b8b5b4; cursor:pointer; transition:color .16s; touch-action:manipulation;
+}
+.reference-app .play-switch button[aria-pressed=true] {color:#fff}
+.play-switch button:focus-visible {outline:2px solid #f4d18c}
+.reference-app.home-screen.car-play {max-height:calc(100dvh - 76px - env(safe-area-inset-bottom,0px));}
+.car-play .cc-panel .cc-heading {margin:8px 0 0}
+.car-play .cc-box-card .cc-contents {order:10}
+.car-play .cc-box-card .cc-inventory-open .cc-action {background:#f1ce86; color:#211909; font-weight:800}
+.car-play .cc-swipe-hint {display:none}
+.car-play .cc-carousel-nav {margin:0 0 4px}
+.settings-no-animations .play-switch::before {transition:none}
+@media (prefers-reduced-motion:reduce){.play-switch::before,.reference-app .play-switch button {transition:none}}
