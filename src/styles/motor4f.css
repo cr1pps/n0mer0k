@@ -370,3 +370,119 @@
 #root .reference-app .saved-number-copy > .garage-main-plate > .main-plate-region > .main-plate-flag {
   width: clamp(10px, 8.2cqw, 30px) !important;
 }
+
+
+/* Rolling state: remove the temporary outline around the plate, not its outer frame. */
+#root .reference-app .main-plate-card.is-rolling .main-plate {
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+#root .reference-app .main-plate-card.is-rolling .main-plate-letters,
+#root .reference-app .main-plate-card.is-rolling .plate-symbol,
+#root .reference-app .main-plate-card.is-rolling .plate-symbol.is-spinning {
+  filter: none !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+  animation-name: reel-character !important;
+}
+#root .reference-app .main-plate-card.is-rolling .plate-symbol {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Lock the right-hand region panel to the plate's inner box. */
+#root .reference-app .main-plate {
+  position: relative !important;
+  isolation: isolate !important;
+}
+#root .reference-app .main-plate > .main-plate-region {
+  box-sizing: border-box !important;
+  position: relative !important;
+  inset: auto !important;
+  flex: 0 0 23.5% !important;
+  width: 23.5% !important;
+  min-width: 0 !important;
+  max-width: 23.5% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 1.5% 1% 1% !important;
+  border-left: 2px solid #171717 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) minmax(0, .30fr) !important;
+  align-items: center !important;
+  justify-items: center !important;
+  align-content: stretch !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+  transform: none !important;
+}
+#root .reference-app .main-plate > .main-plate-region > b {
+  box-sizing: border-box !important;
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+  align-self: end !important;
+  justify-self: center !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: "MotorF4Plate" !important;
+  font-size: clamp(20px, 14cqw, 100px) !important;
+  font-weight: 400 !important;
+  line-height: .88 !important;
+  letter-spacing: 0 !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  transform: none !important;
+}
+#root .reference-app .main-plate > .main-plate-region > small {
+  box-sizing: border-box !important;
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  align-self: center !important;
+  justify-self: end !important;
+  display: block !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 5% 0 0 !important;
+  font-family: "MotorF4Plate" !important;
+  font-size: clamp(8px, 4.5cqw, 34px) !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+  transform: none !important;
+}
+#root .reference-app .main-plate > .main-plate-region > .main-plate-flag {
+  box-sizing: border-box !important;
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  align-self: center !important;
+  justify-self: start !important;
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: column !important;
+  width: clamp(14px, 8.2cqw, 58px) !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1.65 / 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid #171717 !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+  transform: none !important;
+}
+#root .reference-app .main-plate > .main-plate-region > .main-plate-flag > i {
+  display: block !important;
+  flex: 1 1 0 !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
