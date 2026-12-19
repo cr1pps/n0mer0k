@@ -1,5 +1,6 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 const MARKET_URL =
   'https://gudimsstrxjfoawmggab.supabase.co/functions/v1/market';
@@ -416,39 +417,39 @@ export function MarketSellButton({
   const [busy, setBusy] = useState(false);
   const [listed, setListed] = useState(false);
   const [error, setError] = useState('');
-
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
   const amount = Number(price);
-  const valid =
-    Number.isSafeInteger(amount) &&
-    amount > 0 &&
-    amount <= 1000000000000;
+  const valid = Number.isSafeInteger(amount) && amount > 0 && amount <= 1000000000000;
+  const commission = valid ? Math.ceil(amount * 0.05) : 0;
 
-  const commission = valid
-    ? Math.ceil(amount * 0.05)
-    : 0;
+  useEffect(() => {
+    if (!open) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+      triggerRef.current?.focus({ preventScroll: true });
+    };
+  }, [open]);
 
   async function submit() {
-    if (!valid || busy || listed) return;
-
+    if (!valid || busy || listed || !initData) return;
     setBusy(true);
     setError('');
-
     try {
       await marketApi(initData, 'create', {
         itemType,
         itemId: String(itemId),
         price: amount,
       });
-
       setListed(true);
       setOpen(false);
       onListed?.();
     } catch (e) {
-      setError(
-        e instanceof Error
-          ? e.message
-          : 'Ошибка выставления на рынок'
-      );
+      setError(e instanceof Error ? e.message : 'Ошибка выставления на рынок');
     } finally {
       setBusy(false);
     }
@@ -457,81 +458,74 @@ export function MarketSellButton({
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
-        className={className}
-        disabled={listed}
+        className={['market-sell-trigger', className].filter(Boolean).join(' ')}
+        aria-label={listed ? 'Предмет на рынке' : 'Выставить на рынок'}
+        disabled={listed || !initData}
         onClick={() => {
+          setPrice('');
           setError('');
           setOpen(true);
         }}
       >
-        {listed
-          ? 'На рынке'
-          : 'Выставить на рынок'}
+        {listed ? 'На рынке' : 'Выставить'}
       </button>
 
-      {open && (
-        <div className="market-modal-backdrop">
-          <div className="market-modal">
-            <h3>Выставить на рынок</h3>
-
-            <div className="market-price">
-              {itemName}
-            </div>
-
-            <p>Укажи стоимость продажи</p>
-
-            <input
-              type="number"
-              inputMode="numeric"
-              min="1"
-              max="1000000000000"
-              step="1"
-              placeholder="Стоимость в ₽"
-              value={price}
-              disabled={busy}
-              onChange={e => setPrice(e.target.value)}
-            />
-
-            <p>Комиссия рынка: 5%</p>
-            <p>Комиссия: {money(commission)} ₽</p>
-
-            <div className="market-price">
-              Ты получишь: {money(
-                valid ? amount - commission : 0
-              )} ₽
-            </div>
-
-            <p>
-              Пока объявление активно, предмет
-              нельзя продать или передать другим способом.
-            </p>
-
-            {error && (
-              <div className="market-error">
-                {error}
+      {open && createPortal(
+        <dialog
+          ref={dialogRef}
+          className="market-sell-dialog"
+          aria-labelledby={titleId}
+          onCancel={e => {
+            e.preventDefault();
+            if (!busy) setOpen(false);
+          }}
+          onClick={e => {
+            if (e.target === e.currentTarget && !busy) setOpen(false);
+            e.stopPropagation();
+          }}
+        >
+          <form className="market-sell-body" onSubmit={e => { e.preventDefault(); void submit(); }}>
+            <header className="market-sell-header">
+              <div>
+                <small>РЫНОК ИГРОКОВ</small>
+                <h3 id={titleId}>Выставить на рынок</h3>
               </div>
-            )}
-
-            <button
-              className="market-buy"
-              disabled={!valid || busy}
-              onClick={() => void submit()}
-            >
-              {busy
-                ? 'Выставляем...'
-                : 'Подтвердить продажу'}
-            </button>
-
-            <button
-              className="market-cancel"
-              disabled={busy}
-              onClick={() => setOpen(false)}
-            >
-              Отмена
-            </button>
-          </div>
-        </div>
+              <button type="button" className="market-sell-close" aria-label="Закрыть" disabled={busy} onClick={() => setOpen(false)}>×</button>
+            </header>
+            <div className="market-sell-preview">
+              {itemType === 'plate' ? <div className="market-plate">{itemName}</div> : <strong>{itemName}</strong>}
+              <small>{itemType === 'plate' ? 'Номерной знак' : 'Автомобиль'}</small>
+            </div>
+            <label className="market-sell-label">
+              Цена продажи
+              <input
+                type="number"
+                inputMode="numeric"
+                min="1"
+                max="1000000000000"
+                step="1"
+                placeholder="Введите сумму в ₽"
+                value={price}
+                disabled={busy}
+                onChange={e => setPrice(e.target.value)}
+              />
+            </label>
+            <div className="market-sell-totals">
+              <div><span>Цена</span><b>{money(valid ? amount : 0)} ₽</b></div>
+              <div><span>Комиссия 5%</span><b>−{money(commission)} ₽</b></div>
+              <div><span>Ты получишь</span><b>{money(valid ? amount - commission : 0)} ₽</b></div>
+            </div>
+            <p className="market-sell-note">Пока объявление активно, предмет нельзя продать или передать другим способом.</p>
+            {error && <div className="market-error" role="alert">{error}</div>}
+            <div className="market-sell-actions">
+              <button type="button" className="market-cancel" disabled={busy} onClick={() => setOpen(false)}>Отмена</button>
+              <button type="submit" className="market-buy" disabled={!valid || busy}>{busy ? 'Выставляем...' : 'Подтвердить'}</button>
+            </div>
+          </form>
+        </dialog>,
+        document.body
       )}
     </>
   );
