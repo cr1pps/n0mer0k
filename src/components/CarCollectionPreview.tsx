@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { gameApi } from '../lib/gameApi';
 import { getTelegram } from '../lib/telegram';
+import { marketApi, MarketSellButton } from './Market';
 import './CarCollectionPreview.css';
 
 type CarRarity = 'common' | 'rare' | 'epic' | 'legendary';
@@ -76,6 +77,7 @@ function Sprite({folder,id,name,eager=false}:{folder:'cars'|'containers';id:stri
   </div>;
 }
 
+type MarketCar = {id:string;car_id:string;rarity:CarRarity;is_listed:boolean};
 type Collection = { coins?: number; stars_enabled?: boolean; purchase_version?: number; catalog_version?: number; owned: Record<string, number>; boxes: InventoryBox[]; box_pools?: InventoryBox[]; pools?: RewardPool[] };
 type OpenResult = { ok: boolean; car_id: string; already_opened: boolean; pool?: string[]; pool_version?:number; collection: Collection };
 
@@ -121,7 +123,7 @@ function PurchaseDialog({order, collection, onCancel, onBuy}:{
           <h3 id="cc-purchase-title">Купить «{box.name}»?</h3></div>
       </header>
       <div className="cc-purchase-info">
-        <p>Контейнер появится в инвентаре. При открытии выпадет одна случайная машина. Возможен повтор. Обменять машину на деньги нельзя.</p>
+        <p>Контейнер появится в инвентаре. При открытии выпадет одна случайная машина. Возможен повтор. Полученные автомобили можно выставлять на рынок игроков, когда эта функция доступна.</p>
         <h4>Шансы выпадения</h4>
         <ul>{pool.map(id => {
           const name = carById(id)?.name ?? id;
@@ -163,6 +165,24 @@ export function CarCollectionPreview({ initData,onBalance,onBack }: {initData:st
   }
 
   const [collection,setCollection] = useState<Collection|null>(null);
+  const [marketCars,setMarketCars] = useState<MarketCar[]|null>(null);
+  const [marketUnavailable,setMarketUnavailable] = useState(false);
+  const [marketReload,setMarketReload] = useState(0);
+  useEffect(()=>{
+    let active=true;
+    setMarketCars(null);setMarketUnavailable(false);
+    if(!initData||!collection||view!=='cars') return;
+    void (async()=>{
+      try {
+        const data:unknown=await marketApi(initData,'inventory');
+        if(!Array.isArray(data))throw new Error('Некорректный список машин');
+        if(active)setMarketCars(data as MarketCar[]);
+      } catch {
+        if(active)setMarketUnavailable(true);
+      }
+    })();
+    return ()=>{active=false;};
+  },[initData,collection,view,marketReload]);
   const [error,setError] = useState('');
   const [busy,setBusy] = useState(false);
   const [reward,setReward] = useState<string|null>(null);
@@ -274,14 +294,16 @@ export function CarCollectionPreview({ initData,onBalance,onBack }: {initData:st
     {(error||view==='containers')&&<button className="cc-refresh" type="button" disabled={busy||!initData||!!pending} onClick={()=>void refresh()}>↻ Обновить</button>}
     {pending && !busy && <button className="cc-action" type="button" onClick={()=>void openBox(pending)}>Повторить открытие</button>}
     {reward && <div className="cc-reward cc-car-drop" style={{borderColor:tiers[carById(reward)?.rarity??'common'].color,boxShadow:'0 0 24px '+tiers[carById(reward)?.rarity??'common'].color+'66'}} role="status"><Sprite key={reward} folder="cars" id={reward} name={carById(reward)?.name??reward}/><b>Получена машина: {carById(reward)?.name??reward}</b></div>}
-    {view==='cars' ? <><div className="cc-filters" aria-label="Редкость автомобилей">
+    {view==='cars' ? <>{marketUnavailable&&<p className="cc-note">Продажа машин пока недоступна. <button className="cc-refresh" type="button" onClick={()=>setMarketReload(n=>n+1)}>Повторить</button></p>}<div className="cc-filters" aria-label="Редкость автомобилей">
       <button type="button" aria-pressed={filter==='all'} onClick={()=>chooseFilter('all')}>Все</button>
       {(Object.keys(tiers) as CarRarity[]).map(r=><button type="button" key={r} aria-pressed={filter===r} onClick={()=>chooseFilter(r)}>{tiers[r].label}</button>)}
     </div>
-    <div className="cc-grid cc-car-grid">{shown.map(car=><article key={car.id} className="cc-card" style={{borderColor:tiers[car.rarity].color}}>
+    <div className="cc-grid cc-car-grid">{shown.map(car=>{const owned=marketCars?.filter(item=>item.car_id===car.id)??[];const available=owned.find(item=>!item.is_listed);const listed=owned.filter(item=>item.is_listed).length;return <article key={car.id} className="cc-card" style={{borderColor:tiers[car.rarity].color}}>
       <div className={collection && !collection.owned[car.id]?'cc-locked':''}><Sprite folder="cars" id={car.id} name={car.name}/></div>
       <h4>{car.name}</h4><small style={{color:tiers[car.rarity].color}}>{tiers[car.rarity].label}{collection?.catalog_version===2&&legacyLegendary(car.id)?' · архив':''}</small><small>{collection ? (collection.owned[car.id] ? 'В коллекции: ×'+collection.owned[car.id] : 'Не получена') : '—'}</small>
-    </article>)}</div>
+      {listed>0&&<small>На рынке: ×{listed}</small>}
+      {available&&!busy&&<MarketSellButton key={available.id} initData={initData} itemType="car" itemId={available.id} itemName={car.name} className="cc-action" onListed={()=>setMarketCars(prev=>prev?.map(item=>item.id===available.id?{...item,is_listed:true}:item)??null)}/>}
+    </article>})}</div>
     {pageCount>1&&<div className="cc-page-nav"><button type="button" className="cc-refresh" aria-label="Предыдущая страница машин" disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>‹</button><small>{currentPage+1} / {pageCount}</small><button type="button" className="cc-refresh" aria-label="Следующая страница машин" disabled={currentPage===pageCount-1} onClick={()=>setPage(currentPage+1)}>›</button></div>}
     </> : <>
     <div className="cc-carousel-nav"><button type="button" aria-label="Предыдущий контейнер" disabled={activeBox===0} onClick={()=>showBox(activeBox-1)}>‹</button><div className="cc-dots">{containers.map((b,i)=><button type="button" key={b.id} aria-label={b.name} aria-current={activeBox===i?'true':undefined} onClick={()=>showBox(i)} />)}</div><button type="button" aria-label="Следующий контейнер" disabled={activeBox===containers.length-1} onClick={()=>showBox(activeBox+1)}>›</button></div>
