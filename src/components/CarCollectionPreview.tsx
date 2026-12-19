@@ -140,8 +140,8 @@ function PurchaseDialog({order, collection, onCancel, onBuy}:{
   </dialog>;
 }
 
-export function CarCollectionPreview({ initData,onBalance,onBack }: {initData:string;onBalance:(coins:number)=>void;onBack:()=>void}) {
-  const [view,setView]=useState<'cars'|'containers'>('cars');
+export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false }: {playMode?:boolean;initData:string;onBalance:(coins:number)=>void;onBack:()=>void}) {
+  const [view,setView]=useState<'cars'|'containers'>(playMode?'containers':'cars');
   const [activeBox,setActiveBox]=useState(0);
   const track=useRef<HTMLDivElement>(null);
   function showBox(index:number){
@@ -275,11 +275,16 @@ export function CarCollectionPreview({ initData,onBalance,onBack }: {initData:st
   const chooseFilter=(next:CarRarity|'all')=>{setFilter(next);setPage(0);};
   return <section className="cc-panel" aria-label="Каталог автомобилей">
     {roll&&<CarRoulette roll={roll}/>}
+    {playMode ? <div className="cc-heading">
+      <h3>Контейнеры</h3>
+      <button type="button" className="cc-back" disabled={busy} onClick={onBack}>Моя коллекция ›</button>
+    </div> : <>
     <div className="cc-screen-header"><button type="button" className="cc-back" disabled={busy} onClick={onBack} aria-label="Назад в гараж">‹ Назад</button><h2>Коллекция машин</h2></div>
     <div className="cc-tabs" role="group" aria-label="Раздел коллекции"><button type="button" aria-pressed={view==='cars'} disabled={busy} onClick={()=>changeView('cars')}>Машины</button><button type="button" aria-pressed={view==='containers'} disabled={busy} onClick={()=>changeView('containers')}>Контейнеры</button></div>
     <div className="cc-heading"><h3>{view==='cars'?'Мои машины':'Магазин контейнеров'}</h3><span>{view==='cars'?(collection?catalog.filter(c=>(collection.owned[c.id]??0)>0).length:'—')+' / '+catalog.length:(activeBox+1)+' / '+containers.length}</span></div>
     
-    {view==='containers'&&<p className="cc-note cc-balance">Баланс: <b>{collection?.coins?.toLocaleString('ru-RU')??'—'} ₽</b></p>}
+    </>}
+    {!playMode&&view==='containers'&&<p className="cc-note cc-balance">Баланс: <b>{collection?.coins?.toLocaleString('ru-RU')??'—'} ₽</b></p>}
     {notice && <p className="cc-note" role="status">{notice}</p>}
     {coinPending && !busy && <button className="cc-action" type="button" onClick={()=>void buyCoins(coinPending)}>Проверить / повторить покупку за игровые рубли</button>}
     {confirm && collection && <PurchaseDialog order={confirm} collection={collection}
@@ -291,7 +296,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack }: {initData:st
     {busy && <p className="cc-note" role="status">Загрузка…</p>}
     {error && <p className="cc-error" role="alert">{error}</p>}
     {!initData && <p className="cc-note">Открой игру через Telegram для доступа к коллекции.</p>}
-    {(error||view==='containers')&&<button className="cc-refresh" type="button" disabled={busy||!initData||!!pending} onClick={()=>void refresh()}>↻ Обновить</button>}
+    {(error||view==='containers'&&(!playMode||notice))&&<button className="cc-refresh" type="button" disabled={busy||!initData||!!pending} onClick={()=>void refresh()}>↻ Обновить</button>}
     {pending && !busy && <button className="cc-action" type="button" onClick={()=>void openBox(pending)}>Повторить открытие</button>}
     {reward && <div className="cc-reward cc-car-drop" style={{borderColor:tiers[carById(reward)?.rarity??'common'].color,boxShadow:'0 0 24px '+tiers[carById(reward)?.rarity??'common'].color+'66'}} role="status"><Sprite key={reward} folder="cars" id={reward} name={carById(reward)?.name??reward}/><b>Получена машина: {carById(reward)?.name??reward}</b></div>}
     {view==='cars' ? <>{marketUnavailable&&<p className="cc-note">Продажа машин пока недоступна. <button className="cc-refresh" type="button" onClick={()=>setMarketReload(n=>n+1)}>Повторить</button></p>}<div className="cc-filters" aria-label="Редкость автомобилей">
@@ -317,9 +322,9 @@ export function CarCollectionPreview({ initData,onBalance,onBack }: {initData:st
       </div><small>Доступно: {collection?entriesFor(collection,box.rarity).reduce((sum,b)=>sum+b.count,0):'—'}</small>
       {entriesFor(collection,box.rarity).map(entry=><div className="cc-inventory-open" key={entry.next_id}>
         {collection?.catalog_version===2&&(entry.pool_version??1)===1&&<p className="cc-note">Ранее купленный контейнер: {poolFor(collection,box.rarity,1).map(id=>carById(id)?.name??id).join(' / ')} — по 50%.</p>}
-        <button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm} onClick={()=>void openBox({id:entry.next_id,rarity:entry.rarity,version:entry.pool_version??1})}>Открыть{collection?.catalog_version===2&&(entry.pool_version??1)===1?' старый':''} · {entry.count}</button>
+        <button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm} onClick={()=>void openBox({id:entry.next_id,rarity:entry.rarity,version:entry.pool_version??1})}>{playMode?'Крутить':'Открыть'}{collection?.catalog_version===2&&(entry.pool_version??1)===1?' старый':''} · {entry.count}</button>
       </div>)}
-      {entriesFor(collection,box.rarity).length===0&&<button className="cc-action" type="button" disabled>Открыть</button>}
+      {!playMode&&entriesFor(collection,box.rarity).length===0&&<button className="cc-action" type="button" disabled>Открыть</button>}
     </article></div>)}</div>
     <p className="cc-note">Внутри каждого контейнера — один автомобиль из указанного набора, с равными шансами. {collection?.stars_enabled ? 'Поддержка платежей: команда /paysupport в боте.' : 'Покупки за Stars пока не активированы.'}</p></>}
   </section>;
