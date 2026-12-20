@@ -293,6 +293,7 @@ export default function App() {
   const [batchResults, setBatchResults] = useState<PlateItem[]>([]);
   const [garagePlates, setGaragePlates] = useState<PlateItem[]>([]);
   const [seasonTickets,setSeasonTickets]=useState(0);
+  const [ticketSelected,setTicketSelected]=useState(false);
   const refreshUpgradeInventory=useCallback(async()=>{
     if(!tg?.initData)return;
     const {player,garage,luck_progress}=await gameApi<{player:GamePlayer;garage:SavedPlate[];luck_progress:LuckProgress}>(tg.initData,'profile');
@@ -900,6 +901,13 @@ export default function App() {
     if (settings.confirmSpend) setPendingSpinCount(count);
     else handleGenerate(count);
   };
+  const useSelectedTicket=ticketSelected&&seasonTickets>0;
+  const openByPlate=()=>{
+    if(isRolling){skipRollingRef.current=true;return;}
+    if(generatingRef.current||pendingSpinCount!==null||batchSummaryOpen)return;
+    if(useSelectedTicket){setTicketSelected(false);handleGenerate(1,true);}
+    else requestSpin(batch);
+  };
   const activePlateKind = batchResults[0]?.kind ?? selectedKind;
   const plateDisplay = getPlateDisplay(plate, activePlateKind);
   const plateSymbols = isRolling ? rollingSymbols : plateDisplay.body.replace(/\s/g, '').slice(0, 6).split('');
@@ -956,7 +964,7 @@ export default function App() {
           </button>
         </section>
         <div className={`rarity-progress rarity-${dropRarity}`}><span>{rarityInfo.name}</span><b>{liveDisplayedReward.toLocaleString('ru-RU')} ₽</b></div>
-        <div className={`main-plate-card rarity-${dropRarity}${isRolling ? ' is-rolling' : ''}${newYearSeasonActive ? ' winter-snow-card' : ''}`} role="button" tabIndex={0} aria-label={isRolling ? 'Пропустить прокрутку номера' : 'Открыть следующий номер'} onClick={() => isRolling ? (skipRollingRef.current = true) : requestSpin(1)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (isRolling) skipRollingRef.current = true; else requestSpin(1); } }}>
+        <div className={`main-plate-card rarity-${dropRarity}${isRolling ? ' is-rolling' : ''}${newYearSeasonActive ? ' winter-snow-card' : ''}`} role="button" tabIndex={0} aria-label={isRolling?'Пропустить прокрутку номера':useSelectedTicket?'Открыть номер за билет':'Открыть '+batch+'× за '+(spinUnitCost*batch).toLocaleString('ru-RU')+' игровых рублей'} onClick={openByPlate} onKeyDown={(event)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openByPlate();}}}>
           <div className="main-plate">
             <div className="main-plate-letters">{isRolling ? plateSymbols.map((symbol, index) => <span key={index} className={`plate-symbol ${isRolling && index === revealedSymbolCount - 1 ? 'is-spinning' : ''}`} style={{ visibility: index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol === ' ' ? '\u00a0' : symbol}</span>) : <span className="plate-full-text">{plateDisplay.body}</span>}</div>
             {plateDisplay.region && <div className="main-plate-region"><b>{plateDisplay.region}</b><span className="main-plate-flag"><i /><i /><i /></span><small>RUS</small></div>}
@@ -1229,21 +1237,18 @@ bottomTab === 'market' ? (
       )}
 
       {bottomTab === 'play' && topTab === 'numbers' && (
-        <div className="bottom-roll-dock">
+        <div className="bottom-roll-dock plate-tap-dock">
           <div className="game-controls">
-            <button onClick={() => setCountryModalOpen(true)}>{COUNTRIES.find((x)=>x.code===selectedCountry)?.flag} {COUNTRIES.find((x)=>x.code===selectedCountry)?.name} <span>{PLATE_KINDS.find((x)=>x.id===selectedKind)?.name}⌄</span></button>
-            {spinPrices && <label className="spin-tier">{spinLabels[minimum]} ⌄<select aria-label="Минимальная редкость" value={minimum}
-              disabled={isRolling} onChange={event => setMinimum(event.target.value as Rarity)}>
+            <button disabled={isRolling} onClick={() => setCountryModalOpen(true)}>{COUNTRIES.find((x)=>x.code===selectedCountry)?.flag} {COUNTRIES.find((x)=>x.code===selectedCountry)?.name} <span>{PLATE_KINDS.find((x)=>x.id===selectedKind)?.name}⌄</span></button>
+            {spinPrices && <label className="spin-tier">{useSelectedTicket?'Обычные':spinLabels[minimum]} ⌄<select aria-label="Минимальная редкость" value={minimum}
+              disabled={isRolling||useSelectedTicket} onChange={event => setMinimum(event.target.value as Rarity)}>
               {(Object.keys(spinLabels) as Rarity[]).map(tier =>
                 <option key={tier} value={tier}>{spinLabels[tier]}</option>)}
             </select></label>}
-            <button disabled={isRolling} onClick={() => setBatch(batch === 1 ? 5 : batch === 5 ? 10 : 1)}>{batch}×</button>
+            <button disabled={isRolling||useSelectedTicket} onClick={() => setBatch(batch === 1 ? 5 : batch === 5 ? 10 : 1)}>{useSelectedTicket?1:batch}×</button>
           </div>
-          {seasonTickets>0&&<button type="button" className="se-ticket-roll" disabled={isRolling} onClick={()=>handleGenerate(1,true)}>🎟 Бесплатно · Обычные <b>{seasonTickets} шт.</b></button>}
-          <button className="roll-now-button" disabled={isRolling} onClick={() => requestSpin(batch)}>
-            {isRolling ? `Открываем ${batch}…` : `Открыть ${batch}×`}
-            <span>{(spinUnitCost * batch).toLocaleString('ru-RU')} ₽ всего</span>
-          </button>
+          {seasonTickets>0&&<button type="button" className="se-ticket-roll plate-ticket-select" aria-pressed={useSelectedTicket} disabled={isRolling} onClick={()=>setTicketSelected(v=>!v)}><span>{useSelectedTicket?'✓ Билет выбран':'🎟 Выбрать бесплатный билет'}</span><b>{seasonTickets} шт.</b></button>}
+          <div className="plate-tap-price" aria-live="polite"><span>{isRolling?'Генерация…':'Нажми на номер'}</span><b>{useSelectedTicket?'Бесплатно · 1×':(spinUnitCost*batch).toLocaleString('ru-RU')+' ₽ · '+batch+'×'}</b></div>
         </div>
       )}
       {pendingSpinCount !== null && <div className="batch-summary-backdrop"><section className="spin-confirm-dialog" role="dialog" aria-modal="true"><div className="feature-icon">🎰</div><h2>Подтвердить открытие?</h2>{spinPrices && <p><b>{spinLabels[minimum]}</b> · Гарантия редкости. Цена продажи может быть ниже стоимости открытия. Номера дороже 3 млн ₽ редких высших категорий имеют дополнительное ограничение шанса и не повторяются, пока находятся у любого игрока.</p>}<p>Будет открыто <b>{pendingSpinCount} {pendingSpinCount === 1 ? 'номер' : 'номеров'}</b>. Стоимость: <b>{(spinUnitCost * pendingSpinCount).toLocaleString('ru-RU')} ₽</b>.</p><div className="spin-confirm-actions"><button type="button" onClick={() => setPendingSpinCount(null)}>Отмена</button><button type="button" className="gold-action" onClick={() => { const count = pendingSpinCount; setPendingSpinCount(null); handleGenerate(count); }}>Подтвердить</button></div></section></div>}
