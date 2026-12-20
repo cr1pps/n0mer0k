@@ -1,0 +1,22 @@
+/* Readable guide; scope to Help only and leave legal pages intact. */
+.hc-help-dialog{gap:10px;padding:17px 12px 12px;overscroll-behavior:contain}
+.hc-help-dialog h2{padding:0 36px 0 0!important;text-align:left;font-size:21px;line-height:1.2}
+.hc-guide{display:grid;gap:7px;min-width:0;text-align:left}
+.hc-guide .hc-intro{margin:0 2px 3px!important;font-size:12px;line-height:1.5;color:#b9c3cf}
+.hc-guide .hc-topic{display:block;min-width:0;padding:0!important;border:1px solid #3d424e!important;border-radius:11px;background:#1b2029;overflow:hidden}
+.hc-guide .hc-topic[open]{border-color:#6c604b!important}
+.hc-guide .hc-topic>summary{display:grid;grid-template-columns:30px minmax(0,1fr) 16px;align-items:center;gap:8px;list-style:none;padding:9px;color:#eddfc3;min-height:44px;font-size:12px;line-height:1.25;cursor:pointer}
+.hc-topic>summary::-webkit-details-marker{display:none}.hc-topic>summary::marker{content:""}
+.hc-topic-icon{display:grid;place-items:center;min-width:0;width:30px;height:30px;border-radius:8px;background:#303745;border:1px solid #485061;font-size:15px}
+.hc-topic>summary>b{min-width:0;overflow-wrap:anywhere;font-weight:800}.hc-chevron{font-size:18px;color:#c4ab80;text-align:center;transition:transform .15s}.hc-topic[open]>summary .hc-chevron{transform:rotate(180deg)}
+.hc-topic-body{display:grid;gap:9px;padding:10px 11px 12px;border-top:1px solid #ffffff12;background:#141922;min-width:0}
+.hc-block{display:grid;gap:5px;min-width:0}.hc-block+.hc-block{border-top:1px solid #ffffff0d;padding-top:8px}
+.hc-block h3{margin:0;font-size:12px;line-height:1.35;color:#e8c98e;font-weight:800}
+.hc-guide .hc-block p{margin:0!important;color:#cbd2de;font-size:12px;line-height:1.55;text-align:left;overflow-wrap:anywhere;white-space:normal}
+.hc-block ul,.hc-block ol{display:grid;gap:5px;margin:0;padding:0 0 0 18px;font-size:12px;line-height:1.5;color:#cbd2de;overflow-wrap:anywhere;text-align:left}
+.hc-block ul{list-style:disc}.hc-block ol{list-style:decimal}.hc-block li{padding-left:1px;margin:0}.hc-block li::marker{color:#d8b77c}
+.hc-block.hc-warning,.hc-block.hc-success{padding:8px!important;border-radius:8px;border:1px solid #74543b;background:#382c23}
+.hc-block.hc-warning p{color:#f2d0a6}.hc-block.hc-success{background:#1d302b;border-color:#41695a}.hc-block.hc-success h3{color:#9edcb7}.hc-block.hc-success li::marker{color:#8ed4ab}
+.hc-guide .hc-channel{display:flex;align-items:center;justify-content:space-between;gap:5px;border:1px solid #4d6985;border-radius:8px;padding:9px;background:#23374c;color:#b8e3ff;font-size:12px;font-weight:750;text-decoration:none;overflow-wrap:anywhere;line-height:1.3}
+@media(max-width:350px){.hc-help-dialog{padding:15px 9px 10px}.hc-topic-body{padding:9px}.hc-guide .hc-topic>summary{padding:7px;gap:6px}}
+@media(prefers-reduced-motion:reduce){.hc-chevron{transition:none}}
