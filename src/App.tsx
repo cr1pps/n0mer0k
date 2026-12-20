@@ -7,6 +7,7 @@ import { specialPlateBonuses, specialPlateExamples } from './lib/specialPlateBon
 import { StarsShop, equippedItem, shopStyles, vipActive, type ShopState } from './components/StarsShop';
 import './styles/home.css';
 import { MoreMenu } from './components/MoreMenu';
+import { BestPlateLeaderboard } from './components/BestPlateLeaderboard';
 import { DailyMission } from './components/DailyMission';
 import { PlateUpgrade } from './components/PlateUpgrade';
 import { AchievementsPage } from './components/AchievementsPage';
@@ -947,6 +948,7 @@ export default function App() {
           </div>
         </dialog>
         {plateDisplay.region && <div className="plate-meta">Регион {region} · {REGIONS.find(r=>r.code===region)?.name ?? 'Россия'}</div>}
+        <BestPlateLeaderboard initData={tg?.initData??''} revision={garagePlates}/>
       </>
     );
     if (topTab === 'cars') return <CarCollectionPreview key="play-containers" playMode initData={tg?.initData ?? ''} onBalance={setBalance} onBack={()=>{setGarageView('cars');setBottomTab('garage');}} />;

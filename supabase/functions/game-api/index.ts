@@ -128,6 +128,11 @@ Deno.serve(async (req) => {
       });
     }
 
+    if(action==="best_plate_leaderboard"){
+      const {data,error}=await db.rpc("best_plate_leaderboard",{p_player_id:player.id});
+      if(error) throw error;
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
     if(action==="daily_task_state"){
       const {data,error}=await db.rpc("daily_task_state",{p_player_id:player.id});
       if(error) throw error;
