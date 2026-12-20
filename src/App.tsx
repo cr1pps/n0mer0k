@@ -929,8 +929,11 @@ export default function App() {
     if (topTab === 'numbers') return (
       <>
         <BestPlateLeaderboard initData={tg?.initData??''}/>
-        <SeasonBanner initData={tg?.initData??''} onOpen={()=>setBottomTab('season')}/>
-        <DailyThemeButton initData={tg?.initData??''} selected={dailyTheme} disabled={isRolling} onSelect={t=>{setDailyTheme(t);if(t)setSelectedKind(t.kind as PlateKind);}}/>
+        <div className="home-mini-events" aria-label="События и режимы">
+          <SeasonBanner initData={tg?.initData??''} onOpen={()=>setBottomTab('season')}/>
+          <DailyThemeButton initData={tg?.initData??''} selected={dailyTheme} disabled={isRolling} onSelect={t=>{setDailyTheme(t);if(t)setSelectedKind(t.kind as PlateKind);}}/>
+          <button type="button" className="home-mini-new-year" onClick={()=>setBottomTab('event')}><b>🎄 Новый год</b><span>2027</span></button>
+        </div>
         <section className="home-rewards" aria-label="Бонусы и розыгрыши">
           {([
             ['daily_bonus', '🎁 Ежедневный вход', '+30 000 ₽'],
@@ -1083,7 +1086,7 @@ export default function App() {
           <span>Магазин</span>
         </button>
       </div>
-      {bottomTab==='play'&&<div className="event-pills compact-event-pill">
+      {bottomTab==='play'&&topTab==='cars'&&<div className="event-pills compact-event-pill">
         <button className="new-year-event-pill" onClick={() => setBottomTab('event')}><b>🎄 Новый год 2027</b><span>Открыть ›</span></button>
       </div>}
 

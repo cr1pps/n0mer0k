@@ -3255,3 +3255,15 @@ body::before, body::after, #root::before, #root::after,
 #root .reference-app .garage-plate-actions>button{width:100%!important;min-width:0!important;min-height:30px!important;margin:0!important;padding:5px 2px!important;position:static!important;transform:none!important;align-self:stretch!important;box-sizing:border-box;border:1px solid #575044!important;border-radius:7px!important;background:#292722!important;color:#e8d2a3!important;line-height:1.15!important;font-size:10px!important;font-weight:750!important;white-space:normal!important;text-align:center}
 #root .reference-app .garage-plate-actions>button:only-child{grid-column:1/-1}
 #root .reference-app .garage-plate-actions>.market-sell-trigger{background:#293a50!important;color:#b9daff!important;border-color:#48617e!important}
+
+/* Three compact event shortcuts instead of three full-width banners. */
+#root .reference-app .home-mini-events{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;min-width:0;margin:1px 0 3px;padding:0;flex:0 0 auto;align-items:stretch}
+#root .reference-app .home-mini-events>button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px!important;width:100%!important;min-width:0!important;min-height:39px!important;height:39px!important;padding:4px 3px!important;margin:0!important;border-radius:8px;line-height:1.12;text-align:center;box-sizing:border-box;overflow:hidden;font-family:inherit}
+#root .reference-app .home-mini-events>button>b{display:block;max-width:100%;font-size:clamp(9px,2.85vw,11px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#root .reference-app .home-mini-events>button>span{display:block;max-width:100%;margin:0!important;padding:0;font-size:9px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#root .reference-app .home-mini-events>button>strong{display:none}
+#root .reference-app .home-mini-events .se-theme-active{border-color:#62e8c6;box-shadow:inset 0 0 10px #50d7bb33}
+#root .reference-app .home-mini-events .se-theme-active>b:after{content:' ✓'}
+#root .reference-app .home-mini-new-year{border:1px solid #795b32;background:linear-gradient(110deg,#3b2b1d,#242126);color:#f4d18c}
+#root .reference-app .home-mini-new-year>span{color:#d7b574}
+#root .reference-app.car-play .compact-event-pill .new-year-event-pill{width:auto!important;max-width:100%;margin:0 auto!important;gap:8px}
