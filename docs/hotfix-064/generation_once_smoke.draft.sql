@@ -3,7 +3,7 @@
 begin;
 do $test$
 declare
-  p bigint; q uuid; cost bigint; n integer;
+  p bigint; other_player bigint; q uuid; blocked_id uuid; cost bigint; n integer;
   first_result jsonb; replay_result jsonb;
   coins_after bigint; xp_after bigint; spins_after bigint; garage_after bigint;
   failed boolean;
@@ -14,10 +14,18 @@ begin
      or has_function_privilege('authenticated','public.generate_paid_once(bigint,uuid,integer,text,text,text,text[],bigint,date)','EXECUTE') then
     raise exception 'Client permissions are too broad';
   end if;
+  if has_function_privilege('anon','public.paid_generation_history(bigint)','EXECUTE')
+    or has_function_privilege('authenticated','public.paid_generation_history(bigint)','EXECUTE')
+    or has_function_privilege('anon','public.ack_paid_generation(bigint,uuid)','EXECUTE')
+    or has_function_privilege('authenticated','public.ack_paid_generation(bigint,uuid)','EXECUTE')
+    then raise exception 'Recovery RPC exposed to client roles'; end if;
   insert into public.players(telegram_id,username)
   values(8000000000000000+floor(random()*100000000)::bigint,'generation_once_test') returning id into p;
   update public.players set coins=100000000 where id=p;
+  insert into public.players(telegram_id,username)
+  values(8100000000000000+floor(random()*100000000)::bigint,'generation_other_test') returning id into other_player;
   cost := (public.spin_prices()->'common'->>'cost')::bigint;
+  if public.paid_generation_history(other_player) <> '[]'::jsonb then raise exception 'Unexpected history'; end if;
   foreach n in array array[1,5,10] loop
     q:=gen_random_uuid();
     first_result:=public.generate_paid_once(p,q,n,'common','civilian','77',array['77'],cost,null);
@@ -41,6 +49,33 @@ begin
       failed:=true;
     end;
     if not failed then raise exception 'Changed payload accepted'; end if;
+
+    -- Different request IDs cannot overtake the current unacknowledged result.
+    blocked_id:=gen_random_uuid();
+    failed:=false;
+    begin
+      perform public.generate_paid_once(p,blocked_id,n,'common','civilian','77',array['77'],cost,null);
+    exception when sqlstate '22023' then
+      if sqlerrm <> 'PREVIOUS_UNACKNOWLEDGED' then raise; end if;
+      failed:=true;
+    end;
+    if not failed or (select coins from public.players where id=p) is distinct from coins_after
+       or exists(select 1 from public.generation_requests where player_id=p and request_id=blocked_id)
+       then raise exception 'Second intent accepted or changed state'; end if;
+
+    if not exists(select 1 from jsonb_array_elements(public.paid_generation_history(p)) row
+                  where row->>'requestId'=q::text and row->>'acknowledged'='false')
+       then raise exception 'Missing recoverable history'; end if;
+    if public.ack_paid_generation(other_player,q) or public.paid_generation_history(other_player)<>'[]'::jsonb
+       then raise exception 'Cross-account history or acknowledgement'; end if;
+    if not public.ack_paid_generation(p,q) then raise exception 'Acknowledgement failed'; end if;
+    if not public.ack_paid_generation(p,q) then raise exception 'Repeated acknowledgement failed'; end if;
+    if not exists(select 1 from jsonb_array_elements(public.paid_generation_history(p)) row
+                  where row->>'requestId'=q::text and row->>'acknowledged'='true')
+       then raise exception 'Missing acknowledgement'; end if;
+    if public.generate_paid_once(p,q,n,'common','civilian','77',array['77'],cost,null) is distinct from first_result
+       or (select coins from public.players where id=p) is distinct from coins_after
+       then raise exception 'Acknowledged result replay changed state'; end if;
   end loop;
 
   -- A failed transaction must leave no successful replay record.
