@@ -25,26 +25,12 @@ import { hapticImpact, hapticNotify } from './lib/telegram';
 import { gameApi, type GamePlayer, type SavedPlate, type LuckProgress } from './lib/gameApi';
 import './components/Market.css';
 
-type Rarity = 'common' | 'uncommon' | 'rare' | 'superrare' | 'epic' | 'legendary' | 'mythic';
-type SpinPrices = Record<Rarity, {cost: number; base: number}>;
-const spinLabels: Record<Rarity,string> = {
-  common: 'Обычные', uncommon: 'Необычные', rare: 'Редкие', superrare: 'Сверхредкие',
-  epic: 'Эпические', legendary: 'Легендарные', mythic: 'Мифические',
-};
+import { PLATE_RARITIES as RARITIES, PLATE_RARITY_PLURALS as spinLabels, type PlateRarity as Rarity, type PlateSpinPrices as SpinPrices } from './config/plateRarities';
 function formatDelta(amount: number) {
   return (amount > 0 ? '+' : amount < 0 ? '−' : '') + Math.abs(amount).toLocaleString('ru-RU') + ' ₽';
 }
 type PlateBonus = { label: string; multiplier: number };
 
-const RARITIES: Record<Rarity, { name: string; reward: number }> = {
-  common: { name: 'Обычный', reward: 500 },
-  uncommon: { name: 'Необычный', reward: 1500 },
-  rare: { name: 'Редкий', reward: 5000 },
-  superrare: { name: 'Сверхредкий', reward: 15000 },
-  epic: { name: 'Эпический', reward: 50000 },
-  legendary: { name: 'Легендарный', reward: 250000 },
-  mythic: { name: 'Мифический', reward: 1000000 },
-};
 
 // Regional game catalogue. Multiple registration codes can belong to one region.
 const specialByRegion = new Map<string,string[]>();
