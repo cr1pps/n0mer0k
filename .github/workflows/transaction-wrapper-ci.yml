@@ -1,0 +1,33 @@
+name: Transaction wrapper — isolated PostgreSQL
+on:
+  pull_request:
+    paths:
+      - 'docs/hotfix-064/**'
+      - '.github/workflows/transaction-wrapper-ci.yml'
+permissions:
+  contents: read
+jobs:
+  wrapper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17.12
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: n0merok_ci_local_only
+          POSTGRES_DB: n0merok_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d n0merok_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+      - name: Run isolated wrapper and parallel SQL tests
+        run: bash docs/hotfix-064/ci_run.sh

@@ -23,6 +23,7 @@ import { Market, MarketSellButton } from './components/Market';
 import './components/Market.css';
 import { hapticImpact, hapticNotify } from './lib/telegram';
 import { gameApi, type GamePlayer, type SavedPlate, type LuckProgress } from './lib/gameApi';
+import { readPendingGeneration, startPendingGeneration, clearPendingGeneration, executePendingGeneration, GenerationRejected, fetchGenerationHistory, acknowledgeGeneration, type GenerationHistoryRow, type PendingGeneration } from './lib/pendingGeneration';
 import './components/Market.css';
 
 type Rarity = 'common' | 'uncommon' | 'rare' | 'superrare' | 'epic' | 'legendary' | 'mythic';
@@ -292,6 +293,12 @@ export default function App() {
   type PlateItem = { collectible?: boolean; plate: string; rarity: Rarity; reward: number; status: ResultStatus; id?: number; kind?: PlateKind; seasonalEventId?: string | null; isVault?: boolean };
   const [batchResults, setBatchResults] = useState<PlateItem[]>([]);
   const [garagePlates, setGaragePlates] = useState<PlateItem[]>([]);
+  type GenerationResponse = { items: Array<{ collectible?: boolean; id: number | null; plate: string; rarity: Rarity; reward: number; status: 'sold' | 'pending' | 'garage'; kind: PlateKind; luck_candidates?: number; spin_number?: number }>; player: GamePlayer; spent: number; auto_sale: number; luck_progress: LuckProgress; tickets?:number };
+  const [verifiedGenerationAccount,setVerifiedGenerationAccount]=useState<{id:string;session:string}|null>(null);
+  const [generationRecovery,setGenerationRecovery]=useState(false);
+  const [recoveredPlates,setRecoveredPlates]=useState<string[]|null>(null);
+  const [generationHistory,setGenerationHistory]=useState<GenerationHistoryRow[]|null>(null);
+  const [historyBusy,setHistoryBusy]=useState(false);
   const [seasonTickets,setSeasonTickets]=useState(0);
   const [ticketSelected,setTicketSelected]=useState(false);
   const refreshUpgradeInventory=useCallback(async()=>{
@@ -491,10 +498,75 @@ export default function App() {
     pushToast('Номер оставлен в гараже', 'success');
   }, [batchResults, pushToast]);
 
+  const recoverGeneration = useCallback(async () => {
+    if(generatingRef.current || !tg?.initData || verifiedGenerationAccount?.session!==tg.initData) return;
+    const account=verifiedGenerationAccount.id;
+    let pending: PendingGeneration | null=null;
+    generatingRef.current=true;
+    setIsRolling(true);
+    try {
+      pending=readPendingGeneration(account);
+      if(!pending){setGenerationRecovery(false);return;}
+      const result=await executePendingGeneration<GenerationResponse>(tg.initData,pending);
+      // A replay contains historical values. Reconcile with the current profile
+      // before displaying it; never reinsert historical inventory or debit again.
+      await refreshUpgradeInventory();
+      setRecoveredPlates(result.items.map(item=>item.plate));
+      await acknowledgeGeneration(tg.initData,pending.requestId);
+      clearPendingGeneration(account,pending.requestId);
+      setGenerationRecovery(Boolean(readPendingGeneration(account)));
+    } catch(error) {
+      if(error instanceof GenerationRejected && pending) {
+        try {
+          clearPendingGeneration(account,pending.requestId);
+          setGenerationRecovery(Boolean(readPendingGeneration(account)));
+        } catch {setGenerationRecovery(true);}
+        pushToast(error.message,'error');
+      } else {
+        setGenerationRecovery(true);
+        pushToast('Результат не подтверждён. Повтори восстановление после подключения.','error');
+      }
+    } finally {setIsRolling(false);generatingRef.current=false;}
+  },[tg?.initData,verifiedGenerationAccount,refreshUpgradeInventory,pushToast]);
+
+  const openGenerationHistory=async()=>{
+    if(generatingRef.current||!tg?.initData||verifiedGenerationAccount?.session!==tg.initData)return;
+    generatingRef.current=true;
+    setHistoryBusy(true);
+    try {setGenerationHistory(await fetchGenerationHistory(tg.initData));}
+    catch(error){pushToast(error instanceof Error?error.message:'Не удалось загрузить историю','error');}
+    finally{generatingRef.current=false;setHistoryBusy(false);}
+  };
+  const confirmHistoryResult=async(row:GenerationHistoryRow)=>{
+    if(generatingRef.current||!tg?.initData||verifiedGenerationAccount?.session!==tg.initData)return;
+    generatingRef.current=true;
+    setHistoryBusy(true);
+    try{
+      // History contains no current balance; reconcile separately.
+      await refreshUpgradeInventory();
+      await acknowledgeGeneration(tg.initData,row.requestId);
+      setGenerationHistory(rows=>rows?.map(r=>r.requestId===row.requestId?{...r,acknowledged:true}:r)??null);
+      const account=verifiedGenerationAccount.id;
+      clearPendingGeneration(account,row.requestId);
+      setGenerationRecovery(Boolean(readPendingGeneration(account)));
+    }catch(error){pushToast(error instanceof Error?error.message:'Не удалось подтвердить результат','error');}
+    finally{generatingRef.current=false;setHistoryBusy(false);}
+  };
   const handleGenerate = useCallback((count = batch,useTicket=false) => {
     if (generatingRef.current) return;
     if (selectedCountry !== 'RU') { pushToast('Генерация для этой страны пока не подключена. Выбери Россию.', 'error'); return; }
     if (!tg?.initData) { pushToast('Открой приложение через Telegram', 'error'); return; }
+
+    if(verifiedGenerationAccount?.session!==tg.initData){pushToast('Профиль ещё не подтверждён','error');return;}
+    const account=verifiedGenerationAccount.id;
+    let pending: PendingGeneration | null=null;
+    try {
+      if(readPendingGeneration(account)){setGenerationRecovery(true);return;}
+      if(!useTicket){
+        pending=startPendingGeneration(account,{count,rarity:minimum,unitCost:spinUnitCost,plateKind:selectedKind,...(dailyTheme?{themeDay:dailyTheme.day}:{}),region:selectedRegion,regions});
+        setGenerationRecovery(true);
+      }
+    } catch(error){setGenerationRecovery(true);pushToast(error instanceof Error?error.message:'Не удалось сохранить запрос','error');return;}
 
     setBatchSummaryOpen(false);
     setBatchResults([]);
@@ -520,7 +592,7 @@ export default function App() {
 
     void (async () => {
       try {
-        const response = await gameApi<{ items: Array<{ collectible?: boolean; id: number | null; plate: string; rarity: Rarity; reward: number; status: 'sold' | 'pending' | 'garage'; kind: PlateKind; luck_candidates?: number; spin_number?: number }>; player: GamePlayer; spent: number; auto_sale: number; luck_progress: LuckProgress; tickets?:number }>(
+        const response = pending ? await executePendingGeneration<GenerationResponse>(tg.initData,pending) : await gameApi<GenerationResponse>(
           tg.initData, 'generate', {
             count,
             rarity: useTicket?'common':minimum,
@@ -549,7 +621,7 @@ export default function App() {
           setLevel(Number(response.player.level));
           setAchievements(response.player.achievements || {});
         }
-        setGaragePlates((rows) => [...resultRows.filter((row) => row.status === 'garage' || row.status === 'pending'), ...rows]);
+        setGaragePlates((rows) => [...resultRows.filter((row) => (row.status === 'garage' || row.status === 'pending') && !rows.some(existing=>existing.id!=null&&existing.id===row.id)), ...rows]);
 
         setBatchSpent(response.spent);
         setBatchResults(resultRows);
@@ -604,6 +676,11 @@ export default function App() {
           }
         }
         if (settings.haptics) hapticNotify('success');
+        if(pending){
+          await acknowledgeGeneration(tg.initData,pending.requestId);
+          clearPendingGeneration(account,pending.requestId);
+          setGenerationRecovery(Boolean(readPendingGeneration(account)));
+        }
 
         // Refresh profile in the background; it must not delay or alter the displayed result.
         void gameApi<{ player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress }>(tg.initData, 'profile').then((freshProfile) => {
@@ -636,14 +713,21 @@ export default function App() {
           // The generation response remains authoritative if profile refresh fails.
         });
       } catch (error) {
-        pushToast(error instanceof Error ? error.message : 'Не удалось сгенерировать номер', 'error');
+        if(pending && error instanceof GenerationRejected){
+          try {clearPendingGeneration(account,pending.requestId);setGenerationRecovery(Boolean(readPendingGeneration(account)));}
+          catch {setGenerationRecovery(true);}
+          pushToast(error.message,'error');
+        } else if(pending){
+          setGenerationRecovery(true);
+          pushToast('Ответ не подтверждён. Восстанови предыдущую генерацию.','error');
+        } else pushToast(error instanceof Error ? error.message : 'Не удалось сгенерировать номер', 'error');
         setIsRolling(false);
         if (settings.haptics) hapticNotify('error');
       } finally {
         generatingRef.current = false;
       }
     })();
-  }, [batch, minimum, spinUnitCost, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, settings.haptics, settings.sound, dailyTheme]);
+  }, [batch, minimum, spinUnitCost, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, settings.haptics, settings.sound, dailyTheme, verifiedGenerationAccount]);
 
 
   useEffect(() => {
@@ -723,6 +807,10 @@ export default function App() {
     setStartupError('');
     gameApi<{ player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress; new_year_daily_status?: NewYearDailyStatus; spin_prices?: SpinPrices }>(tg.initData, 'profile').then(async ({ player, garage, luck_progress, new_year_daily_status, spin_prices }) => {
       if (cancelled) return;
+      const verifiedAccount=String(player.id);
+      setVerifiedGenerationAccount({id:verifiedAccount,session:tg.initData});
+      try {setGenerationRecovery(Boolean(readPendingGeneration(verifiedAccount)));}
+      catch {setGenerationRecovery(true);}
       if (spin_prices) setSpinPrices(spin_prices);
       setBalance(Number(player.coins));
       setSeasonTickets(Number(player.season_tickets??0));
@@ -904,7 +992,8 @@ export default function App() {
   const useSelectedTicket=ticketSelected&&seasonTickets>0;
   const openByPlate=()=>{
     if(isRolling){skipRollingRef.current=true;return;}
-    if(generatingRef.current||pendingSpinCount!==null||batchSummaryOpen)return;
+    if(generatingRef.current||pendingSpinCount!==null||batchSummaryOpen||generationHistory!==null||recoveredPlates!==null)return;
+    if(generationRecovery){void recoverGeneration();return;}
     if(useSelectedTicket){setTicketSelected(false);handleGenerate(1,true);}
     else requestSpin(batch);
   };
@@ -1249,9 +1338,13 @@ bottomTab === 'market' ? (
             <button disabled={isRolling||useSelectedTicket} onClick={() => setBatch(batch === 1 ? 5 : batch === 5 ? 10 : 1)}>{useSelectedTicket?1:batch}×</button>
           </div>
 
+          <button type="button" className="gold-action" disabled={isRolling||historyBusy} onClick={()=>void openGenerationHistory()}>История генераций</button>
+          {generationRecovery&&!isRolling&&<button type="button" className="gold-action" onClick={()=>void recoverGeneration()}>Восстановить предыдущую генерацию</button>}
           <div className="plate-tap-price" aria-live="polite"><span>{isRolling?'Генерация…':'Нажми на номер'}</span><b>{useSelectedTicket?'Бесплатно · 1×':(spinUnitCost*batch).toLocaleString('ru-RU')+' ₽ · '+batch+'×'}</b></div>
         </div>
       )}
+      {generationHistory!==null&&<div className="batch-summary-backdrop"><section className="spin-confirm-dialog" role="dialog" aria-modal="true" aria-label="История генераций"><h2>История генераций</h2><p>Последние платные операции. Просмотр истории не списывает монеты.</p><div style={{maxHeight:'45vh',overflowY:'auto'}}>{generationHistory.length===0?<p>Нет операций нового формата.</p>:generationHistory.map(row=><div key={row.requestId}><small>{new Date(row.createdAt).toLocaleString('ru-RU')}</small><p>Потрачено: {Number(row.spent).toLocaleString('ru-RU')} ₽</p>{row.plates.map((p,i)=><div key={i}>{p}</div>)}{!row.acknowledged&&<button type="button" disabled={historyBusy} onClick={()=>void confirmHistoryResult(row)}>Результат просмотрен</button>}<hr/></div>)}</div><button type="button" className="gold-action" disabled={historyBusy} onClick={()=>setGenerationHistory(null)}>Закрыть</button></section></div>}
+      {recoveredPlates!==null&&<div className="batch-summary-backdrop"><section className="spin-confirm-dialog" role="dialog" aria-modal="true" aria-label="Восстановленная генерация"><h2>Результат восстановлен</h2><p>Исторический результат операции. Баланс и гараж обновлены по данным сервера.</p>{recoveredPlates.map((item,i)=><div key={i}>{item}</div>)}<button type="button" className="gold-action" onClick={()=>setRecoveredPlates(null)}>Закрыть</button></section></div>}
       {pendingSpinCount !== null && <div className="batch-summary-backdrop"><section className="spin-confirm-dialog" role="dialog" aria-modal="true"><div className="feature-icon">🎰</div><h2>Подтвердить открытие?</h2>{spinPrices && <p><b>{spinLabels[minimum]}</b> · Гарантия редкости. Цена продажи может быть ниже стоимости открытия. Номера дороже 3 млн ₽ редких высших категорий имеют дополнительное ограничение шанса и не повторяются, пока находятся у любого игрока.</p>}<p>Будет открыто <b>{pendingSpinCount} {pendingSpinCount === 1 ? 'номер' : 'номеров'}</b>. Стоимость: <b>{(spinUnitCost * pendingSpinCount).toLocaleString('ru-RU')} ₽</b>.</p><div className="spin-confirm-actions"><button type="button" onClick={() => setPendingSpinCount(null)}>Отмена</button><button type="button" className="gold-action" onClick={() => { const count = pendingSpinCount; setPendingSpinCount(null); handleGenerate(count); }}>Подтвердить</button></div></section></div>}
       <nav className="bottom-game-nav">
         {bottomItems.map(item=><button key={item.id} className={bottomTab===item.id?'active':''} onClick={()=>setBottomTab(item.id)}><span>{item.icon}</span><b>{item.label}</b></button>)}

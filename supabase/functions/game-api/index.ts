@@ -358,7 +358,21 @@ Deno.serve(async (req) => {
       if(error) throw error;
       return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
-    if (action === "generate") {
+    if (action === "generation_history_v1") {
+      const {data,error}=await db.rpc("paid_generation_history",{p_player_id:player.id});
+      if(error) throw error;
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
+    if (action === "generation_ack_v1") {
+      const requestId=String(body.requestId??"");
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId)) return jsonError("Неверный ID операции",400);
+      const {data,error}=await db.rpc("ack_paid_generation",{p_player_id:player.id,p_request_id:requestId});
+      if(error) throw error;
+      if(data!==true) return jsonError("Операция не найдена",404);
+      return Response.json({requestId,acknowledged:true},{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
+    if (action === "generate" || action === "generate_paid_v1") {
+      const protectedPaid = action === "generate_paid_v1";
       const count = Number(body.count ?? 1);
       const rarity = String(body.rarity ?? "common");
       const plateKind = String(body.plateKind ?? "civilian");
@@ -372,9 +386,10 @@ Deno.serve(async (req) => {
         return jsonError("Invalid generation settings", 400);
       }
       const ticket=body.useTicket===true;
+      if (protectedPaid && (ticket || !Number.isSafeInteger(body.unitCost) || body.unitCost <= 0)) return jsonError("Invalid paid generation request",400);
       if(ticket&&(count!==1||rarity!=="common"||body.unitCost!==0))return jsonError("Один тикет — одно обычное открытие",400);
       // Legacy clients only know the standard 1,000 ₽ roll.
-      if (!ticket && (rarity !== "common" || body.unitCost !== undefined)) {
+      if (!protectedPaid && !ticket && (rarity !== "common" || body.unitCost !== undefined)) {
         const { data: prices, error: priceError } = await db.rpc("spin_prices");
         if (priceError) throw priceError;
         if (!prices?.[rarity] || prices[rarity].cost !== body.unitCost) {
@@ -385,7 +400,26 @@ Deno.serve(async (req) => {
       if(themeDay!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(themeDay))return jsonError("Неверная тема дня",400);
       const commonArgs={p_player_id:player.id,p_count:count,p_min_rarity:rarity,p_region:region,p_regions:regions};
       const requestId=String(body.requestId??"");
-      if(ticket&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId))return jsonError("Неверный запрос тикета",400);
+      if((ticket||protectedPaid)&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId))return jsonError("Неверный запрос тикета",400);
+      if (protectedPaid) {
+        const {data,error}=await db.rpc("generate_paid_once",{
+          ...commonArgs,p_request_id:requestId,p_plate_kind:plateKind,
+          p_unit_cost:body.unitCost,p_theme_day:themeDay
+        });
+        if (error) {
+          // Only explicit transactional rejections are definitive. All other
+          // failures leave the client intent pending for reconciliation.
+          const rejection =
+            error.code==="22023" && error.message==="GENERATION_PRICE_CHANGED" ? "PRICE_CHANGED" :
+            error.code==="22023" && error.message==="PREVIOUS_UNACKNOWLEDGED" ? "PREVIOUS_UNACKNOWLEDGED" :
+            error.code==="P0001" && error.message==="Insufficient balance" ? "INSUFFICIENT_FUNDS" :
+            error.code==="P0001" && error.message==="Тема дня изменилась. Обнови игру." ? "THEME_EXPIRED" : null;
+          if(rejection) return Response.json({requestId,rejected:rejection},{headers:{...cors,"Cache-Control":"private, no-store"}});
+          if(error.code==="22023" && error.message==="IDEMPOTENCY_CONFLICT") return jsonError("Конфликт идентификатора операции. Обратись в поддержку.",409);
+          throw error;
+        }
+        return Response.json({requestId,result:data},{headers:{...cors,"Cache-Control":"private, no-store"}});
+      }
       const {data,error}=ticket?await db.rpc("generate_ticket_plate",{p:player.id,rq:requestId,k:plateKind,r:region,regions,theme:themeDay}):themeDay?await db.rpc("generate_daily_theme",{...commonArgs,p_day:themeDay}):await db.rpc("generate_player_plates",{...commonArgs,p_plate_kind:plateKind});
       if(ticket&&error){console.error("ticket_roll",error.code,error.message);return jsonError("Тикет недоступен или сезон завершён. Обнови игру.",409);}
       if (error) throw error;
