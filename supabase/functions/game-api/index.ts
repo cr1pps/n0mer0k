@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
 
     const { data: player, error: playerError } = await db.from("players")
       .upsert({ telegram_id: user.id, username: user.username ?? null }, { onConflict: "telegram_id" })
-      .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until, vault_slots").single();
+      .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until, vault_slots, vip_until").single();
     if (playerError) throw playerError;
 
     if (action === "profile") {
@@ -131,13 +131,19 @@ Deno.serve(async (req) => {
       if(catalog.error) throw catalog.error;
       if(owned.error) throw owned.error;
       if(equipped.error) throw equipped.error;
-      return Response.json({catalog:catalog.data,owned:(owned.data||[]).map(x=>x.item_id),equipped:Object.fromEntries((equipped.data||[]).map(x=>[x.slot,x.item_id])),username:player.username,vault_slots:player.vault_slots,enabled:Deno.env.get("SHOP_STARS_ENABLED")==="true" && Boolean(Deno.env.get("CAR_PAYMENT_SUPPORT"))},{headers:{...cors,"Cache-Control":"private, no-store"}});
+      return Response.json({catalog:catalog.data,owned:(owned.data||[]).map(x=>x.item_id),equipped:Object.fromEntries((equipped.data||[]).map(x=>[x.slot,x.item_id])),username:player.username,vault_slots:player.vault_slots,vip_until:player.vip_until,enabled:Deno.env.get("SHOP_STARS_ENABLED")==="true" && Boolean(Deno.env.get("CAR_PAYMENT_SUPPORT"))},{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
     if(action==="shop_equip"){
       const {data,error}=await db.rpc("shop_equip",{p_player_id:player.id,p_slot:String(body.slot??""),p_item_id:body.itemId===null?null:String(body.itemId??"")});
       if(error) throw error;
       if(!data) return jsonError("Предмет не куплен или не подходит",400);
       return Response.json({ok:true},{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
+    if(action==="shop_order_status"){
+      const {data,error}=await db.from("shop_orders").select("status,item_id").eq("player_id",player.id).eq("payload",String(body.orderId??"")).maybeSingle();
+      if(error) throw error;
+      if(!data) return jsonError("Заказ не найден",404);
+      return Response.json({status:data.status,item_id:data.item_id},{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
     if(action==="shop_create_invoice"){
       if(Deno.env.get("SHOP_STARS_ENABLED")!=="true" || !Deno.env.get("CAR_PAYMENT_SUPPORT")) return jsonError("Оплата магазина пока не включена",503);
@@ -147,7 +153,7 @@ Deno.serve(async (req) => {
       const response=await fetch(`https://api.telegram.org/bot${botToken}/createInvoiceLink`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:order.name,description:order.description,payload,currency:"XTR",provider_token:"",prices:[{label:order.name,amount:order.price}]})});
       const invoice=await response.json();
       if(!response.ok||invoice?.ok!==true||typeof invoice.result!=="string") return jsonError("Не удалось создать счёт Stars",502);
-      return Response.json({invoice_url:invoice.result},{headers:{...cors,"Cache-Control":"private, no-store"}});
+      return Response.json({invoice_url:invoice.result,order_id:payload},{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
     // Isolate collection calls from the legacy profile and generation responses.
     if (action === "car_collection") {
