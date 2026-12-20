@@ -140,14 +140,37 @@ Deno.serve(async (req) => {
       if(error){console.error("season_box_open",error.code,error.message);return jsonError("Ящик недоступен. Обнови батл-пасс.",409);}
       return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
-    if(action==="season_state"||action==="season_pass_claim"||action==="prestige_state"||action==="prestige_claim"){
+    // Independent release switch; never enables the entire Stars shop.
+    if(action==="season_premium_invoice"){
+      if(Deno.env.get("SEASON_STARS_ENABLED")!=="true"||!Deno.env.get("CAR_PAYMENT_SUPPORT")||!Deno.env.get("TELEGRAM_WEBHOOK_SECRET"))return jsonError("Оплата Premium пока не включена",503);
+      const sid=Number(body.seasonId);
+      if(!Number.isSafeInteger(sid))return jsonError("Неверный сезон",400);
+      const hook=await fetch(`https://api.telegram.org/bot${botToken}/getWebhookInfo`).then(r=>r.json());
+      const expected=(Deno.env.get("SUPABASE_URL")||"").replace(/\/$/,"")+"/functions/v1/vault-stars-webhook";
+      if(hook?.ok!==true||hook?.result?.url!==expected)return jsonError("Приём платежей ещё не настроен",503);
+      const payload="season:"+crypto.randomUUID();
+      const {data:price,error}=await db.rpc("season_premium_create",{p:player.id,sid,pl:payload});
+      if(error)return jsonError("Пасс уже куплен или продажа закрыта",409);
+      const response=await fetch(`https://api.telegram.org/bot${botToken}/createInvoiceLink`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:"Premium Pass · сезон "+sid,description:"Дополнительные фиксированные награды за шесть этапов: до 155 000 игровых ₽. Действует только в текущем сезоне, без автопродления.",payload,currency:"XTR",provider_token:"",prices:[{label:"Premium Pass",amount:price}]})});
+      const invoice=await response.json();
+      if(!response.ok||invoice?.ok!==true||typeof invoice.result!=="string")return jsonError("Не удалось создать счёт Stars",502);
+      return Response.json({invoice_url:invoice.result,order_id:payload},{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
+    if(action==="season_premium_status"){
+      const {data,error}=await db.from("season_premium_orders").select("status,season_id").eq("player_id",player.id).eq("payload",String(body.orderId??"")).maybeSingle();
+      if(error)throw error;
+      if(!data)return jsonError("Заказ не найден",404);
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
+    if(action==="season_state"||action==="season_pass_claim"||action==="season_premium_claim"||action==="prestige_state"||action==="prestige_claim"){
       const sid=Number(body.seasonId),tier=Number(body.tier),rank=Number(body.rank);
       let args:Record<string,unknown>={p:player.id};
-      if(action==="season_pass_claim"){if(!Number.isSafeInteger(sid)||!Number.isSafeInteger(tier))return jsonError("Неверная цель",400);args={...args,sid,t:tier};}
+      if(action==="season_pass_claim"||action==="season_premium_claim"){if(!Number.isSafeInteger(sid)||!Number.isSafeInteger(tier))return jsonError("Неверная цель",400);args={...args,sid,t:tier};}
       if(action==="prestige_claim"){if(!Number.isSafeInteger(rank))return jsonError("Неверный ранг",400);args={...args,expected_rank:rank};}
       const {data,error}=await db.rpc(action,args);
       if(error){console.error(action,error.code,error.message);return jsonError("Действие недоступно. Проверь прогресс.",409);}
-      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+      const enabled=Deno.env.get("SEASON_STARS_ENABLED")==="true"&&Boolean(Deno.env.get("CAR_PAYMENT_SUPPORT"))&&Boolean(Deno.env.get("TELEGRAM_WEBHOOK_SECRET"));
+      return Response.json(action==="season_state"?{...data,premium_enabled:enabled}:data?.state?{...data,state:{...data.state,premium_enabled:enabled}}:data,{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
     if(action.startsWith("auction_")){
       const a=typeof body.auctionId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.auctionId)?body.auctionId:null;
