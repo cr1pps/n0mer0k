@@ -21,3 +21,45 @@
 @keyframes cp-centered-reveal{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){#root#root .reference-app .cp-drop-visual>.cp-car-art{animation:none!important}}
 .n0merok-reduce-motion #root#root .reference-app .cp-drop-visual>.cp-car-art{animation:none!important}
+
+/* Native dialog is a top-layer element, independent of the scrolling game.
+   Car and number share one SVG viewBox, no relative HTML positioning. */
+.cp-vehicle-art{position:relative;display:block;width:100%;min-width:0;aspect-ratio:10/7;overflow:hidden;isolation:isolate;box-sizing:border-box}
+.cp-vehicle-art>.cp-vehicle-svg{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;transform:none!important;overflow:hidden!important}
+.cp-vehicle-art .iu-compact-glyph,.cp-vehicle-dialog .iu-compact-glyph{font-family:"MotorF4Plate",sans-serif!important;font-weight:400!important;font-synthesis:none!important;letter-spacing:0!important;-webkit-text-stroke:0!important}
+.cp-vehicle-fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:30px}
+#root .reference-app .cc-car-grid .cp-inspect-button{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:3px;width:100%;min-width:0;max-width:100%;border:0;background:transparent;color:#f1f3f8;border-radius:7px;box-shadow:none;padding:0;touch-action:manipulation;cursor:pointer}
+#root .reference-app .cp-inspect-button>b{font-size:10px;font-weight:750;line-height:1.2;overflow-wrap:anywhere;min-height:24px}
+#root .reference-app .cp-inspect-button.cp-inspect-locked .cp-vehicle-art{opacity:.42;filter:grayscale(1)}
+#root .reference-app[data-shop-in-garage][data-shop-car="car-neon"] .cp-vehicle-image{filter:drop-shadow(0 4px 8px #d946ef)}
+#root .reference-app[data-shop-in-garage][data-shop-car="car-gold"] .cp-vehicle-image{filter:sepia(.75) saturate(1.7)}
+#root .reference-app[data-shop-in-garage][data-shop-car="car-carbon"] .cp-vehicle-image{filter:grayscale(1) brightness(.78)}
+#root .reference-app[data-shop-in-garage][data-shop-car="car-chameleon"] .cp-vehicle-image{filter:hue-rotate(95deg) saturate(1.6)}
+body>dialog.cp-vehicle-dialog{position:fixed!important;inset:0!important;width:min(calc(100% - 24px),380px)!important;max-width:380px!important;height:fit-content!important;max-height:calc(100dvh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;margin:auto!important;padding:0!important;border:1px solid #6f6049!important;border-radius:16px!important;background:#1a202a!important;color:#eee!important;box-shadow:0 12px 50px #000b!important;overflow:auto!important;overscroll-behavior:contain;transform:none!important;box-sizing:border-box;font:inherit}
+body>dialog.cp-vehicle-dialog::backdrop{background:#05070cd9}
+.cp-vehicle-dialog-body,.cp-vehicle-panel,.cp-modal-drop{display:grid;gap:8px;min-width:0;box-sizing:border-box}
+.cp-vehicle-panel,.cp-modal-drop{padding:12px}
+.cp-vehicle-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;min-width:0}
+.cp-vehicle-heading>div{display:grid;gap:3px;min-width:0}
+.cp-vehicle-heading small{font-size:9px;color:#c5b28e;font-weight:800;letter-spacing:.7px}
+.cp-vehicle-heading h3{margin:0;color:#f1e4ce;font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+.cp-close{flex:none;width:30px;height:30px;border:1px solid #515865;border-radius:8px;background:#282f3a;color:#eee;font-size:20px;line-height:1;cursor:pointer}
+.cp-vehicle-stage,.cp-modal-drop .cp-drop-visual{display:grid;place-items:center;min-height:0;position:relative;overflow:hidden;padding:0;border-radius:11px;background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--cp-tone,#b9a17c) 22%,#252b35),#171c25 75%)}
+.cp-vehicle-stage>.cp-vehicle-art,.cp-modal-drop .cp-drop-visual>.cp-vehicle-art{width:min(100%,255px);aspect-ratio:10/7;margin:0}
+.cp-vehicle-meta{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11px;color:#b8c2d0}
+.cp-vehicle-rarity{display:flex;align-items:center;gap:5px;color:var(--cp-tone);font-weight:800}.cp-vehicle-rarity i{width:7px;height:7px;border-radius:50%;background:var(--cp-tone);flex:none}
+.cp-vehicle-controls{display:grid;gap:7px;min-width:0}.cp-vehicle-controls p{margin:0;font-size:11px;line-height:1.45;color:#bec6d4}
+.cp-description{display:grid;gap:4px;padding:8px;border:1px solid #414957;background:#242b36;border-radius:9px}
+.cp-description h4{margin:0;font-size:12px;color:#e3cda5}.cp-description p{font-size:12px}
+.cp-mounted-status{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 8px;background:#242b35;border:1px solid #3e4655;border-radius:8px;font-size:11px;color:#b9c3d2}
+.cp-mounted-status strong{color:#f2d69f;overflow-wrap:anywhere;text-align:right}
+.cp-detail-plate{position:relative;width:min(100%,205px);aspect-ratio:460/111;margin:auto;overflow:hidden}.cp-detail-plate>svg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;margin:0!important}
+.cp-instance-label{display:grid;gap:4px;font-size:11px;color:#bfc9d7}
+.cp-vehicle-dialog select,.cp-vehicle-dialog input{width:100%;min-width:0;padding:7px;border:1px solid #4b5361;border-radius:7px;background:#141a23;color:#eee;font-size:12px;box-sizing:border-box}
+.cp-vehicle-dialog button:disabled{opacity:.55;cursor:default}
+.cp-vehicle-dialog .cp-gold,.cp-vehicle-dialog .cp-secondary{width:100%;box-sizing:border-box;min-height:34px}
+.cp-vehicle-dialog .cp-choices{max-height:min(28dvh,200px)}
+.cp-loading,.cp-dialog-error{margin:0;font-size:11px;color:#c3cdd9;line-height:1.4}.cp-dialog-error{padding:6px;border-radius:7px;background:#43292b;color:#f4b4ac}
+.cp-modal-drop{text-align:center}.cp-modal-drop .cp-vehicle-art{animation:cp-centered-reveal .55s ease-out both}
+@media(prefers-reduced-motion:reduce){.cp-modal-drop .cp-vehicle-art,.cp-rays{animation:none!important}}
+.n0merok-reduce-motion .cp-modal-drop .cp-vehicle-art{animation:none!important}

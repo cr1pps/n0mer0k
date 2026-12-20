@@ -19,11 +19,11 @@ export function GaragePlate({plate,kind='civilian'}:{plate:string;kind?:string})
 
 /** A proportional, isolated plate face for narrow selection cards.
  *  No main-plate classes: those include legacy fixed-size rules. */
-export function CompactGaragePlate({plate,kind='civilian'}:{plate:string;kind?:string}){
+export function CompactPlateFace({plate,kind='civilian'}:{plate:string;kind?:string}){
  const {body,region}=getPlateDisplay(plate,kind);
  const w=region?352:460;
  const count=Array.from(body).length;
- return <svg className="iu-compact-plate" viewBox="0 0 460 111" role="img" aria-label={plate} preserveAspectRatio="xMidYMid meet" width="460" height="111">
+ return <g>
   <rect x="3" y="3" width="454" height="105" rx="8" fill="#fafafa" stroke="#181818" strokeWidth="4"/>
   <rect x="8" y="8" width="444" height="95" rx="4" fill="none" stroke="#222" strokeWidth="1.5"/>
   <text className="iu-compact-glyph" x={w/2} y="81" fontSize={count>8?72:83} textAnchor="middle" textLength={Math.min(w-32,Math.max(58,count*49))} lengthAdjust="spacingAndGlyphs" fill="#111">{body}</text>
@@ -35,5 +35,7 @@ export function CompactGaragePlate({plate,kind='civilian'}:{plate:string;kind?:s
    <path d="M400 82H432V88H400Z" fill="#0039a6"/>
    <path d="M400 88H432V93H400Z" fill="#d52b1e"/>
   </g>}
- </svg>;
+ </g>;
 }
+
+export function CompactGaragePlate({plate,kind='civilian'}:{plate:string;kind?:string}){return <svg className="iu-compact-plate" viewBox="0 0 460 111" role="img" aria-label={plate} preserveAspectRatio="xMidYMid meet" width="460" height="111"><CompactPlateFace plate={plate} kind={kind}/></svg>;}
