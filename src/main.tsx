@@ -3,6 +3,7 @@ import App from './App';
 import './styles/tap.css';
 import './styles/global.css';
 import './styles/motor4f.css';
+import './styles/premium.css';
 import { applyTelegramTheme, getTelegram } from './lib/telegram';
 
 const tg = getTelegram();
