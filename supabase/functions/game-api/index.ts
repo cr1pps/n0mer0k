@@ -282,6 +282,18 @@ Deno.serve(async (req) => {
       if(!response.ok||invoice?.ok!==true||typeof invoice.result!=="string") return jsonError("Не удалось создать счёт Stars",502);
       return Response.json({invoice_url:invoice.result,order_id:payload},{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
+    if(action==="car_plate_state"||action==="car_plate_set"){
+      const args:Record<string,unknown>={p:player.id};
+      if(action==="car_plate_set"){
+        const c=String(body.carId??"");
+        const g=body.plateId===null?null:Number(body.plateId);
+        if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c)||(g!==null&&(!Number.isSafeInteger(g)||g<=0)))return jsonError("Неверный предмет",400);
+        args.c=c;args.g=g;
+      }
+      const {data,error}=await db.rpc(action,args);
+      if(error){console.error("car_plate error",error.code,error.message);return jsonError(error.code==="P0001"?error.message:"Не удалось обновить номер",error.code==="P0001"?409:500);}
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
     // Isolate collection calls from the legacy profile and generation responses.
     if (action === "car_collection") {
       const { data, error } = await db.rpc("get_player_car_collection", { p_player_id: player.id });
