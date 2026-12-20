@@ -7,3 +7,14 @@
 .mk-plate-frame>.n0-license-plate{width:100%;height:auto}
 @media(max-width:390px){.n0-garage-license{width:min(124px,100%)}.kind-list button>.n0-kind-license{width:100px}}
 @media(max-width:340px){.n0-garage-license{width:min(112px,100%)}}
+
+/* Rarity belongs to the surrounding result card, not to the physical plate. */
+#root#root .reference-app .main-plate-card:not(.is-rolling):not(.rarity-common){
+  border-color:color-mix(in srgb,var(--n0-rarity-tone) 55%,transparent)!important;
+  box-shadow:0 0 18px color-mix(in srgb,var(--n0-rarity-tone) 28%,transparent)!important
+}
+#root#root .reference-app .main-plate-card:not(.is-rolling):not(.rarity-common)::before{
+  background:var(--n0-rarity-tone)!important;opacity:.16!important
+}
+#root#root .reference-app .main-plate-card.is-rolling{box-shadow:none!important}
+#root#root .reference-app .main-plate-card.is-rolling::before{opacity:0!important}
