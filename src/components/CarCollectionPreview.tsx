@@ -7,10 +7,10 @@ import './CarCollectionPreview.css';
 
 type CarRarity = 'common' | 'rare' | 'epic' | 'legendary';
 const tiers: Record<CarRarity, {label: string; color: string; coins: number; stars: number}> = {
-  common: {label: 'Обычный', color: '#8899a6', coins: 100000, stars: 15},
-  rare: {label: 'Редкий', color: '#00aaff', coins: 500000, stars: 35},
-  epic: {label: 'Эпический', color: '#aa55ff', coins: 2500000, stars: 75},
-  legendary: {label: 'Легендарный', color: '#ffaa00', coins: 10000000, stars: 149},
+  common: {label: 'Обычный', color: '#8899a6', coins: 120000, stars: 15},
+  rare: {label: 'Редкий', color: '#00aaff', coins: 650000, stars: 35},
+  epic: {label: 'Эпический', color: '#aa55ff', coins: 3000000, stars: 75},
+  legendary: {label: 'Легендарный', color: '#ffaa00', coins: 12000000, stars: 149},
 };
 const cars: {id: string; name: string; rarity: CarRarity}[] = [
   {id:'lada_niva',name:'Lada Niva',rarity:'common'},

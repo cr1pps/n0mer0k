@@ -269,7 +269,7 @@ export default function App() {
   const [spinPrices, setSpinPrices] = useState<SpinPrices | null>(null);
   const [minimum, setMinimum] = useState<Rarity>('common');
   const [batchSpent, setBatchSpent] = useState(0);
-  const spinUnitCost = spinPrices?.[minimum].cost ?? 1000;
+  const spinUnitCost = spinPrices?.[minimum].cost ?? 4500;
   const regions = REGIONS.map((item)=>item.code);
 
   const [batch, setBatch] = useState(() => settings.defaultBatch);
@@ -303,7 +303,7 @@ export default function App() {
   const [isSellingAll, setIsSellingAll] = useState(false);
   const [batchSummaryOpen, setBatchSummaryOpen] = useState(false);
   const [pendingSpinCount, setPendingSpinCount] = useState<number | null>(null);
-  const [balance, setBalance] = useState(100000);
+  const [balance, setBalance] = useState(50000);
   const [balanceGains, setBalanceGains] = useState<Array<{ id: number; amount: number }>>([]);
   const balanceGainIdRef = useRef(0);
   const [claimingBonus, setClaimingBonus] = useState<'daily_bonus' | 'four_hour_bonus' | null>(null);
@@ -901,8 +901,8 @@ export default function App() {
       <>
         <section className="home-rewards" aria-label="Бонусы и розыгрыши">
           {([
-            ['daily_bonus', '🎁 Ежедневный вход', '+50 000 ₽'],
-            ['four_hour_bonus', '🪙 Каждые 4 часа', '+150 000 ₽'],
+            ['daily_bonus', '🎁 Ежедневный вход', '+30 000 ₽'],
+            ['four_hour_bonus', '🪙 Каждые 4 часа', '+15 000 ₽'],
           ] as const).map(([action, title, amount]) => {
             const until = bonusCooldowns[action];
             const wait = until ? Date.parse(until) - bonusClock : 0;

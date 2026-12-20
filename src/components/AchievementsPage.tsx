@@ -27,9 +27,9 @@ export function AchievementsPage({initData,xp,level,onPlayer}:{initData:string;x
   <div className="ap-level"><div className="ap-level-top"><div className="ap-level-medal">★<b>{level}</b></div><div><small>ТВОЙ РАНГ</small><h3>{rankName(level)}</h3><span>Уровень {level} → {level+1}</span></div></div>
    <div className="ap-progress-label"><span>Опыт до следующего уровня</span><b>{money(p.current)} / {money(p.needed)} XP</b></div>
    <div className="ap-track" role="progressbar" aria-label="Прогресс уровня" aria-valuenow={p.percent} aria-valuemin={0} aria-valuemax={100}><i style={{width:p.percent+'%'}}/></div>
-   <div className="ap-level-foot"><span>Осталось {money(p.left)} XP</span><b>+25 000 ₽ за уровень</b></div><small>Всего: {money(xp)} XP</small>
+   <div className="ap-level-foot"><span>Осталось {money(p.left)} XP</span><b>+8 000 ₽ за уровень</b></div><small>Всего: {money(xp)} XP</small>
   </div>
-  <div className="ap-summary"><div><small>Выполнено</small><b>{done} / {items.length||'—'}</b></div><div><small>Награды выполненных целей</small><b>{money(items.filter(i=>i.unlocked).reduce((s,i)=>s+i.reward,0))} ₽</b></div></div>
+  <div className="ap-summary"><div><small>Выполнено</small><b>{done} / {items.length||'—'}</b></div><div><small>Текущая стоимость выполненных целей</small><b>{money(items.filter(i=>i.unlocked).reduce((s,i)=>s+i.reward,0))} ₽</b></div></div>
   {Boolean(snapshot?.reward)&&<div className="ap-notice">Получены новые награды: +{money(snapshot?.reward??0)} ₽</div>}
   {error&&<div className="ap-notice">{error}<button type="button" onClick={()=>setRetry(x=>x+1)}>Повторить</button></div>}
   {!snapshot&&!error&&<p role="status">Загружаем достижения…</p>}
