@@ -8,6 +8,7 @@ import { StarsShop, equippedItem, shopStyles, vipActive, type ShopState } from '
 import './styles/home.css';
 import { MoreMenu } from './components/MoreMenu';
 import { BestPlateLeaderboard } from './components/BestPlateLeaderboard';
+import { LoginStreak, type StreakState } from './components/LoginStreak';
 import { DailyMission } from './components/DailyMission';
 import { PlateUpgrade } from './components/PlateUpgrade';
 import { AchievementsPage } from './components/AchievementsPage';
@@ -230,13 +231,19 @@ export default function App() {
     }
   });
   const [dailyMissionOpen,setDailyMissionOpen]=useState(false);
-  const dailyMissionShown=useRef(false);
+  const [loginStreak,setLoginStreak]=useState<StreakState|null>(null);
+  const [streakOpen,setStreakOpen]=useState(false);
   useEffect(()=>{
-    if(ready&&startupProfile==='ready'&&subscriptionStatus==='subscribed'&&!showOnboarding&&!dailyMissionShown.current){
-      dailyMissionShown.current=true;
-      setDailyMissionOpen(true);
-    }
-  },[ready,startupProfile,subscriptionStatus,showOnboarding]);
+    if(!ready||startupProfile!=='ready'||subscriptionStatus!=='subscribed'||showOnboarding||!tg?.initData)return;
+    let active=true;
+    const init=tg.initData;
+    Promise.allSettled([gameApi<{progress:number;target:number;claimed:boolean}>(init,'daily_task_state'),gameApi<StreakState>(init,'login_streak_state')]).then(([task,streak])=>{
+      if(!active)return;
+      if(task.status==='fulfilled'&&!task.value.claimed&&task.value.progress<task.value.target)setDailyMissionOpen(true);
+      if(streak.status==='fulfilled'&&!streak.value.claimed){setLoginStreak(streak.value);setStreakOpen(true);}
+    });
+    return()=>{active=false;};
+  },[ready,startupProfile,subscriptionStatus,showOnboarding,tg?.initData]);
   const [subscriptionCheckVersion, setSubscriptionCheckVersion] = useState(0);
   const [subscriptionMessage, setSubscriptionMessage] = useState('');
   const [bottomTab, setBottomTab] = useState<BottomTab>('play');
@@ -900,6 +907,7 @@ export default function App() {
   const renderTopPage = () => {
     if (topTab === 'numbers') return (
       <>
+        <BestPlateLeaderboard initData={tg?.initData??''}/>
         <section className="home-rewards" aria-label="Бонусы и розыгрыши">
           {([
             ['daily_bonus', '🎁 Ежедневный вход', '+30 000 ₽'],
@@ -948,7 +956,7 @@ export default function App() {
           </div>
         </dialog>
         {plateDisplay.region && <div className="plate-meta">Регион {region} · {REGIONS.find(r=>r.code===region)?.name ?? 'Россия'}</div>}
-        <BestPlateLeaderboard initData={tg?.initData??''} revision={garagePlates}/>
+
       </>
     );
     if (topTab === 'cars') return <CarCollectionPreview key="play-containers" playMode initData={tg?.initData ?? ''} onBalance={setBalance} onBack={()=>{setGarageView('cars');setBottomTab('garage');}} />;
@@ -1242,7 +1250,8 @@ bottomTab === 'market' ? (
       {countryModalOpen && <div className="selector-backdrop" onClick={()=>setCountryModalOpen(false)}><section className="selector-sheet country-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Какие номера крутить</h2><p>У каждой страны свой кошелёк</p><div className="country-grid">{COUNTRIES.map(x=><button key={x.code} disabled={!x.enabled} className={selectedCountry===x.code?'chosen':''} onClick={()=>{setSelectedCountry(x.code);setCountryModalOpen(false);setKindModalOpen(true);}}>{x.flag} {x.name}{!x.enabled&&<small>Скоро</small>}</button>)}</div><p className="selector-note">Иностранные форматы подключаются отдельно. Сейчас доступна генерация российских номеров.</p></section></div>}
       {kindModalOpen && <div className="selector-backdrop" onClick={()=>setKindModalOpen(false)}><section className="selector-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Тип номера</h2><div className="kind-list">{PLATE_KINDS.map(x=>{const sampleDisplay=getPlateDisplay(x.sample,x.id);return <button key={x.id} className={selectedKind===x.id?'chosen':''} onClick={()=>{setSelectedKind(x.id);setKindModalOpen(false);}}><span className="main-plate kind-plate-preview"><span className="main-plate-letters"><span className="plate-full-text">{sampleDisplay.body}</span></span>{sampleDisplay.region && <span className="main-plate-region"><b>{sampleDisplay.region}</b><span className="main-plate-flag"><i /><i /><i /></span><small>RUS</small></span>}</span><span><b>{x.name}</b>{x.id!=='civilian'&&<small className="kind-combo-hint" title={specialPlateExamples(x.id).join(' · ')}>{specialPlateExamples(x.id).length} особых комбинаций</small>}<small>{x.sample}</small></span>{selectedKind===x.id&&<i>✓</i>}</button>})}</div><button className="region-entry" onClick={()=>{setKindModalOpen(false);setRegionModalOpen(true);}}>📍 Регион: {selectedRegion} <span>›</span></button></section></div>}
       {regionModalOpen && <div className="selector-backdrop" onClick={()=>setRegionModalOpen(false)}><section className="selector-sheet region-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Регион</h2><p>{selectedKind==='civilian' ? <>Блатные номера и спецсерии · {specialCount} сочетание букв и региона. Введи серию, например АМР, чтобы найти регионы с бонусом ×3.</> : 'Номера выпадут только выбранного региона.'}</p><input className="region-search" value={regionSearch} onChange={e=>setRegionSearch(e.target.value)} placeholder="Код, название или серия"/><div className="region-options"><button className={selectedRegion==='*'?'chosen':''} onClick={()=>{setSelectedRegion('*');setRegionModalOpen(false);}}><b>🎲</b><span><strong>Любой регион</strong><small>Случайный регион</small></span></button>{REGIONS.filter(x=>(x.code+' '+x.name).toLowerCase().includes(regionSearch.trim().toLowerCase()) || (selectedKind==='civilian' && specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()))).map(x=><button key={x.code} className={selectedRegion===x.code?'chosen':''} onClick={()=>{setSelectedRegion(x.code);setRegionModalOpen(false);}}><b>{x.code}</b><span><strong>{x.name}</strong>{selectedKind==='civilian' && specialByRegion.has(x.code) && <small>{specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()) ? regionSearch.trim().toUpperCase() : specialByRegion.get(x.code)?.slice(0,3).join(' · ')} ×3</small>}</span></button>)}</div><small className="wallet-note">Кошелёк: {balance.toLocaleString('ru-RU')} ₽</small></section></div>}
-      {dailyMissionOpen&&<DailyMission initData={tg?.initData??''} onClose={()=>setDailyMissionOpen(false)} onBalance={setBalance}/>}
+      {streakOpen&&loginStreak&&<LoginStreak initData={tg?.initData??''} initial={loginStreak} onBalance={setBalance} onClose={()=>setStreakOpen(false)}/>}
+      {dailyMissionOpen&&!streakOpen&&<DailyMission initData={tg?.initData??''} onClose={()=>setDailyMissionOpen(false)} onBalance={setBalance}/>}
       <Toast toasts={toasts}/>
     </div>
   );

@@ -128,9 +128,21 @@ Deno.serve(async (req) => {
       });
     }
 
-    if(action==="best_plate_leaderboard"){
-      const {data,error}=await db.rpc("best_plate_leaderboard",{p_player_id:player.id});
+    if(action==="best_plate_leaderboard"||action==="daily_beauty_leaderboard"){
+      const {data,error}=await db.rpc(action,{p_player_id:player.id});
       if(error) throw error;
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
+    if(action==="login_streak_state"){
+      const {data,error}=await db.rpc("login_streak_state",{p_player_id:player.id});
+      if(error) throw error;
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
+    if(action==="login_streak_claim"){
+      const day=String(body.day??"");
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return jsonError("Неверная дата",400);
+      const {data,error}=await db.rpc("claim_login_streak",{p_player_id:player.id,p_day:day});
+      if(error)return jsonError("Не удалось получить серию входов. Обнови окно.",409);
       return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
     if(action==="daily_task_state"){
