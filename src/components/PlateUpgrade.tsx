@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import {gameApi} from '../lib/gameApi';
 import {carById} from './CarCollectionPreview';
+import {GaragePlate,getPlateDisplay} from './GaragePlate';
 import './PlateUpgrade.css';
 type Kind='plate'|'car';
 type Item={id:string;name:string;rarity:string;value:number};
@@ -12,6 +13,7 @@ const presets=[{multiplier:2,chance:40},{multiplier:3,chance:27},{multiplier:5,c
 const money=(v:number)=>Number(v).toLocaleString('ru-RU')+' ₽';
 const factor=(c:number)=>c===27?3:Math.round(8000/c)/100;
 const label=(v:number)=>v.toLocaleString('ru-RU',{maximumFractionDigits:2});
+const rarityLabels:Record<string,string>={common:'Обычный',uncommon:'Необычный',rare:'Редкий',superrare:'Сверхредкий',epic:'Эпический',legendary:'Легендарный',mythic:'Мифический'};
 const rarityColors:Record<string,string>={common:'#aeb5bc',uncommon:'#61cc89',rare:'#66aaff',superrare:'#62c8df',epic:'#ba8bff',legendary:'#efb15b',mythic:'#ff777e'};
 function itemName(k:Kind,name:string){return k==='car'?(carById(name)?.name??name.replace(/_/g,' ')):name;}
 function pendingKey(initData:string){try{const id=JSON.parse(new URLSearchParams(initData).get('user')??'{}').id;return Number.isSafeInteger(id)?'n0merok-item-upgrade:'+id:'';}catch{return '';}}
@@ -34,7 +36,7 @@ function UpgradeResultEffect({result:r,animations}:{result:Result;animations:boo
   </div>
  </div>;
 }
-export function PlateUpgrade({initData,onBack,onInventoryChanged,animations=true}:{initData:string;onBack:()=>void;onInventoryChanged:()=>Promise<void>;animations?:boolean}){
+export function PlateUpgrade({initData,onBack,onInventoryChanged,plateKinds={},animations=true}:{initData:string;onBack:()=>void;onInventoryChanged:()=>Promise<void>;plateKinds?:Record<string,string>;animations?:boolean}){
  const key=pendingKey(initData);
  const [pending,setPending]=useState<Pending|null>(()=>readPending(key));
  const [state,setState]=useState<State|null>(null),[kind,setKind]=useState<Kind>(pending?.kind??'plate'),[selected,setSelected]=useState(pending?.itemId??''),[chance,setChance]=useState(pending?.chance??32);
@@ -96,7 +98,16 @@ export function PlateUpgrade({initData,onBack,onInventoryChanged,animations=true
   {error&&<div className="iu-error" role="alert">{error}<button type="button" onClick={()=>{setError('');setReload(v=>v+1)}}>Обновить</button>{pending&&!busy&&<button type="button" onClick={()=>{remember(null);setSelected('');setReload(v=>v+1)}}>Закрыть запрос и обновить</button>}</div>}
   <div className="iu-inventory"><div className="iu-inventory-head"><h3>{kind==='plate'?'Номера из гаража':'Машины из автопарка'}</h3><span>{items.length}</span></div>
   {items.length>6&&<input className="iu-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Поиск" aria-label="Поиск предмета"/>}
-  <div className="iu-list">{visible.map(i=><button type="button" className="iu-item" key={i.id} aria-pressed={selected===i.id} disabled={locked} onClick={()=>{setSelected(i.id);setResult(null);setAngle(0)}}>{kind==='car'?<CarImage id={i.name}/>:null}<div className="iu-item-copy"><b style={{color:rarityColors[i.rarity]??'#eee'}}>{itemName(kind,i.name)}</b><small>{money(i.value)}</small></div><i>{selected===i.id?'✓':'○'}</i></button>)}</div>
+  <div className={'iu-list iu-list-'+kind}>{visible.map(i=>{
+   const plateKind=plateKinds[i.id]??'civilian';
+   const bodyLength=Array.from(getPlateDisplay(i.name,plateKind).body).length;
+   const tint=rarityColors[i.rarity]??'#aeb5bc';
+   return <button type="button" className="iu-item iu-item-tile" key={i.id} aria-label={itemName(kind,i.name)+' · '+money(i.value)} aria-pressed={selected===i.id} disabled={locked} style={{'--iu-item-rarity':tint,'--iu-plate-size':Math.min(18,115/Math.max(1,bodyLength))+'cqw'} as CSSProperties} onClick={()=>{setSelected(i.id);setResult(null);setAngle(0)}}>
+    {kind==='plate'?<div className="iu-garage-preview"><GaragePlate plate={i.name} kind={plateKind}/></div>:<div className="iu-car-preview"><CarImage id={i.name}/></div>}
+    <div className="iu-item-details"><span className="iu-item-rarity"><i/>{rarityLabels[i.rarity]??'Предмет'}</span>{kind==='car'&&<b className="iu-car-name">{itemName(kind,i.name)}</b>}<strong>{money(i.value)}</strong></div>
+    <span className="iu-item-mark" aria-hidden="true">{selected===i.id?'✓':''}</span>
+   </button>
+  })}</div>
   {!state&&!error?<p>Загрузка…</p>:state&&!visible.length?<p>{items.length?'Ничего не найдено':'Нет доступных предметов'}</p>:null}
   </div>
   {confirm&&item&&<div className="iu-overlay" role="dialog" aria-modal="true" aria-label="Подтверждение апгрейда"><section><h3>Подтвердить апгрейд?</h3><p>{itemName(kind,item.name)} · {money(item.value)}</p><p>Шанс {chance}%, награда при успехе {money(target)}. При неудаче предмет исчезнет без компенсации. Успех даёт новый предмет или игровые монеты.</p><div><button type="button" onClick={()=>setConfirm(false)}>Отмена</button><button type="button" className="iu-action" onClick={()=>void attempt()}>Подтвердить</button></div></section></div>}
