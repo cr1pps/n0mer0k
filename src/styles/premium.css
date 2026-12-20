@@ -13,3 +13,29 @@ html,body{background:var(--premium-bg)!important;color:var(--premium-text)!impor
 :is(.bet-modal,.batch-summary,.selector-sheet){background:#17191f!important;border-color:#343842!important;color:#f1f3f5!important}
 button:focus-visible{outline:2px solid #d4b477;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* Phase 2 — screen-specific visual hierarchy, preserve rarity and artwork. */
+#root .reference-app .game-topbar{gap:8px;margin-bottom:10px}
+#root .reference-app .top-game-tabs{gap:5px}
+#root .reference-app .rarity-progress{border-radius:12px!important;background:var(--premium-card)!important}
+#root .reference-app .market-page{gap:9px}
+#root .reference-app :is(.market-header,.mh-player,.cc-garage-entry){background:var(--premium-card)!important;border-color:var(--premium-border)!important;border-radius:16px!important;box-shadow:none!important}
+#root .reference-app .market-header{padding:14px}
+#root .reference-app .market-header h2{font-size:23px;letter-spacing:-.5px;margin:4px 0}
+#root .reference-app :is(.market-search,.market-filters select,.market-refresh,.market-tabs){background:var(--premium-card)!important;border-color:var(--premium-border)!important;color:var(--premium-text)!important}
+#root .reference-app .market-tabs button.active{background:var(--premium-gold)!important;color:#16130e!important}
+#root .reference-app :is(.market-card,.cc-card,.au-card,.saved-number-row){background:var(--premium-card)!important;border-radius:14px!important;min-width:0}
+#root .reference-app :is(.market-list,.market-grid,.cc-grid){gap:8px}
+#root .reference-app .market-price{color:var(--premium-gold)!important;font-variant-numeric:tabular-nums}
+#root .reference-app .cc-heading h3{font-size:17px;letter-spacing:-.2px}
+#root .reference-app .cc-filters button{background:var(--premium-card)!important;border-color:var(--premium-border)!important;color:var(--premium-text)!important}
+#root .reference-app .cc-filters button[aria-pressed=true]{background:#30291d!important;border-color:#665537!important;color:var(--premium-gold)!important}
+#root .reference-app .cc-progress span{background:var(--premium-gold)!important}
+#root .reference-app .cc-action{background:#30291d!important;border-color:#665537!important;color:#f0d49b!important}
+#root .reference-app .mh-heading h2{font-size:25px;letter-spacing:-.5px}
+#root .reference-app .mh-stats>div{background:#101116!important}
+#root .reference-app .settings-group{background:var(--premium-card)!important;border-color:var(--premium-border)!important;border-radius:14px!important}
+#root .reference-app .au-hero{background:var(--premium-card)!important;border-color:#665537!important}
+#root .reference-app .au-gold{background:var(--premium-gold)!important;color:#16130e!important}
+@media(max-width:360px){#root .reference-app :is(.market-list,.market-grid,.cc-grid){gap:5px}#root .reference-app .market-card{padding:8px 5px}#root .reference-app .market-header{padding:11px}}
