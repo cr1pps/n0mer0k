@@ -128,6 +128,18 @@ Deno.serve(async (req) => {
       });
     }
 
+    if(action==="daily_task_state"){
+      const {data,error}=await db.rpc("daily_task_state",{p_player_id:player.id});
+      if(error) throw error;
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
+    if(action==="daily_task_claim"){
+      const day=String(body.day??"");
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return jsonError("Неверная дата задания",400);
+      const {data,error}=await db.rpc("claim_daily_task",{p_player_id:player.id,p_day:day});
+      if(error)return jsonError(error.message==="Daily task expired"?"День сменился, обнови задание":"Задание ещё не выполнено или недоступно",409);
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
     if(action==="plate_upgrade_state"){
       const {data,error}=await db.rpc("plate_upgrade_state",{p_player_id:player.id});
       if(error) throw error;
