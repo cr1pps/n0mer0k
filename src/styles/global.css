@@ -3243,3 +3243,15 @@ body::before, body::after, #root::before, #root::after,
 
 #root .reference-app .new-year-event-page .garland-grand-prize{background:transparent!important;border:0!important;box-shadow:none!important}
 #root .reference-app .event-winter-prize-art img,#root .reference-app .event-winter-garage-art{background:transparent!important;border-radius:0!important;filter:none;box-shadow:none!important}
+
+/* Compact event entry and a dedicated row for garage actions. */
+#root .reference-app .compact-event-pill{display:block;width:100%;min-height:0!important;height:auto!important;flex:0 0 auto!important;padding:0!important;margin:2px 0 4px!important}
+#root .reference-app .compact-event-pill .new-year-event-pill{display:flex!important;align-items:center;justify-content:space-between;width:100%!important;min-height:27px!important;height:27px!important;margin:0!important;padding:3px 8px!important;border-radius:8px!important;background:linear-gradient(100deg,#35291b,#1d2024)!important;border-color:#665234!important;color:#f3d89e!important;line-height:1!important;box-sizing:border-box}
+#root .reference-app .compact-event-pill .new-year-event-pill span{font-size:9px;padding:3px 6px;line-height:1}
+#root .reference-app .garage-saved-numbers .saved-number-row{grid-template-columns:minmax(0,1fr) minmax(0,auto)!important;gap:6px!important;padding:8px!important}
+#root .reference-app .garage-saved-numbers .saved-number-copy{grid-column:1/-1!important}
+#root .reference-app .garage-saved-numbers .saved-number-row>b{grid-column:1/-1!important;white-space:normal!important;overflow-wrap:anywhere;font-size:12px!important}
+#root .reference-app .garage-plate-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;min-width:0;width:100%}
+#root .reference-app .garage-plate-actions>button{width:100%!important;min-width:0!important;min-height:30px!important;margin:0!important;padding:5px 2px!important;position:static!important;transform:none!important;align-self:stretch!important;box-sizing:border-box;border:1px solid #575044!important;border-radius:7px!important;background:#292722!important;color:#e8d2a3!important;line-height:1.15!important;font-size:10px!important;font-weight:750!important;white-space:normal!important;text-align:center}
+#root .reference-app .garage-plate-actions>button:only-child{grid-column:1/-1}
+#root .reference-app .garage-plate-actions>.market-sell-trigger{background:#293a50!important;color:#b9daff!important;border-color:#48617e!important}
