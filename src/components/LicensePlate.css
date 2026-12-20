@@ -1,0 +1,9 @@
+/* One vector face; no plate-specific layout, font or shadow overrides from legacy CSS. */
+.n0-license-plate{display:block;width:100%;height:auto;max-width:100%;min-width:0;aspect-ratio:460/111;overflow:hidden;flex-shrink:0}
+.n0-license-face .n0-license-glyph{font-family:"MotorF4Plate",sans-serif!important;font-weight:400!important;font-style:normal!important;font-synthesis:none!important;letter-spacing:0!important;text-shadow:none!important;-webkit-text-stroke:0!important;stroke:none!important}
+#root .reference-app .main-plate-card>.n0-main-license{width:100%;height:auto;max-width:100%;margin:0 auto}
+.n0-garage-license{width:min(136px,100%);height:auto;align-self:flex-start}
+.kind-list button>.n0-kind-license{width:112px;max-width:100%;height:auto;align-self:center}
+.mk-plate-frame>.n0-license-plate{width:100%;height:auto}
+@media(max-width:390px){.n0-garage-license{width:min(124px,100%)}.kind-list button>.n0-kind-license{width:100px}}
+@media(max-width:340px){.n0-garage-license{width:min(112px,100%)}}
