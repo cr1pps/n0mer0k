@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
 
     const { data: player, error: playerError } = await db.from("players")
       .upsert({ telegram_id: user.id, username: user.username ?? null }, { onConflict: "telegram_id" })
-      .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until, vault_slots, vip_until, prestige_rank").single();
+      .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until, vault_slots, vip_until, prestige_rank, season_tickets").single();
     if (playerError) throw playerError;
 
     if (action === "achievements" || action === "profile") {
@@ -131,6 +131,13 @@ Deno.serve(async (req) => {
     if(action==="best_plate_leaderboard"||action==="daily_beauty_leaderboard"){
       const {data,error}=await db.rpc(action,{p_player_id:player.id});
       if(error) throw error;
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
+    if(action==="season_box_open"){
+      const boxId=String(body.boxId??"");
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(boxId))return jsonError("Неверный ящик",400);
+      const {data,error}=await db.rpc("season_box_open",{p:player.id,bid:boxId});
+      if(error){console.error("season_box_open",error.code,error.message);return jsonError("Ящик недоступен. Обнови батл-пасс.",409);}
       return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
     if(action==="season_state"||action==="season_pass_claim"||action==="prestige_state"||action==="prestige_claim"){
@@ -317,8 +324,10 @@ Deno.serve(async (req) => {
           (region !== "*" && !/^[0-9]{2,3}$/.test(region)) || regions.length === 0) {
         return jsonError("Invalid generation settings", 400);
       }
+      const ticket=body.useTicket===true;
+      if(ticket&&(count!==1||rarity!=="common"||body.unitCost!==0))return jsonError("Один тикет — одно обычное открытие",400);
       // Legacy clients only know the standard 1,000 ₽ roll.
-      if (rarity !== "common" || body.unitCost !== undefined) {
+      if (!ticket && (rarity !== "common" || body.unitCost !== undefined)) {
         const { data: prices, error: priceError } = await db.rpc("spin_prices");
         if (priceError) throw priceError;
         if (!prices?.[rarity] || prices[rarity].cost !== body.unitCost) {
@@ -328,7 +337,10 @@ Deno.serve(async (req) => {
       const themeDay=body.themeDay===undefined?null:String(body.themeDay);
       if(themeDay!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(themeDay))return jsonError("Неверная тема дня",400);
       const commonArgs={p_player_id:player.id,p_count:count,p_min_rarity:rarity,p_region:region,p_regions:regions};
-      const {data,error}=themeDay?await db.rpc("generate_daily_theme",{...commonArgs,p_day:themeDay}):await db.rpc("generate_player_plates",{...commonArgs,p_plate_kind:plateKind});
+      const requestId=String(body.requestId??"");
+      if(ticket&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId))return jsonError("Неверный запрос тикета",400);
+      const {data,error}=ticket?await db.rpc("generate_ticket_plate",{p:player.id,rq:requestId,k:plateKind,r:region,regions,theme:themeDay}):themeDay?await db.rpc("generate_daily_theme",{...commonArgs,p_day:themeDay}):await db.rpc("generate_player_plates",{...commonArgs,p_plate_kind:plateKind});
+      if(ticket&&error){console.error("ticket_roll",error.code,error.message);return jsonError("Тикет недоступен или сезон завершён. Обнови игру.",409);}
       if (error) throw error;
       return Response.json(data, {
         headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },

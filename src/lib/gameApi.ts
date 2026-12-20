@@ -14,6 +14,7 @@ export interface GamePlayer {
   four_hour_bonus_at?: string | null;
   luck_until?: string | null;
   vault_slots?: number;
+  season_tickets?: number;
 }
 
 export interface LuckProgress {

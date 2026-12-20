@@ -299,6 +299,7 @@ export default function App() {
   type PlateItem = { collectible?: boolean; plate: string; rarity: Rarity; reward: number; status: ResultStatus; id?: number; kind?: PlateKind; seasonalEventId?: string | null; isVault?: boolean };
   const [batchResults, setBatchResults] = useState<PlateItem[]>([]);
   const [garagePlates, setGaragePlates] = useState<PlateItem[]>([]);
+  const [seasonTickets,setSeasonTickets]=useState(0);
   const applyPlateUpgrade=useCallback((id:number,reward:number)=>setGaragePlates(rows=>reward===0?rows.filter(row=>row.id!==id):rows.map(row=>row.id===id?{...row,reward}:row)),[]);
   const [vaultSlots, setVaultSlots] = useState(3);
   const [shopState,setShopState]=useState<ShopState|null>(null);
@@ -387,6 +388,7 @@ export default function App() {
       // a second request that could fail after the reward has been credited.
       const player = result.player ?? (await gameApi<{ player: GamePlayer; garage: SavedPlate[] }>(tg.initData, 'profile')).player;
       setBalance(Number(player.coins));
+      setSeasonTickets(Number(player.season_tickets??0));
       setXp(Number(player.xp));
       setLevel(Number(player.level));
       setAchievements(player.achievements || {});
@@ -489,7 +491,7 @@ export default function App() {
     pushToast('Номер оставлен в гараже', 'success');
   }, [batchResults, pushToast]);
 
-  const handleGenerate = useCallback((count = batch) => {
+  const handleGenerate = useCallback((count = batch,useTicket=false) => {
     if (generatingRef.current) return;
     if (selectedCountry !== 'RU') { pushToast('Генерация для этой страны пока не подключена. Выбери Россию.', 'error'); return; }
     if (!tg?.initData) { pushToast('Открой приложение через Telegram', 'error'); return; }
@@ -518,17 +520,19 @@ export default function App() {
 
     void (async () => {
       try {
-        const response = await gameApi<{ items: Array<{ collectible?: boolean; id: number | null; plate: string; rarity: Rarity; reward: number; status: 'sold' | 'pending' | 'garage'; kind: PlateKind; luck_candidates?: number; spin_number?: number }>; player: GamePlayer; spent: number; auto_sale: number; luck_progress: LuckProgress }>(
+        const response = await gameApi<{ items: Array<{ collectible?: boolean; id: number | null; plate: string; rarity: Rarity; reward: number; status: 'sold' | 'pending' | 'garage'; kind: PlateKind; luck_candidates?: number; spin_number?: number }>; player: GamePlayer; spent: number; auto_sale: number; luck_progress: LuckProgress; tickets?:number }>(
           tg.initData, 'generate', {
             count,
-            rarity: minimum,
-            unitCost: spinUnitCost,
+            rarity: useTicket?'common':minimum,
+            unitCost: useTicket?0:spinUnitCost,
+            ...(useTicket?{useTicket:true,requestId:crypto.randomUUID()}:{}),
             plateKind: selectedKind,
             ...(dailyTheme?{themeDay:dailyTheme.day}:{}),
             region: selectedRegion,
             regions,
           },
         );
+        if(typeof response.tickets==='number')setSeasonTickets(response.tickets);
         const resultRows: PlateItem[] = response.items.map((item) => ({
           collectible: item.collectible,
           id: item.id ?? undefined,
@@ -604,6 +608,7 @@ export default function App() {
         // Refresh profile in the background; it must not delay or alter the displayed result.
         void gameApi<{ player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress }>(tg.initData, 'profile').then((freshProfile) => {
           setBalance(Number(freshProfile.player.coins));
+          setSeasonTickets(Number(freshProfile.player.season_tickets??0));
           setXp(Number(freshProfile.player.xp));
           setLevel(Number(freshProfile.player.level));
           setAchievements(freshProfile.player.achievements || {});
@@ -1083,7 +1088,7 @@ export default function App() {
 
       {bottomTab === 'play' ? renderTopPage() : bottomTab === 'shop' ? (
         <section className="shop-screen" aria-label="Магазин"><button type="button" className="shop-back-to-game" onClick={()=>setBottomTab('play')}>‹ Вернуться в игру</button><StarsShop tg={tg} state={shopState} refresh={refreshShop} onEquip={equipShop} error={shopError||(!shopInit?'Открой игру через Telegram':'')}/></section>
-      ) : bottomTab === 'achievements' ? renderAchievements() : bottomTab==='season'?<SeasonPage initData={tg?.initData??''} onBalance={setBalance} onBack={()=>setBottomTab('more')}/>:bottomTab==='prestige'?<PrestigePage initData={tg?.initData??''} onPlayer={p=>{applyAchievementPlayer(p);void refreshShop().catch(()=>{});}} onBack={()=>setBottomTab('more')}/>:bottomTab === 'upgrade' ? <PlateUpgrade initData={tg?.initData??''} onUpdated={applyPlateUpgrade} onBack={()=>setBottomTab('more')}/> : (
+      ) : bottomTab === 'achievements' ? renderAchievements() : bottomTab==='season'?<SeasonPage initData={tg?.initData??''} onBalance={setBalance} onTickets={setSeasonTickets} onInventoryChanged={async()=>{if(!tg?.initData)return;const {player,garage,luck_progress}=await gameApi<{player:GamePlayer;garage:SavedPlate[];luck_progress:LuckProgress}>(tg.initData,'profile');setBalance(Number(player.coins));setXp(Number(player.xp));setLevel(Number(player.level));setAchievements(player.achievements||{});setSeasonTickets(Number(player.season_tickets??0));if(luck_progress)setLuckProgress(luck_progress);setGaragePlates(garage.map(g=>({id:Number(g.id),plate:g.plate,rarity:g.rarity as Rarity,reward:Number(g.reward),status:'garage' as const,kind:g.plate_kind as PlateKind,seasonalEventId:g.seasonal_event_id??null,isVault:Boolean(g.is_vault)})));}} onBack={()=>setBottomTab('more')}/>:bottomTab==='prestige'?<PrestigePage initData={tg?.initData??''} onPlayer={p=>{applyAchievementPlayer(p);void refreshShop().catch(()=>{});}} onBack={()=>setBottomTab('more')}/>:bottomTab === 'upgrade' ? <PlateUpgrade initData={tg?.initData??''} onUpdated={applyPlateUpgrade} onBack={()=>setBottomTab('more')}/> : (
         <section className="bottom-page">
           {bottomTab === 'settings' ? <div className="feature-page settings-page">
             <div className="feature-icon">⚙️</div><span className="event-season-tag">ПЕРСОНАЛИЗАЦИЯ</span><h2>Настройки</h2><p>Настрой игру под себя. Изменения сохраняются автоматически.</p>
@@ -1231,6 +1236,7 @@ bottomTab === 'market' ? (
             </select></label>}
             <button disabled={isRolling} onClick={() => setBatch(batch === 1 ? 5 : batch === 5 ? 10 : 1)}>{batch}×</button>
           </div>
+          {seasonTickets>0&&<button type="button" className="se-ticket-roll" disabled={isRolling} onClick={()=>handleGenerate(1,true)}>🎟 Бесплатно · Обычные+ <b>{seasonTickets} шт.</b></button>}
           <button className="roll-now-button" disabled={isRolling} onClick={() => requestSpin(batch)}>
             {isRolling ? `Открываем ${batch}…` : `Открыть ${batch}×`}
             <span>{(spinUnitCost * batch).toLocaleString('ru-RU')} ₽ всего</span>

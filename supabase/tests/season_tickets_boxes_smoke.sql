@@ -1,0 +1,40 @@
+do $test$
+declare p bigint;s bigint;b bigint;c bigint;g bigint;a uuid;sid bigint;rq uuid:=gen_random_uuid();box uuid;box2 uuid;n bigint:=8000000000000000+floor(random()*100000000)::bigint; result jsonb; replay jsonb; seed double precision; i integer;
+begin
+ begin
+ insert into public.players(telegram_id,username,coins) values(n,'pass_ticket_smoke',1000000) returning id into p;
+ insert into public.players(telegram_id,username,coins) values(n+100000001,'pass_auction_s',50000) returning id into s;
+ insert into public.players(telegram_id,username,coins) values(n+200000002,'pass_auction_b',50000) returning id into b;
+ insert into public.players(telegram_id,username,coins) values(n+300000003,'pass_auction_c',50000) returning id into c;
+ insert into public.garage(player_id,plate,rarity,reward,plate_kind) values(s,'PASS-AUCTION-'||gen_random_uuid(),'rare',10000,'civilian') returning id into g;
+ a:=public.auction_create(s,g,10000);
+ perform public.auction_bid(b,a,10000);perform public.auction_bid(c,a,11000);
+ if (select coins from public.players where id=b)<>40000 or (select coins from public.players where id=c)<>39000 then raise exception 'Losing bid refunded'; end if;
+ select id into sid from public.game_seasons where closed_at is null;
+ update public.players set total_plates=150 where id=p;
+ perform public.season_pass_claim(p,sid,1);perform public.season_pass_claim(p,sid,3);perform public.season_pass_claim(p,sid,5);
+ if (select season_tickets from public.players where id=p)<>7 then raise exception 'Ticket award wrong'; end if;
+ perform public.season_pass_claim(p,sid,3);
+ if (select season_tickets from public.players where id=p)<>7 then raise exception 'Duplicate tickets'; end if;
+ result:=public.generate_ticket_plate(p,rq,'civilian','77',array['77'],null);
+ if (result->>'spent')::bigint<>0 or (result->>'tickets')::int<>6 or jsonb_array_length(result->'items')<>1 then raise exception 'Free roll failed'; end if;
+ replay:=public.generate_ticket_plate(p,rq,'civilian','77',array['77'],null);
+ if replay is distinct from result or (select season_tickets from public.players where id=p)<>6 then raise exception 'Ticket replay failed'; end if;
+ select id into box from public.season_reward_boxes where player_id=p and tier=3;
+ select id into box2 from public.season_reward_boxes where player_id=p and tier=5;
+ for i in 1..100 loop seed:=i::double precision/100;perform setseed(seed);exit when random()<.8;end loop;
+ perform setseed(seed);result:=public.season_box_open(p,box);
+ if result->'prize'->>'kind'<>'plate' or not exists(select 1 from public.garage where player_id=p and id=(result->'prize'->'item'->>'id')::bigint) then raise exception 'Plate prize not saved'; end if;
+ replay:=public.season_box_open(p,box);
+ if replay->'prize' is distinct from result->'prize' then raise exception 'Box replay failed'; end if;
+ for i in 1..100 loop seed:=i::double precision/100;perform setseed(seed);exit when random()>=.65;end loop;
+ perform setseed(seed);result:=public.season_box_open(p,box2);
+ if result->'prize'->>'kind'<>'car' or not exists(select 1 from public.player_car_containers where player_id=p and id=(result->'prize'->>'container_id')::uuid and opened_at is not null) then raise exception 'Car prize not saved'; end if;
+ if has_function_privilege('anon','public.season_box_open(bigint,uuid)','execute') or has_function_privilege('anon','public.generate_ticket_plate(bigint,uuid,text,text,text[],date)','execute') then raise exception 'Public reward endpoint'; end if;
+ raise exception using errcode='ZX001',message='Rollback test';
+ exception when sqlstate 'ZX001' then null;
+ end;
+end; $test$;
+set local role service_role;
+select public.season_state(0) is not null;
+reset role;
