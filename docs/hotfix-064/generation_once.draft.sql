@@ -9,12 +9,16 @@ create table public.generation_requests (
   parameters jsonb not null,
   result jsonb not null,
   created_at timestamptz not null default now(),
+  acknowledged_at timestamptz,
   primary key (player_id, request_id)
 );
 
 alter table public.generation_requests enable row level security;
 revoke all on table public.generation_requests from public, anon, authenticated;
-grant select, insert on table public.generation_requests to service_role;
+grant select, insert, update (acknowledged_at) on table public.generation_requests to service_role;
+create unique index generation_one_unacknowledged_per_player
+  on public.generation_requests(player_id) where acknowledged_at is null;
+create index generation_history_by_player on public.generation_requests(player_id,created_at desc,request_id desc);
 
 create function public.generate_paid_once(
   p_player_id bigint,
@@ -64,6 +68,13 @@ begin
     return previous.result;
   end if;
 
+  -- A second distinct paid intent must not overtake an unacknowledged result.
+  -- Replays are checked first, and the player's lock serializes the check.
+  if exists(select 1 from public.generation_requests
+    where player_id=p_player_id and acknowledged_at is null) then
+    raise exception using errcode='22023', message='PREVIOUS_UNACKNOWLEDGED';
+  end if;
+
   -- Only validate current price/day for a new operation, not a replay.
   expected_cost := (public.spin_prices()->p_min_rarity->>'cost')::bigint;
   if expected_cost is null or p_unit_cost is distinct from expected_cost then
@@ -87,4 +98,36 @@ $fn$;
 
 revoke all on function public.generate_paid_once(bigint,uuid,integer,text,text,text,text[],bigint,date) from public, anon, authenticated;
 grant execute on function public.generate_paid_once(bigint,uuid,integer,text,text,text,text[],bigint,date) to service_role;
+-- Read-only recent history: never generate, charge or return historical balance.
+create function public.paid_generation_history(p_player_id bigint)
+returns jsonb language sql stable security invoker set search_path = ''
+as $history$
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'requestId', h.request_id, 'createdAt', h.created_at,
+    'acknowledged', h.acknowledged_at is not null,
+    'spent', h.result->'spent', 'plates',
+    (select coalesce(jsonb_agg(i.item->>'plate' order by i.ord),'[]'::jsonb)
+     from jsonb_array_elements(h.result->'items') with ordinality as i(item,ord))
+  ) order by h.created_at desc,h.request_id desc),'[]'::jsonb)
+  from (select request_id,created_at,acknowledged_at,result
+        from public.generation_requests where player_id=p_player_id
+        order by (acknowledged_at is null) desc,created_at desc,request_id desc limit 20) h;
+$history$;
+
+create function public.ack_paid_generation(p_player_id bigint,p_request_id uuid)
+returns boolean language plpgsql security invoker set search_path = ''
+as $ack$
+begin
+  perform 1 from public.players where id=p_player_id for update;
+  if not found then return false; end if;
+  update public.generation_requests set acknowledged_at=coalesce(acknowledged_at,now())
+    where player_id=p_player_id and request_id=p_request_id;
+  return found;
+end;
+$ack$;
+
+revoke all on function public.paid_generation_history(bigint) from public,anon,authenticated;
+revoke all on function public.ack_paid_generation(bigint,uuid) from public,anon,authenticated;
+grant execute on function public.paid_generation_history(bigint) to service_role;
+grant execute on function public.ack_paid_generation(bigint,uuid) to service_role;
 commit;
