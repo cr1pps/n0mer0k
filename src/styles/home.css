@@ -131,3 +131,16 @@
 .car-play .cc-carousel-nav {margin:0 0 4px}
 .settings-no-animations .play-switch::before {transition:none}
 @media (prefers-reduced-motion:reduce){.play-switch::before,.reference-app .play-switch button {transition:none}}
+
+/* Two-mode switch and independent store action. No third segment in the slider. */
+#root .reference-app .home-mode-row{display:flex;align-items:stretch;gap:7px;min-width:0;margin:0 0 9px}
+#root .reference-app .home-mode-row .play-switch{flex:1 1 0;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;box-sizing:border-box}
+#root .reference-app .home-mode-row .play-switch button{min-width:0;padding:4px 5px;white-space:nowrap;font-size:clamp(11px,3.3vw,14px)}
+#root .reference-app .home-shop-button{display:flex;flex:0 0 auto;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:5px 10px;border:1px solid #b98f48;border-radius:12px;background:linear-gradient(145deg,#44331e,#282015);color:#f5d795;font-family:inherit;font-weight:700;font-size:clamp(11px,3.2vw,13px);line-height:1.15;white-space:nowrap;touch-action:manipulation;box-shadow:inset 0 1px 0 #ffffff12}
+#root .reference-app .home-shop-button svg{flex-shrink:0}
+#root .reference-app .home-shop-button[aria-pressed=true]{background:linear-gradient(140deg,#e1b467,#a87931);color:#211709;border-color:#ffe0a2}
+#root .reference-app .home-shop-button:disabled{opacity:.55}
+#root .reference-app .home-shop-button:focus-visible,#root .reference-app .shop-back-to-game:focus-visible{outline:2px solid #f4d18c;outline-offset:2px}
+#root .reference-app .shop-screen{width:100%;min-width:0;padding-bottom:12px}
+#root .reference-app .shop-back-to-game{display:inline-flex;align-items:center;min-height:36px;border:1px solid #443e34;background:#211e19;color:#f4d18c;padding:6px 12px;border-radius:10px;font-family:inherit;font-weight:700;font-size:12px}
+@media(max-width:350px){#root .reference-app .home-mode-row{gap:5px}#root .reference-app .home-shop-button{gap:3px;padding:4px 6px}#root .reference-app .home-shop-button svg{width:14px;height:14px}}

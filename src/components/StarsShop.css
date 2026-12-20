@@ -15,7 +15,6 @@
 #root .reference-app[data-shop-in-garage][data-shop-car="car-gold"] .cc-sprite[data-sprite="cars"] img{filter:sepia(.75) saturate(1.7)}
 #root .reference-app[data-shop-in-garage][data-shop-car="car-carbon"] .cc-sprite[data-sprite="cars"] img{filter:grayscale(1) brightness(.78)}
 #root .reference-app[data-shop-in-garage][data-shop-car="car-chameleon"] .cc-sprite[data-sprite="cars"] img{filter:hue-rotate(95deg) saturate(1.6)}
-#root .reference-app .play-switch.ss-navigation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#root .reference-app .play-switch.ss-navigation button{min-width:0;font-size:12px;padding-left:4px;padding-right:4px}
 .settings-no-animations .ss-nick-animated,.settings-no-animations .ss-profile-animated{animation:none}
 @media(prefers-reduced-motion:reduce){.ss-nick-animated,.ss-profile-animated,#root .reference-app[data-shop-effect] .main-plate-card .main-plate{animation:none!important}}
 

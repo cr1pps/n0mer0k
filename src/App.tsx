@@ -145,8 +145,8 @@ const PLATE_KINDS:Array<{id:PlateKind;name:string;sample:string}>=[
 {id:'civilian',name:'Гражданский',sample:'А123АА 77'},{id:'taxi',name:'Такси',sample:'АА 123 77'},{id:'police',name:'Полиция',sample:'А 1234 77'},{id:'military',name:'Военный',sample:'1234 АА 77'},{id:'diplomatic',name:'Дипломатический',sample:'222 CD 0 77'},{id:'motorcycle',name:'Мотоцикл',sample:'1234 АА 77'},{id:'trailer',name:'Прицеп',sample:'АА 1234 77'},{id:'transit',name:'Транзитный',sample:'Т 123 АА 77'},{id:'scooter',name:'Самокат курьера',sample:'🛴 • 123АА'},{id:'courier',name:'Рюкзак курьера',sample:'🎒 • 123АА'},{id:'tractor',name:'Тракторный',sample:'1234 АА 77'},{id:'soviet',name:'Советский',sample:'А 001 АА 77'}];
 const COUNTRIES=[{flag:'🇷🇺',name:'Россия',code:'RU',enabled:true},{flag:'🇧🇾',name:'Беларусь',code:'BY'},{flag:'🇰🇿',name:'Казахстан',code:'KZ'},{flag:'🇦🇪',name:'ОАЭ',code:'AE'},{flag:'🇦🇧',name:'Абхазия',code:'AB'},{flag:'🇺🇦',name:'Украина',code:'UA'},{flag:'🇩🇪',name:'Германия',code:'DE'},{flag:'🇦🇿',name:'Азербайджан',code:'AZ'},{flag:'🇦🇲',name:'Армения',code:'AM'},{flag:'🇬🇪',name:'Грузия',code:'GE'},{flag:'🇺🇸',name:'США',code:'US'},{flag:'🇺🇿',name:'Узбекистан',code:'UZ'},{flag:'🇬🇧',name:'Великобритания',code:'GB'},{flag:'🇨🇳',name:'Китай',code:'CN'},{flag:'🇹🇷',name:'Турция',code:'TR'},{flag:'🇰🇬',name:'Киргизия',code:'KG'}];
 const REGIONS:Array<{code:string;name:string;multiplier:number}>=[{code:'01',name:'Республика Адыгея',multiplier:1.3},{code:'02',name:'Республика Башкортостан',multiplier:1.2},{code:'03',name:'Республика Бурятия',multiplier:1},{code:'04',name:'Республика Алтай',multiplier:1},{code:'05',name:'Республика Дагестан',multiplier:1},{code:'06',name:'Республика Ингушетия',multiplier:1},{code:'07',name:'Кабардино-Балкарская Республика',multiplier:1},{code:'08',name:'Республика Калмыкия',multiplier:1},{code:'09',name:'Карачаево-Черкесская Республика',multiplier:1},{code:'10',name:'Республика Карелия',multiplier:1},{code:'11',name:'Республика Коми',multiplier:1},{code:'12',name:'Республика Марий Эл',multiplier:1},{code:'13',name:'Республика Мордовия',multiplier:1},{code:'14',name:'Республика Саха (Якутия)',multiplier:1},{code:'15',name:'Республика Северная Осетия — Алания',multiplier:1},{code:'16',name:'Республика Татарстан',multiplier:1.2},{code:'17',name:'Республика Тыва',multiplier:1},{code:'18',name:'Удмуртская Республика',multiplier:1},{code:'19',name:'Республика Хакасия',multiplier:1},{code:'21',name:'Чувашская Республика',multiplier:1},{code:'22',name:'Алтайский край',multiplier:1},{code:'23',name:'Краснодарский край',multiplier:1.2},{code:'24',name:'Красноярский край',multiplier:1.2},{code:'25',name:'Приморский край',multiplier:1},{code:'26',name:'Ставропольский край',multiplier:1},{code:'27',name:'Хабаровский край',multiplier:1},{code:'28',name:'Амурская область',multiplier:1},{code:'29',name:'Архангельская область',multiplier:1},{code:'30',name:'Астраханская область',multiplier:1},{code:'31',name:'Белгородская область',multiplier:1},{code:'32',name:'Брянская область',multiplier:1},{code:'33',name:'Владимирская область',multiplier:1},{code:'34',name:'Волгоградская область',multiplier:1},{code:'35',name:'Вологодская область',multiplier:1},{code:'36',name:'Воронежская область',multiplier:1},{code:'37',name:'Ивановская область',multiplier:1},{code:'38',name:'Иркутская область',multiplier:1},{code:'39',name:'Калининградская область',multiplier:1},{code:'40',name:'Калужская область',multiplier:1},{code:'41',name:'Камчатский край',multiplier:1},{code:'42',name:'Кемеровская область — Кузбасс',multiplier:1},{code:'43',name:'Кировская область',multiplier:1},{code:'44',name:'Костромская область',multiplier:1},{code:'45',name:'Курганская область',multiplier:1},{code:'46',name:'Курская область',multiplier:1},{code:'47',name:'Ленинградская область',multiplier:1},{code:'48',name:'Липецкая область',multiplier:1},{code:'49',name:'Магаданская область',multiplier:1},{code:'50',name:'Московская область',multiplier:1.2},{code:'51',name:'Мурманская область',multiplier:1},{code:'52',name:'Нижегородская область',multiplier:1.2},{code:'53',name:'Новгородская область',multiplier:1},{code:'54',name:'Новосибирская область',multiplier:3},{code:'55',name:'Омская область',multiplier:1},{code:'56',name:'Оренбургская область',multiplier:1},{code:'57',name:'Орловская область',multiplier:1},{code:'58',name:'Пензенская область',multiplier:1},{code:'59',name:'Пермский край',multiplier:1},{code:'60',name:'Псковская область',multiplier:1},{code:'61',name:'Ростовская область',multiplier:1.2},{code:'62',name:'Рязанская область',multiplier:1},{code:'63',name:'Самарская область',multiplier:1},{code:'64',name:'Саратовская область',multiplier:1},{code:'65',name:'Сахалинская область',multiplier:1},{code:'66',name:'Свердловская область',multiplier:1.3},{code:'67',name:'Смоленская область',multiplier:1},{code:'68',name:'Тамбовская область',multiplier:1},{code:'69',name:'Тверская область',multiplier:1},{code:'70',name:'Томская область',multiplier:1},{code:'71',name:'Тульская область',multiplier:1},{code:'72',name:'Тюменская область',multiplier:1},{code:'73',name:'Ульяновская область',multiplier:1},{code:'74',name:'Челябинская область',multiplier:1},{code:'75',name:'Забайкальский край',multiplier:1},{code:'76',name:'Ярославская область',multiplier:1},{code:'77',name:'Москва',multiplier:2.3},{code:'78',name:'Санкт-Петербург',multiplier:1.4},{code:'79',name:'Еврейская автономная область',multiplier:1},{code:'80',name:'Донецкая Народная Республика',multiplier:1},{code:'81',name:'Луганская Народная Республика',multiplier:1},{code:'82',name:'Республика Крым',multiplier:1},{code:'83',name:'Ненецкий автономный округ',multiplier:1},{code:'84',name:'Херсонская область',multiplier:1},{code:'85',name:'Запорожская область',multiplier:1},{code:'86',name:'Ханты-Мансийский автономный округ — Югра',multiplier:1.4},{code:'87',name:'Чукотский автономный округ',multiplier:1},{code:'89',name:'Ямало-Ненецкий автономный округ',multiplier:1.5},{code:'90',name:'Московская область',multiplier:1},{code:'92',name:'Севастополь',multiplier:1},{code:'93',name:'Краснодарский край',multiplier:1},{code:'94',name:'Байконур',multiplier:1},{code:'95',name:'Чеченская Республика',multiplier:1},{code:'96',name:'Свердловская область',multiplier:1},{code:'97',name:'Москва',multiplier:1.6},{code:'98',name:'Санкт-Петербург',multiplier:1},{code:'99',name:'Москва',multiplier:1.8},{code:'101',name:'Республика Адыгея',multiplier:1},{code:'102',name:'Республика Башкортостан',multiplier:1},{code:'105',name:'Республика Дагестан',multiplier:1},{code:'113',name:'Республика Мордовия',multiplier:1},{code:'116',name:'Республика Татарстан',multiplier:1},{code:'121',name:'Чувашская Республика',multiplier:1},{code:'122',name:'Алтайский край',multiplier:1},{code:'123',name:'Краснодарский край',multiplier:1},{code:'124',name:'Красноярский край',multiplier:1},{code:'125',name:'Приморский край',multiplier:1},{code:'126',name:'Ставропольский край',multiplier:1},{code:'131',name:'Белгородская область',multiplier:1},{code:'133',name:'Владимирская область',multiplier:1},{code:'134',name:'Волгоградская область',multiplier:1},{code:'136',name:'Воронежская область',multiplier:1},{code:'138',name:'Иркутская область',multiplier:1},{code:'142',name:'Кемеровская область — Кузбасс',multiplier:1},{code:'147',name:'Ленинградская область',multiplier:1},{code:'150',name:'Московская область',multiplier:1},{code:'152',name:'Нижегородская область',multiplier:1},{code:'154',name:'Новосибирская область',multiplier:1},{code:'155',name:'Омская область',multiplier:1},{code:'156',name:'Оренбургская область',multiplier:1},{code:'159',name:'Пермский край',multiplier:1},{code:'161',name:'Ростовская область',multiplier:1},{code:'163',name:'Самарская область',multiplier:1},{code:'164',name:'Саратовская область',multiplier:1},{code:'166',name:'Свердловская область',multiplier:1},{code:'172',name:'Тюменская область',multiplier:1},{code:'173',name:'Ульяновская область',multiplier:1},{code:'174',name:'Челябинская область',multiplier:1},{code:'177',name:'Москва',multiplier:1.6},{code:'178',name:'Санкт-Петербург',multiplier:1},{code:'180',name:'Донецкая Народная Республика',multiplier:1},{code:'181',name:'Луганская Народная Республика',multiplier:1},{code:'184',name:'Херсонская область',multiplier:1},{code:'185',name:'Запорожская область',multiplier:1},{code:'186',name:'Ханты-Мансийский автономный округ — Югра',multiplier:1},{code:'190',name:'Московская область',multiplier:1},{code:'193',name:'Краснодарский край',multiplier:1},{code:'196',name:'Свердловская область',multiplier:1},{code:'197',name:'Москва',multiplier:1},{code:'198',name:'Санкт-Петербург',multiplier:1},{code:'199',name:'Москва',multiplier:1},{code:'224',name:'Красноярский край',multiplier:1},{code:'250',name:'Московская область',multiplier:1},{code:'252',name:'Нижегородская область',multiplier:1},{code:'323',name:'Краснодарский край',multiplier:1},{code:'550',name:'Московская область',multiplier:1},{code:'702',name:'Республика Башкортостан',multiplier:1},{code:'716',name:'Республика Татарстан',multiplier:1},{code:'750',name:'Московская область',multiplier:1},{code:'761',name:'Ростовская область',multiplier:1},{code:'763',name:'Самарская область',multiplier:1},{code:'774',name:'Челябинская область',multiplier:1},{code:'777',name:'Москва',multiplier:2.3},{code:'778',name:'Санкт-Петербург',multiplier:1},{code:'790',name:'Московская область',multiplier:1},{code:'797',name:'Москва',multiplier:1},{code:'799',name:'Москва',multiplier:1},{code:'977',name:'Москва',multiplier:1},{code:'997',name:'Москва',multiplier:1}];
-type BottomTab = 'play' | 'garage' | 'market' | 'friends' | 'more' | 'luck' | 'event' | 'settings';
-type TopTab = 'numbers' | 'cars' | 'shop' | 'season';
+type BottomTab = 'play' | 'garage' | 'market' | 'friends' | 'more' | 'luck' | 'event' | 'settings' | 'shop' | 'achievements';
+type TopTab = 'numbers' | 'cars';
 
 function formatBonusCountdown(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
@@ -230,6 +230,11 @@ export default function App() {
   });
   const updateSetting = <K extends keyof typeof settings>(key: K, value: (typeof settings)[K]) => setSettings(current => ({ ...current, [key]: value }));
   const [topTab, setTopTab] = useState<TopTab>('numbers');
+  const appScrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (appScrollRef.current) appScrollRef.current.scrollTop = 0;
+    window.scrollTo(0, 0);
+  }, [bottomTab, topTab]);
   const [plates, setPlates] = useState<string[]>([]);
   const [isRolling, setIsRolling] = useState(false);
   const [dropRarity, setDropRarity] = useState<Rarity>('common');
@@ -269,8 +274,8 @@ export default function App() {
     void refreshShop().catch(()=>{});
   },[subscriptionStatus,shopInit,refreshShop]);
   useEffect(()=>{
-    if(bottomTab==='play'&&topTab==='shop'&&shopInit)void refreshShop().catch(()=>{});
-  },[bottomTab,topTab,shopInit,refreshShop]);
+    if(bottomTab==='shop'&&shopInit)void refreshShop().catch(()=>{});
+  },[bottomTab,shopInit,refreshShop]);
   const equipShop=useCallback(async(slot:string,id:string|null)=>{
     await gameApi(shopInit,'shop_equip',{slot,itemId:id});await refreshShop();
   },[shopInit,refreshShop]);
@@ -920,7 +925,9 @@ export default function App() {
       </>
     );
     if (topTab === 'cars') return <CarCollectionPreview key="play-containers" playMode initData={tg?.initData ?? ''} onBalance={setBalance} onBack={()=>{setGarageView('cars');setBottomTab('garage');}} />;
-    if (topTab === 'shop') return <StarsShop tg={tg} state={shopState} refresh={refreshShop} onEquip={equipShop} error={shopError||(!shopInit?'Открой игру через Telegram':'')}/>;
+    return null;
+  };
+  const renderAchievements = () => {
     const achievementItems = [
       { id: 'first_roll', icon: '🎲', title: 'Первый номер', description: 'Открой первый номер · награда 10 000 ₽' },
       { id: 'collector_10', icon: '🔟', title: 'Коллекционер', description: 'Сгенерируй 10 номеров · награда 25 000 ₽' },
@@ -1005,27 +1012,35 @@ export default function App() {
   }
 
   return (
-    <div className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${newYearSeasonActive ? ' winter-season-active' : ''}${!settings.animations ? ' settings-no-animations' : ''}`} style={shopStyles(shopState)} data-shop-frame={equippedItem(shopState,'frame')?.id} data-shop-effect={equippedItem(shopState,'effect')?.id} data-shop-garage={equippedItem(shopState,'garage')?.id} data-shop-car={equippedItem(shopState,'car')?.id} data-shop-in-garage={bottomTab==='garage'?'yes':undefined}>
+    <div ref={appScrollRef} className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${newYearSeasonActive ? ' winter-season-active' : ''}${!settings.animations ? ' settings-no-animations' : ''}`} style={shopStyles(shopState)} data-shop-frame={equippedItem(shopState,'frame')?.id} data-shop-effect={equippedItem(shopState,'effect')?.id} data-shop-garage={equippedItem(shopState,'garage')?.id} data-shop-car={equippedItem(shopState,'car')?.id} data-shop-in-garage={bottomTab==='garage'?'yes':undefined}>
       <header className="game-topbar">
         <button className="menu-circle" onClick={() => setBottomTab('more')}>☰<i/></button>
         <div className="level-pill" title={xp + ' XP'}><b>Ур. {level}</b><span><i style={{ width: (xp % 100) + '%' }}/></span></div>
         <button type="button" className="clover-pill" aria-label="Открыть удачу и прогресс" title={`До удачи ×5: ${luckProgress.until_100} бросков · до суперудачи ×25: ${luckProgress.until_500} бросков`} onClick={() => setBottomTab('luck')}><span className="clover-ring" style={{ '--luck-progress': `${luckProgress.total_spins % 100}%` } as React.CSSProperties}><span>🍀</span></span><small>{luckProgress.total_spins % 100}/100</small></button>
         <div className="balance"><small>Баланс ›</small><b>{balance.toLocaleString('ru-RU').replace(/\s/g, ' ')}&nbsp;₽</b><div className="balance-gains" aria-live="polite">{balanceGains.map((gain) => <span key={gain.id} className={gain.amount < 0 ? "balance-gain spin-loss" : "balance-gain"}>{formatDelta(gain.amount)}</span>)}</div></div>
       </header>
-      <nav className="play-switch ss-navigation" aria-label="Режим игры" data-mode={bottomTab==='play'?topTab:''}>
-        {(['numbers','cars','shop'] as const).map(mode=><button type="button" key={mode}
-          aria-pressed={bottomTab==='play' && topTab===mode}
-          disabled={isRolling}
-          onClick={()=>{setTopTab(mode);setBottomTab('play')}}>
-          {mode==='numbers'?'Номера':mode==='cars'?'Машины':'⭐ Магазин'}
-        </button>)}
-      </nav>
+      <div className="home-mode-row">
+        <nav className="play-switch" aria-label="Режим игры" data-mode={bottomTab==='play'?topTab:''}>
+          {(['numbers','cars'] as const).map(mode=><button type="button" key={mode}
+            aria-pressed={bottomTab==='play' && topTab===mode}
+            disabled={isRolling}
+            onClick={()=>{setTopTab(mode);setBottomTab('play')}}>
+            {mode==='numbers'?'Номера':'Машины'}
+          </button>)}
+        </nav>
+        <button type="button" className="home-shop-button" aria-pressed={bottomTab==='shop'} disabled={isRolling} onClick={()=>setBottomTab('shop')}>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><path d="M5 8h14l2 13H3L5 8Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M9 9V6a3 3 0 0 1 6 0v3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/><path d="m12 11 1 2.2 2.4.3-1.7 1.7.4 2.4-2.1-1.1-2.1 1.1.4-2.4-1.7-1.7 2.4-.3L12 11Z" fill="currentColor"/></svg>
+          <span>Магазин</span>
+        </button>
+      </div>
       <div className="event-pills">
         <button onClick={() => pushToast('Итоги 2026')}>🎁 Итоги 2026</button>
         <button className="new-year-event-pill" onClick={() => setBottomTab('event')}>🎄 Новый Год 2027 <span>Открыть ›</span></button>
       </div>
 
-      {bottomTab === 'play' ? renderTopPage() : (
+      {bottomTab === 'play' ? renderTopPage() : bottomTab === 'shop' ? (
+        <section className="shop-screen" aria-label="Магазин"><button type="button" className="shop-back-to-game" onClick={()=>setBottomTab('play')}>‹ Вернуться в игру</button><StarsShop tg={tg} state={shopState} refresh={refreshShop} onEquip={equipShop} error={shopError||(!shopInit?'Открой игру через Telegram':'')}/></section>
+      ) : bottomTab === 'achievements' ? renderAchievements() : (
         <section className="bottom-page">
           {bottomTab === 'settings' ? <div className="feature-page settings-page">
             <div className="feature-icon">⚙️</div><span className="event-season-tag">ПЕРСОНАЛИЗАЦИЯ</span><h2>Настройки</h2><p>Настрой игру под себя. Изменения сохраняются автоматически.</p>
@@ -1163,7 +1178,7 @@ bottomTab === 'market' ? (
 ) :
 
           bottomTab === 'friends' ? <><h2>♧ Друзья</h2><p>Приглашай друзей и получай игровые бонусы.</p><button className="gold-action" onClick={() => pushToast('Приглашение друзей скоро станет доступно')}>Пригласить друзей</button></> :
-          <><h2>••• Ещё</h2><ShopProfile state={shopState}/><button className="more-row" onClick={()=>{setTopTab('season');setBottomTab('play')}}>🏆 Достижения</button><button className="more-row" onClick={()=>{setTopTab('shop');setBottomTab('play')}}>⭐ Магазин</button><button className="more-row" onClick={() => setBottomTab('luck')}>🍀 Удача и прогресс</button><button className="more-row" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>🎰 Играть</button><button className="more-row" onClick={() => setBottomTab('garage')}>🚗 Гараж</button><button className="more-row" onClick={() => setBottomTab('market')}>▣ Рынок</button><button className="more-row" onClick={() => setBottomTab('friends')}>♧ Друзья</button><button className="more-row" onClick={() => setBottomTab('settings')}>⚙️ Настройки</button></>}
+          <><h2>••• Ещё</h2><ShopProfile state={shopState}/><button className="more-row" onClick={()=>setBottomTab('achievements')}>🏆 Достижения</button><button className="more-row" onClick={()=>setBottomTab('shop')}>⭐ Магазин</button><button className="more-row" onClick={() => setBottomTab('luck')}>🍀 Удача и прогресс</button><button className="more-row" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>🎰 Играть</button><button className="more-row" onClick={() => setBottomTab('garage')}>🚗 Гараж</button><button className="more-row" onClick={() => setBottomTab('market')}>▣ Рынок</button><button className="more-row" onClick={() => setBottomTab('friends')}>♧ Друзья</button><button className="more-row" onClick={() => setBottomTab('settings')}>⚙️ Настройки</button></>}
         </section>
       )}
 
@@ -1186,7 +1201,7 @@ bottomTab === 'market' ? (
       )}
       {pendingSpinCount !== null && <div className="batch-summary-backdrop"><section className="spin-confirm-dialog" role="dialog" aria-modal="true"><div className="feature-icon">🎰</div><h2>Подтвердить открытие?</h2>{spinPrices && <p><b>{spinLabels[minimum]}</b> · Гарантия редкости. Цена продажи может быть ниже стоимости открытия.</p>}<p>Будет открыто <b>{pendingSpinCount} {pendingSpinCount === 1 ? 'номер' : 'номеров'}</b>. Стоимость: <b>{(spinUnitCost * pendingSpinCount).toLocaleString('ru-RU')} ₽</b>.</p><div className="spin-confirm-actions"><button type="button" onClick={() => setPendingSpinCount(null)}>Отмена</button><button type="button" className="gold-action" onClick={() => { const count = pendingSpinCount; setPendingSpinCount(null); handleGenerate(count); }}>Подтвердить</button></div></section></div>}
       <nav className="bottom-game-nav">
-        {bottomItems.map(item=><button key={item.id} className={bottomTab===item.id?'active':''} onClick={()=>{if(item.id==='play' && (topTab==='shop'||topTab==='season'))setTopTab('numbers');setBottomTab(item.id)}}><span>{item.icon}</span><b>{item.label}</b></button>)}
+        {bottomItems.map(item=><button key={item.id} className={bottomTab===item.id?'active':''} onClick={()=>setBottomTab(item.id)}><span>{item.icon}</span><b>{item.label}</b></button>)}
       </nav>
       {batchSummaryOpen && batchResults.length > 0 && (
         <div className="batch-summary-backdrop">
