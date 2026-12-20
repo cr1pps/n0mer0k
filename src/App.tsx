@@ -277,7 +277,7 @@ export default function App() {
   type PlateItem = { collectible?: boolean; plate: string; rarity: Rarity; reward: number; status: ResultStatus; id?: number; kind?: PlateKind; seasonalEventId?: string | null; isVault?: boolean };
   const [batchResults, setBatchResults] = useState<PlateItem[]>([]);
   const [garagePlates, setGaragePlates] = useState<PlateItem[]>([]);
-  const applyPlateUpgrade=useCallback((id:number,reward:number)=>setGaragePlates(rows=>rows.map(row=>row.id===id?{...row,reward}:row)),[]);
+  const applyPlateUpgrade=useCallback((id:number,reward:number)=>setGaragePlates(rows=>reward===0?rows.filter(row=>row.id!==id):rows.map(row=>row.id===id?{...row,reward}:row)),[]);
   const [vaultSlots, setVaultSlots] = useState(3);
   const [shopState,setShopState]=useState<ShopState|null>(null);
   const [shopError,setShopError]=useState('');
@@ -1210,7 +1210,7 @@ bottomTab === 'market' ? (
           </button>
         </div>
       )}
-      {pendingSpinCount !== null && <div className="batch-summary-backdrop"><section className="spin-confirm-dialog" role="dialog" aria-modal="true"><div className="feature-icon">🎰</div><h2>Подтвердить открытие?</h2>{spinPrices && <p><b>{spinLabels[minimum]}</b> · Гарантия редкости. Цена продажи может быть ниже стоимости открытия. Номера дороже 3 млн ₽ редких высших категорий имеют дополнительное ограничение шанса и выпадают только один раз на всю игру.</p>}<p>Будет открыто <b>{pendingSpinCount} {pendingSpinCount === 1 ? 'номер' : 'номеров'}</b>. Стоимость: <b>{(spinUnitCost * pendingSpinCount).toLocaleString('ru-RU')} ₽</b>.</p><div className="spin-confirm-actions"><button type="button" onClick={() => setPendingSpinCount(null)}>Отмена</button><button type="button" className="gold-action" onClick={() => { const count = pendingSpinCount; setPendingSpinCount(null); handleGenerate(count); }}>Подтвердить</button></div></section></div>}
+      {pendingSpinCount !== null && <div className="batch-summary-backdrop"><section className="spin-confirm-dialog" role="dialog" aria-modal="true"><div className="feature-icon">🎰</div><h2>Подтвердить открытие?</h2>{spinPrices && <p><b>{spinLabels[minimum]}</b> · Гарантия редкости. Цена продажи может быть ниже стоимости открытия. Номера дороже 3 млн ₽ редких высших категорий имеют дополнительное ограничение шанса и не повторяются, пока находятся у любого игрока.</p>}<p>Будет открыто <b>{pendingSpinCount} {pendingSpinCount === 1 ? 'номер' : 'номеров'}</b>. Стоимость: <b>{(spinUnitCost * pendingSpinCount).toLocaleString('ru-RU')} ₽</b>.</p><div className="spin-confirm-actions"><button type="button" onClick={() => setPendingSpinCount(null)}>Отмена</button><button type="button" className="gold-action" onClick={() => { const count = pendingSpinCount; setPendingSpinCount(null); handleGenerate(count); }}>Подтвердить</button></div></section></div>}
       <nav className="bottom-game-nav">
         {bottomItems.map(item=><button key={item.id} className={bottomTab===item.id?'active':''} onClick={()=>setBottomTab(item.id)}><span>{item.icon}</span><b>{item.label}</b></button>)}
       </nav>

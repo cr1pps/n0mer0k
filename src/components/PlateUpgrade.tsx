@@ -32,11 +32,11 @@ export function PlateUpgrade({initData,onUpdated,onBack}:{initData:string;onUpda
  }
  return <section className="pu-page">
   <button type="button" className="pu-back" disabled={busy} onClick={onBack}>‹ Ещё</button>
-  <header><span>N0MER0K / UPGRADE</span><h2>Апгрейд номеров</h2><p>Улучши стоимость коллекционного номера. Одна бесплатная попытка в сутки, без потери номера.</p></header>
+  <header><span>N0MER0K / UPGRADE</span><h2>Апгрейд номеров</h2><p>Улучши стоимость коллекционного номера. Одна попытка в сутки. При неудаче выбранный номер теряется.</p></header>
   <div className="pu-card"><div className="pu-dial" style={{background:'conic-gradient(#d5af67 '+chance+'%,#313239 0)'}}><div><b>{chance}%</b><small>Шанс успеха</small></div></div>
   <div className="pu-modes" aria-label="Шанс апгрейда">{modes.map(m=><button type="button" key={m.chance} disabled={busy||confirm} aria-pressed={chance===m.chance} onClick={()=>setChance(m.chance)}><b>{m.chance}%</b><small>×{String(m.factor).replace('.',',')}</small></button>)}</div>
-  <div className="pu-detail"><span>Неудача</span><b>Номер остаётся в гараже</b></div></div>
-  {result&&<div className={'pu-result'+(result.success?' pu-success':'')} role="status"><b>{result.success?'Апгрейд успешен!':'Апгрейд не сработал'}</b><span>{result.plate}</span><strong>{money(result.old_reward)} → {money(result.new_reward)}</strong><small>Шанс: {result.chance}% · Номер сохранён</small></div>}
+  <div className="pu-detail"><span>Неудача</span><b>Номер исчезает из гаража</b></div></div>
+  {result&&<div className={'pu-result'+(result.success?' pu-success':'')} role="status"><b>{result.success?'Апгрейд успешен!':'Апгрейд не сработал'}</b><span>{result.plate}</span><strong>{money(result.old_reward)} → {money(result.new_reward)}</strong><small>Шанс: {result.chance}% · {result.new_reward===0?'Номер потерян и возвращён в генерацию':'Номер сохранён'}</small></div>}
   {state&&!state.available&&<p className="pu-notice">Сегодня попытка использована. Следующее открытие: {new Date(state.next_reset).toLocaleString('ru-RU')}.</p>}
   {error&&<div className="pu-notice">{error}<button type="button" disabled={busy} onClick={()=>setReload(v=>v+1)}>Обновить</button></div>}
   {!state&&!error&&<p className="pu-notice">Загрузка номеров…</p>}
@@ -44,7 +44,7 @@ export function PlateUpgrade({initData,onUpdated,onBack}:{initData:string;onUpda
   {state.plates.length===0&&<p className="pu-notice">Нет доступных коллекционных номеров. Сейф, сезонные призы, уже использованные номера и номера на рынке недоступны.</p>}
   {plate&&<div className="pu-card pu-preview"><span>При успешном апгрейде</span><b>{money(plate.reward)} → {money(potential)}</b><small>Комбинация и редкость не меняются.</small></div>}
   <button type="button" className="pu-action" disabled={!plate||busy||confirm} onClick={()=>setConfirm(true)}>{busy?'Проверяем результат…':'Апгрейд · бесплатно'}</button></>}
-  {confirm&&plate&&<div className="pu-confirm" role="dialog" aria-modal="true" aria-label="Подтверждение апгрейда"><section><h3>Подтвердить апгрейд?</h3><p>{plate.plate} · шанс {chance}%</p><p>При успехе: {money(potential)}. При неудаче стоимость не изменится. Попытка будет использована.</p><div><button type="button" onClick={()=>setConfirm(false)}>Отмена</button><button type="button" className="pu-action" onClick={()=>void attempt()}>Подтвердить</button></div></section></div>}
-  <small className="pu-foot">Без Stars и списаний монет. Каждый коллекционный номер можно улучшить только один раз. Смена владельца не сбрасывает попытку. Сброс дневного лимита в 00:00 UTC.</small>
+  {confirm&&plate&&<div className="pu-confirm" role="dialog" aria-modal="true" aria-label="Подтверждение апгрейда"><section><h3>Подтвердить апгрейд?</h3><p>{plate.plate} · шанс {chance}%</p><p>При успехе: {money(potential)}. При неудаче номер будет удалён из гаража без компенсации. Попытка будет использована.</p><div><button type="button" onClick={()=>setConfirm(false)}>Отмена</button><button type="button" className="pu-action" onClick={()=>void attempt()}>Подтвердить</button></div></section></div>}
+  <small className="pu-foot">Без Stars и списаний монет. Каждый экземпляр можно использовать только один раз. Потерянные и проданные игре номера снова могут выпасть. Сброс дневного лимита в 00:00 UTC.</small>
  </section>;
 }
