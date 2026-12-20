@@ -1,5 +1,7 @@
 /// <reference types="vite/client" />
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { CompactGaragePlate } from './GaragePlate';
+import './CarPlate.css';
 import { gameApi } from '../lib/gameApi';
 import { getTelegram } from '../lib/telegram';
 import { marketApi, MarketSellButton } from './Market';
@@ -122,6 +124,10 @@ function Sprite({folder,id,name,eager=false}:{folder:'cars'|'containers';id:stri
 }
 
 type MarketCar = {id:string;car_id:string;rarity:CarRarity;is_listed:boolean};
+type AttachedCar={id:string;car_id:string;rarity:CarRarity;plate_id:number|null;plate:string|null;plate_kind:string|null;plate_rarity:string|null;is_listed:boolean};
+type AttachPlate={id:number;plate:string;plate_kind:string;rarity:string;reward:number;attached_car:string|null};
+type AttachmentState={cars:AttachedCar[];plates:AttachPlate[]};
+function CarWithPlate({id,name,plate,kind}:{id:string;name:string;plate?:string|null;kind?:string|null}){return <div className="cp-car-art"><Sprite key={id} folder="cars" id={id} name={name}/>{plate&&<div className="cp-mounted" title={plate}><CompactGaragePlate plate={plate} kind={kind??undefined}/></div>}</div>}
 type Collection = { coins?: number; stars_enabled?: boolean; purchase_version?: number; catalog_version?: number; owned: Record<string, number>; boxes: InventoryBox[]; box_pools?: InventoryBox[]; pools?: RewardPool[] };
 type OpenResult = { ok: boolean; car_id: string; already_opened: boolean; pool?: string[]; pool_version?:number; collection: Collection };
 
@@ -229,7 +235,13 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
   },[initData,collection,view,marketReload]);
   const [error,setError] = useState('');
   const [busy,setBusy] = useState(false);
-  const [reward,setReward] = useState<string|null>(null);
+  const [reward,setReward] = useState<{carId:string;instanceId:string;rarity:CarRarity}|null>(null);
+  const [attachments,setAttachments]=useState<AttachmentState|null>(null),[picker,setPicker]=useState<{model:string;instance?:string}|null>(null),[attachBusy,setAttachBusy]=useState(false),[attachError,setAttachError]=useState(''),[attachSearch,setAttachSearch]=useState('');
+  const attachLock=useRef(false),attachRequest=useRef(0);
+  async function loadAttachments(){const token=++attachRequest.current;try{const data=await gameApi<AttachmentState>(initData,'car_plate_state');if(token===attachRequest.current){setAttachments(data);setAttachError('');}}catch(e){if(token===attachRequest.current)setAttachError(e instanceof Error?e.message:'Не удалось загрузить номера');}}
+  useEffect(()=>{if(initData&&collection&&view==='cars')void loadAttachments();return()=>{++attachRequest.current;};},[initData,collection,view,marketReload]);
+  function openPicker(model:string,instance?:string){setPicker({model,instance});setAttachSearch('');setAttachError('');void loadAttachments();}
+  async function saveAttachment(carId:string,plateId:number|null){if(attachLock.current)return;attachLock.current=true;setAttachBusy(true);setAttachError('');try{const token=++attachRequest.current;const data=await gameApi<AttachmentState>(initData,'car_plate_set',{carId,plateId});if(token===attachRequest.current)setAttachments(data);setNotice(plateId===null?'Номер снят':'Номер установлен');setPicker(null);}catch(e){setAttachError(e instanceof Error?e.message:'Не удалось сохранить номер');}finally{attachLock.current=false;setAttachBusy(false);}}
   const [roll,setRoll] = useState<Roll|null>(null);
   const [page,setPage]=useState(0);
   const [pending,setPending] = useState<{id:string;rarity:CarRarity;version?:number}|null>(null);
@@ -249,7 +261,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
   }
   useEffect(()=>{
     lock.current=false;
-    setCollection(null);setPending(null);setReward(null);setRoll(null);setPage(0);setCoinPending(readPending(key));setConfirm(null);setNotice('');setBusy(false);
+    setCollection(null);setAttachments(null);setPicker(null);setPending(null);setReward(null);setRoll(null);setPage(0);setCoinPending(readPending(key));setConfirm(null);setNotice('');setBusy(false);
     void refresh();
     return ()=>{++request.current;lock.current=false;};
   },[initData]);
@@ -275,7 +287,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
         if(request.current!==token)return;
         setRoll(null);
       }
-      setReward(result.car_id);
+      setReward({carId:result.car_id,instanceId:box.id,rarity:carById(result.car_id)?.rarity??box.rarity});
     } catch(e) {
       if(request.current===token) setError((e instanceof Error?e.message:'Не удалось открыть контейнер')+'. Повтори открытие того же контейнера.');
     } finally { if(request.current===token){lock.current=false;setBusy(false);} }
@@ -342,15 +354,16 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
     {!initData && <p className="cc-note">Открой игру через Telegram для доступа к коллекции.</p>}
     {(error||view==='containers'&&(!playMode||notice))&&<button className="cc-refresh" type="button" disabled={busy||!initData||!!pending} onClick={()=>void refresh()}>↻ Обновить</button>}
     {pending && !busy && <button className="cc-action" type="button" onClick={()=>void openBox(pending)}>Повторить открытие</button>}
-    {reward && <div className="cc-reward cc-car-drop" style={{borderColor:tiers[carById(reward)?.rarity??'common'].color,boxShadow:'0 0 24px '+tiers[carById(reward)?.rarity??'common'].color+'66'}} role="status"><Sprite key={reward} folder="cars" id={reward} name={carById(reward)?.name??reward}/><b>Получена машина: {carById(reward)?.name??reward}</b></div>}
+    {reward&&<div className="cp-overlay"><section className="cp-drop" role="dialog" aria-modal="true" aria-label="Получена машина" style={{'--cp-tone':tiers[reward.rarity].color} as CSSProperties}><small className="cp-kicker">КОНТЕЙНЕР ОТКРЫТ</small><span className="cp-tier">{tiers[reward.rarity].label}</span><div className="cp-drop-visual"><div className="cp-rays"/><CarWithPlate id={reward.carId} name={carById(reward.carId)?.name??reward.carId}/></div><h3>{carById(reward.carId)?.name??reward.carId}</h3><span className="cp-added">✓ Автомобиль в коллекции</span><button type="button" className="cp-gold" onClick={()=>{openPicker(reward.carId,reward.instanceId);setReward(null);}}>Установить номер</button><div className="cp-actions"><button type="button" onClick={()=>{setReward(null);if(playMode)onBack();else changeView('cars');}}>В автопарк</button><button type="button" onClick={()=>setReward(null)}>Продолжить</button></div></section></div>}
     {view==='cars' ? <>{marketUnavailable&&<p className="cc-note">Продажа машин пока недоступна. <button className="cc-refresh" type="button" onClick={()=>setMarketReload(n=>n+1)}>Повторить</button></p>}<div className="cc-filters" aria-label="Редкость автомобилей">
       <button type="button" aria-pressed={filter==='all'} onClick={()=>chooseFilter('all')}>Все</button>
       {(Object.keys(tiers) as CarRarity[]).map(r=><button type="button" key={r} aria-pressed={filter===r} onClick={()=>chooseFilter(r)}>{tiers[r].label}</button>)}
     </div>
-    <div className="cc-grid cc-car-grid">{shown.map(car=>{const owned=marketCars?.filter(item=>item.car_id===car.id)??[];const available=owned.find(item=>!item.is_listed);const listed=owned.filter(item=>item.is_listed).length;return <article key={car.id} className="cc-card" style={{borderColor:tiers[car.rarity].color}}>
-      <div className={collection && !collection.owned[car.id]?'cc-locked':''}><Sprite folder="cars" id={car.id} name={car.name}/></div>
+    <div className="cc-grid cc-car-grid">{shown.map(car=>{const owned=marketCars?.filter(item=>item.car_id===car.id)??[];const available=owned.find(item=>!item.is_listed);const listed=owned.filter(item=>item.is_listed).length;const instances=attachments?.cars.filter(item=>item.car_id===car.id)??[];const decorated=instances.find(item=>item.plate);return <article key={car.id} className="cc-card" style={{borderColor:tiers[car.rarity].color}}>
+      <div className={collection && !collection.owned[car.id]?'cc-locked':''}><CarWithPlate id={car.id} name={car.name} plate={decorated?.plate} kind={decorated?.plate_kind}/></div>
       <h4>{car.name}</h4><small style={{color:tiers[car.rarity].color}}>{tiers[car.rarity].label}{(collection?.catalog_version??1)>=2&&legacyLegendary(car.id)?' · архив':''}</small><small>{collection ? (collection.owned[car.id] ? 'В коллекции: ×'+collection.owned[car.id] : 'Не получена') : '—'}</small>
       {listed>0&&<small>На рынке: ×{listed}</small>}
+      {!!collection?.owned[car.id]&&<button type="button" className="cp-attach-button" disabled={busy} onClick={()=>openPicker(car.id,decorated?.id)}>{decorated?'Изменить номер':'Поставить номер'}</button>}
       {available&&!busy&&<MarketSellButton key={available.id} initData={initData} itemType="car" itemId={available.id} itemName={car.name} className="cc-action" onListed={()=>setMarketCars(prev=>prev?.map(item=>item.id===available.id?{...item,is_listed:true}:item)??null)}/>}
     </article>})}</div>
     {pageCount>1&&<div className="cc-page-nav"><button type="button" className="cc-refresh" aria-label="Предыдущая страница машин" disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>‹</button><small>{currentPage+1} / {pageCount}</small><button type="button" className="cc-refresh" aria-label="Следующая страница машин" disabled={currentPage===pageCount-1} onClick={()=>setPage(currentPage+1)}>›</button></div>}
@@ -399,5 +412,6 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
       </div>}
       </div>})}</div>
     {playMode ? <p className="cc-note pit-note">Выпадает одна машина. Возможны повторы.{collection?.stars_enabled?' Поддержка: /paysupport':''}</p> : <p className="cc-note">Внутри каждого контейнера — один автомобиль из указанного набора. Шансы указаны под моделями. {collection?.stars_enabled ? 'Поддержка платежей: команда /paysupport в боте.' : 'Покупки за Stars пока не активированы.'}</p>}</>}
+  {picker&&(()=>{const cars=attachments?.cars.filter(c=>c.car_id===picker.model)??[];const current=cars.find(c=>c.id===picker.instance)??cars.find(c=>!c.is_listed)??cars[0];const choices=(attachments?.plates??[]).filter(p=>(!p.attached_car||p.attached_car===current?.id)&&p.plate.toUpperCase().includes(attachSearch.trim().toUpperCase()));return <div className="cp-overlay"><section className="cp-picker" role="dialog" aria-modal="true" aria-label="Установка номера"><header><h3>Установить номер</h3><button type="button" disabled={attachBusy} onClick={()=>setPicker(null)} aria-label="Закрыть">×</button></header><CarWithPlate id={picker.model} name={carById(picker.model)?.name??picker.model} plate={current?.plate} kind={current?.plate_kind}/><b>{carById(picker.model)?.name??picker.model}</b>{cars.length>1&&<label>Экземпляр<select value={current?.id??''} disabled={attachBusy} onChange={e=>setPicker({...picker,instance:e.target.value})}>{cars.map((c,i)=><option key={c.id} value={c.id}>Машина {i+1}{c.plate?' · '+c.plate:''}{c.is_listed?' · на рынке':''}</option>)}</select></label>}<p>Один номер на одну машину. При продаже или передаче номер автоматически снимается.</p>{current?.plate&&<button type="button" className="cp-secondary" disabled={attachBusy} onClick={()=>void saveAttachment(current.id,null)}>Снять номер</button>}{current&&!current.is_listed&&<><input value={attachSearch} onChange={e=>setAttachSearch(e.target.value)} placeholder="Найти номер" aria-label="Найти номер"/><div className="cp-choices">{choices.map(p=><button type="button" key={p.id} disabled={attachBusy} aria-pressed={p.id===current.plate_id} onClick={()=>void saveAttachment(current.id,p.id)}><div className="cp-face"><CompactGaragePlate plate={p.plate} kind={p.plate_kind}/></div><span>{Number(p.reward).toLocaleString('ru-RU')} ₽</span><i>{p.id===current.plate_id?'✓':'›'}</i></button>)}</div>{!choices.length&&<p>Нет свободных номеров в гараже.</p>}</>}{current?.is_listed&&<p>Сначала сними автомобиль с рынка, чтобы установить номер.</p>}{!current&&<p>{attachments?'Машина не найдена в коллекции.':'Загрузка коллекции…'}</p>}{attachError&&<p className="cc-error" role="alert">{attachError} <button type="button" onClick={()=>void loadAttachments()}>Повторить</button></p>}</section></div>;})()}
   </section>;
 }

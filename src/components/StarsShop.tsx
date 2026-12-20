@@ -102,12 +102,12 @@ export function StarsShop({tg,state,refresh,onEquip,error}:{tg:TelegramWebApp|nu
  }
  const items=(state?.catalog||[]).filter(i=>i.slot!=='vip'&&(category==='Все'||groups[category]?.includes(i.slot))&&(!ownedOnly||state?.owned.includes(i.id)));
  return <section className="stars-shop">
-  <header className="ss-hero"><span>✦ N0MER0K STORE</span><h2>Магазин</h2><p>Твой стиль. Твои правила.</p><small>Без влияния на редкость и шансы выпадения.</small></header>
+  <header className="ss-hero ss-hero-compact"><div><span>✦ N0MER0K STORE</span><h2>Магазин</h2><p>Твой стиль. Твои правила.</p></div><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M13 21h34l-3 32H16Z" fill="#71552e" stroke="#e8c98d" strokeWidth="2"/><path d="M22 22v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#e8c98d" strokeWidth="3" strokeLinecap="round"/><path d="m30 29 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#f3d9a1"/></svg></header>
   <ShopProfile state={state}/>
   <button type="button" className="ss-universal-vip" aria-pressed={department==='vip'} onClick={()=>{setDepartment(department==='vip'?'items':'vip');setOwnedOnly(false);}}><span className="ss-vip-crown">♛</span><span><b>VIP N0MER0K</b><small>{activeVip?'Активен · '+remainingLabel:'30 дней · '+(vip?vip.price+' ⭐':'Премиум-статус')}</small></span><strong>{department==='vip'?'К предметам ›':'Подробнее ›'}</strong></button>
   {department==='items'&&<>
   <div className="ss-toolbar"><button type="button" className={!ownedOnly?'ss-active':''} onClick={()=>setOwnedOnly(false)}>Каталог</button><button type="button" className={ownedOnly?'ss-active':''} onClick={()=>setOwnedOnly(true)}>Мои покупки · {state?.owned.length??0}</button><button type="button" disabled={busy} onClick={()=>{void refresh().catch(e=>setMessage(String(e.message||e)));}}>↻</button></div>
-  <div className="ss-tabs">{['Все',...Object.keys(groups)].map(g=><button type="button" key={g} aria-pressed={category===g} className={category===g?'ss-active':''} onClick={()=>setCategory(g)}>{g}</button>)}</div>
+  <div className="ss-tabs ss-category-grid">{['Все',...Object.keys(groups)].map(g=><button type="button" key={g} aria-pressed={category===g} className={category===g?'ss-active':''} onClick={()=>setCategory(g)}><span aria-hidden="true">{{'Все':'▦','Рамки':'▱','Эффекты':'✦','Гараж':'⌂','Профиль':'◎','Авто':'🚘','Улучшения':'◆'}[g]??'✦'}</span><b>{g}</b></button>)}</div>
   </>}
   {state&&!state.enabled&&<p className="ss-notice">Каталог открыт для просмотра. Оплата новых товаров пока не активирована.</p>}
   {error&&!state&&<p className="ss-notice">Не удалось загрузить магазин. {error}</p>}
@@ -124,7 +124,7 @@ export function StarsShop({tg,state,refresh,onEquip,error}:{tg:TelegramWebApp|nu
   {state&&items.length===0&&<p className="ss-notice">В этой категории пока ничего нет.</p>}
   <div className="ss-grid">{items.map(item=>{
    const owned=state?.owned.includes(item.id),active=state?.equipped[item.slot]===item.id;
-   return <button type="button" className="ss-item" key={item.id} disabled={busy} onClick={()=>{setSelected(item);setMessage('');}}><Preview item={item}/><b>{item.name}</b><span className="ss-price">{active?'✓ Надето':owned?'В коллекции':item.price+' ⭐'}</span></button>;
+   return <button type="button" className="ss-item" key={item.id} disabled={busy} onClick={()=>{setSelected(item);setMessage('');}}><Preview item={item}/><b>{item.name}</b><small className="ss-card-desc">{item.description}</small><span className={'ss-price'+(active?' ss-equipped-price':owned?' ss-owned-price':'')}>{active?'✓ Надето':owned?'Куплено':item.price+' ⭐'}</span></button>;
   })}</div>
   </>}
   <p className="ss-footer">Украшения покупаются навсегда, VIP действует 30 дней. Оплата через Telegram Stars. Поддержка: /paysupport в боте.</p>
