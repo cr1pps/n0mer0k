@@ -145,10 +145,10 @@ function CarWithPlate({id,name,plate,kind}:{id:string;name:string;plate?:string|
   </svg>}
  </div>;
 }
-function CarDialog({label,onDismiss,children,busy=false}:{label:string;onDismiss:()=>void;children:ReactNode;busy?:boolean}){
+function CarDialog({label,onDismiss,children,busy=false,drop=false}:{label:string;onDismiss:()=>void;children:ReactNode;busy?:boolean;drop?:boolean}){
  const ref=useRef<HTMLDialogElement>(null);
  useEffect(()=>{const el=ref.current;if(el&&!el.open)el.showModal();return()=>{if(el?.open)el.close();};},[]);
- return createPortal(<dialog className="cp-vehicle-dialog" ref={ref} aria-label={label} onCancel={e=>{e.preventDefault();if(!busy)onDismiss();}} onClick={e=>{if(e.target===e.currentTarget&&!busy)onDismiss();}}><div className="cp-vehicle-dialog-body">{children}</div></dialog>,document.body);
+ return createPortal(<dialog className={'cp-vehicle-dialog'+(drop?' cp-drop-dialog':' cp-inspection-dialog')} ref={ref} aria-label={label} onCancel={e=>{e.preventDefault();if(!busy)onDismiss();}} onClick={e=>{if(e.target===e.currentTarget&&!busy)onDismiss();}}><div className="cp-vehicle-dialog-body">{children}</div></dialog>,document.body);
 }
 type Collection = { coins?: number; stars_enabled?: boolean; purchase_version?: number; catalog_version?: number; owned: Record<string, number>; boxes: InventoryBox[]; box_pools?: InventoryBox[]; pools?: RewardPool[] };
 type OpenResult = { ok: boolean; car_id: string; already_opened: boolean; pool?: string[]; pool_version?:number; collection: Collection };
@@ -376,7 +376,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
     {!initData && <p className="cc-note">Открой игру через Telegram для доступа к коллекции.</p>}
     {(error||view==='containers'&&(!playMode||notice))&&<button className="cc-refresh" type="button" disabled={busy||!initData||!!pending} onClick={()=>void refresh()}>↻ Обновить</button>}
     {pending && !busy && <button className="cc-action" type="button" onClick={()=>void openBox(pending)}>Повторить открытие</button>}
-    {reward&&<CarDialog label="Получена машина" onDismiss={()=>setReward(null)}><section className="cp-drop cp-modal-drop" style={{'--cp-tone':tiers[reward.rarity].color} as CSSProperties}><small className="cp-kicker">КОНТЕЙНЕР ОТКРЫТ</small><span className="cp-tier">{tiers[reward.rarity].label}</span><div className="cp-drop-visual"><div className="cp-rays"/><CarWithPlate id={reward.carId} name={carById(reward.carId)?.name??reward.carId}/></div><h3>{carById(reward.carId)?.name??reward.carId}</h3><span className="cp-added">✓ Автомобиль в коллекции</span><button type="button" className="cp-gold" onClick={()=>{openPicker(reward.carId,reward.instanceId);setReward(null);}}>Установить номер</button><div className="cp-actions"><button type="button" onClick={()=>{setReward(null);if(playMode)onBack();else changeView('cars');}}>В автопарк</button><button type="button" onClick={()=>setReward(null)}>Продолжить</button></div></section></CarDialog>}
+    {reward&&<CarDialog label="Получена машина" drop onDismiss={()=>setReward(null)}><section className="cp-drop cp-modal-drop" style={{'--cp-tone':tiers[reward.rarity].color} as CSSProperties}><small className="cp-kicker">КОНТЕЙНЕР ОТКРЫТ</small><span className="cp-tier">{tiers[reward.rarity].label}</span><div className="cp-drop-visual"><div className="cp-rays"/><CarWithPlate id={reward.carId} name={carById(reward.carId)?.name??reward.carId}/></div><h3>{carById(reward.carId)?.name??reward.carId}</h3><span className="cp-added">✓ Автомобиль в коллекции</span><button type="button" className="cp-gold" onClick={()=>{openPicker(reward.carId,reward.instanceId);setReward(null);}}>Установить номер</button><div className="cp-actions"><button type="button" onClick={()=>{setReward(null);if(playMode)onBack();else changeView('cars');}}>В автопарк</button><button type="button" onClick={()=>setReward(null)}>Продолжить</button></div></section></CarDialog>}
     {view==='cars' ? <>{marketUnavailable&&<p className="cc-note">Продажа машин пока недоступна. <button className="cc-refresh" type="button" onClick={()=>setMarketReload(n=>n+1)}>Повторить</button></p>}<div className="cc-filters" aria-label="Редкость автомобилей">
       <button type="button" aria-pressed={filter==='all'} onClick={()=>chooseFilter('all')}>Все</button>
       {(Object.keys(tiers) as CarRarity[]).map(r=><button type="button" key={r} aria-pressed={filter===r} onClick={()=>chooseFilter(r)}>{tiers[r].label}</button>)}
@@ -445,10 +445,11 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
    const blocked=attachBusy||attachLoading;
    return <CarDialog label={changing?'Установка номера':name} busy={attachBusy} onDismiss={()=>setPicker(null)}>
     <section className="cp-vehicle-panel" style={{'--cp-tone':tiers[rarity].color} as CSSProperties}>
-     <header className="cp-vehicle-heading"><div><small>{changing?'ПЕРСОНАЛИЗАЦИЯ':'КОЛЛЕКЦИЯ АВТОМОБИЛЕЙ'}</small><h3>{changing?'Установить номер':name}</h3></div><button type="button" className="cp-close" disabled={attachBusy} onClick={()=>setPicker(null)} aria-label="Закрыть">×</button></header>
+     <header className="cp-vehicle-heading"><div><small>{changing?'ПЕРСОНАЛИЗАЦИЯ':'КОЛЛЕКЦИЯ АВТОМОБИЛЕЙ'}</small><h3>{name}</h3></div><button type="button" className="cp-close" disabled={attachBusy} onClick={()=>setPicker(null)} aria-label="Закрыть">×</button></header>
      <div className="cp-vehicle-stage"><CarWithPlate id={picker.model} name={name} plate={current?.plate} kind={current?.plate_kind}/></div>
      <div className="cp-vehicle-meta"><span className="cp-vehicle-rarity"><i/>{tiers[rarity].label}</span><span>{count?'В коллекции ×'+count:'Не получена'}</span></div>
      {instances.length>1&&<label className="cp-instance-label">Экземпляр автомобиля<select value={current?.id??''} disabled={blocked} onChange={e=>setPicker({...picker,instance:e.target.value})}><option value="" disabled>Выбери машину</option>{instances.map((c,i)=><option key={c.id} value={c.id}>Машина {i+1}{c.plate?' · '+c.plate:''}{c.is_listed?' · на рынке':''}</option>)}</select></label>}
+     <div className="cp-vehicle-scroll" key={picker.mode}>
      {changing?<div className="cp-vehicle-controls">
       <div className="cp-mounted-status"><span>Установленный номер</span><strong>{current?.plate??'Без номера'}</strong></div>
       {current?.plate&&<button type="button" className="cp-secondary" disabled={blocked} onClick={()=>void saveAttachment(current.id,null)}>Снять номер</button>}
@@ -468,6 +469,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
      </div>}
      {attachLoading&&<p className="cp-loading" role="status">Обновляем коллекцию…</p>}
      {attachError&&<p className="cp-dialog-error" role="alert">{attachError} <button type="button" className="cp-secondary" disabled={attachBusy} onClick={()=>void loadAttachments()}>Повторить</button></p>}
+     </div>
     </section>
    </CarDialog>;
   })()}

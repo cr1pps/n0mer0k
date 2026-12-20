@@ -63,3 +63,15 @@ body>dialog.cp-vehicle-dialog::backdrop{background:#05070cd9}
 .cp-modal-drop{text-align:center}.cp-modal-drop .cp-vehicle-art{animation:cp-centered-reveal .55s ease-out both}
 @media(prefers-reduced-motion:reduce){.cp-modal-drop .cp-vehicle-art,.cp-rays{animation:none!important}}
 .n0merok-reduce-motion .cp-modal-drop .cp-vehicle-art{animation:none!important}
+
+/* Keep the same viewport and artwork position when the user changes mode.
+   Only the lower controls scroll; the vehicle preview remains stationary. */
+body>dialog.cp-inspection-dialog{height:min(570px,calc(100dvh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))!important;overflow:hidden!important}
+.cp-inspection-dialog>.cp-vehicle-dialog-body{height:100%;min-height:0;display:block;overflow:hidden}
+.cp-inspection-dialog .cp-vehicle-panel{height:100%;display:flex;flex-direction:column;min-height:0;overflow:hidden;gap:7px}
+.cp-inspection-dialog .cp-vehicle-heading,.cp-inspection-dialog .cp-vehicle-stage,.cp-inspection-dialog .cp-vehicle-meta,.cp-inspection-dialog .cp-instance-label{flex:none}
+.cp-inspection-dialog .cp-vehicle-stage>.cp-vehicle-art{width:min(100%,255px,38dvh)}
+.cp-vehicle-scroll{display:flex;flex-direction:column;gap:7px;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;padding:0 1px 3px;scrollbar-width:thin}
+.cp-vehicle-scroll .cp-vehicle-controls{flex:none}
+.cp-vehicle-scroll .cp-choices{max-height:none;overflow:visible}
+@media(max-height:500px){.cp-inspection-dialog .cp-vehicle-panel{gap:5px;padding:8px}.cp-inspection-dialog .cp-vehicle-stage>.cp-vehicle-art{width:min(100%,200px,32dvh)}.cp-vehicle-heading h3{font-size:15px}}
