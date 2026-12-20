@@ -133,6 +133,22 @@ Deno.serve(async (req) => {
       if(error) throw error;
       return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
+    if(action.startsWith("social_")){
+      const uuid=(v:unknown)=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)?v:null;
+      const code=uuid(body.code),listing=uuid(body.listingId),offer=uuid(body.offerId);
+      const give=Number(body.give),want=Number(body.want),op=String(body.op??"");
+      let fn:string,args:Record<string,unknown>={p:player.id};
+      if(action==="social_state"||action==="social_claim")fn=action;
+      else if(action==="social_friend"&&code){fn=action;args={...args,c:code,op};}
+      else if(action==="social_refer"&&code){fn=action;args={...args,c:code};}
+      else if(action==="social_trade_catalog"&&(code||listing)){fn=action;args={...args,c:code,l:listing};}
+      else if(action==="social_trade_offer"&&code&&Number.isSafeInteger(give)&&Number.isSafeInteger(want)){fn=action;args={...args,c:code,g:give,w:want};}
+      else if(action==="social_trade_reply"&&offer){fn=action;args={...args,o:offer,op};}
+      else return jsonError("Неверные параметры",400);
+      const {data,error}=await db.rpc(fn,args);
+      if(error){console.error("social action",fn,error.code,error.message);return jsonError("Действие недоступно. Проверь актуальность предложения.",409);}
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
     if(action==="login_streak_state"){
       const {data,error}=await db.rpc("login_streak_state",{p_player_id:player.id});
       if(error) throw error;

@@ -1,6 +1,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { TradeDialog } from './Social';
 
 const MARKET_URL =
   'https://gudimsstrxjfoawmggab.supabase.co/functions/v1/market';
@@ -120,6 +121,7 @@ export function Market({ initData, onRefresh }: MarketProps) {
     return ()=>{live=false};
   },[initData,reload]);
   const [selected,setSelected] = useState<Listing|null>(null);
+  const [tradeOpen,setTradeOpen]=useState(false);
   const [profileTarget,setProfileTarget] = useState<{listingId:string|null; name:string}|null>(null);
   const [profile,setProfile] = useState<PublicProfile|null>(null);
   const [profileLoading,setProfileLoading] = useState(false);
@@ -253,6 +255,8 @@ export function Market({ initData, onRefresh }: MarketProps) {
       <div className="mk-profile-head"><button type="button" className="mk-profile-back" onClick={()=>setProfileTarget(null)}>‹ Рынок</button><h2>Профиль игрока</h2></div>
       {profileLoading?<div className="mk-empty" role="status">Загрузка профиля…</div>:profile?<>
         <div className="mk-profile-card"><div className="mk-profile-identity"><div className="mk-profile-avatar">{(profile.username||profileTarget.name||'И').replace(/^@/,'').slice(0,1).toUpperCase()}</div><div><strong>{profile.username||profileTarget.name}</strong><small>Уровень {profile.level}{profile.joined_at?' · В игре с '+new Date(profile.joined_at).toLocaleDateString('ru-RU'):''}</small></div></div><div className="mk-profile-stats"><div><strong>{money(profile.plate_count)}</strong><small>Номера</small></div><div><strong>{money(profile.car_count)}</strong><small>Машины</small></div><div><strong>{money(profile.active_count)}</strong><small>Лоты</small></div></div></div>
+        {profileTarget.listingId&&<button type="button" className="mk-profile-back" onClick={()=>setTradeOpen(true)}>⇄ Обмен номерами</button>}
+        {tradeOpen&&profileTarget.listingId&&<TradeDialog initData={initData} listingId={profileTarget.listingId} onClose={()=>setTradeOpen(false)}/>}
         <h3 className="mk-profile-lots-title">Активные лоты</h3>
         {profile.lots.length?<div className="mk-list">{profile.lots.map(item=>renderLot(item,false))}</div>:<div className="mk-empty">Нет активных объявлений</div>}
         {profile.active_count>profile.lots.length&&<p className="mk-note">Показано {profile.lots.length} из {profile.active_count} лотов.</p>}

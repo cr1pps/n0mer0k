@@ -7,6 +7,7 @@ import { specialPlateBonuses, specialPlateExamples } from './lib/specialPlateBon
 import { StarsShop, equippedItem, shopStyles, vipActive, type ShopState } from './components/StarsShop';
 import './styles/home.css';
 import { MoreMenu } from './components/MoreMenu';
+import { FriendsPage } from './components/Social';
 import { BestPlateLeaderboard } from './components/BestPlateLeaderboard';
 import { LoginStreak, type StreakState } from './components/LoginStreak';
 import { DailyMission } from './components/DailyMission';
@@ -237,6 +238,8 @@ export default function App() {
     if(!ready||startupProfile!=='ready'||subscriptionStatus!=='subscribed'||showOnboarding||!tg?.initData)return;
     let active=true;
     const init=tg.initData;
+    const referral=new URLSearchParams(init).get('start_param');
+    if(referral?.startsWith('ref_'))void gameApi(init,'social_refer',{code:referral.slice(4)}).catch(()=>{});
     Promise.allSettled([gameApi<{progress:number;target:number;claimed:boolean}>(init,'daily_task_state'),gameApi<StreakState>(init,'login_streak_state')]).then(([task,streak])=>{
       if(!active)return;
       if(task.status==='fulfilled'&&!task.value.claimed&&task.value.progress<task.value.target)setDailyMissionOpen(true);
@@ -1198,7 +1201,7 @@ bottomTab === 'market' ? (
   />
 ) :
 
-          bottomTab === 'friends' ? <><h2>♧ Друзья</h2><p>Приглашай друзей и получай игровые бонусы.</p><button className="gold-action" onClick={() => pushToast('Приглашение друзей скоро станет доступно')}>Пригласить друзей</button></> :
+          bottomTab === 'friends' ? <FriendsPage initData={tg?.initData??''} onBalance={setBalance} onChanged={()=>setStartupRetry(v=>v+1)}/> :
           <MoreMenu state={shopState} level={level} xp={xp} balance={balance} plateCount={garagePlates.length} onNavigate={destination=>{if(destination==='daily')setDailyMissionOpen(true);else setBottomTab(destination);}}/>}
         </section>
       )}
