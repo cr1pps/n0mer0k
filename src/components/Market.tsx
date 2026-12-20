@@ -1,3 +1,4 @@
+import { MARKET_RARITY_NAMES as rarityNames, MARKET_RARITY_COLORS as rarityColors } from '../config/plateRarities';
 import {carImageUrl} from '../lib/carImages';
 
 import { useEffect, useId, useRef, useState } from 'react';
@@ -43,15 +44,7 @@ type MarketProps = {
   onRefresh: () => void | Promise<void>;
 };
 
-const rarityNames: Record<string, string> = {
-  common: 'Обычный',
-  uncommon: 'Необычный',
-  rare: 'Редкий',
-  epic: 'Эпический',
-  legendary: 'Легендарный',
-  mythic: 'Мифический',
-  exclusive: 'Эксклюзивный',
-};
+
 
 const money = (value: number) =>
   Number(value).toLocaleString('ru-RU');
@@ -83,10 +76,7 @@ export async function marketApi(
 }
 
 
-const rarityColors: Record<string, string> = {
-  common: '#a4a4a7', uncommon: '#42ca68', rare: '#4d9dff',
-  epic: '#bd86ff', legendary: '#f5cb4e', mythic: '#ff527f', exclusive: '#ff9e22',
-};
+
 type MarketTab = 'showcase' | 'bids' | 'mine';
 type MarketType = 'plate' | 'car';
 type TypeFilter = MarketType | 'all';
