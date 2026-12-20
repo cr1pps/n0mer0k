@@ -358,6 +358,19 @@ Deno.serve(async (req) => {
       if(error) throw error;
       return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
+    if (action === "generation_history_v1") {
+      const {data,error}=await db.rpc("paid_generation_history",{p_player_id:player.id});
+      if(error) throw error;
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
+    if (action === "generation_ack_v1") {
+      const requestId=String(body.requestId??"");
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId)) return jsonError("Неверный ID операции",400);
+      const {data,error}=await db.rpc("ack_paid_generation",{p_player_id:player.id,p_request_id:requestId});
+      if(error) throw error;
+      if(data!==true) return jsonError("Операция не найдена",404);
+      return Response.json({requestId,acknowledged:true},{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
     if (action === "generate" || action === "generate_paid_v1") {
       const protectedPaid = action === "generate_paid_v1";
       const count = Number(body.count ?? 1);
@@ -398,6 +411,7 @@ Deno.serve(async (req) => {
           // failures leave the client intent pending for reconciliation.
           const rejection =
             error.code==="22023" && error.message==="GENERATION_PRICE_CHANGED" ? "PRICE_CHANGED" :
+            error.code==="22023" && error.message==="PREVIOUS_UNACKNOWLEDGED" ? "PREVIOUS_UNACKNOWLEDGED" :
             error.code==="P0001" && error.message==="Insufficient balance" ? "INSUFFICIENT_FUNDS" :
             error.code==="P0001" && error.message==="Тема дня изменилась. Обнови игру." ? "THEME_EXPIRED" : null;
           if(rejection) return Response.json({requestId,rejected:rejection},{headers:{...cors,"Cache-Control":"private, no-store"}});
