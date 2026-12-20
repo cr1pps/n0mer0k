@@ -122,6 +122,33 @@ Deno.serve(async (req) => {
       });
     }
 
+    if (action === "shop_state") {
+      const [catalog, owned, equipped] = await Promise.all([
+        db.from("shop_catalog").select("id,slot,name,price,color,icon,description,slots").eq("active",true).order("price"),
+        db.from("shop_owned").select("item_id").eq("player_id",player.id),
+        db.from("shop_equipped").select("slot,item_id").eq("player_id",player.id),
+      ]);
+      if(catalog.error) throw catalog.error;
+      if(owned.error) throw owned.error;
+      if(equipped.error) throw equipped.error;
+      return Response.json({catalog:catalog.data,owned:(owned.data||[]).map(x=>x.item_id),equipped:Object.fromEntries((equipped.data||[]).map(x=>[x.slot,x.item_id])),username:player.username,vault_slots:player.vault_slots,enabled:Deno.env.get("SHOP_STARS_ENABLED")==="true" && Boolean(Deno.env.get("CAR_PAYMENT_SUPPORT"))},{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
+    if(action==="shop_equip"){
+      const {data,error}=await db.rpc("shop_equip",{p_player_id:player.id,p_slot:String(body.slot??""),p_item_id:body.itemId===null?null:String(body.itemId??"")});
+      if(error) throw error;
+      if(!data) return jsonError("Предмет не куплен или не подходит",400);
+      return Response.json({ok:true},{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
+    if(action==="shop_create_invoice"){
+      if(Deno.env.get("SHOP_STARS_ENABLED")!=="true" || !Deno.env.get("CAR_PAYMENT_SUPPORT")) return jsonError("Оплата магазина пока не включена",503);
+      const payload="shop:"+crypto.randomUUID();
+      const {data:order,error}=await db.rpc("shop_create_order",{p_player_id:player.id,p_item_id:String(body.itemId??""),p_payload:payload});
+      if(error) return jsonError("Товар недоступен или уже приобретён",400);
+      const response=await fetch(`https://api.telegram.org/bot${botToken}/createInvoiceLink`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:order.name,description:order.description,payload,currency:"XTR",provider_token:"",prices:[{label:order.name,amount:order.price}]})});
+      const invoice=await response.json();
+      if(!response.ok||invoice?.ok!==true||typeof invoice.result!=="string") return jsonError("Не удалось создать счёт Stars",502);
+      return Response.json({invoice_url:invoice.result},{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
     // Isolate collection calls from the legacy profile and generation responses.
     if (action === "car_collection") {
       const { data, error } = await db.rpc("get_player_car_collection", { p_player_id: player.id });
