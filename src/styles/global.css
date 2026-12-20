@@ -3234,3 +3234,7 @@ body::before, body::after, #root::before, #root::after,
 .balance .balance-gain.spin-loss { color: #ff8686 !important; }
 .spin-tier select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .spin-tier:focus-within { outline: 2px solid #ffda87; }
+
+/* New Year 2027: exact artwork of the limited event plate. */
+#root .reference-app .new-year-event-page .event-winter-prize-art{width:100%;min-width:0;margin:12px auto 10px;padding:0;box-sizing:border-box;border-radius:8px;overflow:hidden;background:#172431}
+#root .reference-app .new-year-event-page .event-winter-prize-art img{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:480/122;object-fit:contain;object-position:center;border:0;border-radius:8px;box-shadow:none;transform:none}

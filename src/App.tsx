@@ -419,7 +419,7 @@ export default function App() {
       if (!result.claimed) pushToast('Подарок за сегодня уже получен.', 'info');
       else if (result.twelve_day_reward) pushToast('12 дней Нового года завершены! Эксклюзивный номер в гараже!', 'success');
       else if (result.streak_reward) pushToast('7 дней подряд! Эксклюзивный номер добавлен в гараж!', 'success');
-      else if ((result as typeof result & { thirty_one_day_reward?: boolean }).thirty_one_day_reward) pushToast('🎄 Все 31 подарка собраны! Номер с гирляндой и праздничной рамкой в гараже!', 'success');
+      else if ((result as typeof result & { thirty_one_day_reward?: boolean }).thirty_one_day_reward) pushToast('🎄 Все 31 подарка собраны! Эксклюзивный зимний номер в гараже!', 'success');
       else pushToast(`Подарок получен: +${Number(result.reward).toLocaleString('ru-RU')} ₽!`, 'success');
     } catch (error) {
       pushToast(error instanceof Error ? error.message : 'Не удалось получить новогодний подарок', 'error');
@@ -1068,15 +1068,10 @@ export default function App() {
               <div className="advent-section-heading"><span>🏠</span><div><h3>31 день новогодних подарков</h3><small>18 декабря — 17 января · пропущенные подарки можно забрать позже</small></div></div>
               <div className="garland-grand-prize">
                 <small>ГЛАВНАЯ НАГРАДА · 31 ИЗ 31</small>
-                <div className="event-grand-prize-plate" aria-label="Новогодний номер Ё2027ЁЁ, регион 77">
-                  <div className="event-grand-prize-main">
-                    <span>Ё</span><b>2027</b><span>Ё</span><span>Ё</span>
-                  </div>
-                  <div className="event-grand-prize-region"><b>77</b><span><i /><i /><i /></span></div>
-                  <span className="event-grand-prize-garland" aria-hidden="true" />
-                  <span className="event-grand-prize-tree" aria-hidden="true"><i /><i /><i /></span>
+                <div className="event-winter-prize-art">
+                  <img src={import.meta.env.BASE_URL+'assets/events/new-year-2027-plate.webp'} alt="Новогодний коллекционный номер Ё2027ЁЁ, регион 77, RUS" width={480} height={122} decoding="async" />
                 </div>
-                <span>Эксклюзивный номер · гирлянда вокруг номера · маленькая ёлка</span>
+                <span>Эксклюзивный номер · ледяное покрытие · золотая рамка</span>
                 <b>{Math.min(newYearDailyStatus?.claimed_day_count ?? 0, 31)} / 31 подарков собрано</b>
                 <div className="advent-streak-track"><i style={{width: `${Math.min(newYearDailyStatus?.claimed_day_count ?? 0, 31) / 31 * 100}%`}} /></div>
                 {newYearDailyStatus?.thirty_one_day_reward_claimed && <em>✓ НАГРАДА ПОЛУЧЕНА</em>}
