@@ -14,6 +14,7 @@ import { DailyThemeButton, type DailyTheme } from './components/DailyThemeButton
 import { LoginStreak, type StreakState } from './components/LoginStreak';
 import { DailyMission } from './components/DailyMission';
 import { PlateUpgrade } from './components/PlateUpgrade';
+import { BatchResultsDialog } from './components/BatchResultsDialog';
 import { AchievementsPage } from './components/AchievementsPage';
 import { levelProgress } from './lib/levelProgress';
 import { CarCollectionPreview } from './components/CarCollectionPreview';
@@ -469,8 +470,8 @@ export default function App() {
     }
   }, [tg, pushToast, claimingNewYearDaily, newYearDailyStatus]);
 
-  const sellResult = useCallback(async (plate: string) => {
-    const item = batchResults.find((row) => row.plate === plate && row.status === 'pending');
+  const sellResult = useCallback(async (id: number) => {
+    const item = batchResults.find((row) => row.id === id && row.status === 'pending');
     if (!item) return;
     try {
       if (!tg?.initData || !item.id) throw new Error('Не удалось определить номер для продажи. Обнови приложение.');
@@ -480,20 +481,20 @@ export default function App() {
       setLevel(Number(response.player.level));
       setAchievements(response.player.achievements || {});
       setGaragePlates((rows) => rows.filter((row) => row.id !== item.id));
-      setBatchResults((rows) => rows.map((row) => row.plate === plate && row.status === 'pending' ? { ...row, status: 'sold' } : row));
+      setBatchResults((rows) => rows.map((row) => row.id === id && row.status === 'pending' ? { ...row, status: 'sold' } : row));
       pushToast(`Номер продан за ${item.reward.toLocaleString('ru-RU')} ₽`, 'success');
     } catch (error) {
       pushToast(error instanceof Error ? error.message : 'Не удалось продать номер', 'error');
     }
   }, [batchResults, tg, pushToast]);
 
-  const keepResult = useCallback((plate: string) => {
-    const item = batchResults.find((row) => row.plate === plate && row.status === 'pending');
+  const keepResult = useCallback((id: number) => {
+    const item = batchResults.find((row) => row.id === id && row.status === 'pending');
     if (!item) return;
     // Epic and higher plates are already stored server-side during generation.
     // Keeping one only closes the decision prompt; no duplicate insert is needed.
     setGaragePlates((rows) => rows.map((row) => row.id === item.id ? { ...row, status: 'garage' } : row));
-    setBatchResults((rows) => rows.map((row) => row.plate === plate && row.status === 'pending' ? { ...row, status: 'garage' } : row));
+    setBatchResults((rows) => rows.map((row) => row.id === id && row.status === 'pending' ? { ...row, status: 'garage' } : row));
     pushToast('Номер оставлен в гараже', 'success');
   }, [batchResults, pushToast]);
 
@@ -1257,29 +1258,9 @@ bottomTab === 'market' ? (
       <nav className="bottom-game-nav">
         {bottomItems.map(item=><button key={item.id} className={bottomTab===item.id?'active':''} onClick={()=>setBottomTab(item.id)}><span>{item.icon}</span><b>{item.label}</b></button>)}
       </nav>
-      {batchSummaryOpen && batchResults.length > 0 && (
-        <div className="batch-summary-backdrop">
-          <section className="batch-summary" role="dialog" aria-modal="true">
-            <h2>{batchResults.length} бросков</h2>
-            <p>Лучший: <b>{batchResults.reduce((best,row)=>row.reward>best.reward?row:best,batchResults[0]).rarity === 'common' ? 'Обычный' : RARITIES[batchResults.reduce((best,row)=>row.reward>best.reward?row:best,batchResults[0]).rarity].name}</b> · {Math.max(...batchResults.map((row)=>row.reward)).toLocaleString('ru-RU')} ₽</p>
-            <div className="batch-summary-list">
-              {batchResults.map((row,index)=>(
-                <div className="batch-summary-row" key={index}>
-                  <div className="mini-registration-plate batch-registration-plate" aria-label={row.plate}><span className="mini-registration-body">{getPlateDisplay(row.plate, row.kind ?? 'civilian').body}</span>{getPlateDisplay(row.plate, row.kind ?? 'civilian').region && <span className="mini-registration-region"><b>{getPlateDisplay(row.plate, row.kind ?? 'civilian').region}</b><i className="mini-registration-flag"><em /><em /><em /></i><small>RUS</small></span>}</div>
-                  <span><b>{RARITIES[row.rarity].name}{regionalSeries(row.plate,row.kind ?? 'civilian') && ' · Спецсерия ×3'}</b><small>{row.collectible && 'Коллекционный · '}{row.status === 'sold' ? 'автоматически продан' : row.status === 'garage' ? 'оставлен в гараже' : 'выбери: оставить или продать'}</small></span>
-                  <div className="batch-result-actions"><strong>{row.reward.toLocaleString('ru-RU')} ₽</strong>{row.status === 'pending' && <><button onClick={()=>void sellResult(row.plate)}>Продать</button><button onClick={()=>keepResult(row.plate)}>Оставить</button></>}</div>
-                </div>
-              ))}
-            </div>
-            <div className="batch-summary-total">Потрачено <b>{batchSpent.toLocaleString('ru-RU')} ₽</b></div>
-            <div className="batch-summary-total">
-              {batchResults.some(row => row.status !== 'sold') ? 'При продаже всех' : 'Итог продажи'}
-              <b>{formatDelta(batchResults.reduce((sum,row)=>sum+row.reward,0)-batchSpent)}</b>
-            </div>
-            <button className="batch-summary-close" onClick={()=>setBatchSummaryOpen(false)}>Отлично</button>
-          </section>
-        </div>
-      )}
+      {batchSummaryOpen && batchResults.length > 0 && <BatchResultsDialog
+        rows={batchResults.map(row=>({...row,...getPlateDisplay(row.plate,row.kind??'civilian'),rarityLabel:RARITIES[row.rarity].name,series:regionalSeries(row.plate,row.kind??'civilian')}))}
+        spent={batchSpent} onClose={()=>setBatchSummaryOpen(false)} onSell={sellResult} onKeep={keepResult}/>}
       {countryModalOpen && <div className="selector-backdrop" onClick={()=>setCountryModalOpen(false)}><section className="selector-sheet country-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Какие номера крутить</h2><p>У каждой страны свой кошелёк</p><div className="country-grid">{COUNTRIES.map(x=><button key={x.code} disabled={!x.enabled} className={selectedCountry===x.code?'chosen':''} onClick={()=>{setSelectedCountry(x.code);setCountryModalOpen(false);setKindModalOpen(true);}}>{x.flag} {x.name}{!x.enabled&&<small>Скоро</small>}</button>)}</div><p className="selector-note">Иностранные форматы подключаются отдельно. Сейчас доступна генерация российских номеров.</p></section></div>}
       {kindModalOpen && <div className="selector-backdrop" onClick={()=>setKindModalOpen(false)}><section className="selector-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Тип номера</h2><div className="kind-list">{PLATE_KINDS.map(x=>{const sampleDisplay=getPlateDisplay(x.sample,x.id);return <button key={x.id} className={selectedKind===x.id?'chosen':''} onClick={()=>{setDailyTheme(null);setSelectedKind(x.id);setKindModalOpen(false);}}><span className="main-plate kind-plate-preview"><span className="main-plate-letters"><span className="plate-full-text">{sampleDisplay.body}</span></span>{sampleDisplay.region && <span className="main-plate-region"><b>{sampleDisplay.region}</b><span className="main-plate-flag"><i /><i /><i /></span><small>RUS</small></span>}</span><span><b>{x.name}</b>{x.id!=='civilian'&&<small className="kind-combo-hint" title={specialPlateExamples(x.id).join(' · ')}>{specialPlateExamples(x.id).length} особых комбинаций</small>}<small>{x.sample}</small></span>{selectedKind===x.id&&<i>✓</i>}</button>})}</div><button className="region-entry" onClick={()=>{setKindModalOpen(false);setRegionModalOpen(true);}}>📍 Регион: {selectedRegion} <span>›</span></button></section></div>}
       {regionModalOpen && <div className="selector-backdrop" onClick={()=>setRegionModalOpen(false)}><section className="selector-sheet region-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Регион</h2><p>{selectedKind==='civilian' ? <>Блатные номера и спецсерии · {specialCount} сочетание букв и региона. Введи серию, например АМР, чтобы найти регионы с бонусом ×3.</> : 'Номера выпадут только выбранного региона.'}</p><input className="region-search" value={regionSearch} onChange={e=>setRegionSearch(e.target.value)} placeholder="Код, название или серия"/><div className="region-options"><button className={selectedRegion==='*'?'chosen':''} onClick={()=>{setSelectedRegion('*');setRegionModalOpen(false);}}><b>🎲</b><span><strong>Любой регион</strong><small>Случайный регион</small></span></button>{REGIONS.filter(x=>(x.code+' '+x.name).toLowerCase().includes(regionSearch.trim().toLowerCase()) || (selectedKind==='civilian' && specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()))).map(x=><button key={x.code} className={selectedRegion===x.code?'chosen':''} onClick={()=>{setSelectedRegion(x.code);setRegionModalOpen(false);}}><b>{x.code}</b><span><strong>{x.name}</strong>{selectedKind==='civilian' && specialByRegion.has(x.code) && <small>{specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()) ? regionSearch.trim().toUpperCase() : specialByRegion.get(x.code)?.slice(0,3).join(' · ')} ×3</small>}</span></button>)}</div><small className="wallet-note">Кошелёк: {balance.toLocaleString('ru-RU')} ₽</small></section></div>}
