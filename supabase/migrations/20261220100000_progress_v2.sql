@@ -194,7 +194,7 @@ begin
  loop
   progress_value:=coalesce((counts->>row_goal.metric)::bigint,case when coalesce((flags->>row_goal.metric)::boolean,false) then 1 else 0 end);
   complete:=coalesce((flags->>row_goal.id)::boolean,false);
-  if not complete and progress_value>=row_goal.target and not row_goal.legacy then
+  if not complete and progress_value>=row_goal.target then
     flags:=flags||jsonb_build_object(row_goal.id,true);
     reward_total:=reward_total+row_goal.reward;
     complete:=true;
