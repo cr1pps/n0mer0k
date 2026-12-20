@@ -1,84 +1,87 @@
-import { useEffect,useState,useRef } from 'react';
-import { gameApi } from '../lib/gameApi';
+import {useEffect,useRef,useState} from 'react';
+import {gameApi} from '../lib/gameApi';
+import {carById} from './CarCollectionPreview';
 import './PlateUpgrade.css';
-type Chance=7|40|70;
-type Plate={id:number;plate:string;rarity:string;reward:number;plate_kind:string};
-type Result={request_id:string;plate_id:number;plate:string;chance:Chance;success:boolean;old_reward:number;new_reward:number};
-type State={available:boolean;next_reset:string|null;last:Result|null;plates:Plate[]};
-const modes=[{chance:7 as const,factor:5},{chance:40 as const,factor:1.7},{chance:70 as const,factor:1.4}];
-const money=(n:number)=>Number(n).toLocaleString('ru-RU')+' ₽';
+type Kind='plate'|'car';
+type Item={id:string;name:string;rarity:string;value:number};
+type Prize=Item&{kind:Kind};
+type Result={request_id:string;kind:Kind;item_id:string;name:string;chance:number;multiplier:number;success:boolean;old_value:number;target:number;paid:number;prize:Prize|null;coins:number};
+type State={plates:Item[];cars:Item[];last:Result|null};
+type Pending={kind:Kind;itemId:string;chance:number;requestId:string};
+const presets=[{multiplier:2,chance:40},{multiplier:3,chance:27},{multiplier:5,chance:16},{multiplier:10,chance:8}];
+const money=(v:number)=>Number(v).toLocaleString('ru-RU')+' ₽';
+const factor=(c:number)=>c===27?3:Math.round(8000/c)/100;
+const label=(v:number)=>v.toLocaleString('ru-RU',{maximumFractionDigits:2});
 const rarityColors:Record<string,string>={common:'#aeb5bc',uncommon:'#61cc89',rare:'#66aaff',superrare:'#62c8df',epic:'#ba8bff',legendary:'#efb15b',mythic:'#ff777e'};
-export function PlateUpgrade({initData,onUpdated,onBack,animations=true}:{initData:string;onUpdated:(id:number,reward:number)=>void;onBack:()=>void;animations?:boolean}){
- const [state,setState]=useState<State|null>(null),[selected,setSelected]=useState<number|null>(null),[chance,setChance]=useState<Chance>(40);
- const [busy,setBusy]=useState(false),[confirm,setConfirm]=useState(false),[error,setError]=useState(''),[reload,setReload]=useState(0),[result,setResult]=useState<Result|null>(null),[angle,setAngle]=useState(0),[spinning,setSpinning]=useState(false),[query,setQuery]=useState('');
- const locked=useRef(false);
- const rotor=useRef<SVGGElement>(null);
- const frame=useRef(0);
- const finishAnimation=useRef<(()=>void)|null>(null);
- const mounted=useRef(true);
+function itemName(k:Kind,name:string){return k==='car'?(carById(name)?.name??name.replace(/_/g,' ')):name;}
+function pendingKey(initData:string){try{const id=JSON.parse(new URLSearchParams(initData).get('user')??'{}').id;return Number.isSafeInteger(id)?'n0merok-item-upgrade:'+id:'';}catch{return '';}}
+function readPending(key:string):Pending|null{try{const v=JSON.parse(key?localStorage.getItem(key)??'null':'null');return v&&['plate','car'].includes(v.kind)&&typeof v.itemId==='string'&&Number.isInteger(v.chance)&&v.chance>=8&&v.chance<=55&&typeof v.requestId==='string'?v:null;}catch{return null;}}
+function CarImage({id}:{id:string}){const [broken,setBroken]=useState(false);return broken?<span className="iu-car-fallback">🚘</span>:<img className="iu-car-art" src={import.meta.env.BASE_URL+'assets/cars/'+id+'.png'} alt="" loading="lazy" onError={()=>setBroken(true)}/>;}
+export function PlateUpgrade({initData,onBack,onInventoryChanged,animations=true}:{initData:string;onBack:()=>void;onInventoryChanged:()=>Promise<void>;animations?:boolean}){
+ const key=pendingKey(initData);
+ const [pending,setPending]=useState<Pending|null>(()=>readPending(key));
+ const [state,setState]=useState<State|null>(null),[kind,setKind]=useState<Kind>(pending?.kind??'plate'),[selected,setSelected]=useState(pending?.itemId??''),[chance,setChance]=useState(pending?.chance??32);
+ const [busy,setBusy]=useState(false),[confirm,setConfirm]=useState(false),[error,setError]=useState(''),[result,setResult]=useState<Result|null>(null),[angle,setAngle]=useState(0),[query,setQuery]=useState(''),[reload,setReload]=useState(0);
+ const running=useRef(false),mounted=useRef(true),frame=useRef(0),finishAnimation=useRef<(()=>void)|null>(null);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;cancelAnimationFrame(frame.current);finishAnimation.current?.();};},[]);
- useEffect(()=>{let active=true;gameApi<State>(initData,'plate_upgrade_state').then(s=>{if(!active)return;setState(s);setSelected(id=>s.plates.some(p=>p.id===id)?id:s.plates[0]?.id??null);if(s.last)onUpdated(Number(s.last.plate_id),Number(s.last.new_reward));}).catch(e=>{if(active)setError(e instanceof Error?e.message:'Не удалось загрузить список');});return()=>{active=false;};},[initData,reload,onUpdated]);
- const plate=state?.plates.find(p=>p.id===selected),factor=modes.find(m=>m.chance===chance)!.factor,potential=plate?Math.round(Number(plate.reward)*factor):0;
- const display=state?.plates.filter(p=>p.plate.toLowerCase().includes(query.trim().toLowerCase()))??[];
+ useEffect(()=>{let alive=true;gameApi<State>(initData,'item_upgrader_state').then(s=>{if(!alive)return;setState(s);if(pending&&s.last?.request_id===pending.requestId){setResult(s.last);const v=s.last.success?s.last.chance*1.8:180+s.last.chance*1.8;setAngle(v);remember(null);setSelected('');void onInventoryChanged().catch(()=>{});}}).catch(e=>{if(alive)setError(e instanceof Error?e.message:'Ошибка загрузки');});return()=>{alive=false};},[initData,reload]);
+ function remember(v:Pending|null){setPending(v);try{if(key){if(v)localStorage.setItem(key,JSON.stringify(v));else localStorage.removeItem(key);}}catch{/* in-memory retry remains */}}
+ const items=kind==='plate'?state?.plates??[]:state?.cars??[];
+ const item=items.find(i=>i.id===selected);
+ const multiplier=factor(chance),target=item?Math.floor(Number(item.value)*Math.round(multiplier*100)/100):0;
+ const visible=items.filter(i=>itemName(kind,i.name).toLowerCase().includes(query.trim().toLowerCase()));
+ function changeKind(k:Kind){setKind(k);setSelected('');setQuery('');setResult(null);setAngle(0);}
+ function changeChance(c:number){setChance(c);setResult(null);setAngle(0);}
  async function attempt(){
-  if(!plate||!state?.available||locked.current)return;
-  locked.current=true;setBusy(true);setError('');setConfirm(false);setResult(null);
+  if(running.current||(!pending&&!item))return;
+  const req=pending??{kind,itemId:item!.id,chance,requestId:crypto.randomUUID()};
+  running.current=true;setBusy(true);setConfirm(false);setError('');setResult(null);remember(req);
   try{
-   const r=await gameApi<Result>(initData,'plate_upgrade',{plateId:plate.id,chance,requestId:crypto.randomUUID()});
-   onUpdated(Number(r.plate_id),Number(r.new_reward));
-   // Rotate only the SVG rotor around its own center, keeping the pointer and labels fixed.
-   const sector=r.success?chance*1.8:180+chance*1.8;
-   const destination=((360-sector)%360+360)%360;
-   if(animations&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&mounted.current){
-    setSpinning(true);
-    const start=performance.now(),finish=angle+1080+((destination-angle%360+360)%360);
-    await new Promise<void>(resolve=>{
-     finishAnimation.current=resolve;
-     const tick=(now:number)=>{
-      if(!mounted.current){resolve();return;}
-      const t=Math.min(1,(now-start)/1800),eased=1-Math.pow(1-t,3);
-      rotor.current?.setAttribute('transform','rotate('+(angle+(finish-angle)*eased)+' 60 60)');
-      if(t<1)frame.current=requestAnimationFrame(tick);
-      else resolve();
-     };
-     frame.current=requestAnimationFrame(tick);
-    });
-    finishAnimation.current=null;
+   const r=await gameApi<Result>(initData,'item_upgrader_try',req);
+   if(mounted.current){
+    const landing=r.success?r.chance*1.8:180+r.chance*1.8;
+    if(animations&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+     const start=performance.now(),from=angle,to=from+1080+((landing-from%360+360)%360);
+     await new Promise<void>(resolve=>{
+      finishAnimation.current=resolve;
+      const tick=(now:number)=>{if(!mounted.current){resolve();return;}const t=Math.min(1,(now-start)/1900);setAngle(from+(to-from)*(1-Math.pow(1-t,3)));if(t<1)frame.current=requestAnimationFrame(tick);else resolve();};
+      frame.current=requestAnimationFrame(tick);
+     });
+     finishAnimation.current=null;
+    }
+    if(mounted.current){setAngle(landing);setResult(r);setSelected('');remember(null);setState(s=>s?{...s,plates:s.plates.filter(i=>r.kind!=='plate'||i.id!==r.item_id),cars:s.cars.filter(i=>r.kind!=='car'||i.id!==r.item_id),last:r}:s);setReload(v=>v+1);}
    }
-   if(!mounted.current)return;
-   rotor.current?.setAttribute('transform','rotate('+destination+' 60 60)');
-   setAngle(destination);
-   setResult(r);setSelected(null);setState(s=>s?{...s,last:r,plates:s.plates.filter(p=>p.id!==plate.id)}:s);
-  }catch(e){setError((e instanceof Error?e.message:'Ошибка')+'. Проверь результат перед новой попыткой.');setState(null);setReload(v=>v+1);}
-  finally{if(mounted.current){setSpinning(false);setBusy(false);}locked.current=false;}
+   await onInventoryChanged().catch(()=>{});
+  }catch(e){if(mounted.current){setError((e instanceof Error?e.message:'Ошибка')+'. Можно повторить тот же запрос без повторного расхода предмета.');setReload(v=>v+1);}}
+  finally{running.current=false;if(mounted.current)setBusy(false);}
  }
- return <section className="pu-page pu-redesign">
-  <header className="pu-top"><button type="button" className="pu-back" disabled={busy} onClick={onBack}>‹ Ещё</button><h2>Апгрейд</h2><span>×{String(factor).replace('.',',')}</span></header>
-  <div className="pu-card pu-game">
-   <div className="pu-wheel-area">
-    <svg viewBox="0 0 120 120" className="pu-wheel-svg" role="img" aria-label={'Шанс успеха '+chance+'%'}>
-     <circle cx="60" cy="60" r="52" fill="#12171e" stroke="#424c51" strokeWidth="1.5"/>
-     <g ref={rotor} transform={'rotate('+angle+' 60 60)'}>
-      <circle cx="60" cy="60" r="43" fill="none" stroke="#85434c" strokeWidth="15"/>
-      <circle cx="60" cy="60" r="43" fill="none" stroke="#48d6a0" strokeWidth="15" pathLength="100" strokeDasharray={chance+' '+(100-chance)} transform="rotate(-90 60 60)"/>
-      <circle cx="60" cy="60" r="51" fill="none" stroke="#ffffff22" strokeWidth="1"/>
-     </g>
-     <circle cx="60" cy="60" r="32" fill="#161d24" stroke="#465159" strokeWidth="1"/>
-     <path d="M53 3H67L60 17Z" fill="#f3cf86" stroke="#171b20" strokeWidth="1.2"/>
-     <text x="60" y="58" textAnchor="middle" className="pu-wheel-percent">{chance}%</text>
-     <text x="60" y="72" textAnchor="middle" className="pu-wheel-caption">{busy?(spinning?'Прокрутка':'Проверка'):'Успех'}</text>
-    </svg>
-   </div>
-   <div className="pu-game-info"><small>Выбранный номер</small><strong className="pu-selected-plate">{plate?.plate??result?.plate??'Выбери номер'}</strong><div className="pu-price"><span>Стоимость сейчас</span><b>{plate?money(plate.reward):result?money(result.old_reward):'—'}</b></div><div className="pu-price"><span>{result?'Результат':'При успехе'}</span><b className={result&&!result.success?'pu-loss-value':'pu-win-value'}>{plate?money(potential):result?money(result.new_reward):'—'}</b></div></div>
-   <div className="pu-modes" aria-label="Шанс апгрейда">{modes.map(m=><button type="button" key={m.chance} disabled={busy||confirm} aria-pressed={chance===m.chance} onClick={()=>{setChance(m.chance);setResult(null);setAngle(0);}}><b>{m.chance}%</b><small>×{String(m.factor).replace('.',',')}</small></button>)}</div>
-   <button type="button" className="pu-action" disabled={!plate||!state?.available||busy||confirm} onClick={()=>setConfirm(true)}>{busy?'Выполняется апгрейд…':'Апгрейд · бесплатно'}</button>
-   <small className="pu-risk">При неудаче номер исчезнет. Одна попытка на экземпляр.</small>
+ const locked=busy||!!pending;
+ const displayChance=result?.chance??chance;
+ const description=item?'Выбран '+itemName(kind,item.name):'Выбери вещь';
+ return <section className="iu-screen" aria-label="Апгрейдер">
+  <header className="iu-head"><button type="button" className="iu-back" onClick={onBack} disabled={busy} aria-label="Назад">‹</button><h2>Апгрейдер</h2><span aria-hidden="true"/></header>
+  <p className="iu-intro">Выбери номер или машину и множитель. Повезёт — получишь вещь дороже <b>в {label(multiplier)} раза</b> или сумму игровыми деньгами. Не повезёт — вещь сгорит.</p>
+  <div className="iu-tabs"><button type="button" aria-pressed={kind==='plate'} disabled={locked} onClick={()=>changeKind('plate')}>Номера · {state?.plates.length??0}</button><button type="button" aria-pressed={kind==='car'} disabled={locked} onClick={()=>changeKind('car')}>Машины · {state?.cars.length??0}</button></div>
+  <div className="iu-presets">{presets.map(m=><button type="button" key={m.chance} disabled={locked} aria-pressed={chance===m.chance} onClick={()=>changeChance(m.chance)}><b>×{m.multiplier}</b><small>{m.chance}%</small></button>)}</div>
+  <div className="iu-slider"><div className="iu-slider-top"><b>Свой шанс</b><strong>{chance}% · ×{label(multiplier)}</strong></div><input type="range" min={8} max={55} step={1} value={chance} disabled={locked} aria-label="Свой шанс успеха" style={{background:'linear-gradient(to right,#ffa611 '+((chance-8)/47*100)+'%,#39393d '+((chance-8)/47*100)+'%)'}} onChange={e=>changeChance(Number(e.target.value))}/><div className="iu-slider-bottom"><span>8% — крупный выигрыш</span><span>55% — небольшой</span></div></div>
+  <div className="iu-wheel-wrap">
+   <svg className="iu-wheel" viewBox="0 0 220 220" role="img" aria-label={'Вероятность успеха '+displayChance+'%'}>
+    <circle cx="110" cy="110" r="87" stroke="#621e1a" strokeWidth="19" fill="none"/>
+    <circle cx="110" cy="110" r="87" stroke="#ffa414" strokeWidth="19" fill="none" pathLength="100" strokeDasharray={displayChance+' '+(100-displayChance)} transform="rotate(-90 110 110)"/>
+    <g transform={'rotate('+angle+' 110 110)'}><circle cx="110" cy="13" r="10" fill="#fff" stroke="#090909" strokeWidth="3"/></g>
+    <text className="iu-wheel-percent" x="110" y="106" textAnchor="middle">{displayChance}%</text>
+    <text className="iu-wheel-label" x="110" y="126" textAnchor="middle">{busy?'Прокрутка…':result?(result.success?'Успех':'Неудача'):item?'Шанс успеха':'выбери вещь'}</text>
+   </svg>
   </div>
-  {result&&<div className={'pu-result'+(result.success?' pu-success':' pu-loss')} role="status"><b>{result.success?'✓ Апгрейд успешен':'× Номер потерян'}</b><small>{result.success?'Стоимость увеличена':'Номер снова доступен для генерации'}</small></div>}
-  {error&&<div className="pu-notice">{error}<button type="button" disabled={busy} onClick={()=>{setError('');setReload(v=>v+1)}}>Обновить</button></div>}
-  {!state&&!error&&<p className="pu-notice">Загрузка номеров…</p>}
-  {state&&<div className="pu-inventory"><div className="pu-list-head"><h3>Выбери номер из гаража</h3><span>{state.plates.length}</span></div>{state.plates.length>6&&<input className="pu-search" aria-label="Поиск номера" placeholder="Поиск номера" value={query} onChange={e=>setQuery(e.target.value)}/>}<div className="pu-list">{display.map(p=><button type="button" key={p.id} disabled={busy||confirm} aria-pressed={selected===p.id} onClick={()=>{setSelected(p.id);setResult(null);setAngle(0)}}><span className="pu-plate" style={{borderColor:rarityColors[p.rarity]??'#999'}}>{p.plate}</span><b>{money(p.reward)}</b><i>{selected===p.id?'✓':'○'}</i></button>)}</div>{!display.length&&<p className="pu-notice">{state.plates.length?'Ничего не найдено':'Нет доступных коллекционных номеров. Сейф, сезонные призы, уже улучшенные и выставленные номера недоступны.'}</p>}</div>}
-  {confirm&&plate&&<div className="pu-confirm" role="dialog" aria-modal="true" aria-label="Подтверждение апгрейда"><section><h3>Подтвердить апгрейд?</h3><p>{plate.plate} · шанс {chance}%</p><p>При успехе: {money(potential)}. При неудаче номер будет удалён из гаража без компенсации. Этот экземпляр нельзя улучшать повторно.</p><div><button type="button" onClick={()=>setConfirm(false)}>Отмена</button><button type="button" className="pu-action" onClick={()=>void attempt()}>Подтвердить</button></div></section></div>}
-  <small className="pu-foot">Без Stars и монет. Количество попыток в день не ограничено.</small>
+  {item&&!result&&<div className="iu-selected"><b>{description}</b><span>{money(item.value)} → <strong>{money(target)}</strong></span></div>}
+  {result&&<div className={'iu-result '+(result.success?'iu-won':'iu-lost')} role="status"><b>{result.success?'✓ Удачный апгрейд':'× Предмет потерян'}</b><span>{itemName(result.kind,result.name)}</span>{result.success&&<strong>{result.prize?itemName(result.prize.kind,result.prize.name)+' · '+money(result.prize.value):money(result.paid)}{result.prize&&result.paid>0?' + '+money(result.paid):''}</strong>}<small>{result.success?'Награда сохранена':'Предмет удалён из коллекции'}</small></div>}
+  <button type="button" className="iu-action" disabled={busy||(!item&&!pending)} onClick={()=>pending?void attempt():setConfirm(true)}>{busy?'Апгрейд…':pending?'Проверить незавершённый апгрейд':item?'Апгрейд · ×'+label(multiplier):'Выбери номер или машину'}</button>
+  {error&&<div className="iu-error" role="alert">{error}<button type="button" onClick={()=>{setError('');setReload(v=>v+1)}}>Обновить</button>{pending&&!busy&&<button type="button" onClick={()=>{remember(null);setSelected('');setReload(v=>v+1)}}>Закрыть запрос и обновить</button>}</div>}
+  <div className="iu-inventory"><div className="iu-inventory-head"><h3>{kind==='plate'?'Номера из гаража':'Машины из автопарка'}</h3><span>{items.length}</span></div>
+  {items.length>6&&<input className="iu-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Поиск" aria-label="Поиск предмета"/>}
+  <div className="iu-list">{visible.map(i=><button type="button" className="iu-item" key={i.id} aria-pressed={selected===i.id} disabled={locked} onClick={()=>{setSelected(i.id);setResult(null);setAngle(0)}}>{kind==='car'?<CarImage id={i.name}/>:null}<div className="iu-item-copy"><b style={{color:rarityColors[i.rarity]??'#eee'}}>{itemName(kind,i.name)}</b><small>{money(i.value)}</small></div><i>{selected===i.id?'✓':'○'}</i></button>)}</div>
+  {!state&&!error?<p>Загрузка…</p>:state&&!visible.length?<p>{items.length?'Ничего не найдено':'Нет доступных предметов'}</p>:null}
+  </div>
+  {confirm&&item&&<div className="iu-overlay" role="dialog" aria-modal="true" aria-label="Подтверждение апгрейда"><section><h3>Подтвердить апгрейд?</h3><p>{itemName(kind,item.name)} · {money(item.value)}</p><p>Шанс {chance}%, награда при успехе {money(target)}. При неудаче предмет исчезнет без компенсации. Успех даёт новый предмет или игровые монеты.</p><div><button type="button" onClick={()=>setConfirm(false)}>Отмена</button><button type="button" className="iu-action" onClick={()=>void attempt()}>Подтвердить</button></div></section></div>}
  </section>;
 }

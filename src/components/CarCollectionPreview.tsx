@@ -75,7 +75,7 @@ const addedCars:typeof cars=[
   {id:'lamborghini_miura',name:'Lamborghini Miura',rarity:'legendary'},
 ];
 const allCars=[...cars,...newCars,...addedCars].sort((a,b)=>Object.keys(tiers).indexOf(a.rarity)-Object.keys(tiers).indexOf(b.rarity));
-const carById=(id:string)=>allCars.find(c=>c.id===id);
+export const carById=(id:string)=>allCars.find(c=>c.id===id);
 const legacyLegendary=(id:string)=>id==='tesla_cybertruck'||id==='chevrolet_impala_1967';
 const odds=(n:number)=>n===3?'1/3 (≈33,33%)':n>0?(100/n).toLocaleString('ru-RU',{maximumFractionDigits:2})+'%':'—';
 type RewardPool={rarity:CarRarity;version:number;cars:string[];weights?:Record<string,number|null>};

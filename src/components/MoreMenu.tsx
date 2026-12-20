@@ -29,7 +29,7 @@ function MenuIcon({name}:{name:IconName}) {
 }
 const links: {id:Destination;title:string;description:string;tone:string}[] = [
  {id:'shop',title:'Магазин',description:'Telegram Stars',tone:'gold'},
- {id:'upgrade',title:'Апгрейд',description:'7% · 40% · 70%',tone:'purple'},
+ {id:'upgrade',title:'Апгрейдер',description:'Номера и машины',tone:'purple'},
  {id:'daily',title:'Задания дня',description:'Ежедневные награды',tone:'green'},
  {id:'season',title:'Сезон и пасс',description:'Награды сезона',tone:'cyan'},
  {id:'prestige',title:'Возрождение',description:'Постоянные бонусы',tone:'purple'},
