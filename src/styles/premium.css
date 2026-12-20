@@ -53,3 +53,27 @@ html:not(.n0merok-reduce-motion) #root .reference-app :is(.bottom-game-nav butto
 #root .reference-app .main-plate-card:not(.is-rolling).rarity-mythic{box-shadow:0 0 22px #ff4e6438!important;border-color:#ff4e6480!important}
 html.n0merok-reduce-motion *,html.n0merok-reduce-motion *::before,html.n0merok-reduce-motion *::after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+/* Phase 4 — bounded mobile layout; never resize plate or car artwork independently. */
+#root .reference-app{box-sizing:border-box;min-width:0;max-width:min(680px,100%)!important}
+#root .reference-app :is(.market-page,.cc-panel,.au-page,.more-hub,.settings-page,.saved-numbers-section){min-width:0;max-width:100%;box-sizing:border-box}
+#root .reference-app :is(.market-card h3,.cc-card h4,.market-seller,.settings-copy,.mh-stats b,.au-card-main strong){min-width:0;overflow-wrap:anywhere}
+#root .reference-app :is(.market-filters,.market-tabs,.cc-grid,.market-grid,.market-list){min-width:0;max-width:100%}
+#root .reference-app :is(.market-search,.market-filters select,.au-page input,.au-page select){min-width:0;max-width:100%;font-size:16px}
+#root .reference-app :is(.bottom-game-nav,.bottom-roll-dock){max-width:calc(100% - 16px);box-sizing:border-box}
+#root .reference-app .bottom-game-nav button{min-width:0;touch-action:manipulation}
+#root .reference-app :is(.bet-modal,.batch-summary,.selector-sheet,.market-sell-dialog){max-width:calc(100vw - 24px);box-sizing:border-box;overscroll-behavior:contain}
+.cc-purchase-info{min-height:0;overscroll-behavior:contain}
+.cc-purchase header,.cc-purchase footer{flex-shrink:0}
+.cc-purchase li{grid-template-columns:52px minmax(0,1fr) auto}
+.cc-purchase li span{overflow-wrap:anywhere;min-width:0}
+@media(max-width:360px){
+ #root .reference-app .market-filters{grid-template-columns:minmax(0,1fr)}
+ #root .reference-app .cc-heading{flex-wrap:wrap}
+ #root .reference-app .settings-copy{flex:1;min-width:0}
+ #root .reference-app .bottom-game-nav button{padding-inline:3px}
+}
+@media(max-height:700px){
+ #root .reference-app :is(.bottom-game-nav,.bottom-roll-dock){backdrop-filter:none;-webkit-backdrop-filter:none;background:#17191f!important}
+}
