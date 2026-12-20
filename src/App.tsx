@@ -1006,7 +1006,6 @@ export default function App() {
   }
 
   if (subscriptionStatus !== 'subscribed') {
-    const checking = subscriptionStatus === 'checking';
     const failed = subscriptionStatus === 'error';
     return (
       <main className="subscription-screen" role="dialog" aria-modal="true" aria-label="Подписка на Telegram-канал">
@@ -1017,11 +1016,11 @@ export default function App() {
           <h1>Вступи в наше сообщество</h1>
           <p>Подпишись на официальный Telegram-канал N0MEROK, чтобы открыть доступ к игре.</p>
           <a className="subscription-join" href="https://t.me/n0mer0k2027" target="_blank" rel="noopener noreferrer">Подписаться на канал <span>↗</span></a>
-          <button type="button" className="subscription-check" disabled={checking} onClick={() => setSubscriptionCheckVersion((value) => value + 1)}>
-            {checking ? <><span className="subscription-spinner" /> Проверяем подписку…</> : failed ? 'Повторить проверку' : 'Я подписался — проверить'}
+          <button type="button" className="subscription-check" onClick={() => setSubscriptionCheckVersion((value) => value + 1)}>
+            {failed ? 'Повторить проверку' : 'Я подписался — проверить'}
           </button>
           <div className={failed ? 'subscription-message error' : 'subscription-message'} aria-live="polite">
-            {checking ? 'Проверяем статус подписки через Telegram…' : subscriptionMessage || 'После подписки нажми кнопку проверки. Доступ откроется автоматически.'}
+            {subscriptionMessage || 'После подписки нажми кнопку проверки. Доступ откроется автоматически.'}
           </div>
           <small>Если ты только что подписался, подожди несколько секунд и проверь ещё раз.</small>
         </section>
