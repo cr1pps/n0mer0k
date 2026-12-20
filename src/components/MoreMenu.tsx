@@ -2,7 +2,7 @@ import { levelProgress,rankName } from '../lib/levelProgress';
 import { ShopProfile, type ShopState } from './StarsShop';
 import './MoreMenu.css';
 
-type Destination = 'play'|'garage'|'market'|'friends'|'luck'|'event'|'settings'|'shop'|'achievements';
+type Destination = 'play'|'garage'|'market'|'friends'|'luck'|'event'|'settings'|'shop'|'achievements'|'upgrade';
 type IconName = Destination|'arrow'|'lock'|'plate'|'wallet';
 const paths: Record<IconName,string> = {
  play:'M5 4l15 8-15 8V4Z',
@@ -13,6 +13,7 @@ const paths: Record<IconName,string> = {
  event:'M3 8h18v5H3zM5 13v8h14v-8M12 8v13M12 8C5 8 5 1 9 3c2 1 3 5 3 5Zm0 0c7 0 7-7 3-5-2 1-3 5-3 5Z',
  settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm-1.6-5h3.2l.6 2.5 2 .9 2.2-1.3 2.3 2.3-1.3 2.2.9 2 2.5.6v3.2l-2.5.6-.9 2 1.3 2.2-2.3 2.3-2.2-1.3-2 .9-.6 2.5h-3.2l-.6-2.5-2-.9-2.2 1.3-2.3-2.3 1.3-2.2-.9-2-2.5-.6v-3.2l2.5-.6.9-2-1.3-2.2 2.3-2.3 2.2 1.3 2-.9Z',
  shop:'M5 8h14l2 13H3L5 8ZM9 8V6a3 3 0 0 1 6 0v2m-3 3 1 2.2 2.4.3-1.7 1.7.4 2.4-2.1-1.1-2.1 1.1.4-2.4-1.7-1.7 2.4-.3L12 11Z',
+ upgrade:'M3 17h5l4-5 4 2 5-9m-6 0h6v6M4 21h16',
  achievements:'M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4m-5 3v5m-4 2h8',
  arrow:'m9 6 6 6-6 6',
  lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3',
@@ -43,6 +44,7 @@ export function MoreMenu({state,level,xp,balance,plateCount,onNavigate}:{state:S
    <div className="mh-stats"><div><MenuIcon name="wallet"/><span>Баланс<b>{money} ₽</b></span></div><div><MenuIcon name="plate"/><span>Номеров<b>{plateCount.toLocaleString('ru-RU')}</b></span></div></div>
   </div>
   <button type="button" className="mh-shop" onClick={()=>onNavigate('shop')}><span className="mh-shop-art"><MenuIcon name="shop"/></span><span className="mh-shop-copy"><small>TELEGRAM STARS</small><b>Магазин</b><span>Украшения и улучшения</span></span><span className="mh-arrow"><MenuIcon name="arrow"/></span></button>
+  <button type="button" className="mh-link mh-tone-purple" onClick={()=>onNavigate('upgrade')}><span className="mh-icon"><MenuIcon name="upgrade"/></span><span className="mh-link-copy"><b>Апгрейд номеров</b><small>7% · 40% · 70% — улучшение стоимости</small></span><span className="mh-arrow"><MenuIcon name="arrow"/></span></button>
   <div className="mh-group-label">ИГРА</div>
   <div className="mh-grid">
    {links.slice(0,4).map(link=><button type="button" className={'mh-tile mh-tone-'+link.tone} key={link.id} onClick={()=>onNavigate(link.id)}><span className="mh-tile-top"><span className="mh-icon"><MenuIcon name={link.id}/></span><span className="mh-arrow"><MenuIcon name="arrow"/></span></span><b>{link.title}</b><small>{link.description}</small></button>)}

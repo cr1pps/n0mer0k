@@ -128,6 +128,18 @@ Deno.serve(async (req) => {
       });
     }
 
+    if(action==="plate_upgrade_state"){
+      const {data,error}=await db.rpc("plate_upgrade_state",{p_player_id:player.id});
+      if(error) throw error;
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
+    if(action==="plate_upgrade"){
+      const id=Number(body.plateId),chance=Number(body.chance),requestId=String(body.requestId??"");
+      if(!Number.isSafeInteger(id)||id<1||![7,40,70].includes(chance)||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId))return jsonError("Неверные параметры апгрейда",400);
+      const {data,error}=await db.rpc("try_plate_upgrade",{p_player_id:player.id,p_plate_id:id,p_chance:chance,p_request_id:requestId});
+      if(error)return jsonError(error.message==="Daily upgrade already used"?"Сегодня попытка уже использована":"Номер недоступен для апгрейда. Обнови список.",409);
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
     if (action === "shop_state") {
       const [catalog, owned, equipped] = await Promise.all([
         db.from("shop_catalog").select("id,slot,name,price,color,icon,description,slots").eq("active",true).order("price"),
