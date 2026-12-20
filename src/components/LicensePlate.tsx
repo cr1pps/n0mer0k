@@ -28,7 +28,7 @@ export function LicensePlateFace({display,reveal}:{display:PlateDisplay;reveal?:
   const visible=reveal?Math.max(0,Math.min(symbols.length,reveal.visibleCount)):symbols.length;
   const showRegion=!reveal||reveal.symbols.length>0;
   return <g className="n0-license-face">
-    <rect x="3" y="3" width="454" height="105" rx="8" fill="#fafafa" stroke="#181818" strokeWidth="4"/>
+    <rect x="3" y="3" width="454" height="105" rx="8" fill="#fafafa" stroke={reveal?"none":"#181818"} strokeWidth="4"/>
     {!reveal&&<rect x="8" y="8" width="444" height="95" rx="4" fill="none" stroke="#222" strokeWidth="1.5"/>}
     <text className="n0-license-glyph" x={w/2} y="81" fontSize={count>8?72:83} textAnchor="middle" textLength={width} lengthAdjust="spacingAndGlyphs" fill="#111" xmlSpace="preserve">
       {reveal?<>{symbols.slice(0,visible).join('')}<tspan opacity="0">{symbols.slice(visible).join('')}</tspan></>:body}
