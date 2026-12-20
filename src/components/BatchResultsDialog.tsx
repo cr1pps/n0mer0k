@@ -1,3 +1,4 @@
+import { MARKET_RARITY_COLORS as colors } from '../config/plateRarities';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import './BatchResultsDialog.css';
 
@@ -5,7 +6,6 @@ export type BatchDisplayRow={id?:number;plate:string;body:string;region:string|n
 const cash=(n:number)=>Number(n).toLocaleString('ru-RU')+' ₽';
 const signed=(n:number)=>(n>0?'+':n<0?'−':'')+cash(Math.abs(n));
 const statusText={sold:'Продан',garage:'В гараже',pending:'Выбери действие'};
-const colors:Record<string,string>={common:'#c5cbd4',uncommon:'#61cc89',rare:'#66aaff',superrare:'#62c8df',epic:'#ba8bff',legendary:'#efb15b',mythic:'#f47b9a'};
 
 function ResultPlate({row}:{row:BatchDisplayRow}){
  // Independent SVG: the frame, divider, region, text and flag scale as one object.
