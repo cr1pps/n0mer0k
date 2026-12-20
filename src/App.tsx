@@ -7,6 +7,8 @@ import { specialPlateBonuses, specialPlateExamples } from './lib/specialPlateBon
 import { StarsShop, equippedItem, shopStyles, vipActive, type ShopState } from './components/StarsShop';
 import './styles/home.css';
 import { MoreMenu } from './components/MoreMenu';
+import { AchievementsPage } from './components/AchievementsPage';
+import { levelProgress } from './lib/levelProgress';
 import { CarCollectionPreview } from './components/CarCollectionPreview';
 import { Market, MarketSellButton } from './components/Market';
 import './components/Market.css';
@@ -300,7 +302,8 @@ export default function App() {
   const [luckProgress, setLuckProgress] = useState<LuckProgress>({ total_spins: 0, until_100: 100, until_500: 500 });
   const [xp, setXp] = useState(0);
   const [level, setLevel] = useState(1);
-  const [achievements, setAchievements] = useState<Record<string, boolean>>({});
+  const [, setAchievements] = useState<Record<string, boolean>>({});
+  const applyAchievementPlayer=useCallback((p:{coins:number;xp:number;level:number;achievements:Record<string,boolean>})=>{setBalance(Number(p.coins));setXp(Number(p.xp));setLevel(Number(p.level));setAchievements(p.achievements||{});},[]);
   const luckActive = luckUntil !== null && luckUntil > bonusClock;
   const [newYearDailyStatus, setNewYearDailyStatus] = useState<NewYearDailyStatus | null>(null);
   const [claimingNewYearDaily, setClaimingNewYearDaily] = useState(false);
@@ -938,21 +941,7 @@ export default function App() {
     if (topTab === 'cars') return <CarCollectionPreview key="play-containers" playMode initData={tg?.initData ?? ''} onBalance={setBalance} onBack={()=>{setGarageView('cars');setBottomTab('garage');}} />;
     return null;
   };
-  const renderAchievements = () => {
-    const achievementItems = [
-      { id: 'first_roll', icon: '🎲', title: 'Первый номер', description: 'Открой первый номер · награда 10 000 ₽' },
-      { id: 'collector_10', icon: '🔟', title: 'Коллекционер', description: 'Сгенерируй 10 номеров · награда 25 000 ₽' },
-      { id: 'collector_100', icon: '💯', title: 'Фанат номеров', description: 'Сгенерируй 100 номеров · награда 100 000 ₽' },
-      { id: 'rare_find', icon: '💎', title: 'Редкая находка', description: 'Найди редкий номер или выше · награда 15 000 ₽' },
-      { id: 'epic_find', icon: '🌟', title: 'Эпическая удача', description: 'Найди эпический номер или выше · награда 50 000 ₽' },
-      { id: 'legendary_find', icon: '👑', title: 'Легенда', description: 'Найди легендарный номер или выше · награда 150 000 ₽' },
-      { id: 'mythic_find', icon: '🔥', title: 'Миф', description: 'Найди мифический номер · награда 500 000 ₽' },
-      { id: 'millionaire', icon: '💰', title: 'Миллионер', description: 'Накопи 1 000 000 ₽ · награда 100 000 ₽' },
-      { id: 'level_5', icon: '🏅', title: 'Пятый уровень', description: 'Достигни 5 уровня · награда 50 000 ₽' },
-      { id: 'garage_10', icon: '🚘', title: 'Своя коллекция', description: 'Сохрани 10 номеров · награда 30 000 ₽' },
-    ];
-    return <div className="feature-page season-page"><div className="feature-icon">🏆</div><h2>Достижения</h2><p>Твой прогресс: уровень {level}, {xp} XP · за каждый новый уровень +25 000 ₽</p><div className="xp-progress"><div><span>Опыт до следующего уровня</span><b>{xp % 100}/100 XP</b></div><i><span style={{ width: (xp % 100) + '%' }} /></i></div><div className="achievement-grid">{achievementItems.map((item) => <div key={item.id} className={achievements[item.id] ? 'achievement-card unlocked' : 'achievement-card'}><span>{item.icon}</span><div><b>{item.title}</b><small>{item.description}</small></div><strong>{achievements[item.id] ? '✓' : '🔒'}</strong></div>)}</div></div>;
-  };
+  const renderAchievements = () => <AchievementsPage initData={tg?.initData??''} xp={xp} level={level} onPlayer={applyAchievementPlayer}/>;
 
   const finishOnboarding = () => {
     try { window.localStorage.setItem('n0merok-onboarding-v1', 'done'); } catch { /* storage may be unavailable in private webviews */ }
@@ -1032,7 +1021,7 @@ export default function App() {
     <div ref={appScrollRef} className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${newYearSeasonActive ? ' winter-season-active' : ''}${!settings.animations ? ' settings-no-animations' : ''}`} style={shopStyles(shopState)} data-shop-vip={vipActive(shopState)?'yes':undefined} data-shop-frame={equippedItem(shopState,'frame')?.id} data-shop-effect={equippedItem(shopState,'effect')?.id} data-shop-garage={equippedItem(shopState,'garage')?.id} data-shop-car={equippedItem(shopState,'car')?.id} data-shop-in-garage={bottomTab==='garage'?'yes':undefined}>
       <header className="game-topbar">
         <button className="menu-circle" onClick={() => setBottomTab('more')}>☰<i/></button>
-        <div className="level-pill" title={xp + ' XP'}><b>Ур. {level}</b><span><i style={{ width: (xp % 100) + '%' }}/></span></div>
+        <div className="level-pill" title={levelProgress(xp,level).current+' / '+levelProgress(xp,level).needed+' XP'} role="button" tabIndex={0} onClick={()=>setBottomTab('achievements')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setBottomTab('achievements');}}}><b>Ур. {level}</b><span><i style={{ width: levelProgress(xp,level).percent + '%' }}/></span></div>
         <button type="button" className="clover-pill" aria-label="Открыть удачу и прогресс" title={`До удачи ×5: ${luckProgress.until_100} бросков · до суперудачи ×25: ${luckProgress.until_500} бросков`} onClick={() => setBottomTab('luck')}><span className="clover-ring" style={{ '--luck-progress': `${luckProgress.total_spins % 100}%` } as React.CSSProperties}><span>🍀</span></span><small>{luckProgress.total_spins % 100}/100</small></button>
         <div className="balance"><small>Баланс ›</small><b>{balance.toLocaleString('ru-RU').replace(/\s/g, ' ')}&nbsp;₽</b><div className="balance-gains" aria-live="polite">{balanceGains.map((gain) => <span key={gain.id} className={gain.amount < 0 ? "balance-gain spin-loss" : "balance-gain"}>{formatDelta(gain.amount)}</span>)}</div></div>
       </header>

@@ -1,3 +1,4 @@
+import { levelProgress,rankName } from '../lib/levelProgress';
 import { ShopProfile, type ShopState } from './StarsShop';
 import './MoreMenu.css';
 
@@ -31,14 +32,14 @@ const links: {id:Destination;title:string;description:string;tone:string}[] = [
  {id:'settings',title:'Настройки',description:'Звук, анимации и управление',tone:'neutral'}
 ];
 export function MoreMenu({state,level,xp,balance,plateCount,onNavigate}:{state:ShopState|null;level:number;xp:number;balance:number;plateCount:number;onNavigate:(destination:Destination)=>void}){
- const progress=Math.max(0,Math.min(100,xp%100));
+ const progress=levelProgress(xp,level);
  const money=new Intl.NumberFormat('ru-RU').format(balance);
  return <section className="more-hub" aria-label="Ещё">
   <header className="mh-heading"><div><span className="mh-kicker">N0MER0K / ЛИЧНЫЙ КАБИНЕТ</span><h2>Ещё</h2></div><span className="mh-mark" aria-hidden="true"><i/><i/><i/></span></header>
   <div className="mh-player">
    {state?<ShopProfile state={state}/>:<div className="mh-fallback-profile"><span className="mh-avatar">N</span><div><b>Игрок N0MER0K</b><small>Коллекционер номеров</small></div></div>}
-   <div className="mh-progress-head"><b>Уровень {level}</b><span>{progress} / 100 XP</span></div>
-   <div className="mh-progress" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><i style={{width:progress+'%'}}/></div>
+   <div className="mh-progress-head"><b>Ур. {level} · {rankName(level)}</b><span>{progress.current} / {progress.needed} XP</span></div>
+   <div className="mh-progress" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuenow={progress.percent} aria-valuemin={0} aria-valuemax={100}><i style={{width:progress.percent+'%'}}/></div>
    <div className="mh-stats"><div><MenuIcon name="wallet"/><span>Баланс<b>{money} ₽</b></span></div><div><MenuIcon name="plate"/><span>Номеров<b>{plateCount.toLocaleString('ru-RU')}</b></span></div></div>
   </div>
   <button type="button" className="mh-shop" onClick={()=>onNavigate('shop')}><span className="mh-shop-art"><MenuIcon name="shop"/></span><span className="mh-shop-copy"><small>TELEGRAM STARS</small><b>Магазин</b><span>Украшения и улучшения</span></span><span className="mh-arrow"><MenuIcon name="arrow"/></span></button>

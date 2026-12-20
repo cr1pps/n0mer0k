@@ -104,6 +104,12 @@ Deno.serve(async (req) => {
       .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until, vault_slots, vip_until").single();
     if (playerError) throw playerError;
 
+    if (action === "achievements" || action === "profile") {
+      const {data: snapshot,error: snapshotError}=await db.rpc("player_achievement_snapshot",{p_player_id:player.id});
+      if(snapshotError) throw snapshotError;
+      if(action==="achievements") return Response.json(snapshot,{headers:{...cors,"Cache-Control":"private, no-store"}});
+      Object.assign(player,snapshot.player);
+    }
     if (action === "profile") {
       const { data: garage, error } = await db.from("garage")
         .select("id, plate, rarity, reward, plate_kind, created_at, seasonal_event_id, is_vault")
