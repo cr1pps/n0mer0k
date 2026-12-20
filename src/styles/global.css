@@ -3236,7 +3236,10 @@ body::before, body::after, #root::before, #root::after,
 .spin-tier:focus-within { outline: 2px solid #ffda87; }
 
 /* New Year 2027: exact artwork of the limited event plate. */
-#root .reference-app .new-year-event-page .event-winter-prize-art{width:100%;min-width:0;margin:12px auto 10px;padding:0;box-sizing:border-box;border-radius:8px;overflow:hidden;background:#172431}
+#root .reference-app .new-year-event-page .event-winter-prize-art{width:100%;min-width:0;margin:12px auto 10px;padding:0;box-sizing:border-box;overflow:visible;background:transparent!important;border:0!important;box-shadow:none!important}
 #root .reference-app .new-year-event-page .event-winter-prize-art img{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:480/122;object-fit:contain;object-position:center;border:0;border-radius:8px;box-shadow:none;transform:none}
 
 #root .reference-app .event-winter-garage-art{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:480/122;object-fit:contain;flex-shrink:0;border-radius:4px}
+
+#root .reference-app .new-year-event-page .garland-grand-prize{background:transparent!important;border:0!important;box-shadow:none!important}
+#root .reference-app .event-winter-prize-art img,#root .reference-app .event-winter-garage-art{background:transparent!important;border-radius:0!important;filter:none;box-shadow:none!important}
