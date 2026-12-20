@@ -725,6 +725,7 @@ export default function App() {
       if (cancelled) return;
       if (spin_prices) setSpinPrices(spin_prices);
       setBalance(Number(player.coins));
+      setSeasonTickets(Number(player.season_tickets??0));
       setXp(Number(player.xp));
       setLevel(Number(player.level));
       setAchievements(player.achievements || {});
