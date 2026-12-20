@@ -234,7 +234,11 @@ Deno.serve(async (req) => {
       const id=Number(body.plateId),chance=Number(body.chance),requestId=String(body.requestId??"");
       if(!Number.isSafeInteger(id)||id<1||![7,40,70].includes(chance)||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId))return jsonError("Неверные параметры апгрейда",400);
       const {data,error}=await db.rpc("try_plate_upgrade",{p_player_id:player.id,p_plate_id:id,p_chance:chance,p_request_id:requestId});
-      if(error)return jsonError(error.message==="Daily upgrade already used"?"Сегодня попытка уже использована":"Номер недоступен для апгрейда. Обнови список.",409);
+      if(error){
+        console.error("plate_upgrade failed",error.code,error.message);
+        const reason:Record<string,string>={"Plate unavailable":"Номер больше не доступен в гараже.","Plate not eligible or already upgraded":"Номер уже участвовал в апгрейде или не подходит.","Plate is listed":"Сними номер с рынка перед апгрейдом.","Plate is on auction":"Номер выставлен на аукцион."};
+        return jsonError(reason[error.message]??"Ошибка апгрейда на сервере. Обнови список.",reason[error.message]?409:500);
+      }
       return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
     if (action === "shop_state") {
