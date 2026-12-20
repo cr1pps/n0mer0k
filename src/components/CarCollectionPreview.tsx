@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CompactGaragePlate } from './GaragePlate';
 import './CarPlate.css';
+import {carPlateAnchors} from '../lib/carPlateAnchors';
 import { gameApi } from '../lib/gameApi';
 import { getTelegram } from '../lib/telegram';
 import { marketApi, MarketSellButton } from './Market';
@@ -127,7 +128,18 @@ type MarketCar = {id:string;car_id:string;rarity:CarRarity;is_listed:boolean};
 type AttachedCar={id:string;car_id:string;rarity:CarRarity;plate_id:number|null;plate:string|null;plate_kind:string|null;plate_rarity:string|null;is_listed:boolean};
 type AttachPlate={id:number;plate:string;plate_kind:string;rarity:string;reward:number;attached_car:string|null};
 type AttachmentState={cars:AttachedCar[];plates:AttachPlate[]};
-function CarWithPlate({id,name,plate,kind}:{id:string;name:string;plate?:string|null;kind?:string|null}){return <div className="cp-car-art"><Sprite key={id} folder="cars" id={id} name={name}/>{plate&&<div className="cp-mounted" title={plate}><CompactGaragePlate plate={plate} kind={kind??undefined}/></div>}</div>}
+function CarWithPlate({id,name,plate,kind}:{id:string;name:string;plate?:string|null;kind?:string|null}){
+ const [failed,setFailed]=useState(false);
+ useEffect(()=>setFailed(false),[id]);
+ const [center,x,y,width,angle]=carPlateAnchors[id]??[50,25,65,13,4];
+ const style={'--cp-center':center+'%','--cp-x':x+'%','--cp-y':y+'%','--cp-width':width+'%','--cp-angle':angle+'deg'} as CSSProperties;
+ return <div className="cp-car-art" style={style}>
+  {failed?<span className="cp-car-fallback" role="img" aria-label={name}>🚘</span>:<div className="cp-car-canvas">
+   <img className="cp-car-image" src={import.meta.env.BASE_URL+'assets/cars/'+id+'.png'} alt={name} width={512} height={512} decoding="async" draggable={false} onError={()=>setFailed(true)}/>
+   {plate&&<div className="cp-mounted" title={plate}><CompactGaragePlate plate={plate} kind={kind??undefined}/></div>}
+  </div>}
+ </div>;
+}
 type Collection = { coins?: number; stars_enabled?: boolean; purchase_version?: number; catalog_version?: number; owned: Record<string, number>; boxes: InventoryBox[]; box_pools?: InventoryBox[]; pools?: RewardPool[] };
 type OpenResult = { ok: boolean; car_id: string; already_opened: boolean; pool?: string[]; pool_version?:number; collection: Collection };
 
@@ -361,7 +373,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
     </div>
     <div className="cc-grid cc-car-grid">{shown.map(car=>{const owned=marketCars?.filter(item=>item.car_id===car.id)??[];const available=owned.find(item=>!item.is_listed);const listed=owned.filter(item=>item.is_listed).length;const instances=attachments?.cars.filter(item=>item.car_id===car.id)??[];const decorated=instances.find(item=>item.plate);return <article key={car.id} className="cc-card" style={{borderColor:tiers[car.rarity].color}}>
       <div className={collection && !collection.owned[car.id]?'cc-locked':''}><CarWithPlate id={car.id} name={car.name} plate={decorated?.plate} kind={decorated?.plate_kind}/></div>
-      <h4>{car.name}</h4><small style={{color:tiers[car.rarity].color}}>{tiers[car.rarity].label}{(collection?.catalog_version??1)>=2&&legacyLegendary(car.id)?' · архив':''}</small><small>{collection ? (collection.owned[car.id] ? 'В коллекции: ×'+collection.owned[car.id] : 'Не получена') : '—'}</small>
+      <h4>{car.name}</h4>{decorated?.plate&&<small className="cp-assigned-caption">{decorated.plate}</small>}<small style={{color:tiers[car.rarity].color}}>{tiers[car.rarity].label}{(collection?.catalog_version??1)>=2&&legacyLegendary(car.id)?' · архив':''}</small><small>{collection ? (collection.owned[car.id] ? 'В коллекции: ×'+collection.owned[car.id] : 'Не получена') : '—'}</small>
       {listed>0&&<small>На рынке: ×{listed}</small>}
       {!!collection?.owned[car.id]&&<button type="button" className="cp-attach-button" disabled={busy} onClick={()=>openPicker(car.id,decorated?.id)}>{decorated?'Изменить номер':'Поставить номер'}</button>}
       {available&&!busy&&<MarketSellButton key={available.id} initData={initData} itemType="car" itemId={available.id} itemName={car.name} className="cc-action" onListed={()=>setMarketCars(prev=>prev?.map(item=>item.id===available.id?{...item,is_listed:true}:item)??null)}/>}
