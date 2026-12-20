@@ -225,6 +225,14 @@ Deno.serve(async (req) => {
       if(error)return jsonError(error.message==="Daily task expired"?"День сменился, обнови задание":"Задание ещё не выполнено или недоступно",409);
       return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
+    if(action==="item_upgrader_state"||action==="item_upgrader_try"){
+      const kind=String(body.kind??""),item=String(body.itemId??""),chance=Number(body.chance),rq=String(body.requestId??"");
+      const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if(action==="item_upgrader_try"&&(!["plate","car"].includes(kind)||!(kind==="plate"?/^\d{1,15}$/.test(item):uuid.test(item))||!Number.isInteger(chance)||chance<8||chance>55||!uuid.test(rq)))return jsonError("Неверные параметры апгрейда",400);
+      const {data,error}=await db.rpc(action,action==="item_upgrader_state"?{p:player.id}:{p:player.id,k:kind,item,c:chance,rq});
+      if(error){console.error("item_upgrader",error.code,error.message);return jsonError(error.message==="Item unavailable"?"Предмет больше недоступен. Обнови список.":"Не удалось выполнить апгрейд. Обнови список.",error.message==="Item unavailable"?409:500);}
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
     if(action==="plate_upgrade_state"){
       const {data,error}=await db.rpc("plate_upgrade_state",{p_player_id:player.id});
       if(error) throw error;
