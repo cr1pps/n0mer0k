@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { TradeDialog } from './Social';
+import { AuctionPage } from './AuctionPage';
 
 const MARKET_URL =
   'https://gudimsstrxjfoawmggab.supabase.co/functions/v1/market';
@@ -264,12 +265,9 @@ export function Market({ initData, onRefresh }: MarketProps) {
     </>:<>
     <div className="mk-profile-head"><h2 className="mk-title">Рынок</h2><button type="button" className="mk-profile-back" onClick={()=>setProfileTarget({listingId:null,name:'Мой профиль'})}>Мой профиль</button></div>
     <div className="mk-tabs" role="group" aria-label="Раздел рынка">
-      {([['showcase','Витрина'],['bids','Ставки'],['mine','Мои лоты']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>{setTab(id);setNotice('');}}>{label}</button>)}
+      {([['showcase','Витрина'],['bids','Аукцион номеров'],['mine','Мои лоты']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>{setTab(id);setNotice('');}}>{label}</button>)}
     </div>
-    {tab==='bids'?<div className="mk-empty">
-      <h3>Ставки и аукционы</h3>
-      <p>Аукционы ещё не подключены к серверу. Здесь будут активные лоты и твои ставки.</p>
-    </div>:<>
+    {tab==='bids'?<AuctionPage initData={initData} onChanged={()=>{setReload(v=>v+1);void onRefresh();}}/>:<>
       <div className="mk-searchbar">
         <input aria-label="Поиск лотов" value={search} placeholder="Поиск: 777, BMW…" onChange={e=>setSearch(e.target.value)}/>
         <select aria-label="Сортировка" value={sort} onChange={e=>setSort(e.target.value)}>

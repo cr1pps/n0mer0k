@@ -133,6 +133,19 @@ Deno.serve(async (req) => {
       if(error) throw error;
       return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
+    if(action.startsWith("auction_")){
+      const a=typeof body.auctionId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.auctionId)?body.auctionId:null;
+      const price=Number(body.price),g=Number(body.plateId);
+      let fn:string,args:Record<string,unknown>={p:player.id};
+      if(action==="auction_state")fn=action;
+      else if(action==="auction_create"&&Number.isSafeInteger(g)&&Number.isSafeInteger(price)){fn=action;args={...args,g,price};}
+      else if(action==="auction_bid"&&a&&Number.isSafeInteger(price)){fn=action;args={...args,a,amount:price};}
+      else if(action==="auction_cancel"&&a){fn=action;args={...args,a};}
+      else return jsonError("Неверные параметры аукциона",400);
+      const {data,error}=await db.rpc(fn,args);
+      if(error){console.error("auction action",fn,error.code,error.message);return jsonError(error.code==="P0001"?error.message:"Лот недоступен. Обнови аукцион.",409);}
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
     if(action.startsWith("social_")){
       const uuid=(v:unknown)=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)?v:null;
       const code=uuid(body.code),listing=uuid(body.listingId),offer=uuid(body.offerId);
