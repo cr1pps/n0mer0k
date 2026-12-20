@@ -1,0 +1,15 @@
+#root .game-loading-screen{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100dvh;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));box-sizing:border-box;background:radial-gradient(ellipse at 50% 35%,#332a1e 0%,#17181b 42%,#0e1013 80%);color:#f2eee5;overflow:auto;text-align:center;font-family:inherit}
+.gl-content{width:min(100%,360px);margin:auto;display:flex;flex-direction:column;align-items:center;gap:12px}
+.gl-brand{font-size:clamp(34px,10vw,50px);font-weight:900;letter-spacing:3px;line-height:1;color:#f5f0e7;text-shadow:0 6px 26px #0008}.gl-brand em{color:#e1b96d;font-style:normal}.gl-tag{font-size:9px;letter-spacing:1.6px;color:#b9a98c;font-weight:700}
+.gl-emblem{position:relative;width:160px;height:160px;display:grid;place-items:center;margin:14px 0 5px}
+.gl-art{width:142px;height:142px;filter:drop-shadow(0 6px 16px #0008)}
+.gl-orbit{position:absolute;inset:0;border:1px solid #6e5635;border-top:2px solid #e8c585;border-right-color:transparent;border-radius:50%;animation:gl-spin 2.2s linear infinite}
+.gl-orbit-inner{inset:8px;border-top-color:transparent;border-right:2px solid #b88d4c;animation:gl-spin 3.5s linear infinite reverse}.gl-stopped .gl-orbit{animation:none}
+.gl-content h1{font-size:21px;line-height:1.25;margin:0;color:#f1ece2}.gl-content p{font-size:13px;line-height:1.45;color:#b4afa6;margin:0;max-width:290px}
+.gl-track{width:min(100%,260px);height:5px;border-radius:5px;background:#ffffff13;overflow:hidden;margin-top:8px}.gl-track i{display:block;width:40%;height:100%;border-radius:5px;background:linear-gradient(90deg,#96723c,#f7d99d,#b28c4c);animation:gl-slide 1.6s ease-in-out infinite}
+.gl-steps{display:flex;gap:15px;justify-content:center;font-size:10px;color:#807c75}.gl-steps span{display:flex;align-items:center;gap:5px}.gl-steps i{width:5px;height:5px;border-radius:50%;background:#66635e}.gl-steps .gl-current{color:#f0c77c}.gl-steps .gl-current i,.gl-steps .gl-done i{background:#e2b869}.gl-steps .gl-done{color:#b4a58c}
+.gl-footer{font-size:9px;font-weight:700;letter-spacing:2px;color:#79736a;margin:15px 0 4px}.gl-footer span{color:#d7ad64}
+.gl-error{font-size:11px;line-height:1.4;color:#e5a89b;overflow-wrap:anywhere;max-width:100%}.gl-action{display:block;box-sizing:border-box;width:min(100%,270px);padding:13px 15px;border:1px solid #e9c37d;border-radius:12px;background:linear-gradient(135deg,#f0d398,#b98940);color:#2b1d0d;text-decoration:none;font-size:13px;font-weight:800;font-family:inherit;margin-top:6px;cursor:pointer}
+@keyframes gl-spin{to{transform:rotate(360deg)}}@keyframes gl-slide{0%{transform:translateX(-110%)}100%{transform:translateX(265%)}}
+@media(prefers-reduced-motion:reduce){.gl-orbit,.gl-track i{animation:none}.gl-track i{margin:auto}}
+@media(max-height:460px){.gl-emblem{width:105px;height:105px;margin:0}.gl-art{width:95px;height:95px}.gl-content{gap:7px}.gl-footer{margin:8px 0}}

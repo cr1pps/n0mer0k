@@ -10,10 +10,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800;900&display=block" rel="stylesheet" />
     <title>Генератор номеров</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>body{margin:0;background:#101215}#initial-loading{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#332a1e,#17181b 42%,#0e1013 80%);color:#f5f0e7;text-align:center;font-family:Arial,sans-serif}#initial-loading strong{font-size:42px;font-weight:900;letter-spacing:3px}#initial-loading em{font-style:normal;color:#e1b96d}#initial-loading p{font-size:13px;color:#b9a98c}#initial-loading i{display:block;width:30px;height:30px;border:2px solid #725b36;border-top-color:#e8c585;border-radius:50%;margin:24px auto;animation:initial-spin 1s linear infinite}@keyframes initial-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#initial-loading i{animation:none}}</style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div id="initial-loading" role="status"><div><strong>N<em>0</em>MER<em>0</em>K</strong><i></i><p>Запуск игры…</p></div></div></div>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ToastMessage } from './types';
 import { useTelegram } from './hooks/useTelegram';
+import { GameLoadingScreen } from './components/GameLoadingScreen';
 import { Toast } from './components/Toast';
 import { specialPlateBonuses, specialPlateExamples } from './lib/specialPlateBonuses';
 import { StarsShop, equippedItem, shopStyles, vipActive, type ShopState } from './components/StarsShop';
@@ -210,6 +211,9 @@ function getNewYearDailyReward(dayIndex: number): number {
 
 export default function App() {
   const { tg, ready } = useTelegram();
+  const [startupProfile,setStartupProfile]=useState<'loading'|'ready'|'error'>('loading');
+  const [startupError,setStartupError]=useState('');
+  const [startupRetry,setStartupRetry]=useState(0);
   const [showOnboarding, setShowOnboarding] = useState(true);
   const [onboardingStep, setOnboardingStep] = useState(0);
   const [subscriptionStatus, setSubscriptionStatus] = useState<'checking' | 'required' | 'subscribed' | 'error'>(() => {
@@ -673,6 +677,8 @@ export default function App() {
     if (!ready) return;
     if (!tg?.initData || subscriptionStatus !== 'subscribed') return;
     let cancelled = false;
+    setStartupProfile('loading');
+    setStartupError('');
     gameApi<{ player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress; new_year_daily_status?: NewYearDailyStatus; spin_prices?: SpinPrices }>(tg.initData, 'profile').then(async ({ player, garage, luck_progress, new_year_daily_status, spin_prices }) => {
       if (cancelled) return;
       if (spin_prices) setSpinPrices(spin_prices);
@@ -690,6 +696,7 @@ export default function App() {
       // Unlock the game as soon as the server profile is available. Legacy garage import
       // must never keep generation disabled while a long list of old plates is migrated.
       setGaragePlates(savedRows);
+      setStartupProfile('ready');
 
       // Import the old device-only garage once, for this Telegram account, if the cloud garage is empty.
       if (savedRows.length === 0) {
@@ -724,11 +731,12 @@ export default function App() {
       setGaragePlates(savedRows);
     }).catch((error) => {
       if (!cancelled) {
-        pushToast(error instanceof Error ? error.message : 'Не удалось загрузить профиль', 'error');
+        setStartupError(error instanceof Error ? error.message : 'Не удалось загрузить профиль');
+        setStartupProfile('error');
         }
     });
     return () => { cancelled = true; };
-  }, [ready, tg, pushToast, subscriptionStatus]);
+  }, [ready, tg, pushToast, subscriptionStatus, startupRetry]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setBonusClock(Date.now()), 1000);
@@ -952,6 +960,13 @@ export default function App() {
     setOnboardingStep(0);
   };
 
+  // Hide all gameplay until the Telegram session and authoritative player data are ready.
+  if (!ready) return <GameLoadingScreen stage="telegram" />;
+  if (!tg?.initData) return <GameLoadingScreen stage="external" />;
+  if (subscriptionStatus === 'checking') return <GameLoadingScreen stage="subscription" />;
+  if (subscriptionStatus === 'subscribed' && startupProfile !== 'ready') {
+    return <GameLoadingScreen stage={startupProfile==='error'?'error':'profile'} error={startupError} onRetry={()=>{setStartupProfile('loading');setStartupRetry(v=>v+1);}} />;
+  }
   if (showOnboarding) {
     const steps = [
       { eyebrow: 'ДОБРО ПОЖАЛОВАТЬ', title: 'Твоя коллекция начинается здесь', description: 'Открывай автомобильные номера, находи редкие комбинации и собирай собственный гараж.', icon: '🚘' },
