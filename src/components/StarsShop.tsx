@@ -104,10 +104,7 @@ export function StarsShop({tg,state,refresh,onEquip,error}:{tg:TelegramWebApp|nu
  return <section className="stars-shop">
   <header className="ss-hero"><span>✦ N0MER0K STORE</span><h2>Магазин</h2><p>Твой стиль. Твои правила.</p><small>Без влияния на редкость и шансы выпадения.</small></header>
   <ShopProfile state={state}/>
-  <div className="ss-departments" aria-label="Разделы магазина">
-   <button type="button" aria-pressed={department==='items'} onClick={()=>{setDepartment('items');setOwnedOnly(false);}}>Предметы</button>
-   <button type="button" aria-pressed={department==='vip'} onClick={()=>{setDepartment('vip');setOwnedOnly(false);}}>♛ VIP {activeVip?'· Активен':''}</button>
-  </div>
+  <button type="button" className="ss-universal-vip" aria-pressed={department==='vip'} onClick={()=>{setDepartment(department==='vip'?'items':'vip');setOwnedOnly(false);}}><span className="ss-vip-crown">♛</span><span><b>VIP N0MER0K</b><small>{activeVip?'Активен · '+remainingLabel:'30 дней · '+(vip?vip.price+' ⭐':'Премиум-статус')}</small></span><strong>{department==='vip'?'К предметам ›':'Подробнее ›'}</strong></button>
   {department==='items'&&<>
   <div className="ss-toolbar"><button type="button" className={!ownedOnly?'ss-active':''} onClick={()=>setOwnedOnly(false)}>Каталог</button><button type="button" className={ownedOnly?'ss-active':''} onClick={()=>setOwnedOnly(true)}>Мои покупки · {state?.owned.length??0}</button><button type="button" disabled={busy} onClick={()=>{void refresh().catch(e=>setMessage(String(e.message||e)));}}>↻</button></div>
   <div className="ss-tabs">{['Все',...Object.keys(groups)].map(g=><button type="button" key={g} aria-pressed={category===g} className={category===g?'ss-active':''} onClick={()=>setCategory(g)}>{g}</button>)}</div>

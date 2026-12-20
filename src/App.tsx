@@ -28,8 +28,8 @@ import './components/Market.css';
 type Rarity = 'common' | 'uncommon' | 'rare' | 'superrare' | 'epic' | 'legendary' | 'mythic';
 type SpinPrices = Record<Rarity, {cost: number; base: number}>;
 const spinLabels: Record<Rarity,string> = {
-  common: 'Обычные+', uncommon: 'Необычные+', rare: 'Редкие+', superrare: 'Сверхредкие+',
-  epic: 'Эпические+', legendary: 'Легендарные+', mythic: 'Мифические',
+  common: 'Обычные', uncommon: 'Необычные', rare: 'Редкие', superrare: 'Сверхредкие',
+  epic: 'Эпические', legendary: 'Легендарные', mythic: 'Мифические',
 };
 function formatDelta(amount: number) {
   return (amount > 0 ? '+' : amount < 0 ? '−' : '') + Math.abs(amount).toLocaleString('ru-RU') + ' ₽';
@@ -1245,9 +1245,10 @@ bottomTab === 'market' ? (
               {(Object.keys(spinLabels) as Rarity[]).map(tier =>
                 <option key={tier} value={tier}>{spinLabels[tier]}</option>)}
             </select></label>}
+            <button type="button" className="plate-ticket-inline" aria-label={'Бесплатные билеты: '+seasonTickets} title="Билет: один обычный номер бесплатно" aria-pressed={useSelectedTicket} disabled={isRolling||seasonTickets===0} onClick={()=>setTicketSelected(v=>!v)}><span>🎟</span><b>{seasonTickets}</b></button>
             <button disabled={isRolling||useSelectedTicket} onClick={() => setBatch(batch === 1 ? 5 : batch === 5 ? 10 : 1)}>{useSelectedTicket?1:batch}×</button>
           </div>
-          {seasonTickets>0&&<button type="button" className="se-ticket-roll plate-ticket-select" aria-pressed={useSelectedTicket} disabled={isRolling} onClick={()=>setTicketSelected(v=>!v)}><span>{useSelectedTicket?'✓ Билет выбран':'🎟 Выбрать бесплатный билет'}</span><b>{seasonTickets} шт.</b></button>}
+
           <div className="plate-tap-price" aria-live="polite"><span>{isRolling?'Генерация…':'Нажми на номер'}</span><b>{useSelectedTicket?'Бесплатно · 1×':(spinUnitCost*batch).toLocaleString('ru-RU')+' ₽ · '+batch+'×'}</b></div>
         </div>
       )}

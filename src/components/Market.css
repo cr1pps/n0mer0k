@@ -486,3 +486,5 @@ button.market-sell-trigger:disabled { opacity: .55; cursor: default; }
   background:linear-gradient(#fff 33.33%,#164eb5 33.33% 66.66%,#d82733 66.66%);
   box-shadow:inset 0 0 0 .35cqw #1115;
 }
+
+.market-compact .mk-tabs{gap:5px;background:transparent;border:0;padding:0}.market-compact .mk-tabs button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:5px 3px;border:1px solid #49484c;background:#24262d;color:#bbbcc4;font-size:clamp(10px,2.8vw,12px);white-space:normal;line-height:1.15}.market-compact .mk-tabs button span{font-size:14px;color:#d4be91}.market-compact .mk-tabs button[aria-pressed=true]{border-color:#b58d50;background:linear-gradient(120deg,#4a3924,#2c2927);color:#ffe0a2}.market-compact .mk-tabs .mk-nav-bids{border-color:#80653e}.market-compact .mk-tabs .mk-nav-mine{border-color:#46586a}

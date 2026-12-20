@@ -265,7 +265,7 @@ export function Market({ initData, onRefresh }: MarketProps) {
     </>:<>
     <div className="mk-profile-head"><h2 className="mk-title">Рынок</h2><button type="button" className="mk-profile-back" onClick={()=>setProfileTarget({listingId:null,name:'Мой профиль'})}>Мой профиль</button></div>
     <div className="mk-tabs" role="group" aria-label="Раздел рынка">
-      {([['showcase','Витрина'],['bids','Аукцион номеров'],['mine','Мои лоты']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>{setTab(id);setNotice('');}}>{label}</button>)}
+      {([['showcase','Витрина','▦'],['bids','Аукцион','⚖'],['mine','Мои лоты','▤']] as const).map(([id,label,icon])=><button type="button" key={id} className={'mk-nav-'+id} aria-pressed={tab===id} onClick={()=>{setTab(id);setNotice('');}}><span aria-hidden="true">{icon}</span>{label}</button>)}
     </div>
     {tab==='bids'?<AuctionPage initData={initData} onChanged={()=>{setReload(v=>v+1);void onRefresh();}}/>:<>
       <div className="mk-searchbar">
