@@ -144,3 +144,6 @@
 #root .reference-app .shop-screen{width:100%;min-width:0;padding-bottom:12px}
 #root .reference-app .shop-back-to-game{display:inline-flex;align-items:center;min-height:36px;border:1px solid #443e34;background:#211e19;color:#f4d18c;padding:6px 12px;border-radius:10px;font-family:inherit;font-weight:700;font-size:12px}
 @media(max-width:350px){#root .reference-app .home-mode-row{gap:5px}#root .reference-app .home-shop-button{gap:3px;padding:4px 6px}#root .reference-app .home-shop-button svg{width:14px;height:14px}}
+
+#root .reference-app .event-pills .new-year-event-pill{flex:1;justify-content:center;min-width:0;white-space:normal}
+#root .reference-app .kind-combo-hint{display:block;color:#a8a39a;font-size:10px;line-height:1.2;margin-top:3px;white-space:normal}
