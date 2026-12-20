@@ -1,3 +1,4 @@
+import { LicensePlate } from './LicensePlate';
 import { MARKET_RARITY_COLORS as colors } from '../config/plateRarities';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import './BatchResultsDialog.css';
@@ -8,24 +9,7 @@ const signed=(n:number)=>(n>0?'+':n<0?'−':'')+cash(Math.abs(n));
 const statusText={sold:'Продан',garage:'В гараже',pending:'Выбери действие'};
 
 function ResultPlate({row}:{row:BatchDisplayRow}){
- // Independent SVG: the frame, divider, region, text and flag scale as one object.
- const bodyWidth=row.region?352:460;
- const chars=Array.from(row.body).length;
- const glyphWidth=Math.min(bodyWidth-28,Math.max(64,chars*48));
- const bodyFont=chars>8?72:83;
- return <svg className="br-license" viewBox="0 0 460 111" role="img" aria-label={row.plate} preserveAspectRatio="xMidYMid meet">
-  <rect x="2" y="2" width="456" height="107" rx="8" fill="#f7f7f5" stroke="#151515" strokeWidth="4"/>
-  <rect x="7" y="7" width="446" height="97" rx="5" fill="none" stroke="#232323" strokeWidth="1.5"/>
-  <text className="br-plate-font" x={bodyWidth/2} y="81" fontSize={bodyFont} textAnchor="middle" textLength={glyphWidth} lengthAdjust="spacingAndGlyphs" fill="#141414">{row.body}</text>
-  {row.region&&<g>
-   <path d="M352 7V104" stroke="#171717" strokeWidth="3"/>
-   <text className="br-plate-font" x="405" y="68" textAnchor="middle" fontSize={row.region.length===3?59:64} textLength={row.region.length===3?83:65} lengthAdjust="spacingAndGlyphs" fill="#141414">{row.region}</text>
-   <text className="br-plate-font" x="374" y="91" textAnchor="middle" fontSize="21" textLength="32" lengthAdjust="spacingAndGlyphs" fill="#141414">RUS</text>
-   <rect x="398" y="76" width="34" height="18" rx="1" fill="#fff" stroke="#171717" strokeWidth="1.4"/>
-   <path d="M399 82H431V88H399Z" fill="#1856aa"/>
-   <path d="M399 88H431V93H399Z" fill="#d62c35"/>
-  </g>}
- </svg>;
+ return <LicensePlate plate={row.plate} display={{body:row.body,region:row.region}} className="br-license"/>;
 }
 
 export function BatchResultsDialog({rows,spent,onClose,onSell,onKeep}:{rows:BatchDisplayRow[];spent:number;onClose:()=>void;onSell:(id:number)=>Promise<void>;onKeep:(id:number)=>void}){
