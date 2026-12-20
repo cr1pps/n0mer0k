@@ -115,7 +115,7 @@ const containers: {id:string; name:string; rarity:CarRarity}[] = [
 
 function Sprite({folder,id,name,eager=false}:{folder:'cars'|'containers';id:string;name:string;eager?:boolean}) {
   const [failed,setFailed] = useState(false);
-  return <div className="cc-sprite">
+  return <div className="cc-sprite" data-sprite={folder}>
     {failed ? <span className="cc-fallback" role="img" aria-label={name}>{folder==='cars'?'🚘':'📦'}</span>
       : <img src={import.meta.env.BASE_URL+'assets/'+folder+'/'+id+'.png'} alt={name} width={512} height={512} loading={eager?"eager":"lazy"} decoding="async" onError={()=>setFailed(true)} />}
   </div>;
