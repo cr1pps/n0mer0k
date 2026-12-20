@@ -1,8 +1,9 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {gameApi} from '../lib/gameApi';
 import {getTelegram} from '../lib/telegram';
 import './Social.css';
 import './SeasonPage.css';
+import './PrestigePage.css';
 type Tier={tier:number;target:number;reward:number;claimed:boolean;tickets:number;box:string|null;premium_claimed?:boolean;premium_reward?:number};
 type Prize={kind:'plate';item:{plate:string;reward:number;rarity:string}}|{kind:'car';car_id:string;rarity:string};
 type Box={id:string;tier:number;name:string;plate_chance:number;plate_rarity:string;car_rarity:string;opened:boolean;prize:Prize|null};
@@ -121,9 +122,57 @@ export function SeasonPage({initData,onBalance,onTickets,onInventoryChanged,onBa
   {rules&&<div className="dm-backdrop" onClick={()=>setRules(false)}><section className="dm-window" role="dialog" aria-modal="true" aria-label="Правила сезона" onClick={e=>e.stopPropagation()}><button className="dm-close" onClick={()=>setRules(false)} aria-label="Закрыть">×</button><h2>Правила сезона</h2><p>Каждые 12 дней баланс возвращается к 50 000 ₽; номера, уровень, XP, сезонные открытия, рынок, тикеты и неоткрытые сезонные ящики сбрасываются. Автопарк, контейнеры за Stars, VIP, активная удача, украшения, звёздный баланс, друзья, реферальные начисления, достижения, возрождение и зал славы остаются. Эпические и легендарные авто защищены от продажи первые 48 часов.</p>{state&&<small>Окончание: {new Date(state.ends_at).toLocaleString('ru-RU')}</small>}<button className="dm-action" onClick={()=>setRules(false)}>Закрыть</button></section></div>}
  </section>;
 }
+function PrestigeEmblem({rank}:{rank:number}){
+ return <svg className="pr-emblem" viewBox="0 0 128 116" aria-hidden="true">
+  <defs><linearGradient id="prMetal" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff0b5"/><stop offset=".37" stopColor="#d7a64e"/><stop offset=".65" stopColor="#f4d28c"/><stop offset="1" stopColor="#94602b"/></linearGradient><radialGradient id="prMedal"><stop stopColor="#514027"/><stop offset="1" stopColor="#1c1b20"/></radialGradient></defs>
+  <circle cx="64" cy="51" r="44" stroke="#ad854b" strokeOpacity=".36" strokeDasharray="2 5" fill="none"/>
+  <path d="M64 8 98 21v36c0 20-17 33-34 40-17-7-34-20-34-40V21Z" fill="url(#prMedal)" stroke="url(#prMetal)" strokeWidth="2"/>
+  <path d="M64 15 92 26v30c0 16-13 28-28 35-15-7-28-19-28-35V26Z" fill="none" stroke="#e1b865" strokeOpacity=".3"/>
+  <path d="M56 48 45 39 15 27l9 15 17 10-19-5 8 12 18 7-11-1 9 10 12-4 6 13 6-13 12 4 9-10-11 1 18-7 8-12-19 5 17-10 9-15-30 12-11 9-1-8 9-5-12-5-10 4-2 14Z" fill="url(#prMetal)" stroke="#ffdfa1" strokeWidth=".8" strokeLinejoin="round"/>
+  <path d="m43 44 14 13m28-13L71 57M48 61l12 5m20-5-12 5" stroke="#69491f" strokeWidth="1.5" strokeLinecap="round" fill="none"/>
+  <circle cx="70" cy="36" r="1.3" fill="#211914"/>
+  <path d="M27 86 43 90 64 96 85 90 101 86 96 98 64 110 32 98Z" fill="#2b241b" stroke="#bd965a" strokeWidth="1.2"/>
+  <text x="64" y="102" textAnchor="middle" fill="#ffe1a3" fontSize="12" fontWeight="800">{String(rank).padStart(2,'0')}</text>
+ </svg>;
+}
 export function PrestigePage({initData,onPlayer,onBack}:{initData:string;onPlayer:(p:Player)=>void;onBack:()=>void}){
- const [state,setState]=useState<Prestige|null>(null),[confirm,setConfirm]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
- useEffect(()=>{let alive=true;gameApi<Prestige>(initData,'prestige_state').then(s=>{if(alive)setState(s)}).catch(e=>{if(alive)setError(e.message)});return()=>{alive=false};},[initData]);
- async function claim(){if(!state||busy)return;setBusy(true);try{const r=await gameApi<{state:Prestige;player:Player}>(initData,'prestige_claim',{rank:state.rank});setState(r.state);onPlayer(r.player);setConfirm(false);}catch(e){setError(e instanceof Error?e.message:'Ошибка');}finally{setBusy(false);}}
- return <section className="sc-page se-page"><button className="sc-btn" onClick={onBack}>‹ Ещё</button><h2>🦅 Возрождение</h2>{state?<><div className="sc-card"><b>Ранг {state.rank} / 20</b><span>Уровень {state.level} · требуется {state.required}</span><div className="dm-track"><i style={{width:Math.min(100,state.level/state.required*100)+'%'}}/></div><strong>Продажа +{state.sale_bonus}% · XP +{state.xp_bonus}%</strong></div><div className="sc-card"><b>Следующий ранг</b><span>+2% к продаже номеров · +3% к опыту навсегда</span><strong>Награда {money(state.next_reward)} ₽</strong><small>Уровень и опыт вернутся к 1 и 0. Баланс и имущество сохранятся. Максимум 20 рангов.</small></div><button className="dm-action" disabled={!state.eligible||busy} onClick={()=>setConfirm(true)}>Возродиться</button>{confirm&&<div className="dm-backdrop"><section className="dm-window"><h2>Подтвердить возрождение?</h2><p>Уровень и опыт будут сброшены. Постоянные бонусы сохраняются между сезонами.</p><button className="dm-action" disabled={busy} onClick={()=>void claim()}>Подтвердить</button><button className="sc-btn" disabled={busy} onClick={()=>setConfirm(false)}>Отмена</button></section></div>}</>:<p>{error||'Загрузка…'}</p>}{error&&<p role="alert">{error}</p>}</section>;
+ const [state,setState]=useState<Prestige|null>(null),[confirm,setConfirm]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[reload,setReload]=useState(0),[earned,setEarned]=useState<{rank:number;reward:number}|null>(null);
+ const lock=useRef(false);
+ useEffect(()=>{let alive=true;gameApi<Prestige>(initData,'prestige_state').then(s=>{if(alive)setState(s)}).catch(e=>{if(alive)setError(e instanceof Error?e.message:'Не удалось загрузить возрождение');});return()=>{alive=false};},[initData,reload]);
+ async function claim(){
+  if(!state?.eligible||lock.current)return;
+  lock.current=true;setBusy(true);setError('');
+  try{const r=await gameApi<{state:Prestige;player:Player}>(initData,'prestige_claim',{rank:state.rank});setState(r.state);onPlayer(r.player);setConfirm(false);setEarned({rank:r.state.rank,reward:state.next_reward});}
+  catch(e){setError(e instanceof Error?e.message:'Ошибка возрождения');setConfirm(false);setReload(v=>v+1);}
+  finally{lock.current=false;setBusy(false);}
+ }
+ const max=state!==null&&state.rank>=20;
+ const percent=state?Math.min(100,Math.max(0,state.level/Math.max(1,state.required)*100)):0;
+ return <section className="pr-page" aria-label="Возрождение">
+  <header className="pr-header"><button type="button" className="pr-back" onClick={onBack} disabled={busy} aria-label="Назад">‹</button><h2>Возрождение</h2><span className="pr-header-tag">ПРЕСТИЖ</span></header>
+  {state?<>
+   <div className="pr-hero">
+    <div className="pr-hero-content"><PrestigeEmblem rank={state.rank}/><div className="pr-hero-copy"><small>ПОСТОЯННЫЙ РАНГ</small><h3>{state.rank===0?'Начало пути':max?'Высший ранг':'Ранг '+state.rank}</h3><span>{state.rank} из 20 · {state.rank>0?'🦅 Значок активен':'Путь к знаку орла'}</span><p>Начни заново. Стань сильнее.</p></div></div>
+    <div className="pr-rank-track" role="progressbar" aria-label="Ранг возрождения" aria-valuemin={0} aria-valuemax={20} aria-valuenow={state.rank}>{Array.from({length:20},(_,i)=><i key={i} className={i<state.rank?'pr-rank-done':i===state.rank?'pr-rank-next':''}/>)}</div>
+    <div className="pr-rank-caption"><span>0</span><span>10</span><span>20</span></div>
+   </div>
+   <div className="pr-label"><h3>Твои постоянные бонусы</h3><span>Навсегда</span></div>
+   <div className="pr-bonuses">
+    <div className="pr-bonus pr-sale"><span className="pr-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v4c0 4 12 4 12 0V6M3 10v4c0 2 3 3 6 3"/><circle cx="16.5" cy="16.5" r="4.5"/><path d="M16.5 14.5v4m-2-2h4"/></svg></span><div><small>Продажа номеров</small><strong>+{state.sale_bonus}%</strong>{!max&&<span>След. +{state.sale_bonus+2}%</span>}</div></div>
+    <div className="pr-bonus pr-xp"><span className="pr-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m12 2 2.8 6.2 6.7.7-5 4.5 1.4 6.6-5.9-3.4-5.9 3.4 1.4-6.6-5-4.5 6.7-.7Z"/><path d="M12 9v5m-2.5-2.5h5"/></svg></span><div><small>Опыт (XP)</small><strong>+{state.xp_bonus}%</strong>{!max&&<span>След. +{state.xp_bonus+3}%</span>}</div></div>
+   </div>
+   {max?<div className="pr-next pr-max"><b>🏆 Все 20 рангов достигнуты</b><small>Постоянные бонусы уже максимальны.</small></div>:<>
+    <div className="pr-next"><div className="pr-next-head"><div><small>СЛЕДУЮЩЕЕ ВОЗРОЖДЕНИЕ</small><b>Ранг {state.rank+1}</b></div><span className={'pr-ready'+(state.eligible?' is-ready':'')}>{state.eligible?'Доступно':'🔒 Закрыто'}</span></div>
+     <div className="pr-level"><span>Уровень <b>{state.level}/{state.required}</b></span><span>{state.eligible?'Цель достигнута':'Осталось '+Math.max(0,state.required-state.level)}</span></div>
+     <div className="pr-progress" role="progressbar" aria-label="Прогресс до возрождения" aria-valuemin={0} aria-valuemax={state.required} aria-valuenow={Math.min(state.level,state.required)}><i style={{width:percent+'%'}}/></div>
+     <div className="pr-reward"><span>Награда за ранг</span><strong>+{money(state.next_reward)} ₽</strong></div>
+    </div>
+    <button type="button" className="pr-action" disabled={!state.eligible||busy} onClick={()=>setConfirm(true)}>{busy?'Возрождение…':state.eligible?'🦅 Возродиться':'Возрождение с '+state.required+' уровня'}</button>
+   </>}
+   <div className="pr-rules"><div><span className="pr-rule-dot pr-reset">↻</span><div><b>Сбрасываются уровень и опыт</b><small>Начнёшь с 1-го уровня и 0 XP.</small></div></div><div><span className="pr-rule-dot pr-keep">✓</span><div><b>Имущество и бонусы остаются</b><small>Баланс, номера, машины и постоянные ранги сохраняются.</small></div></div></div>
+  </>:<div className="pr-empty"><PrestigeEmblem rank={0}/><span>{error||'Загрузка ранга…'}</span>{error&&<button type="button" className="pr-secondary" onClick={()=>{setError('');setReload(v=>v+1)}}>Повторить</button>}</div>}
+  {error&&state&&<div className="pr-error" role="alert">{error}</div>}
+  {confirm&&state&&<div className="pr-overlay" role="dialog" aria-modal="true" aria-label="Подтверждение возрождения"><section><PrestigeEmblem rank={state.rank+1}/><h3>Возродиться до ранга {state.rank+1}?</h3><p>Уровень и опыт сбросятся. Имущество останется. Ты получишь {money(state.next_reward)} ₽ и постоянные +2% к продаже, +3% к опыту.</p><button type="button" className="pr-action" disabled={busy} onClick={()=>void claim()}>{busy?'Выполняется…':'Подтвердить'}</button><button type="button" className="pr-secondary" disabled={busy} onClick={()=>setConfirm(false)}>Отмена</button></section></div>}
+  {earned&&<div className="pr-overlay pr-success" role="dialog" aria-modal="true" aria-label="Новый ранг"><section><PrestigeEmblem rank={earned.rank}/><small>НОВЫЙ РАНГ</small><h3>Возрождение успешно!</h3><strong>+{money(earned.reward)} ₽</strong><p>Постоянные бонусы повышены. Новый путь начинается.</p><button type="button" className="pr-action" onClick={()=>setEarned(null)}>Продолжить</button></section></div>}
+ </section>;
 }
