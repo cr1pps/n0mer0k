@@ -299,6 +299,11 @@ Deno.serve(async (req) => {
       return jsonError("Direct progress updates are disabled. Use server-side game actions.", 403);
     }
 
+    if(action==="daily_theme_state"){
+      const {data,error}=await db.rpc("daily_theme_state");
+      if(error) throw error;
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
     if (action === "generate") {
       const count = Number(body.count ?? 1);
       const rarity = String(body.rarity ?? "common");
@@ -320,14 +325,10 @@ Deno.serve(async (req) => {
           return jsonError("Цена изменилась. Обнови игру перед открытием.", 409);
         }
       }
-      const { data, error } = await db.rpc("generate_player_plates", {
-        p_player_id: player.id,
-        p_count: count,
-        p_min_rarity: rarity,
-        p_plate_kind: plateKind,
-        p_region: region,
-        p_regions: regions,
-      });
+      const themeDay=body.themeDay===undefined?null:String(body.themeDay);
+      if(themeDay!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(themeDay))return jsonError("Неверная тема дня",400);
+      const commonArgs={p_player_id:player.id,p_count:count,p_min_rarity:rarity,p_region:region,p_regions:regions};
+      const {data,error}=themeDay?await db.rpc("generate_daily_theme",{...commonArgs,p_day:themeDay}):await db.rpc("generate_player_plates",{...commonArgs,p_plate_kind:plateKind});
       if (error) throw error;
       return Response.json(data, {
         headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },

@@ -1,6 +1,7 @@
 import { levelProgress,rankName } from '../lib/levelProgress';
 import { ShopProfile, type ShopState } from './StarsShop';
 import './MoreMenu.css';
+import { HelpCenter } from './HelpCenter';
 
 type Destination = 'play'|'garage'|'market'|'friends'|'luck'|'event'|'settings'|'shop'|'achievements'|'upgrade'|'daily'|'season'|'prestige';
 type IconName = Destination|'arrow'|'lock'|'plate'|'wallet';
@@ -57,6 +58,7 @@ export function MoreMenu({state,level,xp,balance,plateCount,onNavigate}:{state:S
   </div>
   <div className="mh-group-label">СООБЩЕСТВО И НАСТРОЙКИ</div>
   <div className="mh-list">{links.slice(4).map(link=><button type="button" className={'mh-link mh-tone-'+link.tone} key={link.id} onClick={()=>onNavigate(link.id)}><span className="mh-icon"><MenuIcon name={link.id}/></span><span className="mh-link-copy"><b>{link.title}</b><small>{link.description}</small></span><span className="mh-arrow"><MenuIcon name="arrow"/></span></button>)}</div>
+  <HelpCenter/>
   <button type="button" className="mh-return" onClick={()=>onNavigate('play')}><MenuIcon name="play"/>Вернуться в игру</button>
  </section>;
 }
