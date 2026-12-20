@@ -42,3 +42,34 @@
 .iu-overlay{position:fixed;inset:0;z-index:10001;background:#000b;display:grid;place-items:center;padding:16px}
 .iu-overlay>section{width:min(100%,360px);padding:14px;background:#1e1e21;border:1px solid #73532c;border-radius:13px;display:grid;gap:8px}.iu-overlay h3,.iu-overlay p{margin:0}.iu-overlay p{font-size:12px;color:#babac2;line-height:1.4}.iu-overlay section>div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 @media(max-width:350px){#root .reference-app .iu-screen{gap:7px}.iu-slider{padding:8px}.iu-slider-bottom{font-size:9px}.iu-wheel{width:145px}.iu-item-copy b{font-size:10px}}
+
+/* One-shot result effects; only play after the authoritative result arrives. */
+.iu-wheel-win .iu-wheel{filter:drop-shadow(0 0 10px #ffb53966)}.iu-wheel-loss .iu-wheel{filter:drop-shadow(0 0 8px #f15a4a55)}
+.iu-wheel-win .iu-wheel-percent{fill:#ffd58b}.iu-wheel-loss .iu-wheel-percent{fill:#f58d84}
+.iu-wheel-win.iu-wheel-fx .iu-wheel{animation:iu-wheel-reveal-win .75s ease-out both}.iu-wheel-loss.iu-wheel-fx .iu-wheel{animation:iu-wheel-reveal-loss .55s ease-out both}
+@keyframes iu-wheel-reveal-win{0%{filter:drop-shadow(0 0 0 #ffb53900);transform:scale(1)}35%{filter:drop-shadow(0 0 17px #ffc459b0);transform:scale(1.035)}100%{filter:drop-shadow(0 0 10px #ffb53966);transform:scale(1)}}
+@keyframes iu-wheel-reveal-loss{0%,100%{transform:translateX(0)}18%,54%{transform:translateX(-3px)}36%,72%{transform:translateX(3px)}}
+#root .reference-app .iu-result{position:relative;display:grid;grid-template-columns:94px minmax(0,1fr);align-items:center;gap:8px;isolation:isolate;overflow:hidden;text-align:left;min-width:0;padding:9px;border-radius:12px}
+#root .reference-app .iu-result.iu-won{--iu-accent:#f8bf68;background:radial-gradient(ellipse at 9% 50%,#4a351c,#25241f 70%);border-color:#9c7846}
+#root .reference-app .iu-result.iu-lost{--iu-accent:#ed766b;background:radial-gradient(ellipse at 9% 50%,#4a2427,#241d21 70%);border-color:#804048}
+.iu-fx-stage{position:relative;display:grid;place-items:center;min-height:84px;isolation:isolate;overflow:visible}.iu-fx-halo{position:absolute;width:86px;height:86px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--iu-accent) 32%,transparent),transparent 70%);z-index:-1}
+.iu-fx-wave{position:absolute;width:55px;height:55px;border-radius:50%;border:1px solid var(--iu-accent);opacity:0;pointer-events:none}
+.iu-fx-emblem{width:53px;height:57px;z-index:1;filter:drop-shadow(0 0 8px #ffc15b50)}.iu-fx-emblem svg{width:100%;height:100%;display:block}
+.iu-fx-particle{position:absolute;left:50%;top:50%;width:4px;height:8px;border-radius:1px;background:var(--iu-accent);opacity:0;pointer-events:none;z-index:2}
+.iu-fx-broken{position:relative;width:82px;height:35px;display:grid;place-items:center}.iu-fx-piece{position:absolute;inset:0;display:grid;place-items:center;border:1.5px solid #202020;border-radius:4px;background:#d7d1cb;color:#171719;font-family:"MotorF4Plate",sans-serif;font-weight:400;font-size:12px;line-height:1;text-align:center;overflow:hidden;white-space:nowrap;transform-origin:center}
+.iu-fx-left{clip-path:polygon(0 0,58% 0,41% 30%,55% 45%,38% 73%,48% 100%,0 100%);transform:translate(-3px,2px) rotate(-8deg)}
+.iu-fx-right{clip-path:polygon(58% 0,100% 0,100% 100%,48% 100%,38% 73%,55% 45%,41% 30%);transform:translate(3px,3px) rotate(9deg)}
+.iu-fx-crack{position:absolute;width:20px;height:38px;left:calc(50% - 10px);top:-1px;opacity:.8}.iu-fx-car{background:transparent;border:0}.iu-fx-car .iu-car-art,.iu-fx-car .iu-car-fallback{width:80px;height:35px;object-fit:contain}
+.iu-fx-copy{display:grid;gap:4px;min-width:0;align-content:center}.iu-fx-copy>b{color:var(--iu-accent);font-size:14px;font-weight:850;line-height:1.15}.iu-fx-copy small{color:#c3b9b8;font-size:10px;overflow-wrap:anywhere;line-height:1.25}
+.iu-fx-value{display:grid;gap:2px;min-width:0}.iu-fx-value strong,.iu-fx-copy .iu-fx-loss{font-size:18px;font-weight:850;line-height:1.15;color:var(--iu-accent);overflow-wrap:anywhere}.iu-fx-prize-name{font-size:11px;color:#eee3d2;overflow-wrap:anywhere}
+.iu-fx .iu-fx-particle{animation:iu-particle-burst .85s cubic-bezier(.15,.55,.3,1) var(--pd) both}.iu-lost.iu-fx .iu-fx-particle{width:3px;height:5px}
+.iu-fx .iu-fx-wave{animation:iu-wave .7s ease-out both}.iu-fx .iu-fx-copy{animation:iu-copy-in .4s ease-out both}.iu-won.iu-fx .iu-fx-emblem{animation:iu-emblem-in .55s cubic-bezier(.2,.8,.25,1.3) both}
+.iu-lost.iu-fx .iu-fx-left{animation:iu-break-left .65s ease-out both}.iu-lost.iu-fx .iu-fx-right{animation:iu-break-right .65s ease-out both}
+@keyframes iu-particle-burst{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}18%{opacity:.9}100%{transform:translate(var(--px),var(--py)) rotate(var(--pr)) scale(.4);opacity:0}}
+@keyframes iu-wave{0%{transform:scale(.5);opacity:.7}100%{transform:scale(1.8);opacity:0}}
+@keyframes iu-copy-in{from{transform:translateY(4px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes iu-emblem-in{0%{transform:scale(.65);opacity:.2}100%{transform:scale(1);opacity:1}}
+@keyframes iu-break-left{0%,18%{transform:translate(0,0) rotate(0)}100%{transform:translate(-3px,2px) rotate(-8deg)}}
+@keyframes iu-break-right{0%,18%{transform:translate(0,0) rotate(0)}100%{transform:translate(3px,3px) rotate(9deg)}}
+@media(prefers-reduced-motion:reduce){.iu-screen .iu-wheel-fx .iu-wheel,.iu-screen .iu-fx *{animation:none!important}.iu-fx-particle,.iu-fx-wave{display:none!important}}
+@media(max-width:350px){#root .reference-app .iu-result{grid-template-columns:82px minmax(0,1fr);gap:6px;padding:7px}.iu-fx-copy>b{font-size:12px}.iu-fx-value strong,.iu-fx-copy .iu-fx-loss{font-size:16px}}

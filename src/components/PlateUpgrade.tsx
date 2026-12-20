@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import {gameApi} from '../lib/gameApi';
 import {carById} from './CarCollectionPreview';
 import './PlateUpgrade.css';
@@ -17,6 +17,23 @@ function itemName(k:Kind,name:string){return k==='car'?(carById(name)?.name??nam
 function pendingKey(initData:string){try{const id=JSON.parse(new URLSearchParams(initData).get('user')??'{}').id;return Number.isSafeInteger(id)?'n0merok-item-upgrade:'+id:'';}catch{return '';}}
 function readPending(key:string):Pending|null{try{const v=JSON.parse(key?localStorage.getItem(key)??'null':'null');return v&&['plate','car'].includes(v.kind)&&typeof v.itemId==='string'&&Number.isInteger(v.chance)&&v.chance>=8&&v.chance<=55&&typeof v.requestId==='string'?v:null;}catch{return null;}}
 function CarImage({id}:{id:string}){const [broken,setBroken]=useState(false);return broken?<span className="iu-car-fallback">🚘</span>:<img className="iu-car-art" src={import.meta.env.BASE_URL+'assets/cars/'+id+'.png'} alt="" loading="lazy" onError={()=>setBroken(true)}/>;}
+function UpgradeResultEffect({result:r,animations}:{result:Result;animations:boolean}){
+ const win=r.success;
+ const parts=Array.from({length:14},(_,i)=>{const a=i*Math.PI*2/14;return {x:Math.cos(a)*(64+(i%3)*15),y:Math.sin(a)*(51+(i%3)*12),rot:i*57};});
+ return <div className={'iu-result '+(win?'iu-won':'iu-lost')+(animations?' iu-fx':'')} role="status" aria-live="polite">
+  <div className="iu-fx-stage" aria-hidden="true">
+   <div className="iu-fx-halo"/><div className="iu-fx-wave"/>
+   {animations&&parts.map((p,i)=><i key={i} className="iu-fx-particle" style={{'--px':p.x+'px','--py':p.y+'px','--pr':p.rot+'deg','--pd':(i%4)*35+'ms'} as CSSProperties}/>)}
+   {win?<div className="iu-fx-emblem"><svg viewBox="0 0 64 64"><path d="M32 3 57 13v20c0 12-10 22-25 28C17 55 7 45 7 33V13Z" fill="#332718" stroke="#ffd28a" strokeWidth="2"/><path d="m18 32 9 9 19-20" fill="none" stroke="#ffe0a6" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/><path d="m32 9 19 8v16" fill="none" stroke="#fff1ce" strokeOpacity=".5" strokeWidth="1.5"/></svg></div>:<div className="iu-fx-broken">
+    {r.kind==='plate'?<><div className="iu-fx-piece iu-fx-left">{r.name}</div><div className="iu-fx-piece iu-fx-right">{r.name}</div></>:<><div className="iu-fx-piece iu-fx-left iu-fx-car"><CarImage id={r.name}/></div><div className="iu-fx-piece iu-fx-right iu-fx-car"><CarImage id={r.name}/></div></>}
+    <svg className="iu-fx-crack" viewBox="0 0 30 55"><path d="M17 0 9 17 20 24 6 40 14 55" stroke="#ff9c8c" strokeWidth="2.5" fill="none" strokeLinejoin="round"/></svg>
+   </div>}
+  </div>
+  <div className="iu-fx-copy"><b>{win?'Апгрейд успешен':'Предмет потерян'}</b><small>{itemName(r.kind,r.name)} · ×{label(r.multiplier)}</small>
+   {win?<><div className="iu-fx-value">{r.prize?<><span className="iu-fx-prize-name">{itemName(r.prize.kind,r.prize.name)}</span><strong>{money(r.prize.value)}</strong>{r.paid>0&&<small>+ {money(r.paid)} монет</small>}</>:<strong>+{money(r.paid)}</strong>}</div><small>Награда сохранена</small></>:<><strong className="iu-fx-loss">−{money(r.old_value)}</strong><small>Предмет удалён из коллекции</small></>}
+  </div>
+ </div>;
+}
 export function PlateUpgrade({initData,onBack,onInventoryChanged,animations=true}:{initData:string;onBack:()=>void;onInventoryChanged:()=>Promise<void>;animations?:boolean}){
  const key=pendingKey(initData);
  const [pending,setPending]=useState<Pending|null>(()=>readPending(key));
@@ -64,7 +81,7 @@ export function PlateUpgrade({initData,onBack,onInventoryChanged,animations=true
   <div className="iu-tabs"><button type="button" aria-pressed={kind==='plate'} disabled={locked} onClick={()=>changeKind('plate')}>Номера · {state?.plates.length??0}</button><button type="button" aria-pressed={kind==='car'} disabled={locked} onClick={()=>changeKind('car')}>Машины · {state?.cars.length??0}</button></div>
   <div className="iu-presets">{presets.map(m=><button type="button" key={m.chance} disabled={locked} aria-pressed={chance===m.chance} onClick={()=>changeChance(m.chance)}><b>×{m.multiplier}</b><small>{m.chance}%</small></button>)}</div>
   <div className="iu-slider"><div className="iu-slider-top"><b>Свой шанс</b><strong>{chance}% · ×{label(multiplier)}</strong></div><input type="range" min={8} max={55} step={1} value={chance} disabled={locked} aria-label="Свой шанс успеха" style={{background:'linear-gradient(to right,#ffa611 '+((chance-8)/47*100)+'%,#39393d '+((chance-8)/47*100)+'%)'}} onChange={e=>changeChance(Number(e.target.value))}/><div className="iu-slider-bottom"><span>8% — крупный выигрыш</span><span>55% — небольшой</span></div></div>
-  <div className="iu-wheel-wrap">
+  <div className={"iu-wheel-wrap"+(result?(result.success?" iu-wheel-win":" iu-wheel-loss"):"")+(result&&animations?" iu-wheel-fx":"")}>
    <svg className="iu-wheel" viewBox="0 0 220 220" role="img" aria-label={'Вероятность успеха '+displayChance+'%'}>
     <circle cx="110" cy="110" r="87" stroke="#621e1a" strokeWidth="19" fill="none"/>
     <circle cx="110" cy="110" r="87" stroke="#ffa414" strokeWidth="19" fill="none" pathLength="100" strokeDasharray={displayChance+' '+(100-displayChance)} transform="rotate(-90 110 110)"/>
@@ -74,7 +91,7 @@ export function PlateUpgrade({initData,onBack,onInventoryChanged,animations=true
    </svg>
   </div>
   {item&&!result&&<div className="iu-selected"><b>{description}</b><span>{money(item.value)} → <strong>{money(target)}</strong></span></div>}
-  {result&&<div className={'iu-result '+(result.success?'iu-won':'iu-lost')} role="status"><b>{result.success?'✓ Удачный апгрейд':'× Предмет потерян'}</b><span>{itemName(result.kind,result.name)}</span>{result.success&&<strong>{result.prize?itemName(result.prize.kind,result.prize.name)+' · '+money(result.prize.value):money(result.paid)}{result.prize&&result.paid>0?' + '+money(result.paid):''}</strong>}<small>{result.success?'Награда сохранена':'Предмет удалён из коллекции'}</small></div>}
+  {result&&<UpgradeResultEffect key={result.request_id} result={result} animations={animations}/>}
   <button type="button" className="iu-action" disabled={busy||(!item&&!pending)} onClick={()=>pending?void attempt():setConfirm(true)}>{busy?'Апгрейд…':pending?'Проверить незавершённый апгрейд':item?'Апгрейд · ×'+label(multiplier):'Выбери номер или машину'}</button>
   {error&&<div className="iu-error" role="alert">{error}<button type="button" onClick={()=>{setError('');setReload(v=>v+1)}}>Обновить</button>{pending&&!busy&&<button type="button" onClick={()=>{remember(null);setSelected('');setReload(v=>v+1)}}>Закрыть запрос и обновить</button>}</div>}
   <div className="iu-inventory"><div className="iu-inventory-head"><h3>{kind==='plate'?'Номера из гаража':'Машины из автопарка'}</h3><span>{items.length}</span></div>
