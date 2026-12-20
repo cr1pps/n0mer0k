@@ -28,13 +28,18 @@ function MenuIcon({name}:{name:IconName}) {
  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>;
 }
 const links: {id:Destination;title:string;description:string;tone:string}[] = [
+ {id:'shop',title:'Магазин',description:'Telegram Stars',tone:'gold'},
+ {id:'upgrade',title:'Апгрейд',description:'7% · 40% · 70%',tone:'purple'},
+ {id:'daily',title:'Задания дня',description:'Ежедневные награды',tone:'green'},
+ {id:'season',title:'Сезон и пасс',description:'Награды сезона',tone:'cyan'},
+ {id:'prestige',title:'Возрождение',description:'Постоянные бонусы',tone:'purple'},
  {id:'achievements',title:'Достижения',description:'Цели и награды',tone:'gold'},
- {id:'luck',title:'Удача и прогресс',description:'Бонусы за открытия',tone:'green'},
- {id:'garage',title:'Гараж',description:'Номера, машины и сейф',tone:'blue'},
- {id:'market',title:'Рынок',description:'Покупка и продажа',tone:'cyan'},
- {id:'event',title:'События',description:'Сезонные задания',tone:'purple'},
- {id:'friends',title:'Друзья',description:'Приглашения',tone:'blue'},
- {id:'settings',title:'Настройки',description:'Звук, анимации и управление',tone:'neutral'}
+ {id:'luck',title:'Удача',description:'Бонусы за открытия',tone:'green'},
+ {id:'garage',title:'Гараж',description:'Номера и авто',tone:'blue'},
+ {id:'market',title:'Рынок',description:'Торговля и аукцион',tone:'cyan'},
+ {id:'event',title:'События',description:'Подарки и акции',tone:'purple'},
+ {id:'friends',title:'Друзья',description:'Приглашения и обмен',tone:'blue'},
+ {id:'settings',title:'Настройки',description:'Звук и управление',tone:'neutral'}
 ];
 export function MoreMenu({state,level,xp,balance,plateCount,onNavigate}:{state:ShopState|null;level:number;xp:number;balance:number;plateCount:number;onNavigate:(destination:Destination)=>void}){
  const progress=levelProgress(xp,level);
@@ -47,18 +52,10 @@ export function MoreMenu({state,level,xp,balance,plateCount,onNavigate}:{state:S
    <div className="mh-progress" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuenow={progress.percent} aria-valuemin={0} aria-valuemax={100}><i style={{width:progress.percent+'%'}}/></div>
    <div className="mh-stats"><div><MenuIcon name="wallet"/><span>Баланс<b>{money} ₽</b></span></div><div><MenuIcon name="plate"/><span>Номеров<b>{plateCount.toLocaleString('ru-RU')}</b></span></div></div>
   </div>
-  <button type="button" className="mh-shop" onClick={()=>onNavigate('shop')}><span className="mh-shop-art"><MenuIcon name="shop"/></span><span className="mh-shop-copy"><small>TELEGRAM STARS</small><b>Магазин</b><span>Украшения и улучшения</span></span><span className="mh-arrow"><MenuIcon name="arrow"/></span></button>
-  <button type="button" className="mh-link mh-tone-purple" onClick={()=>onNavigate('upgrade')}><span className="mh-icon"><MenuIcon name="upgrade"/></span><span className="mh-link-copy"><b>Апгрейд номеров</b><small>7% · 40% · 70% — улучшение стоимости</small></span><span className="mh-arrow"><MenuIcon name="arrow"/></span></button>
-  <button type="button" className="mh-link mh-tone-green" onClick={()=>onNavigate('daily')}><span className="mh-icon"><MenuIcon name="daily"/></span><span className="mh-link-copy"><b>Ежедневные задания</b><small>Новая цель и награда каждый день</small></span><span className="mh-arrow"><MenuIcon name="arrow"/></span></button>
-  <button type="button" className="mh-link mh-tone-cyan" onClick={()=>onNavigate('season')}><span className="mh-icon"><MenuIcon name="season"/></span><span className="mh-link-copy"><b>Сезон · Батл-пасс</b><small>12 дней · награды и зал славы</small></span><span className="mh-arrow"><MenuIcon name="arrow"/></span></button>
-  <button type="button" className="mh-link mh-tone-purple" onClick={()=>onNavigate('prestige')}><span className="mh-icon"><MenuIcon name="prestige"/></span><span className="mh-link-copy"><b>🦅 Возрождение</b><small>Постоянные бонусы за высокий уровень</small></span><span className="mh-arrow"><MenuIcon name="arrow"/></span></button>
-  <div className="mh-group-label">ИГРА</div>
-  <div className="mh-grid">
-   {links.slice(0,4).map(link=><button type="button" className={'mh-tile mh-tone-'+link.tone} key={link.id} onClick={()=>onNavigate(link.id)}><span className="mh-tile-top"><span className="mh-icon"><MenuIcon name={link.id}/></span><span className="mh-arrow"><MenuIcon name="arrow"/></span></span><b>{link.title}</b><small>{link.description}</small></button>)}
+  <div className="mh-grid mh-menu-grid">
+   {links.map(link=><button type="button" className={'mh-tile mh-compact-tile mh-tone-'+link.tone} key={link.id} onClick={()=>onNavigate(link.id)}><span className="mh-icon"><MenuIcon name={link.id}/></span><span className="mh-compact-copy"><b>{link.title}</b><small>{link.description}</small></span></button>)}
+   <HelpCenter/>
   </div>
-  <div className="mh-group-label">СООБЩЕСТВО И НАСТРОЙКИ</div>
-  <div className="mh-list">{links.slice(4).map(link=><button type="button" className={'mh-link mh-tone-'+link.tone} key={link.id} onClick={()=>onNavigate(link.id)}><span className="mh-icon"><MenuIcon name={link.id}/></span><span className="mh-link-copy"><b>{link.title}</b><small>{link.description}</small></span><span className="mh-arrow"><MenuIcon name="arrow"/></span></button>)}</div>
-  <HelpCenter/>
   <button type="button" className="mh-return" onClick={()=>onNavigate('play')}><MenuIcon name="play"/>Вернуться в игру</button>
  </section>;
 }
