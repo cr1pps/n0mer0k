@@ -39,3 +39,17 @@ button:focus-visible{outline:2px solid #d4b477;outline-offset:2px}
 #root .reference-app .au-hero{background:var(--premium-card)!important;border-color:#665537!important}
 #root .reference-app .au-gold{background:var(--premium-gold)!important;color:#16130e!important}
 @media(max-width:360px){#root .reference-app :is(.market-list,.market-grid,.cc-grid){gap:5px}#root .reference-app .market-card{padding:8px 5px}#root .reference-app .market-header{padding:11px}}
+
+
+/* Phase 3 — short, non-layout-changing effects. Respect in-game motion toggle. */
+@keyframes premium-dialog-in{from{opacity:0;scale:.98}to{opacity:1;scale:1}}
+@keyframes premium-reward-in{from{opacity:.15;filter:brightness(.7)}to{opacity:1;filter:brightness(1)}}
+html:not(.n0merok-reduce-motion) :is(.bet-modal,.batch-summary,.selector-sheet,.market-sell-dialog,.cc-purchase[open],.cc-roll-dialog){animation:premium-dialog-in 160ms ease-out both}
+html:not(.n0merok-reduce-motion) .cc-car-drop{animation:premium-reward-in 260ms ease-out both}
+html:not(.n0merok-reduce-motion) #root .reference-app :is(.bottom-game-nav button,.top-game-tabs button,.roll-now-button,.cc-action){transition:background-color 130ms ease,color 130ms ease,border-color 130ms ease,filter 100ms ease}
+#root .reference-app :is(.roll-now-button,.cc-action,.bottom-game-nav button):active:not(:disabled){filter:brightness(.88)}
+#root .reference-app .main-plate-card:not(.is-rolling).rarity-epic{box-shadow:0 0 18px #ad70ff30!important;border-color:#ad70ff70!important}
+#root .reference-app .main-plate-card:not(.is-rolling).rarity-legendary{box-shadow:0 0 20px #ffad4230!important;border-color:#ffad4270!important}
+#root .reference-app .main-plate-card:not(.is-rolling).rarity-mythic{box-shadow:0 0 22px #ff4e6438!important;border-color:#ff4e6480!important}
+html.n0merok-reduce-motion *,html.n0merok-reduce-motion *::before,html.n0merok-reduce-motion *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
