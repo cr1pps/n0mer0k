@@ -1,0 +1,52 @@
+import './LicensePlate.css';
+
+export type PlateDisplay = {body:string;region:string|null};
+export type PlateReveal = {symbols:readonly string[];visibleCount:number};
+
+export function getPlateDisplay(plateValue:string,kind='civilian'):PlateDisplay {
+  const trimmed=plateValue.trim();
+  if(kind==='scooter'||kind==='courier'||/^[🛴🎒]/u.test(trimmed))return {body:trimmed,region:null};
+  const parts=trimmed.split(/\s+/);
+  const last=parts[parts.length-1];
+  if(parts.length>1&&/^\d{2,3}$/.test(last))return {body:parts.slice(0,-1).join(' '),region:last};
+  // Compatibility with old marketplace records that omit the space.
+  if(kind==='civilian'){
+    const match=/^([АВЕКМНОРСТУХABEKMHOPCTYX]\d{3}[АВЕКМНОРСТУХABEKMHOPCTYX]{2})(\d{2,3})$/iu.exec(trimmed);
+    if(match)return {body:match[1],region:match[2]};
+  }
+  return {body:trimmed,region:null};
+}
+
+// Keep the existing 460x111 vehicle overlay coordinate system. All callers
+// scale this single face uniformly, including the mounted plate <g>.
+export function LicensePlateFace({display,reveal}:{display:PlateDisplay;reveal?:PlateReveal}){
+  const {body,region}=display;
+  const w=region?352:460;
+  const count=Array.from(body).length;
+  const width=Math.min(w-32,Math.max(58,count*49));
+  const symbols=reveal?.symbols??Array.from(body);
+  const visible=reveal?Math.max(0,Math.min(symbols.length,reveal.visibleCount)):symbols.length;
+  const showRegion=!reveal||reveal.symbols.length>0;
+  return <g className="n0-license-face">
+    <rect x="3" y="3" width="454" height="105" rx="8" fill="#fafafa" stroke="#181818" strokeWidth="4"/>
+    {!reveal&&<rect x="8" y="8" width="444" height="95" rx="4" fill="none" stroke="#222" strokeWidth="1.5"/>}
+    <text className="n0-license-glyph" x={w/2} y="81" fontSize={count>8?72:83} textAnchor="middle" textLength={width} lengthAdjust="spacingAndGlyphs" fill="#111" xmlSpace="preserve">
+      {reveal?<>{symbols.slice(0,visible).join('')}<tspan opacity="0">{symbols.slice(visible).join('')}</tspan></>:body}
+    </text>
+    {region&&<g>
+      <path d="M352 8V103" stroke="#181818" strokeWidth="3"/>
+      {showRegion&&<>
+        <text className="n0-license-glyph" x="405" y="64" textAnchor="middle" fontSize={region.length===3?59:64} textLength={region.length===3?82:65} lengthAdjust="spacingAndGlyphs" fill="#111">{region}</text>
+        <text className="n0-license-glyph" x="376" y="87" textAnchor="middle" fontSize="21" textLength="32" lengthAdjust="spacingAndGlyphs" fill="#111">RUS</text>
+        <rect x="399" y="71" width="34" height="18" rx="2.5" fill="#fff" stroke="#171717" strokeWidth="1.4"/>
+        <path d="M400 77H432V83H400Z" fill="#0039a6"/>
+        <path d="M400 83H432V85.5Q432 88 429.5 88H402.5Q400 88 400 85.5Z" fill="#d52b1e"/>
+      </>}
+    </g>}
+  </g>;
+}
+export function LicensePlate({plate,kind='civilian',display,reveal,className=''}:{plate:string;kind?:string;display?:PlateDisplay;reveal?:PlateReveal;className?:string}){
+  return <svg className={'n0-license-plate '+className} viewBox="0 0 460 111" role="img" aria-label={reveal?'Генерация номерного знака':plate} preserveAspectRatio="xMidYMid meet" width="460" height="111">
+    <LicensePlateFace display={display??getPlateDisplay(plate,kind)} reveal={reveal}/>
+  </svg>;
+}
