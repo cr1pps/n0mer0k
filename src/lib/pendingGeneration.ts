@@ -47,6 +47,19 @@ export function clearPendingGeneration(account: string, requestId: string): void
 
 export class GenerationRejected extends Error {}
 
+export type GenerationHistoryRow={requestId:string;createdAt:string;acknowledged:boolean;spent:number;plates:string[]};
+
+export async function fetchGenerationHistory(initData:string):Promise<GenerationHistoryRow[]> {
+  const rows=await gameApi<GenerationHistoryRow[]>(initData,'generation_history_v1');
+  if(!Array.isArray(rows)||!rows.every(r=>r&&UUID.test(r.requestId)&&typeof r.acknowledged==='boolean'&&typeof r.createdAt==='string'&&Array.isArray(r.plates)&&r.plates.every(p=>typeof p==='string'))) throw new Error('Некорректная история генераций.');
+  return rows;
+}
+
+export async function acknowledgeGeneration(initData:string,requestId:string):Promise<void> {
+  const response=await gameApi<{requestId:string;acknowledged:boolean}>(initData,'generation_ack_v1',{requestId});
+  if(response.requestId!==requestId||response.acknowledged!==true)throw new Error('Подтверждение результата не получено.');
+}
+
 export async function executePendingGeneration<T extends { items: unknown[] }>(
   initData: string, pending: PendingGeneration,
 ): Promise<T> {
@@ -58,6 +71,7 @@ export async function executePendingGeneration<T extends { items: unknown[] }>(
     PRICE_CHANGED: 'Цена изменилась. Обнови игру перед открытием.',
     INSUFFICIENT_FUNDS: 'Недостаточно монет.',
     THEME_EXPIRED: 'Тема дня изменилась. Обнови игру.',
+    PREVIOUS_UNACKNOWLEDGED: 'Сначала просмотри предыдущий результат в истории генераций.',
   };
   if (response.rejected && Object.prototype.hasOwnProperty.call(messages,response.rejected)) throw new GenerationRejected(messages[response.rejected]);
   if (!response.result || !Array.isArray(response.result.items) || response.result.items.length !== pending.payload.count) throw new Error('Неполный ответ генерации.');
