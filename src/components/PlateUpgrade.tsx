@@ -1,3 +1,4 @@
+import {carImageUrl} from '../lib/carImages';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import {gameApi} from '../lib/gameApi';
 import {carById} from './CarCollectionPreview';
@@ -18,7 +19,7 @@ const rarityColors:Record<string,string>={common:'#aeb5bc',uncommon:'#61cc89',ra
 function itemName(k:Kind,name:string){return k==='car'?(carById(name)?.name??name.replace(/_/g,' ')):name;}
 function pendingKey(initData:string){try{const id=JSON.parse(new URLSearchParams(initData).get('user')??'{}').id;return Number.isSafeInteger(id)?'n0merok-item-upgrade:'+id:'';}catch{return '';}}
 function readPending(key:string):Pending|null{try{const v=JSON.parse(key?localStorage.getItem(key)??'null':'null');return v&&['plate','car'].includes(v.kind)&&typeof v.itemId==='string'&&Number.isInteger(v.chance)&&v.chance>=8&&v.chance<=55&&typeof v.requestId==='string'?v:null;}catch{return null;}}
-function CarImage({id}:{id:string}){const [broken,setBroken]=useState(false);return broken?<span className="iu-car-fallback">🚘</span>:<img className="iu-car-art" src={import.meta.env.BASE_URL+'assets/cars/'+id+'.png'} alt="" loading="lazy" onError={()=>setBroken(true)}/>;}
+function CarImage({id}:{id:string}){const [broken,setBroken]=useState(false);return broken?<span className="iu-car-fallback">🚘</span>:<img className="iu-car-art" src={carImageUrl(id)} alt="" loading="lazy" onError={()=>setBroken(true)}/>;}
 function UpgradeResultEffect({result:r,animations}:{result:Result;animations:boolean}){
  const win=r.success;
  const parts=Array.from({length:14},(_,i)=>{const a=i*Math.PI*2/14;return {x:Math.cos(a)*(64+(i%3)*15),y:Math.sin(a)*(51+(i%3)*12),rot:i*57};});

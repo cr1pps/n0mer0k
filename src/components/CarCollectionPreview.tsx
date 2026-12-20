@@ -4,7 +4,7 @@ import {createPortal} from 'react-dom';
 import { CompactGaragePlate, CompactPlateFace } from './GaragePlate';
 import {carDescriptions} from '../lib/carDescriptions';
 import './CarPlate.css';
-import {carPlateAnchors} from '../lib/carPlateAnchors';
+import {carImageUrl,carImageAnchor} from '../lib/carImages';
 import { gameApi } from '../lib/gameApi';
 import { getTelegram } from '../lib/telegram';
 import { marketApi, MarketSellButton } from './Market';
@@ -122,7 +122,7 @@ function Sprite({folder,id,name,eager=false}:{folder:'cars'|'containers';id:stri
   const [failed,setFailed] = useState(false);
   return <div className="cc-sprite" data-sprite={folder}>
     {failed ? <span className="cc-fallback" role="img" aria-label={name}>{folder==='cars'?'🚘':'📦'}</span>
-      : <img src={import.meta.env.BASE_URL+'assets/'+folder+'/'+id+'.png'} alt={name} width={512} height={512} loading={eager?"eager":"lazy"} decoding="async" onError={()=>setFailed(true)} />}
+      : <img src={folder==='cars'?carImageUrl(id):import.meta.env.BASE_URL+'assets/'+folder+'/'+id+'.png'} alt={name} width={512} height={512} loading={eager?"eager":"lazy"} decoding="async" onError={()=>setFailed(true)} />}
   </div>;
 }
 
@@ -135,12 +135,12 @@ type AttachmentState={cars:AttachedCar[];plates:AttachPlate[]};
 function CarWithPlate({id,name,plate,kind}:{id:string;name:string;plate?:string|null;kind?:string|null}){
  const [failed,setFailed]=useState(false);
  useEffect(()=>setFailed(false),[id]);
- const [center,x,y,width,angle]=carPlateAnchors[id]??[50,25,65,13,4];
+ const [center,x,y,width,angle]=carImageAnchor(id);
  const cropY=center*10-350;
  const scale=width*10/460;
  return <div className="cp-vehicle-art">
   {failed?<span className="cp-vehicle-fallback" role="img" aria-label={name}>🚘</span>:<svg className="cp-vehicle-svg" viewBox={`0 ${cropY} 1000 700`} width="1000" height="700" preserveAspectRatio="xMidYMid meet" role="img" aria-label={plate?name+', номер '+plate:name}>
-   <image className="cp-vehicle-image" href={import.meta.env.BASE_URL+'assets/cars/'+id+'.png'} x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" onError={()=>setFailed(true)}/>
+   <image className="cp-vehicle-image" href={carImageUrl(id)} x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" onError={()=>setFailed(true)}/>
    {plate&&<g className="cp-vehicle-mounted" transform={`translate(${x*10} ${y*10}) rotate(${angle}) scale(${scale}) translate(-230 -55.5)`}><CompactPlateFace plate={plate} kind={kind??undefined}/></g>}
   </svg>}
  </div>;
