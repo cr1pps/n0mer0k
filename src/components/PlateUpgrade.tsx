@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import {gameApi} from '../lib/gameApi';
 import {carById} from './CarCollectionPreview';
-import {GaragePlate,getPlateDisplay} from './GaragePlate';
+import {CompactGaragePlate} from './GaragePlate';
 import './PlateUpgrade.css';
 type Kind='plate'|'car';
 type Item={id:string;name:string;rarity:string;value:number};
@@ -100,10 +100,9 @@ export function PlateUpgrade({initData,onBack,onInventoryChanged,plateKinds={},a
   {items.length>6&&<input className="iu-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Поиск" aria-label="Поиск предмета"/>}
   <div className={'iu-list iu-list-'+kind}>{visible.map(i=>{
    const plateKind=plateKinds[i.id]??'civilian';
-   const bodyLength=Array.from(getPlateDisplay(i.name,plateKind).body).length;
    const tint=rarityColors[i.rarity]??'#aeb5bc';
-   return <button type="button" className="iu-item iu-item-tile" key={i.id} aria-label={itemName(kind,i.name)+' · '+money(i.value)} aria-pressed={selected===i.id} disabled={locked} style={{'--iu-item-rarity':tint,'--iu-plate-size':Math.min(18,115/Math.max(1,bodyLength))+'cqw'} as CSSProperties} onClick={()=>{setSelected(i.id);setResult(null);setAngle(0)}}>
-    {kind==='plate'?<div className="iu-garage-preview"><GaragePlate plate={i.name} kind={plateKind}/></div>:<div className="iu-car-preview"><CarImage id={i.name}/></div>}
+   return <button type="button" className="iu-item iu-item-tile" key={i.id} aria-label={itemName(kind,i.name)+' · '+money(i.value)} aria-pressed={selected===i.id} disabled={locked} style={{'--iu-item-rarity':tint} as CSSProperties} onClick={()=>{setSelected(i.id);setResult(null);setAngle(0)}}>
+    {kind==='plate'?<div className="iu-garage-preview"><div className="iu-plate-fit"><CompactGaragePlate plate={i.name} kind={plateKind}/></div></div>:<div className="iu-car-preview"><CarImage id={i.name}/></div>}
     <div className="iu-item-details"><span className="iu-item-rarity"><i/>{rarityLabels[i.rarity]??'Предмет'}</span>{kind==='car'&&<b className="iu-car-name">{itemName(kind,i.name)}</b>}<strong>{money(i.value)}</strong></div>
     <span className="iu-item-mark" aria-hidden="true">{selected===i.id?'✓':''}</span>
    </button>
