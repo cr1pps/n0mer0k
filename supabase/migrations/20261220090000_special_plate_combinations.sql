@@ -9,7 +9,7 @@ declare
  score numeric:=1;
 begin
  if kind='civilian' then return public.plate_combo_score(body,region); end if;
- if length(all_digits)<>case when kind in ('police','military','motorcycle','trailer','tractor','diplomatic') then 4 else 3 end then return 1; end if;
+ if length(all_digits)<>(case when kind in ('police','military','motorcycle','trailer','tractor','diplomatic') then 4 else 3 end) then return 1; end if;
  if kind='transit' then l:=substr(l,2); end if;
  if kind='diplomatic' then d:=left(all_digits,3); rank_code:=substr(all_digits,4); end if;
  case kind
@@ -89,12 +89,12 @@ begin
   if d ~ '^(001|007|010|017|050|070|100|200|300|500|700|900)$' then score:=score*3; end if; -- Историческая комбинация
   if l ~ '^(.)\1\1$' then score:=score*4; end if; -- Тройная ретро-серия
   if l ~ '^(.)[АВЕКМНОРСТУХ]\1$' then score:=score*2.2; end if; -- Зеркальная ретро-серия
-  if l ~ '^(ССС|МММ|ЛЕН|МОС|МСК|ВВВ|ААА)$' then score:=score*3; end if; -- Коллекционная ретро-серия
+  if l ~ '^(ССС|МММ|ВЕК|МОС|МСК|ВВВ|ААА)$' then score:=score*3; end if; -- Коллекционная ретро-серия
   if d ~ '^(123|234|345|456|567|678|789|987|876|765|654|543|432|321)$' then score:=score*3; end if; -- Ретро-лестница
  else return 1;
  end case;
  return score;
-end $fn$;
+end; $fn$;
 revoke all on function public.plate_combo_score(text,text,text) from public,anon,authenticated;
 grant execute on function public.plate_combo_score(text,text,text) to service_role;
 -- Modify exactly the two score call sites in the currently installed generator.
@@ -108,4 +108,4 @@ begin
  if strpos(src,'public.plate_combo_score(plate_text,'''')')=0 or strpos(src,'public.plate_combo_score(left(plate_text,-1-length(chosen_region)),chosen_region)')=0 then raise exception 'Unexpected score calls'; end if;
  next_src:=replace(replace(src,'public.plate_combo_score(plate_text,'''')','public.plate_combo_score(plate_text,'''',p_plate_kind)'),'public.plate_combo_score(left(plate_text,-1-length(chosen_region)),chosen_region)','public.plate_combo_score(left(plate_text,-1-length(chosen_region)),chosen_region,p_plate_kind)');
  execute next_src;
-end $patch$;
+end; $patch$;

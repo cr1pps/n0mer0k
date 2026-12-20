@@ -18,4 +18,4 @@ begin
  end loop;
  if public.plate_combo_score('А777АА','77','civilian')<>public.plate_combo_score('А777АА','77') then raise exception 'Civilian score changed'; end if;
  if public.plate_combo_score('777 CD 7','77','diplomatic')<=1 then raise exception 'Diplomatic code score missing'; end if;
-end $test$;
+end; $test$;
