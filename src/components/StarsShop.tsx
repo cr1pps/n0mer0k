@@ -24,10 +24,29 @@ export function ShopProfile({state}:{state:ShopState|null}){
    <div className="ss-profile-text"><b className={nick?'ss-nick-'+nick.id.split('-')[1]:''}>{username} {badge?.icon}</b><small>{title?title.icon+' '+title.name:'Коллекционер номеров'}</small></div>
  </div>;
 }
+function PlatePreview({item}:{item:ShopItem}){
+ const variant=item.id.replace('frame-','');
+ return <svg className="ss-registration" viewBox="0 0 544 136" role="img" aria-label={item.name+': А777АА 777 RUS'} style={{'--preview':item.color} as CSSProperties}>
+  <rect x="5" y="5" width="534" height="126" rx="14" className={'ss-plate-frame ss-frame-'+variant}/>
+  <rect x="12" y="12" width="520" height="112" rx="9" fill="#fafafa" stroke="#181b20" strokeWidth="3"/>
+  <rect x="17" y="17" width="510" height="102" rx="6" fill="none" stroke="#bfc2c5" strokeWidth="1.5"/>
+  <path d="M398 13V123" stroke="#171717" strokeWidth="3"/>
+  <text className="ss-registration-body" x="30" y="95" textLength="350" lengthAdjust="spacingAndGlyphs">А777АА</text>
+  <text className="ss-registration-region" x="465" y="70" textAnchor="middle" textLength="102" lengthAdjust="spacingAndGlyphs">777</text>
+  <text className="ss-registration-rus" x="416" y="101">RUS</text>
+  <rect x="475" y="80" width="39" height="22" rx="1" fill="#fff" stroke="#252525" strokeWidth="1.1"/>
+  <path d="M476 87.5H513V94.5H476Z" fill="#1749ae"/>
+  <path d="M476 94.5H513V101H476Z" fill="#d82432"/>
+ </svg>;
+}
+function ProductArtwork({item}:{item:ShopItem}){
+ const [failed,setFailed]=useState(false);
+ if(failed)return <span className="ss-art-fallback" aria-hidden="true">{item.icon}</span>;
+ return <img className="ss-product-art" src={import.meta.env.BASE_URL+'assets/shop/'+encodeURIComponent(item.id)+'.svg'} alt={item.name} width={320} height={180} loading="lazy" decoding="async" onError={()=>setFailed(true)}/>;
+}
 function Preview({item}:{item:ShopItem}){
  return <div className={'ss-preview ss-preview-'+item.slot} style={{'--preview':item.color} as CSSProperties}>
- {item.slot==='frame'?<div className="ss-plate"><b>А777АА</b><span>777<small>RUS</small></span></div>:<span aria-hidden="true">{item.icon}</span>}
- {item.slot==='vault'&&<b>+{item.slots}</b>}
+ {item.slot==='frame'?<PlatePreview item={item}/>:<ProductArtwork key={item.id} item={item}/>}
  </div>;
 }
 export function StarsShop({tg,state,refresh,onEquip,error}:{tg:TelegramWebApp|null;state:ShopState|null;refresh:()=>Promise<ShopState>;onEquip:(slot:string,id:string|null)=>Promise<void>;error:string}){
