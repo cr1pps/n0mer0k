@@ -34,7 +34,7 @@ export function PlateUpgrade({initData,onUpdated,onBack}:{initData:string;onUpda
   <button type="button" className="pu-back" disabled={busy} onClick={onBack}>‹ Ещё</button>
   <header><span>N0MER0K / UPGRADE</span><h2>Апгрейд номеров</h2><p>Улучши стоимость коллекционного номера. Одна бесплатная попытка в сутки, без потери номера.</p></header>
   <div className="pu-card"><div className="pu-dial" style={{background:'conic-gradient(#d5af67 '+chance+'%,#313239 0)'}}><div><b>{chance}%</b><small>Шанс успеха</small></div></div>
-  <div className="pu-modes" aria-label="Шанс апгрейда">{modes.map(m=><button type="button" key={m.chance} disabled={busy||confirm} aria-pressed={chance===m.chance} onClick={()=>setChance(m.chance)}><b>{m.chance}%</b><small>×{String(m.factor).replace('.',',')}</small><span>{m.label}</span></button>)}</div>
+  <div className="pu-modes" aria-label="Шанс апгрейда">{modes.map(m=><button type="button" key={m.chance} disabled={busy||confirm} aria-pressed={chance===m.chance} onClick={()=>setChance(m.chance)}><b>{m.chance}%</b><small>×{String(m.factor).replace('.',',')}</small></button>)}</div>
   <div className="pu-detail"><span>Неудача</span><b>Номер остаётся в гараже</b></div></div>
   {result&&<div className={'pu-result'+(result.success?' pu-success':'')} role="status"><b>{result.success?'Апгрейд успешен!':'Апгрейд не сработал'}</b><span>{result.plate}</span><strong>{money(result.old_reward)} → {money(result.new_reward)}</strong><small>Шанс: {result.chance}% · Номер сохранён</small></div>}
   {state&&!state.available&&<p className="pu-notice">Сегодня попытка использована. Следующее открытие: {new Date(state.next_reset).toLocaleString('ru-RU')}.</p>}
