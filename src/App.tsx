@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ToastMessage } from './types';
 import { useTelegram } from './hooks/useTelegram';
 import { Toast } from './components/Toast';
+import { StarsShop, ShopProfile, equippedItem, shopStyles, type ShopState } from './components/StarsShop';
 import './styles/home.css';
 import { CarCollectionPreview } from './components/CarCollectionPreview';
 import { Market, MarketSellButton } from './components/Market';
@@ -253,6 +254,26 @@ export default function App() {
   const [batchResults, setBatchResults] = useState<PlateItem[]>([]);
   const [garagePlates, setGaragePlates] = useState<PlateItem[]>([]);
   const [vaultSlots, setVaultSlots] = useState(3);
+  const [shopState,setShopState]=useState<ShopState|null>(null);
+  const [shopError,setShopError]=useState('');
+  const shopInit=tg?.initData??'';
+  const refreshShop=useCallback(async()=>{
+    try {
+      const next=await gameApi<ShopState>(shopInit,'shop_state');
+      if(!Array.isArray(next.catalog)||!Array.isArray(next.owned)||!next.equipped)throw new Error('Магазин пока не подключён');
+      setShopState(next);setShopError('');setVaultSlots(Number(next.vault_slots||3));return next;
+    } catch(e){setShopError(e instanceof Error?e.message:'Ошибка загрузки');throw e;}
+  },[shopInit]);
+  useEffect(()=>{
+    if(subscriptionStatus!=='subscribed'||!shopInit)return;
+    void refreshShop().catch(()=>{});
+  },[subscriptionStatus,shopInit,refreshShop]);
+  useEffect(()=>{
+    if(bottomTab==='play'&&topTab==='shop'&&shopInit)void refreshShop().catch(()=>{});
+  },[bottomTab,topTab,shopInit,refreshShop]);
+  const equipShop=useCallback(async(slot:string,id:string|null)=>{
+    await gameApi(shopInit,'shop_equip',{slot,itemId:id});await refreshShop();
+  },[shopInit,refreshShop]);
   const [vaultBusy, setVaultBusy] = useState(false);
   const [isSellingAll, setIsSellingAll] = useState(false);
   const [batchSummaryOpen, setBatchSummaryOpen] = useState(false);
@@ -899,7 +920,7 @@ export default function App() {
       </>
     );
     if (topTab === 'cars') return <CarCollectionPreview key="play-containers" playMode initData={tg?.initData ?? ''} onBalance={setBalance} onBack={()=>{setGarageView('cars');setBottomTab('garage');}} />;
-    if (topTab === 'shop') return <div className="feature-page"><div className="feature-icon">⭐</div><h2>Магазин</h2><p>Игровые предметы, оформление и бонусы.</p><div className="coming-soon">Раздел магазина подключается</div></div>;
+    if (topTab === 'shop') return <StarsShop tg={tg} state={shopState} refresh={refreshShop} onEquip={equipShop} error={shopError||(!shopInit?'Открой игру через Telegram':'')}/>;
     const achievementItems = [
       { id: 'first_roll', icon: '🎲', title: 'Первый номер', description: 'Открой первый номер · награда 10 000 ₽' },
       { id: 'collector_10', icon: '🔟', title: 'Коллекционер', description: 'Сгенерируй 10 номеров · награда 25 000 ₽' },
@@ -984,19 +1005,19 @@ export default function App() {
   }
 
   return (
-    <div className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${newYearSeasonActive ? ' winter-season-active' : ''}${!settings.animations ? ' settings-no-animations' : ''}`}>
+    <div className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${newYearSeasonActive ? ' winter-season-active' : ''}${!settings.animations ? ' settings-no-animations' : ''}`} style={shopStyles(shopState)} data-shop-frame={equippedItem(shopState,'frame')?.id} data-shop-effect={equippedItem(shopState,'effect')?.id} data-shop-garage={equippedItem(shopState,'garage')?.id} data-shop-car={equippedItem(shopState,'car')?.id} data-shop-in-garage={bottomTab==='garage'?'yes':undefined}>
       <header className="game-topbar">
         <button className="menu-circle" onClick={() => setBottomTab('more')}>☰<i/></button>
         <div className="level-pill" title={xp + ' XP'}><b>Ур. {level}</b><span><i style={{ width: (xp % 100) + '%' }}/></span></div>
         <button type="button" className="clover-pill" aria-label="Открыть удачу и прогресс" title={`До удачи ×5: ${luckProgress.until_100} бросков · до суперудачи ×25: ${luckProgress.until_500} бросков`} onClick={() => setBottomTab('luck')}><span className="clover-ring" style={{ '--luck-progress': `${luckProgress.total_spins % 100}%` } as React.CSSProperties}><span>🍀</span></span><small>{luckProgress.total_spins % 100}/100</small></button>
         <div className="balance"><small>Баланс ›</small><b>{balance.toLocaleString('ru-RU').replace(/\s/g, ' ')}&nbsp;₽</b><div className="balance-gains" aria-live="polite">{balanceGains.map((gain) => <span key={gain.id} className={gain.amount < 0 ? "balance-gain spin-loss" : "balance-gain"}>{formatDelta(gain.amount)}</span>)}</div></div>
       </header>
-      <nav className="play-switch" aria-label="Режим игры" data-mode={bottomTab==='play'?topTab:''}>
-        {(['numbers','cars'] as const).map(mode=><button type="button" key={mode}
+      <nav className="play-switch ss-navigation" aria-label="Режим игры" data-mode={bottomTab==='play'?topTab:''}>
+        {(['numbers','cars','shop'] as const).map(mode=><button type="button" key={mode}
           aria-pressed={bottomTab==='play' && topTab===mode}
           disabled={isRolling}
           onClick={()=>{setTopTab(mode);setBottomTab('play')}}>
-          {mode==='numbers'?'Номера':'Машины'}
+          {mode==='numbers'?'Номера':mode==='cars'?'Машины':'⭐ Магазин'}
         </button>)}
       </nav>
       <div className="event-pills">
@@ -1142,7 +1163,7 @@ bottomTab === 'market' ? (
 ) :
 
           bottomTab === 'friends' ? <><h2>♧ Друзья</h2><p>Приглашай друзей и получай игровые бонусы.</p><button className="gold-action" onClick={() => pushToast('Приглашение друзей скоро станет доступно')}>Пригласить друзей</button></> :
-          <><h2>••• Ещё</h2><button className="more-row" onClick={()=>{setTopTab('season');setBottomTab('play')}}>🏆 Достижения</button><button className="more-row" onClick={()=>{setTopTab('shop');setBottomTab('play')}}>⭐ Магазин</button><button className="more-row" onClick={() => setBottomTab('luck')}>🍀 Удача и прогресс</button><button className="more-row" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>🎰 Играть</button><button className="more-row" onClick={() => setBottomTab('garage')}>🚗 Гараж</button><button className="more-row" onClick={() => setBottomTab('market')}>▣ Рынок</button><button className="more-row" onClick={() => setBottomTab('friends')}>♧ Друзья</button><button className="more-row" onClick={() => setBottomTab('settings')}>⚙️ Настройки</button></>}
+          <><h2>••• Ещё</h2><ShopProfile state={shopState}/><button className="more-row" onClick={()=>{setTopTab('season');setBottomTab('play')}}>🏆 Достижения</button><button className="more-row" onClick={()=>{setTopTab('shop');setBottomTab('play')}}>⭐ Магазин</button><button className="more-row" onClick={() => setBottomTab('luck')}>🍀 Удача и прогресс</button><button className="more-row" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>🎰 Играть</button><button className="more-row" onClick={() => setBottomTab('garage')}>🚗 Гараж</button><button className="more-row" onClick={() => setBottomTab('market')}>▣ Рынок</button><button className="more-row" onClick={() => setBottomTab('friends')}>♧ Друзья</button><button className="more-row" onClick={() => setBottomTab('settings')}>⚙️ Настройки</button></>}
         </section>
       )}
 
