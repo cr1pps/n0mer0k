@@ -3,7 +3,7 @@ import { gameApi } from '../lib/gameApi';
 import type { TelegramWebApp } from '../lib/telegram';
 import './StarsShop.css';
 export type ShopItem = {id:string;slot:string;name:string;price:number;color:string;icon:string;description:string;slots:number};
-export type ShopState = {catalog:ShopItem[];owned:string[];equipped:Record<string,string>;username:string|null;vault_slots:number;vip_until?:string|null;enabled:boolean};
+export type ShopState = {catalog:ShopItem[];owned:string[];equipped:Record<string,string>;username:string|null;vault_slots:number;vip_until?:string|null;prestige_rank?:number;enabled:boolean};
 const groups:Record<string,string[]>={ 'Рамки':['frame'], 'Эффекты':['effect'], 'Гараж':['garage'], 'Профиль':['nick','avatar','profile','title','badge'], 'Авто':['car'], 'Улучшения':['vault'] };
 export function equippedItem(state:ShopState|null,slot:string) {
  return state?.catalog.find(i=>i.id===state.equipped[slot] && i.slot===slot);
@@ -24,7 +24,7 @@ export function ShopProfile({state}:{state:ShopState|null}){
  const username=state.username?'@'+state.username:'Игрок N0MER0K';
  return <div className={'ss-profile '+(equippedItem(state,'profile')?'ss-profile-animated':'')} style={shopStyles(state)}>
    <div className="ss-avatar">{username.replace('@','').slice(0,1).toUpperCase()}</div>
-   <div className="ss-profile-text"><b className={nick?'ss-nick-'+nick.id.split('-')[1]:''}>{username} {badge?.icon} {vipActive(state)&&<span className="ss-vip-badge">VIP</span>}</b><small>{title?title.icon+' '+title.name:'Коллекционер номеров'}</small></div>
+   <div className="ss-profile-text"><b className={nick?'ss-nick-'+nick.id.split('-')[1]:''}>{username} {Boolean(state.prestige_rank)&&<span title={'Возрождение '+state.prestige_rank}>🦅 {state.prestige_rank}</span>} {badge?.icon} {vipActive(state)&&<span className="ss-vip-badge">VIP</span>}</b><small>{title?title.icon+' '+title.name:'Коллекционер номеров'}</small></div>
  </div>;
 }
 function PlatePreview({item}:{item:ShopItem}){

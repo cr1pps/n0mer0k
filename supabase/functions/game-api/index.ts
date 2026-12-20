@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
 
     const { data: player, error: playerError } = await db.from("players")
       .upsert({ telegram_id: user.id, username: user.username ?? null }, { onConflict: "telegram_id" })
-      .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until, vault_slots, vip_until").single();
+      .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until, vault_slots, vip_until, prestige_rank").single();
     if (playerError) throw playerError;
 
     if (action === "achievements" || action === "profile") {
@@ -131,6 +131,15 @@ Deno.serve(async (req) => {
     if(action==="best_plate_leaderboard"||action==="daily_beauty_leaderboard"){
       const {data,error}=await db.rpc(action,{p_player_id:player.id});
       if(error) throw error;
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
+    if(action==="season_state"||action==="season_pass_claim"||action==="prestige_state"||action==="prestige_claim"){
+      const sid=Number(body.seasonId),tier=Number(body.tier),rank=Number(body.rank);
+      let args:Record<string,unknown>={p:player.id};
+      if(action==="season_pass_claim"){if(!Number.isSafeInteger(sid)||!Number.isSafeInteger(tier))return jsonError("Неверная цель",400);args={...args,sid,t:tier};}
+      if(action==="prestige_claim"){if(!Number.isSafeInteger(rank))return jsonError("Неверный ранг",400);args={...args,expected_rank:rank};}
+      const {data,error}=await db.rpc(action,args);
+      if(error){console.error(action,error.code,error.message);return jsonError("Действие недоступно. Проверь прогресс.",409);}
       return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
     if(action.startsWith("auction_")){
@@ -207,7 +216,7 @@ Deno.serve(async (req) => {
       if(catalog.error) throw catalog.error;
       if(owned.error) throw owned.error;
       if(equipped.error) throw equipped.error;
-      return Response.json({catalog:catalog.data,owned:(owned.data||[]).map(x=>x.item_id),equipped:Object.fromEntries((equipped.data||[]).map(x=>[x.slot,x.item_id])),username:player.username,vault_slots:player.vault_slots,vip_until:player.vip_until,enabled:Deno.env.get("SHOP_STARS_ENABLED")==="true" && Boolean(Deno.env.get("CAR_PAYMENT_SUPPORT"))},{headers:{...cors,"Cache-Control":"private, no-store"}});
+      return Response.json({catalog:catalog.data,owned:(owned.data||[]).map(x=>x.item_id),equipped:Object.fromEntries((equipped.data||[]).map(x=>[x.slot,x.item_id])),username:player.username,vault_slots:player.vault_slots,vip_until:player.vip_until,prestige_rank:player.prestige_rank,enabled:Deno.env.get("SHOP_STARS_ENABLED")==="true" && Boolean(Deno.env.get("CAR_PAYMENT_SUPPORT"))},{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
     if(action==="shop_equip"){
       const {data,error}=await db.rpc("shop_equip",{p_player_id:player.id,p_slot:String(body.slot??""),p_item_id:body.itemId===null?null:String(body.itemId??"")});
