@@ -3,8 +3,9 @@ import type { ToastMessage } from './types';
 import { useTelegram } from './hooks/useTelegram';
 import { Toast } from './components/Toast';
 import { specialPlateBonuses, specialPlateExamples } from './lib/specialPlateBonuses';
-import { StarsShop, ShopProfile, equippedItem, shopStyles, type ShopState } from './components/StarsShop';
+import { StarsShop, equippedItem, shopStyles, type ShopState } from './components/StarsShop';
 import './styles/home.css';
+import { MoreMenu } from './components/MoreMenu';
 import { CarCollectionPreview } from './components/CarCollectionPreview';
 import { Market, MarketSellButton } from './components/Market';
 import './components/Market.css';
@@ -1179,7 +1180,7 @@ bottomTab === 'market' ? (
 ) :
 
           bottomTab === 'friends' ? <><h2>♧ Друзья</h2><p>Приглашай друзей и получай игровые бонусы.</p><button className="gold-action" onClick={() => pushToast('Приглашение друзей скоро станет доступно')}>Пригласить друзей</button></> :
-          <><h2>••• Ещё</h2><ShopProfile state={shopState}/><button className="more-row" onClick={()=>setBottomTab('achievements')}>🏆 Достижения</button><button className="more-row" onClick={()=>setBottomTab('shop')}>⭐ Магазин</button><button className="more-row" onClick={() => setBottomTab('luck')}>🍀 Удача и прогресс</button><button className="more-row" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>🎰 Играть</button><button className="more-row" onClick={() => setBottomTab('garage')}>🚗 Гараж</button><button className="more-row" onClick={() => setBottomTab('market')}>▣ Рынок</button><button className="more-row" onClick={() => setBottomTab('friends')}>♧ Друзья</button><button className="more-row" onClick={() => setBottomTab('settings')}>⚙️ Настройки</button></>}
+          <MoreMenu state={shopState} level={level} xp={xp} balance={balance} plateCount={garagePlates.length} onNavigate={setBottomTab}/>}
         </section>
       )}
 
