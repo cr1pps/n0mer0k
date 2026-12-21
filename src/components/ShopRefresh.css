@@ -1,0 +1,18 @@
+/* Storefront: current shared palette, no pricing or entitlement changes. */
+#root .reference-app .stars-shop :is(.ss-hero,.ss-item,.ss-notice){background:#151922;border-color:#343b49;border-radius:12px;color:#f5f7fa}
+#root .reference-app .stars-shop :is(.ss-toolbar,.ss-tabs) button{background:#1c212b;border-color:#343b49;color:#c5cbd6;min-height:36px}
+#root .reference-app .stars-shop :is(.ss-toolbar,.ss-tabs) button.ss-active{background:#332b20;border-color:#d4af37;color:#f1d58a}
+#root .reference-app .stars-shop .ss-universal-vip,#root .reference-app .stars-shop .ss-vip-card{background:#332b20;border-color:#796342}
+#root .reference-app .stars-shop .ss-buy,.ss-dialog .ss-buy{background:#d4af37;color:#18140a;min-height:40px}
+#root .reference-app .stars-shop .ss-item{border-radius:10px}
+#root .reference-app .stars-shop .ss-price{background:#332b20;color:#f1d58a}
+#root .reference-app .stars-shop .ss-owned-price{background:#252b36;color:#c5cbd6}
+#root .reference-app .stars-shop .ss-equipped-price{background:#20392f;color:#a6e5bb}
+#root .reference-app .stars-shop .ss-search-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,auto);gap:5px}
+#root .reference-app .stars-shop .ss-search-row :is(input,select){min-width:0;width:100%;box-sizing:border-box;min-height:38px;border:1px solid #343b49;border-radius:8px;background:#111720;color:#f5f7fa;padding:6px;font-size:16px}
+#root .reference-app .stars-shop .ss-search-row select{font-size:12px;max-width:124px}
+#root .reference-app .stars-shop .ss-filter-row{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;color:#a5afbe;font-size:11px}
+#root .reference-app .stars-shop .ss-filter-row button{min-height:34px;padding:5px 7px;border:1px solid #343b49;background:#1c212b;border-radius:8px;color:#f1d58a;font-size:11px}
+#root .reference-app .stars-shop .ss-filter-row button[aria-pressed=true]{border-color:#d4af37;background:#332b20}
+#root .reference-app .stars-shop button:focus-visible{outline:2px solid #f1d58a;outline-offset:1px}
+.ss-dialog{background:#151922;border-color:#343b49;box-sizing:border-box}
