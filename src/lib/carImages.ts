@@ -1,10 +1,11 @@
 /// <reference types="vite/client" />
 import {carPlateAnchors} from './carPlateAnchors';
+import {validCarMount, type CarMountAnchor} from './carMountGeometry';
 
 // Front-facing artwork is optional and is picked up at build time.
 // The original assets and bumper geometry remain the fallback.
 const frontImages=import.meta.glob<string>('../assets/cars-front/*.png',{eager:true,query:'?url',import:'default'});
-type Anchor=readonly [number,number,number,number,number];
+type Anchor=CarMountAnchor;
 const frontAnchors:Record<string,Anchor>={
   "lada_granta": [
     50,
@@ -64,11 +65,13 @@ const frontAnchors:Record<string,Anchor>={
   ]
 };
 function frontImage(id:string):string|undefined{
- return frontAnchors[id]?frontImages['../assets/cars-front/'+id+'.png']:undefined;
+ return Object.prototype.hasOwnProperty.call(frontAnchors,id)?frontImages['../assets/cars-front/'+id+'.png']:undefined;
 }
 export function carImageUrl(id:string):string{
  return frontImage(id)??import.meta.env.BASE_URL+'assets/cars/'+encodeURIComponent(id)+'.png';
 }
-export function carImageAnchor(id:string):Anchor{
- return (frontImage(id)?frontAnchors[id]:carPlateAnchors[id])??[50,25,65,13,4];
+export function carImageAnchor(id:string):Anchor|undefined{
+ const catalogue=frontImage(id)?frontAnchors:carPlateAnchors;
+ const anchor=Object.prototype.hasOwnProperty.call(catalogue,id)?catalogue[id]:undefined;
+ return validCarMount(anchor)?anchor:undefined;
 }
