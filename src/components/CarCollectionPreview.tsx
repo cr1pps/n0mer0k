@@ -9,6 +9,8 @@ import { gameApi } from '../lib/gameApi';
 import { getTelegram } from '../lib/telegram';
 import { marketApi, MarketSellButton } from './Market';
 import './CarCollectionPreview.css';
+import './ContainerRefresh.css';
+import { buildContainerReel, containerChance, containerChanceLabel, REEL_WINNER_INDEX, REEL_END_PX, REEL_DURATION_MS } from '../lib/containerPresentation';
 
 type CarRarity = 'common' | 'rare' | 'epic' | 'legendary';
 const tiers: Record<CarRarity, {label: string; color: string; coins: number; stars: number}> = {
@@ -82,7 +84,6 @@ const addedCars:typeof cars=[
 const allCars=[...cars,...newCars,...addedCars].sort((a,b)=>Object.keys(tiers).indexOf(a.rarity)-Object.keys(tiers).indexOf(b.rarity));
 export const carById=(id:string)=>allCars.find(c=>c.id===id);
 const legacyLegendary=(id:string)=>id==='tesla_cybertruck'||id==='chevrolet_impala_1967';
-const odds=(n:number)=>n===3?'1/3 (≈33,33%)':n>0?(100/n).toLocaleString('ru-RU',{maximumFractionDigits:2})+'%':'—';
 type RewardPool={rarity:CarRarity;version:number;cars:string[];weights?:Record<string,number|null>};
 type InventoryBox={rarity:CarRarity;count:number;next_id:string;pool_version?:number};
 function poolFor(collection:Collection|null,rarity:CarRarity,version:number){
@@ -92,24 +93,26 @@ function poolFor(collection:Collection|null,rarity:CarRarity,version:number){
 }
 function chance(c:Collection|null,tier:CarRarity,v:number,id:string) {
   const pool=c?.pools?.find(p=>p.rarity===tier && p.version===v);
-  if(v<3)return odds(poolFor(c,tier,v).length);
-  const w=pool?.weights?.[id];
-  return w ? (w/100).toLocaleString('ru-RU',{maximumFractionDigits:2})+'%' : '—';
+  return containerChanceLabel(poolFor(c,tier,v),v,pool?.weights,id);
 }
 function entriesFor(collection:Collection|null,rarity:CarRarity){
   return (collection?.box_pools??collection?.boxes??[]).filter(b=>b.rarity===rarity);
 }
 type Roll={items:string[];winner:string;rarity:CarRarity};
-function CarRoulette({roll}:{roll:Roll}){
-  return <div className="cc-roll-overlay" role="dialog" aria-modal="true" aria-label="Открытие контейнера">
-    <div className="cc-roll-dialog" style={{borderColor:tiers[roll.rarity].color}}>
-      <h3>Открытие контейнера</h3><p>Показываем полученную на сервере награду</p>
+function CarRoulette({roll,onSkip}:{roll:Roll;onSkip:()=>void}){
+  const ref=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{const dialog=ref.current;if(dialog&&!dialog.open)dialog.showModal();return()=>{if(dialog?.open)dialog.close();};},[]);
+  return createPortal(<dialog ref={ref} className="cc-roll-modal" aria-label="Открытие контейнера" onCancel={e=>{e.preventDefault();onSkip();}}>
+    <div className="cc-roll-dialog" style={{borderColor:tiers[roll.rarity].color,'--cc-roll-end':REEL_END_PX+'px','--cc-roll-duration':REEL_DURATION_MS+'ms'} as CSSProperties}>
+      <small className="cc-roll-kicker" style={{color:tiers[roll.rarity].color}}>{tiers[roll.rarity].label} контейнер</small>
+      <h3>Открытие контейнера</h3><p>Награда уже определена сервером</p>
       <div className="cc-roll-window"><div className="cc-roll-track" aria-hidden="true">
-        {roll.items.map((id,i)=><div className="cc-roll-tile" key={i} style={{borderColor:tiers[roll.rarity].color}}><Sprite folder="cars" id={id} name={carById(id)?.name??id} eager/><small>{carById(id)?.name??id}</small></div>)}
+        {roll.items.map((id,i)=><div className={'cc-roll-tile'+(i===REEL_WINNER_INDEX?' cc-roll-winner':'')} key={i} style={{borderColor:tiers[roll.rarity].color}}><Sprite folder="cars" id={id} name={carById(id)?.name??id} eager/><small>{carById(id)?.name??id}</small></div>)}
       </div><span className="cc-roll-pointer" aria-hidden="true"/></div>
-      <p className="cc-roll-label">Результат сохранён в коллекции</p>
+      <p className="cc-roll-label">Автомобиль сохранён в коллекции</p>
+      <button type="button" className="cc-roll-skip" onClick={onSkip}>Показать результат</button>
     </div>
-  </div>;
+  </dialog>,document.body);
 }
 const containers: {id:string; name:string; rarity:CarRarity}[] = [
   {id:'toolbox_common',name:'Ящик для инструментов',rarity:'common'},
@@ -163,6 +166,8 @@ function PurchaseDialog({order, collection, onCancel, onBuy}:{
   const box = containers.find(item => item.rarity === order.rarity)!;
   const tier = tiers[order.rarity];
   const pool = poolFor(collection, order.rarity, order.version);
+  const weights=collection.pools?.find(p=>p.rarity===order.rarity&&p.version===order.version)?.weights;
+  const oddsReady=pool.length>0&&pool.every(id=>containerChance(pool,order.version,weights,id)!==null);
   const price = order.currency === 'coins' ? tier.coins.toLocaleString('ru-RU') + ' ₽' : tier.stars + ' Stars';
   useEffect(() => {
     const dialog = ref.current!;
@@ -180,17 +185,17 @@ function PurchaseDialog({order, collection, onCancel, onBuy}:{
       </header>
       <div className="cc-purchase-info">
         <p>Контейнер появится в инвентаре. При открытии выпадет одна случайная машина. Возможен повтор. Полученные автомобили можно выставлять на рынок игроков, когда эта функция доступна.</p>
-        <h4>Шансы выпадения</h4>
+        <h4>Шансы выпадения</h4><p className="cc-pool-disclosure">{pool.length} моделей · {order.version===3?'Индивидуальные шансы':'Равные шансы'} · Выпадает один автомобиль.</p>
         <ul>{pool.map(id => {
           const name = carById(id)?.name ?? id;
           return <li key={id}><Sprite folder="cars" id={id} name="" eager/>
             <span>{name}</span><b>{chance(collection,order.rarity,order.version,id)}</b></li>;
         })}</ul>
-        {!pool.length && <p>Шансы недоступны. Обнови коллекцию.</p>}
+        {!oddsReady && <p role="alert">Шансы недоступны или неполны. Обнови коллекцию перед покупкой.</p>}
       </div>
       <footer>
         <button type="button" className="cc-action" onClick={onCancel}>Отмена</button>
-        <button type="button" className="cc-action" disabled={!pool.length} onClick={onBuy}>Купить за {price}</button>
+        <button type="button" className="cc-action" disabled={!oddsReady} onClick={onBuy}>Купить за {price}</button>
       </footer>
     </div>
   </dialog>;
@@ -250,6 +255,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
   function openPicker(model:string,instance?:string,mode:'details'|'plates'='plates'){setPicker({model,instance,mode});setAttachSearch('');setAttachError('');void loadAttachments();}
   async function saveAttachment(carId:string,plateId:number|null){if(attachLock.current||attachLoading)return;attachLock.current=true;setAttachBusy(true);setAttachError('');try{const token=++attachRequest.current;const data=await gameApi<AttachmentState>(initData,'car_plate_set',{carId,plateId});if(token===attachRequest.current)setAttachments(data);setNotice(plateId===null?'Номер снят':'Номер установлен');setPicker(prev=>prev?{...prev,instance:carId,mode:'details'}:null);}catch(e){setAttachError(e instanceof Error?e.message:'Не удалось сохранить номер');}finally{attachLock.current=false;setAttachBusy(false);}}
   const [roll,setRoll] = useState<Roll|null>(null);
+  const finishRoll=useRef<(()=>void)|null>(null);
   const [page,setPage]=useState(0);
   const [pending,setPending] = useState<{id:string;rarity:CarRarity;version?:number}|null>(null);
   const lock = useRef(false);
@@ -270,7 +276,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
     lock.current=false;
     setCollection(null);setAttachments(null);setPicker(null);setPending(null);setReward(null);setRoll(null);setPage(0);setCoinPending(readPending(key));setConfirm(null);setNotice('');setBusy(false);
     void refresh();
-    return ()=>{++request.current;lock.current=false;};
+    return ()=>{++request.current;lock.current=false;finishRoll.current?.();};
   },[initData]);
 
   async function openBox(box:{id:string;rarity:CarRarity;version?:number}) {
@@ -284,13 +290,16 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
       setCollection(old=>({...result.collection,coins:old?.coins,stars_enabled:old?.stars_enabled,purchase_version:old?.purchase_version}));
       setPending(null);
       const pool=result.pool?.length?result.pool:poolFor(collection,box.rarity,box.version??1);
-      const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if(!reduce&&!result.already_opened){
-        // Presentation only. The server already selected and saved the winner.
-        const items=Array.from({length:22},(_,i)=>pool[i%pool.length]);
-        items[18]=result.car_id;
-        setRoll({items,winner:result.car_id,rarity:box.rarity});
-        await new Promise<void>(resolve=>window.setTimeout(resolve,2700));
+      const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('n0merok-reduce-motion');
+      const items=buildContainerReel(pool,result.car_id);
+      if(!reduce&&!result.already_opened&&items){
+        // Visual-only countdown; skipping never sends another request.
+        await new Promise<void>(resolve=>{
+          const done=()=>{window.clearTimeout(timer);finishRoll.current=null;resolve();};
+          const timer=window.setTimeout(done,REEL_DURATION_MS+250);
+          finishRoll.current=done;
+          setRoll({items,winner:result.car_id,rarity:box.rarity});
+        });
         if(request.current!==token)return;
         setRoll(null);
       }
@@ -337,7 +346,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
   const shown=visible.slice(currentPage*8,currentPage*8+8);
   const chooseFilter=(next:CarRarity|'all')=>{setFilter(next);setPage(0);};
   return <section className={playMode?'cc-panel pit':'cc-panel'} aria-label="Каталог автомобилей">
-    {roll&&<CarRoulette roll={roll}/>}
+    {roll&&<CarRoulette roll={roll} onSkip={()=>finishRoll.current?.()}/>}
     {playMode ? <div className="cc-heading">
       <h3>Контейнеры</h3>
       <button type="button" className="cc-back" disabled={busy} onClick={onBack}>Коллекция {collection?catalog.filter(c=>(collection.owned[c.id]??0)>0).length+' / '+catalog.length:''} ›</button>
@@ -401,7 +410,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
       {(!playMode||collection?.stars_enabled)&&<button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm||!collection?.stars_enabled} onClick={()=>setConfirm({rarity:box.rarity,currency:'stars',version})}>⭐ {tiers[box.rarity].stars} Stars</button>}
       </div>{!playMode&&<small>Доступно: {collection?entriesFor(collection,box.rarity).reduce((sum,b)=>sum+b.count,0):'—'}</small>}
       {entriesFor(collection,box.rarity).map(entry=><div className="cc-inventory-open" key={entry.next_id}>
-        {(entry.pool_version??1)<version&&<p className="cc-note">Ранее купленный контейнер: {poolFor(collection,box.rarity,entry.pool_version??1).map(id=>carById(id)?.name??id).join(' / ')} — по {odds(poolFor(collection,box.rarity,entry.pool_version??1).length)}.</p>}
+        {(entry.pool_version??1)<version&&<details className="cc-legacy-pool"><summary>Ранее купленный контейнер · шансы</summary><ul>{poolFor(collection,box.rarity,entry.pool_version??1).map(id=><li key={id}><span>{carById(id)?.name??id}</span><b>{chance(collection,box.rarity,entry.pool_version??1,id)}</b></li>)}</ul>{!poolFor(collection,box.rarity,entry.pool_version??1).length&&<p>Шансы недоступны.</p>}</details>}
         <button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm} onClick={()=>void openBox({id:entry.next_id,rarity:entry.rarity,version:entry.pool_version??1})}>{playMode?'Крутить':'Открыть'}{(entry.pool_version??1)<version?' старый':''} · {entry.count}</button>
       </div>)}
       {!playMode&&entriesFor(collection,box.rarity).length===0&&<button className="cc-action" type="button" disabled>Открыть</button>}
