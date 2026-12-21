@@ -4,6 +4,9 @@ export interface TelegramWebApp {
   platform: string;
   colorScheme: 'light' | 'dark';
   themeParams: Record<string, string>;
+  isFullscreen?: boolean;
+  safeAreaInset?: Record<'top'|'bottom'|'left'|'right',number>;
+  contentSafeAreaInset?: TelegramWebApp['safeAreaInset'];
   isExpanded: boolean;
   viewportHeight: number;
   ready(): void;
@@ -59,6 +62,15 @@ export function applyTelegramTheme(): void {
   const tg = getTelegram();
   const root = document.documentElement;
   root.dataset.theme = 'dark';
+  for (const edge of ['top','bottom','left','right'] as const) {
+    const device = tg?.safeAreaInset?.[edge] || 0;
+    const controls = tg?.contentSafeAreaInset?.[edge] || 0;
+    const fullscreen = edge === 'top' && tg?.isFullscreen;
+    const fallback = fullscreen && !device && tg.platform === 'ios' && window.innerHeight > window.innerWidth ? 59 : 0;
+    const bar = fullscreen ? Math.max(controls, 54) : controls;
+    root.style.setProperty('--game-' + edge,
+      `calc(max(env(safe-area-inset-${edge}, 0px), ${Math.max(device,fallback)}px) + ${bar}px)`);
+  }
   if (tg?.viewportHeight) {
     root.style.setProperty('--tg-viewport-height', `${tg.viewportHeight}px`);
   }

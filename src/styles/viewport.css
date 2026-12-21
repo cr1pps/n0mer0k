@@ -1,0 +1,88 @@
+@layer collection {
+  :root {
+    --game-top: env(safe-area-inset-top,0px);
+    --game-bottom: env(safe-area-inset-bottom,0px);
+    --game-left: env(safe-area-inset-left,0px);
+    --game-right: env(safe-area-inset-right,0px);
+    --game-height: calc(100dvh - var(--game-top) - var(--game-bottom));
+  }
+  /* A containing block for fixed controls, sheets and notifications.
+     Only the page inside it scrolls. */
+  html,body {overflow:hidden!important}
+  #root {
+    position:fixed!important;
+    inset:var(--game-top) var(--game-right) var(--game-bottom) var(--game-left)!important;
+    min-height:0!important;height:auto!important;padding:0!important;
+    transform:translateZ(0);overflow:hidden!important;
+    --safe-top:0px;--safe-bottom:0px;
+  }
+  #root>.reference-app {
+    display:block!important;box-sizing:border-box!important;
+    height:calc(100% - 70px)!important;max-height:none!important;
+    min-height:0!important;flex:none!important;
+    overflow:auto!important;overscroll-behavior:contain;
+    padding:10px 12px 12px!important;margin:0 auto!important;
+    scrollbar-width:none;
+  }
+  #root>.home-screen:not(.car-play) {height:calc(100% - 148px)!important}
+  .reference-app .bottom-game-nav {bottom:6px!important}
+  .reference-app .plate-tap-dock {bottom:70px!important}
+  #root :is(.onboarding-screen,.subscription-screen,.game-loading-screen) {
+    inset:0!important;height:100%!important;min-height:0!important;max-height:100%!important;
+    padding-block:14px!important;overflow:auto!important;justify-content:safe center!important;align-content:safe center!important;
+  }
+  #root :is(.onboarding-card,.subscription-card,.gl-content){flex-shrink:0!important}
+  dialog[open] {
+    position:fixed!important;inset:calc(var(--game-top) + 6px) var(--game-right) calc(var(--game-bottom) + 6px) var(--game-left)!important;
+    margin:auto!important;max-height:calc(var(--game-height) - 12px)!important;
+    max-width:min(480px,calc(100vw - var(--game-left) - var(--game-right) - 12px))!important;overflow-y:auto!important;
+  }
+  #root :is(.selector-sheet,.spin-confirm-dialog,.batch-summary,.dm-backdrop>.dm-window,.ss-dialog,.iu-overlay>section,.pr-overlay>section){
+    max-height:100%!important;overflow-y:auto!important;
+  }
+  .reference-app .plate-meta {
+    display:block!important;width:100%;margin:2px auto!important;padding:4px!important;
+    background:transparent!important;color:var(--n0-muted)!important;
+    font-size:11px!important;border:none!important;line-height:1.35!important;
+  }
+  .reference-app .compact-plate-bonuses {min-height:0!important;margin:5px 0 0!important;gap:4px!important}
+  .reference-app .compact-plate-bonuses button {font-size:11px!important;padding:5px 10px!important}
+  .reference-app .bl-buttons {margin:8px 0!important}
+  .reference-app .bottom-page,.reference-app .shop-screen {padding:0!important;margin:0!important;min-height:0!important}
+  .reference-app .garage-saved-numbers {margin:0!important;padding:12px!important;border-radius:16px!important}
+  .reference-app .saved-numbers-heading h2 {margin:0!important;font-size:21px!important}
+  .reference-app .sell-all-button {font-size:11px!important;padding:6px 9px!important}
+  .garage-tools {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+  .garage-tools>button,.garage-tools .vault-panel {
+    margin:0!important;padding:9px!important;min-width:0;font-size:12px!important;
+    background:var(--n0-surface)!important;border:1px solid var(--n0-control-line)!important;border-radius:9px!important;
+  }
+  .garage-tools .vault-panel[open]{grid-column:1/-1}
+  .garage-tools:has(details[open])>button{grid-column:1/-1}
+  .garage-tools summary {display:flex;align-items:center;justify-content:space-between;color:var(--n0-gold-light)!important}
+  .reference-app summary {cursor:pointer;font-size:12px;line-height:20px}
+  .garage-filter-panel summary,.market-filters summary {padding:6px 2px;color:var(--n0-muted)}
+  .reference-app .saved-number-row {border-left:3px solid var(--garage-tone)!important;padding:10px!important}
+  .reference-app .saved-number-row[data-vault=true]{background:#182432!important}
+  .reference-app .mk-tabs button[aria-pressed=true],.reference-app .ss-toolbar button.ss-active{
+    background:var(--n0-gold-surface)!important;color:var(--n0-gold-light)!important;border-color:var(--n0-gold)!important;
+  }
+  .reference-app .ss-hero {padding:18px!important;border-radius:15px!important;background:var(--n0-card)!important}
+  .reference-app .ss-hero>svg,.reference-app .ss-hero>div>span {display:none!important}
+  .reference-app .ss-hero h2 {font-size:23px!important}
+  .reference-app .ss-grid {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+  @media(max-width:355px) {
+    .reference-app .garage-saved-numbers{padding:7px!important}
+    .reference-app .sell-all-button {font-size:10px!important}
+    .reference-app .home-rewards>button>b{font-size:10px!important}
+  }
+}
+@layer collection {
+  #root .onboarding-screen,#root .subscription-screen {align-items:safe center!important}
+  .reference-app .home-result-strip::after {background:var(--home-rarity-tone)!important;height:3px!important;width:100%!important}
+  .reference-app .home-result-strip .home-rarity-label {color:var(--home-rarity-tone)!important}
+  .reference-app .home-shop-button svg,.reference-app .mk-tabs button>span {display:none!important}
+  .reference-app .ss-universal-vip {background:var(--n0-gold-surface)!important;border-color:#675434!important;color:var(--n0-gold-light)!important}
+  .reference-app .ss-category-grid {display:flex!important;overflow-x:auto!important;scrollbar-width:none;gap:6px!important}
+  .reference-app .ss-category-grid button {flex:none;padding:7px 10px!important}
+}

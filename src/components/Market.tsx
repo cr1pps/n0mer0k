@@ -251,6 +251,7 @@ export function Market({ initData, onRefresh }: MarketProps) {
         </select>
         <button type="button" aria-label="Обновить рынок" disabled={loading||moreLoading||busy} onClick={()=>setReload(n=>n+1)}>↻</button>
       </div>
+      <details className="market-filters"><summary>Фильтры{(itemType!=='all'||starsOnly||rarity)?' · применены':''}</summary>
       <div className="mk-chips" role="group" aria-label="Тип лота">
         {([['all','Всё'],['plate','Номера'],['car','Машины']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={itemType===id} onClick={()=>{setItemType(id);if(!marketRarityAllowed(id,rarity))setRarity('');}}>{label}</button>)}
         <button type="button" aria-pressed={starsOnly} onClick={()=>setStarsOnly(v=>!v)}>⭐ За звёзды</button>
@@ -260,7 +261,7 @@ export function Market({ initData, onRefresh }: MarketProps) {
         {Object.entries(rarityNames).filter(([id])=>marketRarityAllowed(itemType,id)).map(([id,label])=><button type="button" key={id} aria-pressed={rarity===id} onClick={()=>setRarity(id)}><span className="mk-dot" style={{background:rarityColors[id]}}/>{label}</button>)}
       </div>
 
-      <div className="mk-summary"><span>{loading?'Поиск объявлений…':'Загружено: '+items.length+(Object.keys(next).length?' · есть ещё':'')}</span><button type="button" className="mk-reset" onClick={()=>{setSearch('');setRarity('');setItemType('all');setSort('newest');setStarsOnly(false);}}>Сбросить фильтры</button></div>
+      </details><div className="mk-summary"><span>{loading?'Поиск объявлений…':'Загружено: '+items.length+(Object.keys(next).length?' · есть ещё':'')}</span><button type="button" className="mk-reset" onClick={()=>{setSearch('');setRarity('');setItemType('all');setSort('newest');setStarsOnly(false);}}>Сбросить фильтры</button></div>
       {sort!=='newest'&&<p className="mk-note mk-sort-note">{sort==='rarity_desc'?'По редкости среди загруженных лотов.':'Стоимость сравнивается отдельно в ₽ и Stars среди загруженных лотов.'}</p>}
       {error&&<div className="market-error" role="alert">{error}</div>}
       {loading?<div className="mk-empty" role="status">Загрузка рынка…</div>:items.length===0?
