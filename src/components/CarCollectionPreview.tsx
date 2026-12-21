@@ -11,6 +11,8 @@ import { marketApi, MarketSellButton } from './Market';
 import './CarCollectionPreview.css';
 import './ContainerRefresh.css';
 import './CarWorkshop.css';
+import './CollectionRefresh.css';
+import { collectionStats, collectionSets, filterCars, type OwnershipFilter } from '../lib/carCollections';
 import { BODY_TONES, NEON_TONES, DEFAULT_TUNING, previewAppearance, type TuningPreview } from '../lib/carTuningPreview';
 import { buildContainerReel, containerChance, containerChanceLabel, REEL_WINNER_INDEX, REEL_END_PX, REEL_DURATION_MS } from '../lib/containerPresentation';
 
@@ -340,9 +342,14 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
     finally{if(request.current===token){lock.current=false;setBusy(false);void refresh();}}
   }
   const [filter,setFilter] = useState<CarRarity|'all'>('all');
+  const [collectionQuery,setCollectionQuery]=useState('');
+  const [ownership,setOwnership]=useState<OwnershipFilter>('all');
+  const [activeSet,setActiveSet]=useState('all');
   const catalog=collection?.catalog_version===3?allCars:collection?.catalog_version===2?[...cars,...newCars]:cars;
   const version=collection?.purchase_version===3?3:collection?.purchase_version===2?2:1;
-  const visible=catalog.filter(car=>filter==='all'||car.rarity===filter);
+  const stats=collectionStats(catalog,collection?.owned);
+  const sets=collectionSets(catalog,collection?.owned);
+  const visible=filterCars(catalog,collection?.owned,{query:collectionQuery,rarity:filter,ownership,set:activeSet});
   const pageCount=Math.max(1,Math.ceil(visible.length/8));
   const currentPage=Math.min(page,pageCount-1);
   const shown=visible.slice(currentPage*8,currentPage*8+8);
@@ -373,10 +380,18 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
     {(error||view==='containers'&&(!playMode||notice))&&<button className="cc-refresh" type="button" disabled={busy||!initData||!!pending} onClick={()=>void refresh()}>↻ Обновить</button>}
     {pending && !busy && <button className="cc-action" type="button" onClick={()=>void openBox(pending)}>Повторить открытие</button>}
     {reward&&<CarDialog label="Получена машина" drop onDismiss={()=>setReward(null)}><section className="cp-drop cp-modal-drop" style={{'--cp-tone':tiers[reward.rarity].color} as CSSProperties}><small className="cp-kicker">КОНТЕЙНЕР ОТКРЫТ</small><span className="cp-tier">{tiers[reward.rarity].label}</span><div className="cp-drop-visual"><div className="cp-rays"/><CarWithPlate id={reward.carId} name={carById(reward.carId)?.name??reward.carId}/></div><h3>{carById(reward.carId)?.name??reward.carId}</h3><span className="cp-added">✓ Автомобиль в коллекции</span><button type="button" className="cp-gold" onClick={()=>{openPicker(reward.carId,reward.instanceId);setReward(null);}}>Установить номер</button><div className="cp-actions"><button type="button" onClick={()=>{setReward(null);if(playMode)onBack();else changeView('cars');}}>В автопарк</button><button type="button" onClick={()=>setReward(null)}>Продолжить</button></div></section></CarDialog>}
-    {view==='cars' ? <>{marketUnavailable&&<p className="cc-note">Продажа машин пока недоступна. <button className="cc-refresh" type="button" onClick={()=>setMarketReload(n=>n+1)}>Повторить</button></p>}<div className="cc-filters" aria-label="Редкость автомобилей">
+    {view==='cars' ? <>{marketUnavailable&&<p className="cc-note">Продажа машин пока недоступна. <button className="cc-refresh" type="button" onClick={()=>setMarketReload(n=>n+1)}>Повторить</button></p>}<div className="cc-collection-overview">
+      <div className="cc-collection-stats"><div><small>Моделей</small><b>{collection?stats.models+' / '+stats.available:'—'}</b></div><div><small>Экземпляров</small><b>{collection?stats.total:'—'}</b></div><div><small>Дубликатов</small><b>{collection?stats.duplicates:'—'}</b></div></div>
+      {collection&&<><div className="cc-set-track" role="progressbar" aria-label="Прогресс коллекции" aria-valuemin={0} aria-valuemax={100} aria-valuenow={stats.percent}><i style={{width:stats.percent+'%'}}/></div><div className="cc-set-list" aria-label="Тематические комплекты">{sets.map(set=><button type="button" key={set.id} aria-pressed={activeSet===set.id} onClick={()=>{setActiveSet(activeSet===set.id?'all':set.id);setPage(0);}}><strong>{set.name}</strong><small>{set.models} / {set.available}{set.models===set.available?' · Собрано':''}</small><div className="cc-set-track" aria-hidden="true"><i style={{width:set.percent+'%'}}/></div></button>)}</div><p className="cc-note">Комплекты показывают прогресс, без начисления наград.</p></>}
+      <input type="search" className="cc-collection-search" aria-label="Поиск автомобиля" placeholder="Поиск: BMW, Supra, R34…" maxLength={100} value={collectionQuery} onChange={e=>{setCollectionQuery(e.target.value);setPage(0);}}/>
+      <div className="cc-ownership" aria-label="Наличие автомобилей">{([['all','Все'],['owned','Мои'],['missing','Не получены'],['duplicates','Дубликаты']] as [OwnershipFilter,string][]).map(([id,label])=><button type="button" key={id} disabled={!collection&&id!=='all'} aria-pressed={ownership===id} onClick={()=>{setOwnership(id);setPage(0);}}>{label}</button>)}</div>
+      <div className="cc-collection-meta"><span>Найдено: {visible.length} из {catalog.length}</span><button type="button" onClick={()=>{setCollectionQuery('');setOwnership('all');setActiveSet('all');setFilter('all');setPage(0);}}>Сбросить</button></div>
+    </div>
+    <div className="cc-filters" aria-label="Редкость автомобилей">
       <button type="button" aria-pressed={filter==='all'} onClick={()=>chooseFilter('all')}>Все</button>
       {(Object.keys(tiers) as CarRarity[]).map(r=><button type="button" key={r} aria-pressed={filter===r} onClick={()=>chooseFilter(r)}>{tiers[r].label}</button>)}
     </div>
+    {!shown.length&&<p className="cc-note">Нет автомобилей по выбранным фильтрам.</p>}
     <div className="cc-grid cc-car-grid">{shown.map(car=>{const owned=marketCars?.filter(item=>item.car_id===car.id)??[];const available=owned.find(item=>!item.is_listed);const listed=owned.filter(item=>item.is_listed).length;const instances=attachments?.cars.filter(item=>item.car_id===car.id)??[];const decorated=instances.find(item=>item.plate);return <article key={car.id} className="cc-card" style={{borderColor:tiers[car.rarity].color}}>
       <button type="button" className={'cp-inspect-button'+(collection&&!collection.owned[car.id]?' cp-inspect-locked':'')} aria-label={'Посмотреть '+car.name} disabled={busy} onClick={()=>openPicker(car.id,decorated?.id,'details')}><CarWithPlate id={car.id} name={car.name} plate={decorated?.plate} kind={decorated?.plate_kind}/><b>{car.name}</b></button>{decorated?.plate&&<small className="cp-assigned-caption">{decorated.plate}</small>}<small style={{color:tiers[car.rarity].color}}>{tiers[car.rarity].label}{(collection?.catalog_version??1)>=2&&legacyLegendary(car.id)?' · архив':''}</small><small>{collection ? (collection.owned[car.id] ? 'В коллекции: ×'+collection.owned[car.id] : 'Не получена') : '—'}</small>
       {listed>0&&<small>На рынке: ×{listed}</small>}

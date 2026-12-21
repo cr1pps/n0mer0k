@@ -1,0 +1,21 @@
+/* TASK 081: catalogue and set progress, no changes to ownership or rewards. */
+#root .reference-app .cc-collection-overview{display:grid;gap:7px;min-width:0;background:#151922;border:1px solid #343b49;border-radius:12px;padding:9px}
+#root .reference-app .cc-collection-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#root .reference-app .cc-collection-stats>div{display:grid;gap:3px;min-width:0;background:#1c212b;padding:7px;border-radius:8px}
+#root .reference-app .cc-collection-stats b{color:#f1d58a;font-size:15px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#root .reference-app .cc-collection-stats small{font-size:10px;color:#a5afbe;overflow-wrap:anywhere}
+#root .reference-app .cc-set-track{height:5px;background:#303846;border-radius:5px;overflow:hidden}
+#root .reference-app .cc-set-track>i{display:block;height:100%;background:#d4af37;border-radius:5px}
+#root .reference-app .cc-set-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#root .reference-app .cc-set-list button{display:grid;gap:5px;text-align:left;background:#1c212b;border:1px solid #343b49;color:#f5f7fa;border-radius:9px;padding:7px;min-width:0;min-height:48px;white-space:normal;overflow-wrap:anywhere}
+#root .reference-app .cc-set-list button[aria-pressed=true]{border-color:#d4af37;background:#332b20}
+#root .reference-app .cc-set-list button>strong{font-size:11px;line-height:1.2}
+#root .reference-app .cc-set-list button>small{font-size:10px;color:#c5cbd6}
+#root .reference-app .cc-collection-search{width:100%;min-width:0;box-sizing:border-box;min-height:40px;padding:7px 9px;border:1px solid #454c58;border-radius:9px;background:#111720;color:#f5f7fa;font-size:16px}
+#root .reference-app .cc-ownership{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#root .reference-app .cc-ownership button{min-width:0;min-height:36px;border:1px solid #343b49;border-radius:8px;background:#1c212b;color:#c5cbd6;font-size:10px;padding:4px 2px;white-space:normal;overflow-wrap:anywhere}
+#root .reference-app .cc-ownership button[aria-pressed=true]{border-color:#d4af37;background:#3a3120;color:#f1d58a}
+#root .reference-app .cc-ownership button:disabled{opacity:.5}
+#root .reference-app .cc-collection-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#a5afbe;font-size:11px}
+#root .reference-app .cc-collection-meta button{border:0;background:transparent;color:#f1d58a;min-height:32px;font-size:11px}
+#root .reference-app .cc-collection-overview .cc-note{margin:0;text-align:left;font-size:10px}
