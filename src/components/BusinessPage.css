@@ -1,0 +1,26 @@
+#root .reference-app .n0-business{display:grid;gap:8px;min-width:0;width:100%;text-align:left;color:#f5f7fa}
+#root .reference-app .n0-business *{box-sizing:border-box;min-width:0}
+#root .reference-app .n0-business :is(h2,h3,p,dl,dd){margin:0;overflow-wrap:anywhere}
+#root .reference-app .n0-business h2{font-size:23px}
+#root .reference-app .n0-business h3{font-size:16px}
+#root .reference-app .n0-business :is(p,small){font-size:11px;color:#a5afbe;line-height:1.45;overflow-wrap:anywhere}
+#root .reference-app .n0-business .nb-head,#root .reference-app .n0-business .nb-label{display:flex;align-items:center;justify-content:space-between;gap:7px}
+#root .reference-app .n0-business .nb-head small,#root .reference-app .n0-business .nb-label b{color:#f1d58a}
+#root .reference-app .n0-business .nb-card{display:grid;gap:9px;padding:11px;background:#151922;border:1px solid #343b49;border-radius:12px}
+#root .reference-app .n0-business .nb-preview strong{font-size:12px;color:#f1d58a}
+#root .reference-app .n0-business button{min-height:38px;border:1px solid #343b49;background:#1c212b;color:#f5f7fa;border-radius:9px;padding:7px;font:inherit;font-size:12px;white-space:normal;overflow-wrap:anywhere;cursor:pointer;touch-action:manipulation}
+#root .reference-app .n0-business button[aria-pressed=true]{border-color:#d4af37;background:#332b20;color:#f1d58a}
+#root .reference-app .n0-business button:focus-visible{outline:2px solid #f1d58a;outline-offset:1px}
+#root .reference-app .n0-business .nb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#root .reference-app .n0-business .nb-grid button{display:grid;justify-items:start;gap:5px;text-align:left;padding:9px}
+#root .reference-app .n0-business .nb-grid svg{width:26px;height:26px;color:#d4af37}
+#root .reference-app .n0-business .nb-grid b{font-size:13px}
+#root .reference-app .n0-business .nb-label{font-size:12px;color:#c5cbd6}
+#root .reference-app .n0-business .nb-levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#root .reference-app .n0-business input[type=range]{width:100%;accent-color:#d4af37;min-height:30px}
+#root .reference-app .n0-business dl{display:grid;gap:6px}
+#root .reference-app .n0-business dl>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #252b36;font-size:12px}
+#root .reference-app .n0-business dt{color:#a5afbe;overflow-wrap:anywhere}
+#root .reference-app .n0-business dd{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+#root .reference-app .n0-business .nb-profit dd{color:#86efac}
+#root .reference-app .n0-business .nb-reset{color:#f1d58a}
