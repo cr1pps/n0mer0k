@@ -52,10 +52,14 @@ export function MoreMenu({state,level,xp,balance,plateCount,onNavigate}:{state:S
    <div className="mh-progress" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuenow={progress.percent} aria-valuemin={0} aria-valuemax={100}><i style={{width:progress.percent+'%'}}/></div>
    <div className="mh-stats"><div><MenuIcon name="wallet"/><span>Баланс<b>{money} ₽</b></span></div><div><MenuIcon name="plate"/><span>Номеров<b>{plateCount.toLocaleString('ru-RU')}</b></span></div></div>
   </div>
-  <div className="mh-grid mh-menu-grid">
-   {links.map(link=><button type="button" className={'mh-tile mh-compact-tile mh-tone-'+link.tone} key={link.id} onClick={()=>onNavigate(link.id)}><span className="mh-icon"><MenuIcon name={link.id}/></span><span className="mh-compact-copy"><b>{link.title}</b><small>{link.description}</small></span></button>)}
-   <HelpCenter/>
-  </div>
+  {([
+    {title:'Коллекция и торговля',ids:['garage','market','upgrade','shop']},
+    {title:'Прогресс и события',ids:['daily','season','event','achievements','luck','prestige']},
+    {title:'Общение и настройки',ids:['friends','settings']}
+   ] as {title:string;ids:Destination[]}[]).map(group=><section className="mh-section" key={group.title}><h3>{group.title}</h3><div className="mh-grid mh-menu-grid">
+   {links.filter(link=>group.ids.includes(link.id)).map(link=><button type="button" className={'mh-tile mh-compact-tile mh-tone-'+link.tone} key={link.id} onClick={()=>onNavigate(link.id)}><span className="mh-icon"><MenuIcon name={link.id}/></span><span className="mh-compact-copy"><b>{link.title}</b><small>{link.description}</small></span></button>)}
+  </div></section>)}
+  <section className="mh-section"><h3>Помощь</h3><div className="mh-grid mh-menu-grid"><HelpCenter/></div></section>
   <button type="button" className="mh-return" onClick={()=>onNavigate('play')}><MenuIcon name="play"/>Вернуться в игру</button>
  </section>;
 }

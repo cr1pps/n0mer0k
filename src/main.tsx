@@ -5,6 +5,7 @@ import './styles/global.css';
 import './styles/motor4f.css';
 import './styles/premium.css';
 import './styles/home-refresh.css';
+import './styles/interface-refresh.css';
 import { applyTelegramTheme, getTelegram } from './lib/telegram';
 
 const tg = getTelegram();

@@ -1,0 +1,15 @@
+/* Shared surfaces; no changes to plate geometry, vehicle geometry or gameplay. */
+:root{--premium-bg:#0b0d12;--premium-card:#151922;--premium-border:#252b36;--premium-text:#f5f7fa;--premium-muted:#a5afbe;--premium-gold:#d4af37}
+#root .reference-app :is(.bottom-page,.feature-page,.market-header,.mh-player,.settings-group,.cc-garage-entry){border-radius:13px!important}
+#root .reference-app :is(.market-header h2,.feature-page h2,.mh-heading h2){font-size:clamp(20px,5.8vw,25px);line-height:1.18;letter-spacing:-.4px}
+#root .reference-app .bottom-game-nav{border-radius:15px!important;gap:3px}
+#root .reference-app .bottom-game-nav>button{border-radius:10px!important;min-width:0}
+#root .reference-app .bottom-game-nav>button.active{background:#3a3120!important;color:#f1d58a!important}
+#root .reference-app .bottom-game-nav>button>b{max-width:100%;overflow-wrap:anywhere;line-height:1.2}
+#root .reference-app .mh-menu-grid .mh-compact-tile{background:#1c212b!important;border-color:#343b49!important;box-shadow:none!important}
+#root .reference-app .mh-menu-grid .mh-icon{box-shadow:none;text-shadow:none}
+#root .reference-app .mh-menu-grid .mh-compact-copy small{color:#a5afbe}
+#root .reference-app .mh-section{display:grid;gap:6px;min-width:0}
+#root .reference-app .mh-section>h3{margin:4px 2px 0;font-size:11px;color:#a5afbe;font-weight:750;letter-spacing:.7px;text-transform:uppercase}
+#root .reference-app :is(.market-search,.market-filters select,.garage-filter-panel input,.garage-filter-panel select){border-radius:9px}
+#root .reference-app :is(.market-price,.balance>b){font-variant-numeric:tabular-nums}

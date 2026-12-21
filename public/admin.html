@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>N0MEROK · Техническая панель</title>
+<link rel="stylesheet" href="./admin.css">
+<script src="./admin.js" defer></script>
+</head>
+<body>
+<main>
+ <header class="top"><div><span class="eyebrow">N0MEROK / PROJECT CONTROL</span><h1>Панель управления</h1><p>Техническая диагностика и переход к инструментам владельца.</p></div><a class="button secondary" href="./">В игру</a></header>
+ <aside class="notice"><strong>Режим без доступа к данным игроков</strong><p>Эта страница доступна по ссылке и проверяет только публичные ресурсы. Для управления базой и репозиторием войди в официальные панели. Вход в игру не предоставляет прав администратора.</p></aside>
+ <section class="panel" aria-labelledby="health-title"><div class="sectionhead"><div><span class="eyebrow">ДИАГНОСТИКА</span><h2 id="health-title">Состояние веб-версии</h2></div><button id="run" type="button">Проверить</button></div><p>Проверка HTML, JS, CSS и изображений контейнеров. Не создаёт покупок и не вызывает игровые API.</p><div class="metrics"><div><small>Проверено</small><strong id="checked">0</strong></div><div><small>Успешно</small><strong id="passed">0</strong></div><div><small>Ошибки</small><strong id="failed">0</strong></div></div><p id="status" role="status" aria-live="polite">Нажми «Проверить».</p><ul id="results" class="results"></ul><button id="export" class="secondary" type="button" disabled>Скачать отчёт JSON</button></section>
+ <section class="panel"><span class="eyebrow">ИНСТРУМЕНТЫ ВЛАДЕЛЬЦА</span><h2>Управление проектом</h2><p>Официальные сервисы самостоятельно проверяют полномочия аккаунта.</p><div class="links">
+ <a href="https://github.com/cr1pps/n0mer0k" target="_blank" rel="noopener noreferrer"><strong>Исходный код</strong><span>GitHub · коммиты и файлы</span></a>
+ <a href="https://github.com/cr1pps/n0mer0k/actions" target="_blank" rel="noopener noreferrer"><strong>Публикации и сборки</strong><span>GitHub Actions · ошибки и резервирование</span></a>
+ <a href="https://supabase.com/dashboard/project/gudimsstrxjfoawmggab" target="_blank" rel="noopener noreferrer"><strong>База и авторизация</strong><span>Supabase · данные и доступ</span></a>
+ <a href="https://supabase.com/dashboard/project/gudimsstrxjfoawmggab/functions" target="_blank" rel="noopener noreferrer"><strong>Серверные функции</strong><span>Supabase · исполнение и журналы</span></a>
+ <a href="https://drive.google.com/" target="_blank" rel="noopener noreferrer"><strong>Резервные копии</strong><span>Google Drive · N0MEROK / Backup</span></a>
+ <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer"><strong>Настройки бота</strong><span>Telegram · BotFather</span></a>
+ </div></section>
+ <section class="panel"><span class="eyebrow">ЧЕК-ЛИСТ</span><h2>Проверка релиза</h2><p>Отметки сохраняются только до закрытия страницы; это ручная проверка, а не подтверждение состояния сервера.</p><div id="checklist" class="checklist"><label><input type="checkbox"> Резервная копия точного SHA сохранена и проверена</label><label><input type="checkbox"> Сборка и публикация прошли успешно</label><label><input type="checkbox"> Главный экран и генерация проверены в Telegram</label><label><input type="checkbox"> Гараж, рынок и контейнеры проверены</label><label><input type="checkbox"> Серверные ошибки и платежи проверены владельцем</label></div><p id="checkstatus" role="status">0 из 5</p></section>
+ <section class="panel"><span class="eyebrow">СЕРВЕРНАЯ АДМИНИСТРАЦИЯ</span><h2>Следующий этап</h2><p>Статистика игроков, начисления, блокировки, настройки экономики и платежи пока не подключены. Для них нужны проверенная резервная копия базы, серверная проверка Telegram-подписи, отдельные роли и журнал действий.</p></section>
+ <footer>Техническая панель · доступ к приватным операциям не предоставляется</footer>
+</main>
+</body></html>
