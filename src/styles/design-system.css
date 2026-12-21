@@ -1,0 +1,105 @@
+/* N0MEROK v4. One paint layer, above legacy layout rules (including !important).
+   Do not style SVG plate glyphs, car artwork, rarity bars or purchased cosmetics here. */
+@layer n0-design {
+ :root{--n0-bg:#0b0d12;--n0-card:#151922;--n0-surface:#1c212b;--n0-line:#252b36;--n0-control-line:#343b49;--n0-gold:#d4af37;--n0-gold-light:#f1d58a;--n0-text:#f5f7fa;--n0-muted:#a5afbe;--n0-gold-surface:#332b20;--n0-ink:#18140a;--n0-radius:12px;--tg-bg:var(--n0-bg);--tg-text:var(--n0-text);--tg-hint:var(--n0-muted);--tg-secondary-bg:var(--n0-card);--tg-section-bg:var(--n0-card);--tg-button:var(--n0-gold);--tg-button-text:var(--n0-ink);color-scheme:dark!important}
+ html,body,#root,#root>.reference-app{background:var(--n0-bg)!important;color:var(--n0-text)!important;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+ html,body{overflow-x:hidden}
+ #root .reference-app{max-width:680px!important;padding-inline:12px!important}
+ :is(.reference-app,.onboarding-screen,.subscription-screen,.game-loading-screen,dialog,.dm-window) :where(button,input,select,textarea){font-family:inherit!important}
+ /* Shared buttons: preserve layout and control-specific dimensions. */
+ :is(.reference-app,.onboarding-screen,.subscription-screen,.game-loading-screen,dialog,.dm-window) :where(button:not([role=switch]):not(.main-plate-card),.subscription-join,.gl-action){background:var(--n0-surface)!important;color:var(--n0-text)!important;border-color:var(--n0-control-line)!important;border-radius:9px!important;box-shadow:none!important;text-shadow:none!important;font-weight:650!important;letter-spacing:normal!important;overflow-wrap:anywhere;touch-action:manipulation}
+ :is(.reference-app,.onboarding-screen,.subscription-screen,.game-loading-screen,dialog,.dm-window) :where(button[aria-pressed=true],button.selected,button.chosen,button.ss-active,button.active){background:var(--n0-gold-surface)!important;color:var(--n0-gold-light)!important;border-color:var(--n0-gold)!important}
+ :is(.reference-app,.onboarding-screen,.subscription-screen,.game-loading-screen,dialog,.dm-window) :where(.gold-action,.roll-now-button,.bet-open-button,.batch-summary-close,.market-buy,.mk-buy:not(.mk-cancel),.au-gold,.fr-gold,.ss-buy,.cp-gold,.cc-action,.iu-action,.pr-action,.dm-action,.se-c-claim:not(:disabled),.nw-action,.nc-action,.br-done,.onboarding-next,.subscription-join,.gl-action){background:var(--n0-gold)!important;color:var(--n0-ink)!important;border-color:var(--n0-gold)!important;font-weight:750!important}
+ :is(.reference-app,dialog,.dm-window) :where(.market-cancel,.mk-cancel,.cp-secondary,.dm-secondary,.br-actions button:first-child){background:var(--n0-surface)!important;color:var(--n0-text)!important;border-color:var(--n0-control-line)!important}
+ :is(.reference-app,.onboarding-screen,.subscription-screen,.game-loading-screen,dialog,.dm-window) button:disabled{opacity:.52!important;cursor:default!important}
+ :is(.reference-app,.onboarding-screen,.subscription-screen,.game-loading-screen,dialog,.dm-window) :where(button,a,input,select,textarea,[role=button]):focus-visible{outline:2px solid var(--n0-gold-light)!important;outline-offset:2px!important}
+ :is(.reference-app,dialog,.dm-window) :where(input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea){background:#111720!important;color:var(--n0-text)!important;border-color:var(--n0-control-line)!important;border-radius:8px!important;box-shadow:none!important;min-width:0;max-width:100%}
+ :is(.reference-app,dialog,.dm-window) :where(input[type=range],input[type=checkbox],input[type=radio]){accent-color:var(--n0-gold)!important}
+ /* Actual active surfaces across all modules. Rarity and inventory markers are kept. */
+ .reference-app :where(.feature-page,.bottom-page,.saved-numbers-section,.settings-group,.garage-filter-panel,.vault-panel,.luck-milestone-card,.rarity-progress,.market-header,.mk-row,.mk-profile-card,.mk-empty,.au-card,.au-hero,.mh-player,.mh-tile,.mh-stats>div,.ap-item,.ap-header,.cc-garage-entry,.cc-set-card,.cc-summary,.cp-description,.cp-mounted-status,.iu-item,.iu-result,.pr-hero,.pr-card,.se-c-hero,.se-c-pass,.se-c-tier,.se-c-box,.ss-hero,.ss-item,.fr-hero,.fr-person,.fr-offer,.fr-add,.fr-stats>div,.nw-card,.nb-card,.nc-card), :is(dialog,.dm-window) :where(.br-row,.br-totals,.dm-task,.market-sell-totals,.cp-description,.cp-mounted-status){background:var(--n0-card)!important;color:var(--n0-text)!important;border-color:var(--n0-line)!important;border-radius:var(--n0-radius)!important;box-shadow:none!important}
+ .reference-app .bottom-page{padding:0!important;margin:10px 0 0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+ .reference-app :where(.ss-universal-vip,.ss-vip-card,.se-premium-entry,.se-premium-panel){background:var(--n0-gold-surface)!important;border-color:#796342!important;color:var(--n0-gold-light)!important;border-radius:var(--n0-radius)!important;box-shadow:none!important}
+ .reference-app :is(.cc-card,.cc-box-card){background:var(--n0-card)!important;color:var(--n0-text)!important;border-radius:var(--n0-radius)!important;box-shadow:none!important}
+ :is(dialog,.dm-window) .br-row{border-left:3px solid var(--br-rarity,var(--n0-line))!important}
+ .reference-app .cc-dots button[aria-current=true]{background:var(--n0-gold)!important;border-color:var(--n0-gold)!important}
+ .reference-app .saved-number-row{background:var(--n0-card)!important;border:1px solid var(--n0-line)!important;border-left:3px solid var(--garage-tone,#9ca3af)!important;box-shadow:none!important;border-radius:var(--n0-radius)!important}
+ .reference-app .saved-number-row[data-vault=true]{background:#182432!important}
+ .reference-app .saved-number-copy>small{color:var(--garage-tone,var(--n0-muted))!important}
+ .reference-app .mk-row{border-left:3px solid var(--mk-lot-tone,var(--n0-line))!important}
+ .reference-app .mk-row[data-mine=true]{background:#182432!important}
+ .reference-app .se-c-tier.is-ready,.reference-app .se-premium-tier.is-ready{background:var(--n0-gold-surface)!important}
+ .reference-app .se-c-tier.is-claimed,.reference-app .se-premium-tier.is-claimed{background:#1b2928!important}
+ .reference-app :where(.balance b,.mk-price,.market-price,.home-result-value>b,.ss-price){color:var(--n0-gold-light)!important;font-variant-numeric:tabular-nums}
+ .reference-app :where(h1,h2,h3,h4){color:var(--n0-text)!important;letter-spacing:-.02em;overflow-wrap:anywhere}
+ .reference-app :where(.feature-page h2,.saved-numbers-heading h2,.mh-heading h2,.mk-title,.fr-head h2,.ss-hero h2,.nw-head h2,.nb-head h2,.nc-head h2){font-size:clamp(20px,5.8vw,25px)!important;font-weight:780!important;line-height:1.15!important}
+ .reference-app :where(.settings-copy small,.mh-compact-copy small,.fr-person-name small,.plate-meta,.mk-note,.ss-footer,.nw-foot){color:var(--n0-muted)!important}
+ /* Main screen: a single hierarchy, no legacy moving switch or overlays. */
+ .reference-app .game-topbar{min-height:44px!important;margin-bottom:8px!important}
+ .reference-app :is(.menu-circle,.level-pill,.clover-pill){background:var(--n0-surface)!important;color:var(--n0-text)!important;border:1px solid var(--n0-control-line)!important;border-radius:10px!important;box-shadow:none!important}
+ .reference-app .menu-circle svg{width:20px;height:20px;display:block;margin:auto}
+ .reference-app .home-mode-row{gap:6px!important;margin-bottom:9px!important}
+ .reference-app .home-mode-row .play-switch{background:var(--n0-card)!important;border:1px solid var(--n0-line)!important;padding:3px!important;border-radius:11px!important;box-shadow:none!important}
+ .reference-app .play-switch::before,.reference-app .main-plate-card::before,.reference-app .main-plate-card::after{content:none!important;display:none!important;animation:none!important}
+ .reference-app .home-mode-row .play-switch button[aria-pressed=true],.reference-app .home-shop-button[aria-pressed=true]{background:var(--n0-gold)!important;color:var(--n0-ink)!important}
+ .reference-app .home-shop-button{color:var(--n0-gold-light)!important}
+ .reference-app .home-result-strip{margin:0 0 5px!important;border:1px solid var(--n0-line)!important}
+ .reference-app .main-plate-card{position:relative!important;isolation:isolate!important;background:var(--n0-card)!important;border:1px solid var(--n0-line)!important;border-radius:14px!important;padding:14px 10px!important;margin:0 0 5px!important;box-shadow:none!important;filter:none!important;animation:none!important;overflow:visible!important}
+ .reference-app .main-plate-card:not(.is-rolling):not(.rarity-common){border-color:color-mix(in srgb,var(--n0-rarity-tone) 55%,var(--n0-line))!important}
+ .reference-app .n0-rarity-aura{z-index:0!important;pointer-events:none!important}
+ .reference-app .main-plate-card>.n0-main-license{position:relative!important;z-index:1!important;opacity:1!important;filter:none!important;mix-blend-mode:normal!important}
+ .reference-app .home-rewards{margin:9px 0!important;gap:6px!important}
+ .reference-app .home-rewards>button{background:var(--n0-card)!important;border-color:var(--n0-line)!important;border-radius:11px!important;min-height:58px!important}
+ .reference-app .home-rewards>button>strong{background:var(--n0-gold)!important;color:var(--n0-ink)!important}
+ .reference-app .home-rewards>button:disabled>strong{background:var(--n0-surface)!important;color:var(--n0-gold-light)!important}
+ .reference-app .home-mini-events{margin:8px 0!important;gap:5px!important}
+ .reference-app .home-mini-events>button{background:var(--n0-card)!important;border-color:var(--n0-line)!important;border-radius:9px!important;min-width:0}
+ .reference-app .world-region-link{margin:5px 0!important}
+ .reference-app :is(.bottom-game-nav,.bottom-roll-dock){left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(480px,calc(100% - 18px))!important;background:var(--n0-card)!important;border:1px solid var(--n0-control-line)!important;border-radius:12px!important;box-shadow:0 6px 20px #0005!important}
+ .reference-app .bottom-game-nav{padding:4px!important;gap:3px!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;bottom:calc(6px + env(safe-area-inset-bottom,0px))!important}
+ .reference-app .bottom-game-nav>button{min-height:48px!important;padding:3px 2px!important;background:transparent!important;color:var(--n0-muted)!important;border:0!important;border-radius:8px!important;gap:3px!important;min-width:0}
+ .reference-app .bottom-game-nav>button.active{background:var(--n0-gold)!important;color:var(--n0-ink)!important}
+ .reference-app .bottom-game-nav .n0-nav-icon{width:22px;height:22px;color:inherit;filter:none!important;flex:none}
+ .reference-app .bottom-game-nav>button>b{font-size:10px!important;color:inherit!important;line-height:1.15!important;white-space:normal!important}
+ .reference-app .plate-tap-dock{bottom:calc(70px + env(safe-area-inset-bottom,0px))!important;padding:6px!important}
+ .reference-app .game-controls :is(button,.spin-tier){background:var(--n0-surface)!important;color:var(--n0-text)!important;border:1px solid var(--n0-control-line)!important;border-radius:8px!important;box-shadow:none!important}
+ .reference-app .game-controls button:last-child{background:var(--n0-gold)!important;color:var(--n0-ink)!important;border-color:var(--n0-gold)!important}
+ .reference-app .game-controls .spin-tier select{background:transparent!important;opacity:0!important}
+ .reference-app .game-controls .plate-ticket-inline[aria-pressed=true]{background:#20392f!important;color:#b5edce!important;border-color:#42765e!important}
+ .reference-app :is(.home-rewards>button>b,.settings-icon){display:flex;align-items:center;gap:5px}
+ .reference-app .home-rewards>button>b>svg{width:15px;height:15px;flex:none;color:var(--n0-gold-light)}
+ .reference-app .settings-icon{justify-content:center;background:var(--n0-surface)!important;color:var(--n0-gold-light)!important}
+ .reference-app .settings-icon svg{width:20px;height:20px}
+ .reference-app .settings-switch{background:#343b49!important;border-color:#454c58!important;box-shadow:none!important}
+ .reference-app .settings-switch.enabled{background:var(--n0-gold)!important;border-color:var(--n0-gold)!important}
+ .reference-app .kind-list button{grid-template-columns:112px minmax(0,1fr) 22px!important;height:auto!important;gap:7px!important;flex-shrink:0}
+ .reference-app .kind-list button>span{min-width:0;white-space:normal!important;overflow-wrap:anywhere}
+ /* Modal shells, including portals outside the application. Closed native dialogs stay closed. */
+ :is(.selector-backdrop,.batch-summary-backdrop,.dm-backdrop,.ss-backdrop,.iu-overlay,.pr-overlay){background:#08090de0!important}
+ :is(.selector-sheet,.spin-confirm-dialog,.bet-modal,.batch-summary,.dm-window,.ss-dialog,.market-sell-dialog,.cc-purchase,.cc-roll-dialog,.br-dialog,.cp-vehicle-dialog,.iu-overlay>section,.pr-overlay>section){background:var(--n0-card)!important;color:var(--n0-text)!important;border-color:var(--n0-control-line)!important;border-radius:16px!important;box-shadow:none!important;max-width:min(100%,480px)!important;box-sizing:border-box}
+ dialog::backdrop{background:#08090de0!important}
+ :is(.dm-close,.ss-close,.market-sell-close,.br-close,.cp-close){background:var(--n0-surface)!important;color:var(--n0-text)!important;border-color:var(--n0-control-line)!important}
+ /* Keep purchased styles visible on the current vector plate, not on retired HTML markup. */
+ .reference-app[data-shop-frame] :is(.n0-main-license,.n0-garage-license,.br-license){outline:2px solid var(--shop-frame)!important;outline-offset:1px;border-radius:5px}
+ .reference-app[data-shop-vip]:not([data-shop-frame]) :is(.n0-main-license,.n0-garage-license,.br-license){outline:1px solid var(--n0-gold)!important;outline-offset:1px;border-radius:5px}
+ .reference-app[data-shop-effect]:not(.settings-no-animations) .main-plate-card:not(.is-rolling)>.n0-rarity-aura{background:radial-gradient(ellipse at center,var(--shop-effect),transparent 77%)!important;opacity:.78!important}
+ .reference-app[data-shop-vip][data-shop-in-garage]:not([data-shop-garage]) .bottom-page{background:radial-gradient(ellipse at 50% 0%,#332b20,var(--n0-card) 75%)!important;padding:8px!important}
+ .reference-app[data-shop-garage][data-shop-in-garage] .bottom-page{padding:8px!important;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--shop-garage) 22%,var(--n0-card)),var(--n0-card) 75%)!important}
+ /* Startup and onboarding use the same palette and typography. */
+ #root :is(.game-loading-screen,.onboarding-screen,.subscription-screen){background:var(--n0-bg)!important;color:var(--n0-text)!important;padding-inline:16px!important}
+ #root :is(.onboarding-card,.subscription-card){width:min(100%,390px)!important;padding:20px!important;background:var(--n0-card)!important;border:1px solid var(--n0-line)!important;border-radius:18px!important;box-shadow:none!important}
+ #root :is(.onboarding-brand,.subscription-brand,.gl-brand){color:var(--n0-text)!important;text-shadow:none!important;font-family:inherit!important;font-weight:850!important}
+ #root :is(.onboarding-brand span,.subscription-brand span,.gl-brand em,.onboarding-eyebrow,.subscription-eyebrow,.gl-tag){color:var(--n0-gold-light)!important}
+ #root .onboarding-copy{animation:none!important;opacity:1!important;transform:none!important}
+ #root :is(.onboarding-copy h1,.subscription-card h1,.gl-content h1){color:var(--n0-text)!important;font-size:clamp(21px,6.1vw,27px)!important;line-height:1.18!important}
+ #root :is(.onboarding-copy p,.subscription-card p,.gl-content p,.onboarding-footer,.subscription-message,.gl-footer){color:var(--n0-muted)!important}
+ #root .subscription-message.error{color:#fca5a5!important}
+ #root .onboarding-visual{display:grid!important;place-items:center!important;align-content:center;gap:12px;height:auto!important;min-height:150px!important;background:var(--n0-bg)!important;border:1px solid var(--n0-line)!important;border-radius:12px!important;overflow:hidden!important;padding:12px!important;box-shadow:none!important}
+ #root .onboarding-visual>.n0-intro-icon{position:static!important;width:48px;height:48px;color:var(--n0-gold-light)}
+ #root .onboarding-visual>.n0-license-plate{width:min(100%,275px);height:auto}
+ #root .onboarding-progress>span.active,#root .onboarding-progress>span.complete{background:var(--n0-gold)!important}
+ #root .subscription-emblem{background:var(--n0-gold-surface)!important;border:1px solid #796342!important;color:var(--n0-gold-light)!important;border-radius:16px!important;box-shadow:none!important;margin:20px auto 16px!important}
+ #root .subscription-emblem svg{width:36px;height:36px}
+ @media(max-width:350px){.reference-app .kind-list button{grid-template-columns:96px minmax(0,1fr) 18px!important}.reference-app .bottom-game-nav>button>b{font-size:9px!important}#root :is(.onboarding-card,.subscription-card){padding:14px!important}}
+ @media(max-height:500px){#root .onboarding-visual{min-height:90px!important}#root .onboarding-visual>.n0-intro-icon{width:30px;height:30px}#root .onboarding-visual>.n0-license-plate{max-width:190px}}
+ @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+}

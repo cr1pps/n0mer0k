@@ -194,7 +194,7 @@ const NEW_YEAR_ADVENT_DAYS = Array.from({ length: 31 }, (_, index) => {
 const NEW_YEAR_TWELVE_DAYS = [
   { date: '2027-01-01', title: 'Первый рассвет', task: 'Зайди в игру и забери подарок', icon: '🌅' },
   { date: '2027-01-02', title: 'Снежный след', task: 'Зайди в игру и забери подарок', icon: '🐾' },
-  { date: '2027-01-03', title: 'Морозный гараж', task: 'Зайди в игру и забери подарок', icon: '🚘' },
+  { date: '2027-01-03', title: 'Морозный гараж', task: 'Зайди в игру и забери подарок' },
   { date: '2027-01-04', title: 'Звёздная ночь', task: 'Зайди в игру и забери подарок', icon: '🌟' },
   { date: '2027-01-05', title: 'Снежный вихрь', task: 'Зайди в игру и забери подарок', icon: '🌨️' },
   { date: '2027-01-06', title: 'Праздничный маршрут', task: 'Зайди в игру и забери подарок', icon: '🛷' },
@@ -928,34 +928,6 @@ export default function App() {
   const renderTopPage = () => {
     if (topTab === 'numbers') return (
       <>
-        <BestPlateLeaderboard initData={tg?.initData??''}/>
-        <div className="home-mini-events" aria-label="События и режимы">
-          <SeasonBanner initData={tg?.initData??''} onOpen={()=>setBottomTab('season')}/>
-          <DailyThemeButton initData={tg?.initData??''} selected={dailyTheme} disabled={isRolling} onSelect={t=>{setDailyTheme(t);if(t)setSelectedKind(t.kind as PlateKind);}}/>
-          <button type="button" className="home-mini-new-year" onClick={()=>setBottomTab('event')}><b>🎄 Новый год</b><span>2027</span></button>
-        </div>
-        <section className="home-rewards" aria-label="Бонусы и розыгрыши">
-          {([
-            ['daily_bonus', '🎁 Ежедневный вход', '+30 000 ₽'],
-            ['four_hour_bonus', '🪙 Каждые 4 часа', '+15 000 ₽'],
-          ] as const).map(([action, title, amount]) => {
-            const until = bonusCooldowns[action];
-            const wait = until ? Date.parse(until) - bonusClock : 0;
-            return <button key={action} disabled={claimingBonus !== null || wait > 0}
-              onClick={() => void claimBonus(action)}>
-              <b>{title}</b>
-              <span>{amount}</span>
-              <strong>{claimingBonus === action ? 'Загрузка…' : wait > 0 ? formatBonusCountdown(wait) : 'Забрать'}</strong>
-            </button>;
-          })}
-          <button onClick={() => pushToast('Лотерея дня скоро начнётся!')}>
-            <b>🎟️ Лотерея дня</b><span>Банк 0 ⭐</span><strong>Билет 29 ⭐</strong>
-          </button>
-          <button disabled={luckActive} onClick={() => void claimLuck()}>
-            <b>🍀 Удача ×5</b><span>{luckActive ? 'Активна' : 'На 1 час'}</span>
-            <strong>{luckActive ? formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'Бесплатно'}</strong>
-          </button>
-        </section>
         <div className={`rarity-progress rarity-${dropRarity} home-result-strip`} style={{'--home-rarity-tone':rarityInfo.color} as CSSProperties}>
           <span className="home-rarity-label"><i aria-hidden="true"/>{rarityInfo.name}</span>
           <div className="home-result-value"><small>{isRolling?'Предварительная оценка':batchResults[0]?.plate===plate?'Стоимость номера':'Пример номера'}</small><b>{isRolling||batchResults[0]?.plate===plate?liveDisplayedReward.toLocaleString('ru-RU')+' ₽':'—'}</b></div>
@@ -984,6 +956,34 @@ export default function App() {
         </dialog>
         {plateDisplay.region && <div className="plate-meta">Регион {region} · {REGIONS.find(r=>r.code===region)?.name ?? 'Россия'}</div>}
         <button type="button" className="world-region-link" disabled={isRolling} onClick={()=>setRegionModalOpen(true)}>Код следующего номера: {selectedRegion==='*'?'Любой':selectedRegion} ›</button>
+        <BestPlateLeaderboard initData={tg?.initData??''}/>
+        <div className="home-mini-events" aria-label="События и режимы">
+          <SeasonBanner initData={tg?.initData??''} onOpen={()=>setBottomTab('season')}/>
+          <DailyThemeButton initData={tg?.initData??''} selected={dailyTheme} disabled={isRolling} onSelect={t=>{setDailyTheme(t);if(t)setSelectedKind(t.kind as PlateKind);}}/>
+          <button type="button" className="home-mini-new-year" onClick={()=>setBottomTab('event')}><b>🎄 Новый год</b><span>2027</span></button>
+        </div>
+        <section className="home-rewards" aria-label="Бонусы и розыгрыши">
+          {([
+            ['daily_bonus', 'Ежедневный вход', '+30 000 ₽'],
+            ['four_hour_bonus', 'Каждые 4 часа', '+15 000 ₽'],
+          ] as const).map(([action, title, amount]) => {
+            const until = bonusCooldowns[action];
+            const wait = until ? Date.parse(until) - bonusClock : 0;
+            return <button key={action} disabled={claimingBonus !== null || wait > 0}
+              onClick={() => void claimBonus(action)}>
+              <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={action==='daily_bonus'?'M3 8h18v5H3zM5 13v8h14v-8M12 8v13M12 8C5 8 5 1 9 3c2 1 3 5 3 5Zm0 0c7 0 7-7 3-5-2 1-3 5-3 5Z':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v10m-3-7h4a2 2 0 0 1 0 4H9'}/></svg>{title}</b>
+              <span>{amount}</span>
+              <strong>{claimingBonus === action ? 'Загрузка…' : wait > 0 ? formatBonusCountdown(wait) : 'Забрать'}</strong>
+            </button>;
+          })}
+          <button onClick={() => pushToast('Лотерея дня скоро начнётся!')}>
+            <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6Zm11 1v2m0 2v2m0 2v2"/></svg>Лотерея дня</b><span>Скоро</span><strong>Ожидание</strong>
+          </button>
+          <button disabled={luckActive} onClick={() => void claimLuck()}>
+            <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 12c-2-5-7-7-9-3-2 4 3 7 9 3Zm0 0c-5 2-7 7-3 9 4 2 7-3 3-9Zm0 0c2 5 7 7 9 3 2-4-3-7-9-3Zm0 0c5-2 7-7 3-9-4-2-7 3-3 9Z"/></svg>Удача ×5</b><span>{luckActive ? 'Активна' : 'На 1 час'}</span>
+            <strong>{luckActive ? formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'Бесплатно'}</strong>
+          </button>
+        </section>
 
       </>
     );
@@ -1007,9 +1007,9 @@ export default function App() {
   }
   if (showOnboarding) {
     const steps = [
-      { eyebrow: 'ДОБРО ПОЖАЛОВАТЬ', title: 'Твоя коллекция начинается здесь', description: 'Открывай автомобильные номера, находи редкие комбинации и собирай собственный гараж.', icon: '🚘' },
-      { eyebrow: 'ПЕРВЫЙ ШАГ', title: 'Открывай новые номера', description: 'Открывай номера по выбранной ставке. Стоимость открытия показана на главном экране. Красивые цифры и буквы дают множители.', icon: '🎰' },
-      { eyebrow: 'ТВОЯ КОЛЛЕКЦИЯ', title: 'Решай, что оставить', description: 'Неколлекционные номера продаются автоматически. Особые комбинации и ценные номера можно сохранить в гараже или продать. Собирай свою коллекцию!', icon: '🏆' },
+      { eyebrow: 'ДОБРО ПОЖАЛОВАТЬ', title: 'Твоя коллекция начинается здесь', description: 'Открывай автомобильные номера, находи редкие комбинации и собирай собственный гараж.' },
+      { eyebrow: 'ПЕРВЫЙ ШАГ', title: 'Открывай новые номера', description: 'Открывай номера по выбранной ставке. Стоимость открытия показана на главном экране. Красивые цифры и буквы дают множители.' },
+      { eyebrow: 'ТВОЯ КОЛЛЕКЦИЯ', title: 'Решай, что оставить', description: 'Неколлекционные номера продаются автоматически. Особые комбинации и ценные номера можно сохранить в гараже или продать. Собирай свою коллекцию!' },
     ];
     const step = steps[onboardingStep];
     return (
@@ -1017,11 +1017,8 @@ export default function App() {
         <section className="onboarding-card">
           <div className="onboarding-topline"><span className="onboarding-brand">N<span>0</span>MEROK</span><button type="button" className="onboarding-skip" onClick={finishOnboarding}>Пропустить</button></div>
           <div className="onboarding-visual" key={onboardingStep}>
-            <div className="onboarding-orbit orbit-one" /><div className="onboarding-orbit orbit-two" />
-            <span className="onboarding-main-icon">{step.icon}</span>
-            {onboardingStep === 0 && <div className="onboarding-sample-plate"><b>А777АА</b><span><strong>77</strong><small>RUS</small></span></div>}
-            {onboardingStep === 1 && <div className="onboarding-reward-chip">×2.5 <small>МНОЖИТЕЛЬ</small></div>}
-            {onboardingStep === 2 && <div className="onboarding-garage-chip"><span>🚗</span><span>💎</span><span>👑</span><small>ТВОЙ ГАРАЖ</small></div>}
+            <svg className="n0-intro-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={onboardingStep===0?'M3 16h18v5H3zM5 16l2-6h10l2 6M7 18h1m8 0h1':onboardingStep===1?'M4 4h16v16H4zM8 8h8v8H8zM4 12h4m8 0h4':'M3 21V9l9-6 9 6v12M7 21V11h10v10M7 15h10M7 18h10'}/></svg>
+            <LicensePlate plate="А777АА 77"/>
           </div>
           <div className="onboarding-copy" key={onboardingStep + '-copy'}>
             <span className="onboarding-eyebrow">{step.eyebrow} · 0{onboardingStep + 1}/03</span>
@@ -1049,7 +1046,7 @@ export default function App() {
       <main className="subscription-screen" role="dialog" aria-modal="true" aria-label="Подписка на Telegram-канал">
         <section className="subscription-card">
           <div className="subscription-brand">N<span>0</span>MEROK</div>
-          <div className="subscription-emblem">✦</div>
+          <div className="subscription-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11l18-7-4 17-6-6-4 4 1-6 9-6-11 5Z"/></svg></div>
           <span className="subscription-eyebrow">ПОСЛЕДНИЙ ШАГ</span>
           <h1>Вступи в наше сообщество</h1>
           <p>Подпишись на официальный Telegram-канал N0MEROK, чтобы открыть доступ к игре.</p>
@@ -1067,9 +1064,9 @@ export default function App() {
   }
 
   return (
-    <div ref={appScrollRef} className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${!settings.animations ? ' settings-no-animations' : ''}`} style={shopStyles(shopState)} data-ui-version="3" data-shop-vip={vipActive(shopState)?'yes':undefined} data-shop-frame={equippedItem(shopState,'frame')?.id} data-shop-effect={equippedItem(shopState,'effect')?.id} data-shop-garage={equippedItem(shopState,'garage')?.id} data-shop-car={equippedItem(shopState,'car')?.id} data-shop-in-garage={bottomTab==='garage'?'yes':undefined}>
+    <div ref={appScrollRef} className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${!settings.animations ? ' settings-no-animations' : ''}`} style={shopStyles(shopState)} data-ui-version="3" data-design="premium-v4" data-shop-vip={vipActive(shopState)?'yes':undefined} data-shop-frame={equippedItem(shopState,'frame')?.id} data-shop-effect={equippedItem(shopState,'effect')?.id} data-shop-garage={equippedItem(shopState,'garage')?.id} data-shop-car={equippedItem(shopState,'car')?.id} data-shop-in-garage={bottomTab==='garage'?'yes':undefined}>
       <header className="game-topbar">
-        <button type="button" className="menu-circle" aria-label="Открыть меню" onClick={() => setBottomTab('more')}>☰<i/></button>
+        <button type="button" className="menu-circle" aria-label="Открыть меню" onClick={() => setBottomTab('more')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/></svg></button>
         <div className="level-pill" title={levelProgress(xp,level).current+' / '+levelProgress(xp,level).needed+' XP'} role="button" tabIndex={0} onClick={()=>setBottomTab('achievements')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setBottomTab('achievements');}}}><b>Ур. {level}</b><span><i style={{ width: levelProgress(xp,level).percent + '%' }}/></span></div>
         <button type="button" className="clover-pill" aria-label="Открыть удачу и прогресс" title={`До удачи ×5: ${luckProgress.until_100} бросков · до суперудачи ×25: ${luckProgress.until_500} бросков`} onClick={() => setBottomTab('luck')}><span className="clover-ring" style={{ '--luck-progress': `${luckProgress.total_spins % 100}%` } as React.CSSProperties}><span>🍀</span></span><small>{luckProgress.total_spins % 100}/100</small></button>
         <div className="balance"><small>Баланс</small><b>{balance.toLocaleString('ru-RU').replace(/\s/g, ' ')}&nbsp;₽</b><div className="balance-gains" aria-live="polite">{balanceGains.map((gain) => <span key={gain.id} className={gain.amount < 0 ? "balance-gain spin-loss" : "balance-gain"}>{formatDelta(gain.amount)}</span>)}</div></div>
@@ -1099,12 +1096,12 @@ export default function App() {
           {bottomTab === 'settings' ? <div className="feature-page settings-page">
             <div className="feature-icon">⚙️</div><span className="event-season-tag">ПЕРСОНАЛИЗАЦИЯ</span><h2>Настройки</h2><p>Настрой игру под себя. Изменения сохраняются автоматически.</p>
             <div className="settings-group">
-              <div className="settings-row"><span className="settings-icon">🔊</span><span className="settings-copy"><b>Звуки</b><small>Звуковое сопровождение игры</small></span><button type="button" className={'settings-switch'+(settings.sound?' enabled':'')} role="switch" aria-checked={settings.sound} onClick={() => updateSetting('sound', !settings.sound)}><i/></button></div>
-              <div className="settings-row"><span className="settings-icon">📳</span><span className="settings-copy"><b>Вибрация</b><small>Тактильный отклик при действиях</small></span><button type="button" className={'settings-switch'+(settings.haptics?' enabled':'')} role="switch" aria-checked={settings.haptics} onClick={() => updateSetting('haptics', !settings.haptics)}><i/></button></div>
-              <div className="settings-row"><span className="settings-icon">✨</span><span className="settings-copy"><b>Анимации</b><small>Плавность и визуальные эффекты</small></span><button type="button" className={'settings-switch'+(settings.animations?' enabled':'')} role="switch" aria-checked={settings.animations} onClick={() => updateSetting('animations', !settings.animations)}><i/></button></div>
-              <div className="settings-row"><span className="settings-icon">🛡️</span><span className="settings-copy"><b>Подтверждать открытие</b><small>Показывать стоимость до списания средств</small></span><button type="button" className={'settings-switch'+(settings.confirmSpend?' enabled':'')} role="switch" aria-checked={settings.confirmSpend} onClick={() => updateSetting('confirmSpend', !settings.confirmSpend)}><i/></button></div>
+              <div className="settings-row"><span className="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3V9Zm12-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></span><span className="settings-copy"><b>Звуки</b><small>Звуковое сопровождение игры</small></span><button type="button" className={'settings-switch'+(settings.sound?' enabled':'')} role="switch" aria-checked={settings.sound} onClick={() => updateSetting('sound', !settings.sound)}><i/></button></div>
+              <div className="settings-row"><span className="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 3h8v18H8zM4 6v12M20 6v12M1 9v6m22-6v6"/></svg></span><span className="settings-copy"><b>Вибрация</b><small>Тактильный отклик при действиях</small></span><button type="button" className={'settings-switch'+(settings.haptics?' enabled':'')} role="switch" aria-checked={settings.haptics} onClick={() => updateSetting('haptics', !settings.haptics)}><i/></button></div>
+              <div className="settings-row"><span className="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12h4m-2-5h7m-2 10H5m9-14 1 5 5 1-5 1-1 5-1-5-5-1 5-1 1-5Z"/></svg></span><span className="settings-copy"><b>Анимации</b><small>Плавность и визуальные эффекты</small></span><button type="button" className={'settings-switch'+(settings.animations?' enabled':'')} role="switch" aria-checked={settings.animations} onClick={() => updateSetting('animations', !settings.animations)}><i/></button></div>
+              <div className="settings-row"><span className="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6l8-3Zm-4 9 3 3 5-6"/></svg></span><span className="settings-copy"><b>Подтверждать открытие</b><small>Показывать стоимость до списания средств</small></span><button type="button" className={'settings-switch'+(settings.confirmSpend?' enabled':'')} role="switch" aria-checked={settings.confirmSpend} onClick={() => updateSetting('confirmSpend', !settings.confirmSpend)}><i/></button></div>
             </div>
-            <div className="settings-group"><div className="settings-group-title">ИГРОВОЙ ПРОЦЕСС</div><div className="settings-row settings-batch-row"><span className="settings-icon">🎰</span><span className="settings-copy"><b>Количество открытий</b><small>Выбранное значение будет включаться при запуске игры</small></span><div className="settings-choice">{[1,5,10].map((count) => <button type="button" key={count} className={settings.defaultBatch===count?'selected':''} onClick={() => { updateSetting('defaultBatch', count); setBatch(count); }}>{count}×</button>)}</div></div></div>
+            <div className="settings-group"><div className="settings-group-title">ИГРОВОЙ ПРОЦЕСС</div><div className="settings-row settings-batch-row"><span className="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h2v6H8zM14 9h2v6h-2z"/></svg></span><span className="settings-copy"><b>Количество открытий</b><small>Выбранное значение будет включаться при запуске игры</small></span><div className="settings-choice">{[1,5,10].map((count) => <button type="button" key={count} className={settings.defaultBatch===count?'selected':''} onClick={() => { updateSetting('defaultBatch', count); setBatch(count); }}>{count}×</button>)}</div></div></div>
             <div className="settings-saved-note">✓ Настройки сохраняются на этом устройстве</div><button className="event-garage-link" onClick={() => setBottomTab('play')}>Вернуться в игру ›</button>
           </div> : bottomTab === 'event' ? <div className="feature-page new-year-event-page">
             <div className="feature-icon">🎄</div>

@@ -4,7 +4,7 @@ html,body{background:var(--premium-bg)!important;color:var(--premium-text)!impor
 #root .reference-app{color:var(--premium-text)!important}
 #root .reference-app :is(.bottom-page,.feature-page,.generator-drawer,.section,.saved-numbers-section,.tap-summary,.collection,.main-plate-card,.active-stake){background:var(--premium-card)!important;border-color:var(--premium-border)!important;border-radius:16px!important;box-shadow:none!important}
 #root .reference-app :is(.menu-circle,.level-pill,.clover-pill,.top-game-tabs button,.game-controls button,.skip-button){background:var(--premium-card)!important;border-color:var(--premium-border)!important;color:var(--premium-text)!important;box-shadow:none!important}
-#root .reference-app .top-game-tabs button.selected{background:#30291d!important;color:var(--premium-gold)!important;border-color:#665537!important}
+
 #root .reference-app :is(.roll-now-button,.bet-open-button,.batch-summary-close,.gold-action){background:var(--premium-gold)!important;color:#16130e!important;box-shadow:none!important;border-radius:12px!important}
 #root .reference-app :is(.bottom-game-nav,.bottom-roll-dock){background:rgba(23,25,31,.97)!important;border-color:var(--premium-border)!important;box-shadow:0 6px 20px #0005!important}
 #root .reference-app .bottom-game-nav button.active{background:#30291d!important;color:var(--premium-gold)!important}
@@ -17,7 +17,7 @@ button:focus-visible{outline:2px solid #d4b477;outline-offset:2px}
 
 /* Phase 2 — screen-specific visual hierarchy, preserve rarity and artwork. */
 #root .reference-app .game-topbar{gap:8px;margin-bottom:10px}
-#root .reference-app .top-game-tabs{gap:5px}
+
 #root .reference-app .rarity-progress{border-radius:12px!important;background:var(--premium-card)!important}
 #root .reference-app .market-page{gap:9px}
 #root .reference-app :is(.market-header,.mh-player,.cc-garage-entry){background:var(--premium-card)!important;border-color:var(--premium-border)!important;border-radius:16px!important;box-shadow:none!important}

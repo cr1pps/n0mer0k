@@ -11,21 +11,9 @@
 .home-screen .level-pill > span { width: 28px; }
 .home-screen .balance { min-width: 0; }
 .home-screen .balance > b { font-size: clamp(13px, 4vw, 17px); white-space: normal; overflow-wrap: anywhere; text-align: right; text-wrap: balance; }
-.home-screen .top-game-tabs {
-  grid-template-columns: 1fr 1fr 1fr 1.28fr;
-  gap: 4px;
-  margin-bottom: 6px;
-}
-.home-screen .top-game-tabs button {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 3px;
-  font-size: clamp(10px, 2.7vw, 12px);
-  min-height: 34px;
-  padding: 4px 2px;
-}
-.home-screen .top-game-tabs button span { margin: 0; font-size: 12px; }
+
+
+
 .home-screen .event-pills { gap: 6px; margin: 0 0 8px; }
 .home-screen .event-pills button { padding: 4px 8px; min-height: 30px; }
 .home-screen .new-year-event-pill { gap: 5px; }
@@ -71,9 +59,9 @@
 .home-screen .bottom-game-nav button span { font-size: 20px; }
 .home-screen .bottom-roll-dock { bottom: calc(70px + env(safe-area-inset-bottom,0px)); padding: 6px; }
 .home-screen .game-controls button:first-child { white-space: normal; overflow-wrap: anywhere; }
-.home-screen .roll-now-button { min-height: 40px; padding: 6px 8px; }
+
 @media (max-width: 370px) {
-  .home-screen .top-game-tabs button span { display: none; }
+  
   .home-screen .level-pill > span { width: 18px; }
   .home-screen .event-pills button { padding: 4px 5px; }
   .home-rewards button { padding: 7px 6px; font-size: 10px; }
@@ -82,28 +70,6 @@
 
 
 /* N0MER0K: optimized transparent game artwork for the four primary navigation tabs. */
-.bottom-game-nav > button:nth-child(-n+4) > span {
-  display:block;
-  flex:0 0 30px;
-  width:30px;
-  height:30px;
-  max-width:100%;
-  font-size:0 !important;
-  line-height:0;
-  background-repeat:no-repeat;
-  background-position:center;
-  background-size:contain;
-  pointer-events:none;
-}
-.bottom-game-nav > button:nth-child(-n+4) { gap:1px; min-width:0; }
-.bottom-game-nav > button:nth-child(-n+4) > b { font-size:10px; line-height:12px; }
-.bottom-game-nav > button:nth-child(1) > span { background-image:url("data:image/webp;base64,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"); }
-.bottom-game-nav > button:nth-child(2) > span { background-image:url("data:image/webp;base64,UklGRm4FAABXRUJQVlA4WAoAAAAQAAAAPwAAPwAAQUxQSOoAAAARR6CgbRs2VBxnfxERYO9PTgGqbduJpECD7R6WPGMZJINkkAySJ7HN97+n3svNsIzo/wSYf0eb6yoM5pkFostR6wDYy/GCj0O8AxRGzxrtFeHcktqQZzhX0JYYs1A/2LRaR4fVtGekDqasITk6Xa2Thj3dM5iDmllQo1N0OFiV9sH2QpNWFdq0kU/TolWEfZoTzAtp2sijnD2jnP1ya5zzbA+a/a8RNRfZHkk2FzQNkvtETZJXtL5ISdEmlaU1kFelR1aUnmhWaLLghBbNC0+sByuY8YWtk7sQQlEI4e50e3HCmdRaXbTmPxFWUDggXgQAAFASAJ0BKkAAQAA+5VyoTiklJCI190zJIByJbADG69XKqUr46/7s9egbmsehnnlPSdvFO8kYBftL+JNYHYE5Z4itMNNT8gH1f7BG2quuBl+KYzzxU1lX/BI1Z7GGNLxO2ZL2OM9nFD2p4QZiPGsATbHpqTatpPC5RCtc6vtTbzcrz1o1CzduNvSC8aquOJxscHmW7c5mdKHldEAAAP77nNA9BI6O96/o0RFW2owS1F8OodTgnYHedcV1bM+N/ad2X61+n79Vg4ewNJ7kounX3SuI6LbvqhDUH31gKu6tO6S/72tYLKjZzdGcF/JbuIo+Ib1FwtQ0FpLPE2yIQ4KgPhUyrZ3b2pvynyZLu0Gl+xW/qw2uzvrLx8RR9rB7mhMd3+YdTXeXgPl4/+INbxnmdrtj3e3xC4lM37r07ZfMjpXBWDhb3S0eq/myzGnFDoevTn6YLq/+n/1AdNdr4CxyXO079HiAcF0UsqNuJIFTbH2KbmD0yXI1bGMqNpZ6dAaMPF0gGf0h9hNcDgaumQ9GGRiGIYITPZ/SJgExUTy5N+TCJtP5XPftm6655t0ylYTqVNQbARsERBclRPxKB6XLHOTOSZcpF/KENF1swQAoJKRiU7OChSwaSAUEJab20UADWbPeDqVaEQIm9p6YTpTGZ13FYSfcyp6WcTssgOhTtwO7Y+PRbrFsGWuZXdejIW74TOeTni/ZlDJSZAtA4651LLRRvWxtQJ8GfGfJEPdUQidfYjc2WhxYcLDm13fd9Ing613jnDnCrjpUzyvMER1P3Hjls/dCcWWcq6LVNL8BgF6m5fz1+/lpkJsxWR2treqYGtotc1AAGTBEHRSkz/9SUY3j3HAnMbPj9CxbIX5UPXjpo1D1TMX30jJ/n6H5XfD+m68RYSs6dbqsN9OqepY89PmAEGoo6CMA2tL8J/hBX99ifGyukDH+O/37gmpPVVO3hlT2w3gmb6zaqqH2eD4SFniH2gst1D4t45YHTnoFkUQlzkvzPRzJdWnKtEsKjgmsHJCL0wO2QGI+nryEmXAv8HAISShsvgWcSDHCF22EVDgnRueo0ViAljncF20FsOo/6+dl4ubrhaFLi61r7s+02CsPwJ/iFUkE2dopPzyQR7JaKcT8NdaXVR2iLdyZ3BvbRzm36xpiCUt5X7Rsn5NDHvim5I4iQtfY91cma7Yom97Q885wuP2mx6KI/NmOQ0VHVqIdbWPskfVYr7WnvrvQ3EXksTESZFLjCMx0JlcX8HNY9XK7264I8M185jzFsSk8/WDombVIn0gfm3HwwPttgD00fWnXDBLtDsoKldauDaEaR0leErYspaSC4fQrlVWVh2COrXU1qF/7yYpXZD7ziuOUPwUa2bss9MusmYtB6d0OUT+zYVLPh0zkbN8tMmsa8SbFXJ12cTRw9jkk7r7hvNUBbVUXmnSnV1QU/WSEPpPvNcmlOLFV9z051YQgqW8CalAC4X/8iamPS5aMAAAA"); }
-.bottom-game-nav > button:nth-child(3) > span { background-image:url("data:image/webp;base64,UklGRjQGAABXRUJQVlA4WAoAAAAQAAAAPwAAPwAAQUxQSA8BAAARR6CgbRsWl8fbjYhA58p/BJRt25Ynz+cVhzjfIg7RpXucbxHnqzK5//j7PDdeI/o/AfLvXihv3wxXOQvl7dPb4QcApB5j8x3aiJFDPfYIUx0ObW1Y1ywLM1PqGZ5hj3UlEDd0bUaie2REn5Reiv7IdiXWV9O46hlkbgFGtc8CAtUCmBuqDmWsKc0piBRP4LYUM9LYtYnPemS1XAUrcJRAPhTnIyt05ZyVqrgnnDVRTjkIFDPSoWJOgudYADt0lGixY/PblWihQ+ak1HM9kw5FuT2hBBqhNEU9JVyKvjCle2LMNPUuHnZ9+QRfXhOxP+oWPEJbkQpXc0VamLlikpSuB3e7M+BKPrU0uPM/538KAFZQOCD+BAAAkBUAnQEqQABAAD7hWKVOKKUjojX+iZkQHAlsAMQbgEmUjurtdsM9CH213mA84D0X7xVvLX96wSj+jbdPiH9vycSYt8H4UJmHEPUXSBfHeg/zwvV/sHbrB+wDXSAVb7fU9PuI049MBDpe/UimyKk18bZn1cxLwYZBRVRQY5F7pyPeTPI0auzGcG8rxL9Jg+NEGM2UaRxzGDmeYTIhc4ELcWv/6dhPlIXQO3zk3qRD3/s2OzV+YAD+vrP/FOT4R2enHDrz9kwXmdgUyY9H6oP6l1+EJgX94DBTz9hd/rq3VEnE++xC15CNO0YEaqAz2l8Ff5MhJ5SJstFVnuX+kj+QWSk+1Z5gm4LgzpjWflrwbQ/aolV9/p/5kpGf5vTsN2YJ/d5SUSvoijgzLY7SAkMpuXgX1jRUmizQxzS9ga++A7akkvulK/1y6pTZU7We9Z7KNJRTL4mkaukKgpT/4oQ+S5/moE0K9dNOJPDQZXZkTvI4vnq+OwfsNdvvvyQu+r33vlcCfp43c/Zrhpz48vhMr/cT+Yd0Q721a6IDyM6eIXIjJlrSf6zy3PSz8s7sycz617tVIA9zzjzVP2R2jGOcvj+iTb/yUGSiKFv2PP6C3nVNGtHAsGs7UCRrInVPnZuG2I11SpSw2SeXXsWOdj50VjeBlLgPWVzb2m3ZW8djMye9ABkNnMg4TOr6S4gEr7EsRRrfeVCXmlmImunYmA0/WceeooxuV8flhVNJNq5C7PuB5vEHafB8jbnWej2Vnwz9686rJAMivgpbgdXwTVCRqNOiKxW4OrFoQxwEK9metEb9OQLhjTXBZQeozUoyCHYHyRLWTGKioBkc0gEhYBZ/EQ5W74Jg5MfamKI5jxQKWidPZ7xMwW+tCGHqiG5gyK/GcRzEPnbJ6B+iWmLKqeaOk7liYXQH3Kor57+wo4xkrB0oanihbRsNRin48i94U6JPkRLNWyc+QPUOMjL8fbrDhRXNEW2Pumd7MHLdsgL2ulVOO34udbQm2GX/4EkzJlrJuklyDJVWwNzq38ih2H4WDyD7HMjdOUtCp75K5Cs3EASMRhHrdlBtX19EjFjzMsSAm11FvbO0K7kRhTga3Z6Bqan5Mtmnc6zXeSH4a/1k6Bu/537LVIoOx2oX7ezw/VmhKL+2W+DZkdhuS2eKOgJgwtsguSaRU7nvwduLcD507btagPsXVxfFP4EUhOwILoOwyeTFSVbW0UTjCOxVWY5r9foHCXFk3g770vjLg1X+hwWZNut5bpMNudYnFXd8eHl9o0LUTq+iPlOzn57n7RbfuarncADqHiCICBi2ip/Yp3+AFXrBqQEuhE/olRAte5CxWWx+RnlKqtWlc0gue5k5gIAZXqnCn8tqYunofbi5vtGAaymFc5ihtACCbYggZbH9gVsxpJ1w/Fz2AQ7ntByw/2FjGnGj1uV2HhJjLg1pnn8UpX3XVXdq9M0nw2X6vEdNLz55t7xhboW7+FpoO5LmksJohdkx0oJNreTWKUpOZoLwB5nr+1RZVSlYYFDfGYOHGajRaoKFgz19EWwPdNjT37nbL08PSi8dSbJTgeA4v/NnJlDM/ozTH6AlwZBibIMBS+PIpv1uakFmlOEvblK5vYjTBzUXUL9n+3kdfxbl0kjSTxzmLYe+doX5v0FYQ+OkzOiwDAS4imMX2K/KX4auIwI1BMUiJQmXPZHEAAAA"); }
-.bottom-game-nav > button:nth-child(4) > span { background-image:url("data:image/webp;base64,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"); }
-
-.bottom-game-nav > button.active:nth-child(-n+4) > span { filter:drop-shadow(0 0 4px #e6a54466); }
-
 .reference-app .play-switch {
   position:relative; isolation:isolate; display:grid; grid-template-columns:1fr 1fr;
   margin:0 0 9px; padding:3px; border-radius:13px; background:#201f20;

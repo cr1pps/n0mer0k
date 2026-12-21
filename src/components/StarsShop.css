@@ -7,8 +7,8 @@
 .ss-backdrop{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-end;justify-content:center;background:#000b;padding:12px 12px max(16px,env(safe-area-inset-bottom))}.ss-dialog{width:min(100%,460px);max-height:85dvh;overflow-y:auto;position:relative;background:#191e2a;border:1px solid #515a70;border-radius:22px;padding:20px;color:#f5f7ff}.ss-dialog .ss-preview{height:148px;margin-top:12px}.ss-dialog h3{margin:16px 0 8px}.ss-dialog p{font-size:13px;color:#c9d0df}.ss-close{position:absolute;right:9px;top:7px;background:#242c3d;border:1px solid #4d5770;color:white;border-radius:100%;width:32px;height:32px;z-index:1}.ss-buy{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,#d9ab50,#ffe0a2);font-weight:900;color:#23190b}.ss-buy:disabled{opacity:.55}
 .ss-profile{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #39425a;border-radius:14px;background:linear-gradient(120deg,#1d2434,color-mix(in srgb,var(--shop-profile,#1d2434) 35%,#141a27));min-width:0}.ss-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:#343d56;color:white;font-size:20px;font-weight:800;border:2px solid var(--shop-avatar,#555f78);box-shadow:0 0 10px var(--shop-avatar,transparent)}.ss-profile-text{min-width:0;display:grid;gap:4px}.ss-profile-text b{font-size:14px;color:var(--shop-nick,#f5f7ff);overflow-wrap:anywhere}.ss-profile-text small{color:var(--shop-title,#adb7cf);font-size:11px}.ss-nick-gradient,.ss-nick-animated{background:linear-gradient(90deg,#ffe38c,#b88bff,#45d9ff,#ffe38c);background-size:250% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important}.ss-nick-animated,.ss-profile-animated{animation:ss-shift 4s linear infinite}.ss-profile-animated{background-size:250% 100%}
 @keyframes ss-shift{to{background-position:250% 50%}}
-#root .reference-app[data-shop-frame] .main-plate-card .main-plate,#root .reference-app[data-shop-frame] .garage-main-plate,#root .reference-app[data-shop-frame] .batch-registration-plate{outline:2px solid var(--shop-frame);outline-offset:1px}
-#root .reference-app[data-shop-effect]:not(.settings-no-animations) .main-plate-card:not(.is-rolling) .main-plate{animation:ss-drop .7s ease-out}
+
+
 @keyframes ss-drop{0%{box-shadow:0 0 6px 1px var(--shop-effect)}35%{box-shadow:0 0 25px 6px var(--shop-effect)}100%{box-shadow:0 0 0 0 transparent}}
 #root .reference-app[data-shop-garage][data-shop-in-garage] .bottom-page{background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--shop-garage) 26%,#131825),#111722 72%);border-radius:16px}
 #root .reference-app[data-shop-in-garage][data-shop-car="car-neon"] .cc-sprite[data-sprite="cars"] img{filter:drop-shadow(0 4px 8px #d946ef)}
@@ -16,7 +16,7 @@
 #root .reference-app[data-shop-in-garage][data-shop-car="car-carbon"] .cc-sprite[data-sprite="cars"] img{filter:grayscale(1) brightness(.78)}
 #root .reference-app[data-shop-in-garage][data-shop-car="car-chameleon"] .cc-sprite[data-sprite="cars"] img{filter:hue-rotate(95deg) saturate(1.6)}
 .settings-no-animations .ss-nick-animated,.settings-no-animations .ss-profile-animated{animation:none}
-@media(prefers-reduced-motion:reduce){.ss-nick-animated,.ss-profile-animated,#root .reference-app[data-shop-effect] .main-plate-card .main-plate{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.ss-nick-animated,.ss-profile-animated{animation:none!important}}
 
 /* Preview artwork uses an intrinsic 16:9 canvas; the plate has its own fixed
    520:112 face and keeps all glyphs inside the region divider at every width. */
@@ -35,7 +35,7 @@
 .ss-vip-card{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid #b98e42;border-radius:18px;background:radial-gradient(ellipse at 70% 0%,#674a23,#25211d 60%,#17191f);min-width:0}.ss-vip-card h3{margin:0;font-size:23px;color:#ffe4ad}.ss-vip-card p,.ss-vip-card ul{margin:0;font-size:13px;color:#e5d7bc;line-height:1.55}.ss-vip-card ul{padding-left:18px}.ss-vip-card small{color:#bcb2a2;font-size:11px}.ss-vip-badge{align-self:flex-start;display:inline-block;padding:3px 7px;border-radius:5px;background:#e8bc67;color:#281b0b!important;font-size:10px;font-weight:900;letter-spacing:1px;vertical-align:middle}
 #root .reference-app[data-shop-vip] .ss-profile{border-color:#c49b52;background:linear-gradient(125deg,#332719,#201c19)}
 #root .reference-app[data-shop-vip] .ss-avatar{box-shadow:0 0 10px #dfb14a;border-color:#dfb14a}
-#root .reference-app[data-shop-vip]:not([data-shop-frame]) .main-plate-card .main-plate,#root .reference-app[data-shop-vip]:not([data-shop-frame]) .garage-main-plate,#root .reference-app[data-shop-vip]:not([data-shop-frame]) .batch-registration-plate{outline:2px solid #e8ba59;outline-offset:1px;box-shadow:0 0 9px #e8ba5966}
+
 #root .reference-app[data-shop-vip][data-shop-in-garage]:not([data-shop-garage]) .bottom-page{background:radial-gradient(ellipse at 50% 0%,#4a3922,#17191c 72%)!important}
 
 #root .reference-app .ss-universal-vip{display:flex;align-items:center;gap:9px;width:100%;min-width:0;padding:9px;border:1px solid #b68b47;border-radius:12px;background:radial-gradient(ellipse at 0% 50%,#654a26,#27231f 75%);color:#f7d8a1;text-align:left}.ss-universal-vip>span:nth-child(2){flex:1;display:grid;gap:3px;min-width:0}.ss-vip-crown{display:grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid #a87f41;border-radius:9px;background:#584322;color:#ffe4a8;font-size:24px}.ss-universal-vip b{font-size:14px}.ss-universal-vip small{font-size:10px;color:#d1b987}.ss-universal-vip>strong{font-size:10px;text-align:right}.ss-universal-vip[aria-pressed=true]{box-shadow:inset 0 0 12px #ddb66633}
