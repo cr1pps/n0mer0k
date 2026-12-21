@@ -54,33 +54,12 @@ export function isTelegramEnv(): boolean {
   return Boolean(tg && tg.platform && tg.platform !== 'unknown');
 }
 
-const THEME_KEY_MAP: Record<string, string> = {
-  bg_color: '--tg-bg',
-  secondary_bg_color: '--tg-secondary-bg',
-  text_color: '--tg-text',
-  hint_color: '--tg-hint',
-  link_color: '--tg-link',
-  button_color: '--tg-button',
-  button_text_color: '--tg-button-text',
-  section_bg_color: '--tg-section-bg',
-  section_header_text_color: '--tg-section-header',
-  accent_text_color: '--tg-accent',
-  destructive_text_color: '--tg-destructive',
-};
-
+// The game has one visual theme; Telegram only supplies viewport metrics.
 export function applyTelegramTheme(): void {
   const tg = getTelegram();
   const root = document.documentElement;
-  if (!tg) {
-    root.dataset.theme = 'light';
-    return;
-  }
-  root.dataset.theme = tg.colorScheme === 'dark' ? 'dark' : 'light';
-  for (const [tgKey, cssVar] of Object.entries(THEME_KEY_MAP)) {
-    const val = tg.themeParams[tgKey];
-    if (val) root.style.setProperty(cssVar, val);
-  }
-  if (tg.viewportHeight) {
+  root.dataset.theme = 'dark';
+  if (tg?.viewportHeight) {
     root.style.setProperty('--tg-viewport-height', `${tg.viewportHeight}px`);
   }
 }
