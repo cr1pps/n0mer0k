@@ -1,0 +1,26 @@
+/* Season 2.0: graphite surfaces and explicit reward states. */
+#root .reference-app.app[data-ui-version="3"] .se-c-hero{background:#151922;border-color:#343b49;border-radius:12px;padding:10px}
+#root .reference-app.app[data-ui-version="3"] .se-c-heading small,#root .reference-app.app[data-ui-version="3"] .se-c-progress b,#root .reference-app.app[data-ui-version="3"] .se-c-statline b{color:#f1d58a}
+#root .reference-app.app[data-ui-version="3"] .se-c-heading b{color:#f5f7fa;overflow-wrap:anywhere}
+#root .reference-app.app[data-ui-version="3"] .se-c-time{color:#f1d58a;background:#252b36;white-space:normal;text-align:right;max-width:42%}
+#root .reference-app.app[data-ui-version="3"] .se-c-track{background:#303846}
+#root .reference-app.app[data-ui-version="3"] .se-c-track i{background:#d4af37}
+#root .reference-app.app[data-ui-version="3"] .se-c-tabs{background:#151922;border-color:#343b49}
+#root .reference-app.app[data-ui-version="3"] .se-c-tabs button{min-height:36px;color:#a5afbe;overflow-wrap:anywhere}
+#root .reference-app.app[data-ui-version="3"] .se-c-tabs button[aria-pressed=true]{background:#d4af37;color:#18140a}
+#root .reference-app.app[data-ui-version="3"] .se-c-pass{background:#151922;border-color:#343b49}
+#root .reference-app.app[data-ui-version="3"] .se-c-tablehead{background:#252b36;color:#c5cbd6}
+#root .reference-app.app[data-ui-version="3"] .se-c-tier{background:#1c212b;border-top-color:#343b49}
+#root .reference-app.app[data-ui-version="3"] .se-c-tier.is-ready,#root .reference-app.app[data-ui-version="3"] .se-premium-tier.is-ready{background:#30291d;box-shadow:inset 2px 0 #d4af37}
+#root .reference-app.app[data-ui-version="3"] .se-c-tier.is-claimed,#root .reference-app.app[data-ui-version="3"] .se-premium-tier.is-claimed{background:#1b2928}
+#root .reference-app.app[data-ui-version="3"] .se-c-claim:not(:disabled){background:#d4af37;border-color:#d4af37;color:#18140a}
+#root .reference-app.app[data-ui-version="3"] .se-c-claim{min-height:34px;white-space:normal;overflow-wrap:anywhere}
+#root .reference-app.app[data-ui-version="3"] .se-c-box{background:#151922}
+#root .reference-app.app[data-ui-version="3"] .se-premium-entry,#root .reference-app.app[data-ui-version="3"] .se-premium-panel{background:#332b20;border-color:#796342}
+#root .reference-app .se-reward-filter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#root .reference-app .se-reward-filter button{min-height:34px;min-width:0;padding:4px 2px;border-radius:8px;border:1px solid #343b49;background:#1c212b;color:#c5cbd6;font-size:10px;overflow-wrap:anywhere;white-space:normal}
+#root .reference-app .se-reward-filter button[aria-pressed=true]{border-color:#d4af37;background:#332b20;color:#f1d58a}
+#root .reference-app .se-refresh-row{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#a5afbe;font-size:11px}
+#root .reference-app .se-refresh-row button{min-height:34px;padding:5px 8px;border:1px solid #343b49;border-radius:8px;background:#1c212b;color:#f1d58a;font-size:11px}
+#root .reference-app .se-compact .se-c-empty{background:#151922;border-color:#343b49}
+#root .reference-app .se-compact button:focus-visible{outline:2px solid #f1d58a;outline-offset:1px}
