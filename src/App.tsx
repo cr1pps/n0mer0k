@@ -886,7 +886,6 @@ export default function App() {
     }
   }, [garagePlates, isSellingAll, tg, pushToast]);
 
-  const newYearSeasonActive = bonusClock >= Date.parse('2026-12-18T00:00:00Z') && bonusClock < Date.parse('2027-01-13T00:00:00Z');
   const comboRef = useRef<HTMLDialogElement>(null);
   const plate = plates[0] ?? PLATE_KINDS.find(x=>x.id===selectedKind)?.sample ?? 'А777АА 77';
   const requestSpin = (count: number) => {
@@ -918,9 +917,9 @@ export default function App() {
   const region = plateDisplay.region ?? '—';
 
   const bottomItems: {id:BottomTab;label:string;icon:string}[] = [
-    {id:'play',label:'Играть',icon:'▷'}, {id:'garage',label:'Гараж',icon:'⌂'},
-    {id:'market',label:'Рынок',icon:'▣'}, {id:'friends',label:'Друзья',icon:'♧'},
-    {id:'more',label:'Ещё',icon:'•••'}
+    {id:'play',label:'Играть',icon:'M8 5l12 7-12 7V5Z'}, {id:'garage',label:'Гараж',icon:'M3 21V9l9-6 9 6v12M7 21V11h10v10M7 15h10M7 18h10'},
+    {id:'market',label:'Рынок',icon:'M3 9h18l-2-5H5L3 9Zm0 0v3a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9M5 15v6h14v-6M10 21v-6h4v6'}, {id:'friends',label:'Друзья',icon:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'},
+    {id:'more',label:'Ещё',icon:'M5 6h14M5 12h14M5 18h14'}
   ];
 
   const renderTopPage = () => {
@@ -958,7 +957,8 @@ export default function App() {
           <span className="home-rarity-label"><i aria-hidden="true"/>{rarityInfo.name}</span>
           <div className="home-result-value"><small>{isRolling?'Предварительная оценка':batchResults[0]?.plate===plate?'Стоимость номера':'Пример номера'}</small><b>{isRolling||batchResults[0]?.plate===plate?liveDisplayedReward.toLocaleString('ru-RU')+' ₽':'—'}</b></div>
         </div>
-        <div className={`main-plate-card rarity-${dropRarity}${isRolling ? ' is-rolling' : ''}${newYearSeasonActive ? ' winter-snow-card' : ''}`} style={{'--n0-rarity-tone':RARITIES[dropRarity].color} as CSSProperties} role="button" tabIndex={0} aria-label={isRolling?'Пропустить прокрутку номера':useSelectedTicket?'Открыть номер за билет':'Открыть '+batch+'× за '+(spinUnitCost*batch).toLocaleString('ru-RU')+' игровых рублей'} onClick={openByPlate} onKeyDown={(event)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openByPlate();}}}>
+        <div className={`main-plate-card rarity-${dropRarity}${isRolling ? ' is-rolling' : ''}`} style={{'--n0-rarity-tone':RARITIES[dropRarity].color} as CSSProperties} role="button" tabIndex={0} aria-label={isRolling?'Пропустить прокрутку номера':useSelectedTicket?'Открыть номер за билет':'Открыть '+batch+'× за '+(spinUnitCost*batch).toLocaleString('ru-RU')+' игровых рублей'} onClick={openByPlate} onKeyDown={(event)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openByPlate();}}}>
+          <div className="n0-rarity-aura" aria-hidden="true"/>
           <LicensePlate plate={plate} kind={activePlateKind} display={plateDisplay} className="n0-main-license" reveal={isRolling?{symbols:rollingSymbols,visibleCount:revealedSymbolCount}:undefined}/>
         </div>
         {isRolling && <button type="button" className="skip-roll-button" onClick={() => { skipRollingRef.current = true; }}>Пропустить прокрутку</button>}
@@ -1063,7 +1063,7 @@ export default function App() {
   }
 
   return (
-    <div ref={appScrollRef} className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${newYearSeasonActive ? ' winter-season-active' : ''}${!settings.animations ? ' settings-no-animations' : ''}`} style={shopStyles(shopState)} data-shop-vip={vipActive(shopState)?'yes':undefined} data-shop-frame={equippedItem(shopState,'frame')?.id} data-shop-effect={equippedItem(shopState,'effect')?.id} data-shop-garage={equippedItem(shopState,'garage')?.id} data-shop-car={equippedItem(shopState,'car')?.id} data-shop-in-garage={bottomTab==='garage'?'yes':undefined}>
+    <div ref={appScrollRef} className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${!settings.animations ? ' settings-no-animations' : ''}`} style={shopStyles(shopState)} data-ui-version="3" data-shop-vip={vipActive(shopState)?'yes':undefined} data-shop-frame={equippedItem(shopState,'frame')?.id} data-shop-effect={equippedItem(shopState,'effect')?.id} data-shop-garage={equippedItem(shopState,'garage')?.id} data-shop-car={equippedItem(shopState,'car')?.id} data-shop-in-garage={bottomTab==='garage'?'yes':undefined}>
       <header className="game-topbar">
         <button type="button" className="menu-circle" aria-label="Открыть меню" onClick={() => setBottomTab('more')}>☰<i/></button>
         <div className="level-pill" title={levelProgress(xp,level).current+' / '+levelProgress(xp,level).needed+' XP'} role="button" tabIndex={0} onClick={()=>setBottomTab('achievements')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setBottomTab('achievements');}}}><b>Ур. {level}</b><span><i style={{ width: levelProgress(xp,level).percent + '%' }}/></span></div>
@@ -1250,7 +1250,7 @@ bottomTab === 'market' ? (
       )}
       {pendingSpinCount !== null && <div className="batch-summary-backdrop"><section className="spin-confirm-dialog" role="dialog" aria-modal="true"><div className="feature-icon">🎰</div><h2>Подтвердить открытие?</h2>{spinPrices && <p><b>{spinLabels[minimum]}</b> · Гарантия редкости. Цена продажи может быть ниже стоимости открытия. Номера дороже 3 млн ₽ редких высших категорий имеют дополнительное ограничение шанса и не повторяются, пока находятся у любого игрока.</p>}<p>Будет открыто <b>{pendingSpinCount} {pendingSpinCount === 1 ? 'номер' : 'номеров'}</b>. Стоимость: <b>{(spinUnitCost * pendingSpinCount).toLocaleString('ru-RU')} ₽</b>.</p><div className="spin-confirm-actions"><button type="button" onClick={() => setPendingSpinCount(null)}>Отмена</button><button type="button" className="gold-action" onClick={() => { const count = pendingSpinCount; setPendingSpinCount(null); handleGenerate(count); }}>Подтвердить</button></div></section></div>}
       <nav className="bottom-game-nav" aria-label="Основное меню">
-        {bottomItems.map(item=><button type="button" key={item.id} aria-current={bottomTab===item.id?'page':undefined} className={bottomTab===item.id?'active':''} onClick={()=>setBottomTab(item.id)}><span aria-hidden="true">{item.icon}</span><b>{item.label}</b></button>)}
+        {bottomItems.map(item=><button type="button" key={item.id} aria-current={bottomTab===item.id?'page':undefined} className={bottomTab===item.id?'active':''} onClick={()=>setBottomTab(item.id)}><svg className="n0-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={item.icon}/></svg><b>{item.label}</b></button>)}
       </nav>
       {batchSummaryOpen && batchResults.length > 0 && <BatchResultsDialog
         rows={batchResults.map(row=>({...row,...getPlateDisplay(row.plate,row.kind??'civilian'),rarityLabel:RARITIES[row.rarity].name,series:regionalSeries(row.plate,row.kind??'civilian')}))}

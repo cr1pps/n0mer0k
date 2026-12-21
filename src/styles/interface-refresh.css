@@ -13,3 +13,48 @@
 #root .reference-app .mh-section>h3{margin:4px 2px 0;font-size:11px;color:#a5afbe;font-weight:750;letter-spacing:.7px;text-transform:uppercase}
 #root .reference-app :is(.market-search,.market-filters select,.garage-filter-panel input,.garage-filter-panel select){border-radius:9px}
 #root .reference-app :is(.market-price,.balance>b){font-variant-numeric:tabular-nums}
+
+/* UI v3: actual active elements, not the retired top-game-tabs selectors. */
+html,body,#root{background:#0b0d12!important;color:#f5f7fa!important}
+#root .reference-app.app[data-ui-version="3"]{background:#0b0d12!important;color:#f5f7fa!important}
+#root .reference-app.app[data-ui-version="3"] :is(.bottom-page,.feature-page,.generator-drawer,.section,.saved-numbers-section,.market-header,.settings-group,.cc-garage-entry,.mh-player){background:#151922!important;border-color:#252b36!important;box-shadow:none!important;border-radius:14px!important}
+#root .reference-app.app[data-ui-version="3"] .game-topbar{display:grid;grid-template-columns:38px minmax(48px,72px) 48px minmax(0,1fr);align-items:center;gap:6px;min-height:44px;margin:0 0 9px}
+#root .reference-app.app[data-ui-version="3"] .game-topbar :is(.menu-circle,.level-pill,.clover-pill){background:#1c212b!important;border:1px solid #343b49!important;color:#f5f7fa!important;box-shadow:none!important;border-radius:10px!important;min-width:0}
+#root .reference-app.app[data-ui-version="3"] .menu-circle{width:38px;height:38px;min-width:0;padding:0;font-size:19px}
+#root .reference-app.app[data-ui-version="3"] .level-pill{width:100%;height:38px;flex-direction:column;justify-content:center;gap:3px;padding:4px 5px}
+#root .reference-app.app[data-ui-version="3"] .level-pill>b{font-size:11px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#root .reference-app.app[data-ui-version="3"] .level-pill>span{width:100%;height:4px;background:#303846}
+#root .reference-app.app[data-ui-version="3"] .level-pill>span>i{background:#d4af37}
+#root .reference-app.app[data-ui-version="3"] .balance{min-width:0;white-space:normal;margin:0}
+#root .reference-app.app[data-ui-version="3"] .balance>b{color:#f1d58a!important;font-size:clamp(13px,3.8vw,18px);overflow-wrap:anywhere;white-space:normal;text-align:right;max-width:100%}
+#root .reference-app.app[data-ui-version="3"] .home-mode-row .play-switch{background:#151922!important;border:1px solid #343b49!important;border-radius:10px!important;box-shadow:none!important;gap:4px}
+#root .reference-app.app[data-ui-version="3"] .play-switch::before{content:none!important;display:none!important}
+#root .reference-app.app[data-ui-version="3"] .home-mode-row .play-switch button{min-height:36px;background:#1c212b!important;border:1px solid transparent!important;border-radius:8px!important;color:#c5cbd6!important}
+#root .reference-app.app[data-ui-version="3"] .home-mode-row .play-switch button[aria-pressed=true]{background:#d4af37!important;color:#18140a!important;border-color:#d4af37!important;font-weight:800}
+#root .reference-app.app[data-ui-version="3"] .home-shop-button{background:#1c212b!important;color:#f1d58a!important;border:1px solid #796342!important;border-radius:10px!important;box-shadow:none!important}
+#root .reference-app.app[data-ui-version="3"] .home-shop-button[aria-pressed=true]{background:#d4af37!important;color:#18140a!important}
+#root .reference-app.app[data-ui-version="3"] .home-mini-events>button{background:#1c212b!important;color:#f5f7fa!important;border:1px solid #343b49!important;border-radius:9px!important;box-shadow:none!important}
+#root .reference-app.app[data-ui-version="3"] .home-mini-events>button>span{color:#a5afbe!important}
+#root .reference-app.app[data-ui-version="3"] .home-rewards>button{background:#151922!important;border:1px solid #343b49!important;border-radius:10px!important;color:#f5f7fa!important;box-shadow:none!important}
+#root .reference-app.app[data-ui-version="3"] .home-rewards>button>span{color:#c5cbd6!important}
+#root .reference-app.app[data-ui-version="3"] .home-rewards>button>strong{background:#d4af37!important;color:#18140a!important;border-radius:6px}
+#root .reference-app.app[data-ui-version="3"] .home-rewards>button:disabled>strong{background:#252b36!important;color:#f1d58a!important}
+#root .reference-app.app[data-ui-version="3"] .main-plate-card{background:#151922!important;border:1px solid #343b49!important;border-radius:12px!important;padding:13px!important;box-shadow:none!important}
+#root .reference-app.app[data-ui-version="3"] .main-plate-card:not(.is-rolling):not(.rarity-common){border-color:var(--n0-rarity-tone,#343b49)!important}
+#root .reference-app.app[data-ui-version="3"] .bottom-roll-dock,#root .reference-app.app[data-ui-version="3"] .bottom-game-nav{background:#151922!important;border:1px solid #343b49!important;border-radius:12px!important;box-shadow:0 6px 20px #0005!important}
+#root .reference-app.app[data-ui-version="3"] .game-controls :is(button,.spin-tier){background:#1c212b!important;color:#f5f7fa!important;border:1px solid #343b49!important;border-radius:8px!important;box-shadow:none!important}
+#root .reference-app.app[data-ui-version="3"] .game-controls button:last-child{background:#d4af37!important;color:#18140a!important;border-color:#d4af37!important;font-weight:800}
+#root .reference-app.app[data-ui-version="3"] .game-controls .plate-ticket-inline[aria-pressed=true]{background:#20392f!important;color:#b5edce!important;border-color:#42765e!important}
+#root .reference-app.app[data-ui-version="3"] .bottom-game-nav>button{background:transparent!important;color:#a5afbe!important;border-radius:8px!important;min-height:48px;min-width:0;padding:4px 2px;gap:3px}
+#root .reference-app.app[data-ui-version="3"] .bottom-game-nav>button.active{background:#d4af37!important;color:#18140a!important}
+#root .reference-app.app[data-ui-version="3"] .bottom-game-nav .n0-nav-icon{display:block;width:22px;height:22px;flex:none;color:inherit;filter:none!important}
+#root .reference-app.app[data-ui-version="3"] .bottom-game-nav>button>b{color:inherit!important;font-size:10px;line-height:1.15;max-width:100%;overflow-wrap:anywhere}
+#root .reference-app.app[data-ui-version="3"] :is(.gold-action,.roll-now-button,.bet-open-button,.batch-summary-close){background:#d4af37!important;color:#18140a!important;border-radius:9px!important;box-shadow:none!important}
+@media(max-width:350px){#root .reference-app.app[data-ui-version="3"] .game-topbar{grid-template-columns:34px minmax(42px,54px) 48px minmax(0,1fr);gap:4px}#root .reference-app.app[data-ui-version="3"] .menu-circle{width:34px}}
+#root .reference-app.app[data-ui-version="3"]::before,#root .reference-app.app[data-ui-version="3"]::after{content:none!important;display:none!important;animation:none!important}
+#root .reference-app.app[data-ui-version="3"] .compact-plate-bonuses>button{background:#1c212b!important;border:1px solid #343b49!important;color:#f1d58a!important;border-radius:8px;min-height:32px}
+/* Existing streak, help, trade, leaderboard and season dialogs share these classes. */
+.dm-backdrop{position:fixed;inset:0;z-index:30000;background:#08090de0;display:grid;place-items:center;padding:12px;box-sizing:border-box;overflow:auto;overscroll-behavior:contain}
+.dm-backdrop>.dm-window{position:relative;display:grid;gap:10px;width:min(100%,390px);max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;padding:14px;border:1px solid #343b49;border-radius:15px;background:#151922;color:#f5f7fa;text-align:center;min-width:0}
+.dm-backdrop>.dm-window>.dm-close{position:absolute;top:8px;right:8px}
+.dm-backdrop>.dm-window>h2{font-size:20px;line-height:1.2;margin:5px 28px 5px 0;overflow-wrap:anywhere}

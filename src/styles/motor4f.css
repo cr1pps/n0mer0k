@@ -702,40 +702,6 @@
   top: -8px !important;
 }
 
-/* Rarity-colored glow while the number is rolling and a stronger final reveal. */
-#root#root .reference-app .main-plate-card.rarity-uncommon { --plate-rarity-glow: #54c77b; }
-#root#root .reference-app .main-plate-card.rarity-rare { --plate-rarity-glow: #55a9ef; }
-#root#root .reference-app .main-plate-card.rarity-superrare { --plate-rarity-glow: #25bed0; }
-#root#root .reference-app .main-plate-card.rarity-epic { --plate-rarity-glow: #a66be8; }
-#root#root .reference-app .main-plate-card.rarity-legendary { --plate-rarity-glow: #ffc32f; }
-#root#root .reference-app .main-plate-card.rarity-mythic,
-#root#root .reference-app .main-plate-card.rarity-secret { --plate-rarity-glow: #ed4b91; }
-
-#root#root .reference-app .main-plate-card[class*="rarity-"]:not(.rarity-common).is-rolling {
-  animation: plate-rarity-roll-glow 1.05s ease-in-out infinite !important;
-  will-change: filter;
-}
-#root#root .reference-app .main-plate-card[class*="rarity-"]:not(.rarity-common):not(.is-rolling) {
-  animation: plate-rarity-result-glow .9s cubic-bezier(.16,1,.3,1) both !important;
-  will-change: filter;
-}
-@keyframes plate-rarity-roll-glow {
-  0%, 100% { filter: drop-shadow(0 0 3px var(--plate-rarity-glow)); }
-  50% { filter: drop-shadow(0 0 13px var(--plate-rarity-glow)) drop-shadow(0 0 22px var(--plate-rarity-glow)); }
-}
-@keyframes plate-rarity-result-glow {
-  0% { filter: drop-shadow(0 0 2px var(--plate-rarity-glow)); transform: scale(1); }
-  55% { filter: drop-shadow(0 0 18px var(--plate-rarity-glow)) drop-shadow(0 0 30px var(--plate-rarity-glow)); transform: scale(1.018); }
-  100% { filter: drop-shadow(0 0 10px var(--plate-rarity-glow)) drop-shadow(0 0 18px var(--plate-rarity-glow)); transform: scale(1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  #root#root .reference-app .main-plate-card[class*="rarity-"]:not(.rarity-common).is-rolling,
-  #root#root .reference-app .main-plate-card[class*="rarity-"]:not(.rarity-common):not(.is-rolling) {
-    animation-duration: .01ms !important;
-  }
-}
-
-
 /* Subtle rounded corners on the Russian region flag, with stripes clipped cleanly. */
 #root#root .reference-app .main-plate-flag,
 #root#root .kind-plate-preview .main-plate-flag,
@@ -750,53 +716,6 @@
 }
 
 
-/* Put the rarity light behind the plate itself, not on top of its lettering. */
-#root#root .reference-app .main-plate-card {
-  position: relative !important;
-  isolation: isolate !important;
-  overflow: visible !important;
-  filter: none !important;
-  transform: none !important;
-}
-#root#root .reference-app .main-plate-card::before {
-  content: "" !important;
-  display: block !important;
-  position: absolute !important;
-  inset: -18px -22px !important;
-  z-index: -1 !important;
-  border-radius: 32px !important;
-  background: radial-gradient(ellipse at center, var(--plate-rarity-glow) 0%, transparent 72%) !important;
-  filter: blur(18px) !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  animation: none !important;
-  transition: opacity .25s ease !important;
-}
-#root#root .reference-app .main-plate-card[class*="rarity-"]:not(.rarity-common).is-rolling::before {
-  opacity: .68 !important;
-  animation: plate-halo-roll 1.15s ease-in-out infinite !important;
-}
-#root#root .reference-app .main-plate-card[class*="rarity-"]:not(.rarity-common).is-revealed::before {
-  opacity: .95 !important;
-  animation: plate-halo-reveal 1.05s cubic-bezier(.16,1,.3,1) both !important;
-}
-@keyframes plate-halo-roll {
-  0%, 100% { opacity: .38; transform: scale(.94); filter: blur(16px); }
-  50% { opacity: .82; transform: scale(1.08); filter: blur(23px); }
-}
-@keyframes plate-halo-reveal {
-  0% { opacity: 0; transform: scale(.78); filter: blur(10px); }
-  45% { opacity: 1; transform: scale(1.14); filter: blur(25px); }
-  100% { opacity: .9; transform: scale(1); filter: blur(19px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  #root#root .reference-app .main-plate-card[class*="rarity-"]:not(.rarity-common).is-rolling::before,
-  #root#root .reference-app .main-plate-card[class*="rarity-"]:not(.rarity-common).is-revealed::before {
-    animation-duration: .01ms !important;
-  }
-}
-
-
 /* Reliable plate halo: support every rarity and trigger the reveal when rolling ends.
    The plate sits above the light, while the blurred light remains visible around it. */
 #root#root .reference-app :is(.main-plate-card, .garage-saved-numbers .saved-number-copy).rarity-common { --plate-rarity-glow: #dce8f7; }
@@ -807,49 +726,6 @@
 #root#root .reference-app :is(.main-plate-card, .garage-saved-numbers .saved-number-copy).rarity-legendary { --plate-rarity-glow: #ffc32f; }
 #root#root .reference-app :is(.main-plate-card, .garage-saved-numbers .saved-number-copy).rarity-mythic,
 #root#root .reference-app :is(.main-plate-card, .garage-saved-numbers .saved-number-copy).rarity-secret { --plate-rarity-glow: #ed4b91; }
-
-#root#root .reference-app .main-plate-card {
-  position: relative !important;
-  isolation: isolate !important;
-  overflow: visible !important;
-  filter: none !important;
-  transform: none !important;
-}
-#root#root .reference-app .main-plate-card::before {
-  content: "" !important;
-  display: block !important;
-  position: absolute !important;
-  inset: -24px -28px !important;
-  z-index: 0 !important;
-  border-radius: 38px !important;
-  background: radial-gradient(ellipse at center, var(--plate-rarity-glow) 0%, color-mix(in srgb, var(--plate-rarity-glow) 55%, transparent) 38%, transparent 76%) !important;
-  filter: blur(21px) !important;
-  opacity: .78 !important;
-  pointer-events: none !important;
-  animation: none !important;
-}
-#root#root .reference-app .main-plate-card > .main-plate {
-  position: relative !important;
-  z-index: 1 !important;
-}
-#root#root .reference-app .main-plate-card[class*="rarity-"].is-rolling::before {
-  opacity: .75 !important;
-  animation: plate-halo-roll-visible 1.1s ease-in-out infinite !important;
-}
-#root#root .reference-app .main-plate-card[class*="rarity-"]:not(.is-rolling)::before {
-  opacity: .96 !important;
-  animation: plate-halo-reveal-visible 1.15s cubic-bezier(.16,1,.3,1) both !important;
-}
-@keyframes plate-halo-roll-visible {
-  0%, 100% { opacity: .48; transform: scale(.94); filter: blur(17px); }
-  50% { opacity: .98; transform: scale(1.12); filter: blur(27px); }
-}
-@keyframes plate-halo-reveal-visible {
-  0% { opacity: .15; transform: scale(.78); filter: blur(12px); }
-  42% { opacity: 1; transform: scale(1.2); filter: blur(29px); }
-  100% { opacity: .92; transform: scale(1); filter: blur(21px); }
-}
-
 
 /* Restore the real license-plate proportions in the garage.
    Older global rules force a 112x24px box; override them with a stable 4.14:1 frame. */

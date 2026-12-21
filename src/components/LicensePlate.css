@@ -8,13 +8,10 @@
 @media(max-width:390px){.n0-garage-license{width:min(124px,100%)}.kind-list button>.n0-kind-license{width:100px}}
 @media(max-width:340px){.n0-garage-license{width:min(112px,100%)}}
 
-/* Rarity belongs to the surrounding result card, not to the physical plate. */
-#root#root .reference-app .main-plate-card:not(.is-rolling):not(.rarity-common){
-  border-color:color-mix(in srgb,var(--n0-rarity-tone) 55%,transparent)!important;
-  box-shadow:0 0 18px color-mix(in srgb,var(--n0-rarity-tone) 28%,transparent)!important
-}
-#root#root .reference-app .main-plate-card:not(.is-rolling):not(.rarity-common)::before{
-  background:var(--n0-rarity-tone)!important;opacity:.16!important
-}
-#root#root .reference-app .main-plate-card.is-rolling{box-shadow:none!important}
-#root#root .reference-app .main-plate-card.is-rolling::before{opacity:0!important}
+/* Rarity is a dedicated decorative layer below the opaque plate face. */
+#root .reference-app.app[data-ui-version="3"] .main-plate-card{position:relative;isolation:isolate;overflow:visible}
+#root .reference-app.app[data-ui-version="3"] .main-plate-card::before,#root .reference-app.app[data-ui-version="3"] .main-plate-card::after{content:none!important;display:none!important;animation:none!important}
+#root .reference-app.app[data-ui-version="3"] .main-plate-card>.n0-rarity-aura{position:absolute;inset:-5px;z-index:0;border-radius:inherit;background:radial-gradient(ellipse at center,var(--n0-rarity-tone,#9ca3af) 0%,transparent 77%);filter:blur(10px);opacity:.78;pointer-events:none}
+#root .reference-app.app[data-ui-version="3"] .main-plate-card.rarity-common>.n0-rarity-aura{opacity:0}
+#root .reference-app.app[data-ui-version="3"] .main-plate-card.is-rolling>.n0-rarity-aura{opacity:.22}
+#root .reference-app.app[data-ui-version="3"] .main-plate-card>.n0-main-license{position:relative;z-index:1;opacity:1!important;filter:none!important;mix-blend-mode:normal!important}
