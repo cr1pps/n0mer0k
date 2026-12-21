@@ -1,0 +1,11 @@
+/* Workshop preview only; fixed artwork and plate geometry are unchanged. */
+.cp-workshop{display:grid;gap:8px;min-width:0}
+.cp-workshop h4{margin:0;font-size:12px;color:#e3cda5}
+.cp-workshop .cp-workshop-note{padding:7px;border:1px solid #454c58;border-radius:8px;background:#202733;color:#c5cbd6;font-size:11px}
+.cp-workshop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.cp-workshop-grid>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:38px;white-space:normal;overflow-wrap:anywhere;font-size:10px;padding:4px}
+.cp-workshop-grid>button[aria-pressed=true],.cp-workshop-actions>button[aria-pressed=true]{border-color:#d4b477;background:#393020;color:#f1d58a}
+.cp-workshop-swatch{width:12px;height:12px;border:1px solid #657080;border-radius:50%;box-sizing:border-box}
+.cp-workshop-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.cp-workshop-actions>button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.cp-workshop button:focus-visible{outline:2px solid #f1d58a;outline-offset:1px}

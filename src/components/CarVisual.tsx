@@ -14,13 +14,13 @@ export function CarThumbnail({id,name,eager=false,width=512,height=512,market=fa
 
 // Preserve the existing model-specific crop and bumper coordinates. A plate
 // change only updates the SVG overlay, never the canvas or image transform.
-export function CarVisual({id,name,plate,kind}:{id:string;name:string;plate?:string|null;kind?:string|null}){
+export function CarVisual({id,name,plate,kind,previewFilter}:{id:string;name:string;plate?:string|null;kind?:string|null;previewFilter?:string}){
  const src=carImageUrl(id);
  const [failedSource,setFailedSource]=useState<string|null>(null);
  const {cropY,transform}=carMountGeometry(carImageAnchor(id));
  return <div className="cp-vehicle-art">
   {failedSource===src?<span className="cp-vehicle-fallback" role="img" aria-label={name}>🚘</span>:<svg className="cp-vehicle-svg" viewBox={`0 ${cropY} 1000 700`} width="1000" height="700" preserveAspectRatio="xMidYMid meet" role="img" aria-label={plate&&transform?name+', номер '+plate:name}>
-   <image key={src} className="cp-vehicle-image" href={src} x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" onError={()=>setFailedSource(src)}/>
+   <image key={src} className="cp-vehicle-image" style={previewFilter?{filter:previewFilter}:undefined} href={src} x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" onError={()=>setFailedSource(src)}/>
    {plate&&transform&&<g className="cp-vehicle-mounted" transform={transform}><CompactPlateFace plate={plate} kind={kind??undefined}/></g>}
   </svg>}
  </div>;

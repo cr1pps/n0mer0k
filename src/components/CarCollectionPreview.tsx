@@ -10,6 +10,8 @@ import { getTelegram } from '../lib/telegram';
 import { marketApi, MarketSellButton } from './Market';
 import './CarCollectionPreview.css';
 import './ContainerRefresh.css';
+import './CarWorkshop.css';
+import { BODY_TONES, NEON_TONES, DEFAULT_TUNING, previewAppearance, type TuningPreview } from '../lib/carTuningPreview';
 import { buildContainerReel, containerChance, containerChanceLabel, REEL_WINNER_INDEX, REEL_END_PX, REEL_DURATION_MS } from '../lib/containerPresentation';
 
 type CarRarity = 'common' | 'rare' | 'epic' | 'legendary';
@@ -247,7 +249,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
   const [error,setError] = useState('');
   const [busy,setBusy] = useState(false);
   const [reward,setReward] = useState<{carId:string;instanceId:string;rarity:CarRarity}|null>(null);
-  const [tuningPreview,setTuningPreview]=useState('none');
+  const [tuningPreview,setTuningPreview]=useState<TuningPreview>(DEFAULT_TUNING);
   const [attachments,setAttachments]=useState<AttachmentState|null>(null),[picker,setPicker]=useState<{model:string;instance?:string;mode:'details'|'plates'|'tuning'}|null>(null),[attachBusy,setAttachBusy]=useState(false),[attachLoading,setAttachLoading]=useState(false),[attachError,setAttachError]=useState(''),[attachSearch,setAttachSearch]=useState('');
   const attachLock=useRef(false),attachRequest=useRef(0);
   async function loadAttachments(){if(!initData||attachLock.current)return;const token=++attachRequest.current;setAttachLoading(true);try{const data=await gameApi<AttachmentState>(initData,'car_plate_state');if(token===attachRequest.current){setAttachments(data);setAttachError('');}}catch(e){if(token===attachRequest.current)setAttachError(e instanceof Error?e.message:'Не удалось загрузить номера');}finally{if(token===attachRequest.current)setAttachLoading(false);}}
@@ -437,15 +439,22 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
    const choices=(attachments?.plates??[]).filter(p=>(!p.attached_car||p.attached_car===current?.id)&&p.plate.toUpperCase().includes(attachSearch.trim().toUpperCase()));
    const changing=picker.mode==='plates';
    const tuning=picker.mode==='tuning';
+   const appearance=previewAppearance(tuningPreview);
    const blocked=attachBusy||attachLoading;
    return <CarDialog label={tuning?'Мастерская':changing?'Установка номера':name} busy={attachBusy} onDismiss={()=>setPicker(null)}>
     <section className="cp-vehicle-panel" style={{'--cp-tone':tiers[rarity].color} as CSSProperties}>
      <header className="cp-vehicle-heading"><div><small>{tuning?'МАСТЕРСКАЯ':changing?'ПЕРСОНАЛИЗАЦИЯ':'КОЛЛЕКЦИЯ АВТОМОБИЛЕЙ'}</small><h3>{name}</h3></div><button type="button" className="cp-close" disabled={attachBusy} onClick={()=>setPicker(null)} aria-label="Закрыть">×</button></header>
-     <div className="cp-vehicle-stage" style={tuning&&tuningPreview!=='none'?{background:`radial-gradient(ellipse at 50% 85%, ${tuningPreview}66, transparent 65%)`}:undefined}><CarWithPlate id={picker.model} name={name} plate={current?.plate} kind={current?.plate_kind}/></div>
+     <div className="cp-vehicle-stage" style={tuning&&appearance.neon?{background:`radial-gradient(ellipse at 50% 85%, ${appearance.neon}66, transparent 65%)`}:undefined}><CarWithPlate id={picker.model} name={name} plate={current?.plate} kind={current?.plate_kind} previewFilter={tuning?appearance.filter:undefined}/></div>
      <div className="cp-vehicle-meta"><span className="cp-vehicle-rarity"><i/>{tiers[rarity].label}</span><span>{count?'В коллекции ×'+count:'Не получена'}</span></div>
      {instances.length>1&&<label className="cp-instance-label">Экземпляр автомобиля<select value={current?.id??''} disabled={blocked} onChange={e=>setPicker({...picker,instance:e.target.value})}><option value="" disabled>Выбери машину</option>{instances.map((c,i)=><option key={c.id} value={c.id}>Машина {i+1}{c.plate?' · '+c.plate:''}{c.is_listed?' · на рынке':''}</option>)}</select></label>}
      <div className="cp-vehicle-scroll" key={picker.mode}>
-     {tuning?<div className="cp-vehicle-controls"><h4>Неоновая подсветка</h4><p>Бесплатный предварительный просмотр. Покупки пока недоступны.</p><div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:6}}>{[['none','Без неона'],['#ff4545','Красный'],['#45aaff','Синий'],['#a855ff','Фиолетовый'],['#35e58b','Зелёный'],['#ffd166','Золотой'],['#ff65b5','Розовый'],['#ffffff','Белый'],['#42e8e0','Бирюзовый']].map(([color,label])=><button type="button" key={color} className="cp-secondary" aria-pressed={tuningPreview===color} style={{borderColor:tuningPreview===color?'#d4b477':undefined,color:color==='none'?undefined:color}} onClick={()=>setTuningPreview(color)}>{label}</button>)}</div><button type="button" className="cp-secondary" onClick={()=>setPicker({...picker,mode:'details'})}>‹ К автомобилю</button></div>:changing?<div className="cp-vehicle-controls">
+     {tuning?<div className="cp-workshop">
+      <p className="cp-workshop-note">Бесплатный предпросмотр. Тонирование меняет всё изображение машины, но не номер. Настройки не сохраняются и не влияют на стоимость.</p>
+      <h4>Тонирование изображения</h4><div className="cp-workshop-grid">{BODY_TONES.map(t=><button type="button" className="cp-secondary" key={t.id} aria-pressed={tuningPreview.body===t.id} onClick={()=>setTuningPreview(p=>({...p,body:t.id,original:false}))}>{t.label}</button>)}</div>
+      <h4>Неоновая подсветка</h4><div className="cp-workshop-grid">{NEON_TONES.map(t=><button type="button" className="cp-secondary" key={t.id} aria-pressed={tuningPreview.neon===t.id} onClick={()=>setTuningPreview(p=>({...p,neon:t.id,original:false}))}><span className="cp-workshop-swatch" aria-hidden="true" style={{background:t.color||'transparent'}}/>{t.label}</button>)}</div>
+      <div className="cp-workshop-actions"><button type="button" className="cp-secondary" aria-pressed={tuningPreview.original} onClick={()=>setTuningPreview(p=>({...p,original:!p.original}))}>{tuningPreview.original?'Показать тюнинг':'Сравнить с оригиналом'}</button><button type="button" className="cp-secondary" onClick={()=>setTuningPreview(DEFAULT_TUNING)}>Сбросить</button></div>
+      <button type="button" className="cp-secondary" onClick={()=>{setTuningPreview(DEFAULT_TUNING);setPicker({...picker,mode:'details'});}}>‹ К автомобилю</button>
+     </div>:changing?<div className="cp-vehicle-controls">
       <div className="cp-mounted-status"><span>Установленный номер</span><strong>{current?.plate??'Без номера'}</strong></div>
       {current?.plate&&<button type="button" className="cp-secondary" disabled={blocked} onClick={()=>void saveAttachment(current.id,null)}>Снять номер</button>}
       {current&&!current.is_listed&&<><input value={attachSearch} onChange={e=>setAttachSearch(e.target.value)} placeholder="Найти номер" aria-label="Найти номер"/><div className="cp-choices">{choices.map(p=><button type="button" key={p.id} disabled={blocked} aria-pressed={p.id===current.plate_id} onClick={()=>void saveAttachment(current.id,p.id)}><div className="cp-face"><CompactGaragePlate plate={p.plate} kind={p.plate_kind}/></div><span>{Number(p.reward).toLocaleString('ru-RU')} ₽</span><i>{p.id===current.plate_id?'✓':'›'}</i></button>)}</div>{!choices.length&&!attachLoading&&<p>Нет свободных номеров в гараже.</p>}</>}
@@ -458,7 +467,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
       <div className="cp-mounted-status"><span>Номер автомобиля</span><strong>{current?.plate??'Не установлен'}</strong></div>
       {current?.plate&&<div className="cp-detail-plate"><CompactGaragePlate plate={current.plate} kind={current.plate_kind??undefined}/></div>}
       {count>0&&<button type="button" className="cp-gold" disabled={blocked||!current||current.is_listed} onClick={()=>{setAttachSearch('');setPicker({...picker,instance:current?.id??picker.instance,mode:'plates'});}}>{current?.plate?'Сменить номер':'Установить номер'}</button>}
-      {current&&!current.is_listed&&<button type="button" className="cp-secondary" disabled={blocked} onClick={()=>{setTuningPreview('none');setPicker({...picker,instance:current.id,mode:'tuning'});}}>Тюнинг · мастерская</button>}
+      {current&&!current.is_listed&&<button type="button" className="cp-secondary" disabled={blocked} onClick={()=>{setTuningPreview(DEFAULT_TUNING);setPicker({...picker,instance:current.id,mode:'tuning'});}}>Тюнинг · мастерская</button>}
       {!count&&<p>Открой автомобиль в контейнере, чтобы добавить его в коллекцию.</p>}
       {current?.is_listed&&<p>Автомобиль выставлен на рынке.</p>}
       {count>0&&!current&&!attachLoading&&<p>Данные экземпляра недоступны. <button type="button" className="cp-secondary" onClick={()=>void loadAttachments()}>Обновить</button></p>}
