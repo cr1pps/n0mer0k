@@ -1,0 +1,21 @@
+/* Social 2.0: existing server actions, consistent graphite and gold. */
+#root .reference-app .fr-page .fr-hero,#root .reference-app .fr-page .fr-add,#root .reference-app .fr-page .fr-person,#root .reference-app .fr-page .fr-offer{background:#151922;border-color:#343b49;border-radius:12px;color:#f5f7fa}
+#root .reference-app .fr-page .fr-hero h3,#root .reference-app .fr-page .fr-stats b{color:#f1d58a}
+#root .reference-app .fr-page .fr-hero small{color:#d4af37}
+#root .reference-app .fr-page .fr-stats>div{background:#1c212b;border-color:#343b49}
+#root .reference-app .fr-page button{min-height:36px;background:#1c212b;border-color:#343b49;color:#f5f7fa;white-space:normal;overflow-wrap:anywhere}
+#root .reference-app .fr-page .fr-gold,#root .reference-app .fr-page .fr-tabs button[aria-pressed=true]{background:#d4af37;border-color:#d4af37;color:#18140a}
+#root .reference-app .fr-page input{min-height:36px;font-size:16px;background:#111720;border-color:#343b49}
+#root .reference-app .fr-page .fr-avatar{background:#332b20;border-color:#796342;color:#f1d58a}
+#root .reference-app .fr-page .fr-direction{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#root .reference-app .fr-page .fr-direction button[aria-pressed=true]{background:#332b20;color:#f1d58a;border-color:#d4af37}
+.fr-trade-sides{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
+.fr-trade-sides>div{display:grid;gap:4px;min-width:0;align-content:start;padding:6px;background:#111720;border:1px solid #343b49;border-radius:8px}
+.fr-trade-sides>div>small{font-size:10px;color:#a5afbe;overflow-wrap:anywhere}
+.fr-trade-sides .n0-license-plate,.sc-preview .n0-license-plate{width:100%;height:auto;max-width:100%}
+.sc-preview{display:grid;gap:3px;min-width:0;text-align:left}.sc-preview b{font-size:12px;color:#f1d58a}
+body>dialog.sc-dialog .dm-header h2{padding:0;text-align:left}
+body>dialog.sc-dialog select{font-size:16px;min-height:40px}
+body>dialog.sc-dialog .dm-body>small{line-height:1.4}
+.bl-table .n0-license-plate{width:min(100%,150px);height:auto}
+#root .reference-app .bl-buttons>button{background:#1c212b;border-color:#343b49;color:#f1d58a}
