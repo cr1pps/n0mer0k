@@ -5,7 +5,7 @@ import { validDailyTask,missionView,missionMetric,type DailyTask } from '../lib/
 import './DailyMission.css';
 type Claim={task:DailyTask;coins:number;paid:number};
 const money=(n:number)=>Number(n).toLocaleString('ru-RU');
-export function DailyMission({initData,onClose,onBalance}:{initData:string;onClose:()=>void;onBalance:(value:number)=>void}){
+export function DailyMission({initData,onClose,onBalance,onPlay}:{onPlay:()=>void;initData:string;onClose:()=>void;onBalance:(value:number)=>void}){
  const [task,setTask]=useState<DailyTask|null>(null);
  const [error,setError]=useState('');
  const [busy,setBusy]=useState(false);
@@ -28,20 +28,21 @@ export function DailyMission({initData,onClose,onBalance}:{initData:string;onClo
   catch(e){if(request.current===token){setError(e instanceof Error?e.message:'Не удалось получить награду');setRefresh(v=>v+1);}}
   finally{if(request.current===token){claimLock.current=false;setBusy(false);}}
  }
- return createPortal(<dialog className="dm-window" ref={dialogRef} aria-labelledby="dm-title" onCancel={e=>{e.preventDefault();if(!claimLock.current)onClose();}} onClick={e=>{if(e.target===e.currentTarget&&!claimLock.current)onClose();}}>
+ return createPortal(<dialog className="dm-window mission-v4" ref={dialogRef} aria-labelledby="dm-title" onCancel={e=>{e.preventDefault();if(!claimLock.current)onClose();}} onClick={e=>{if(e.target===e.currentTarget&&!claimLock.current)onClose();}}>
   <div className="dm-body">
-   <header className="dm-header"><div><small className="dm-kicker">N0MEROK / МИССИИ</small><h2 id="dm-title">Задания дня</h2></div><button type="button" className="dm-close" disabled={busy} onClick={onClose} aria-label="Закрыть">×</button></header>
-   {task&&view?<><div className="dm-time"><span>До обновления · UTC</span><b>{view.remaining}</b></div>
+   <header className="dm-header"><div><h2 id="dm-title">Задания дня</h2></div><button type="button" className="dm-close" disabled={busy} onClick={onClose} aria-label="Закрыть">×</button></header>
+   {task&&view?<><div className="dm-time"><span>До нового задания</span><b>{view.remaining}</b></div>
     <div className="dm-task" data-state={task.claimed?'claimed':view.complete&&!view.expired?'ready':'active'}><div className="dm-task-head"><small>{missionMetric(task.metric)}</small><span>{view.status}</span></div><h3>{task.title}</h3><p>{task.description}</p>
+    {!view.complete&&!view.expired&&!task.claimed&&<div className="mission-left">Осталось <b>{money(task.target-view.progress)}</b></div>}
     <div className="dm-progress-head"><span>{money(view.progress)} / {money(task.target)}</span><b>{view.percent}%</b></div><div className="dm-track" role="progressbar" aria-label="Прогресс задания" aria-valuenow={view.progress} aria-valuemin={0} aria-valuemax={task.target}><i style={{width:view.percent+'%'}}/></div></div>
-    <div className="dm-reward"><span>{task.claimed?'Награда получена':'Награда задания'}</span><b>+{money(task.reward)} ₽</b></div>
-    {paid>0&&<p className="dm-paid" role="status">Зачислено: +{money(paid)} ₽</p>}
-    {view.expired?<button type="button" className="dm-action" disabled={busy||loading} onClick={reload}>Обновить задание</button>:view.complete&&!task.claimed?<button type="button" className="dm-action" disabled={busy||loading} onClick={()=>void claim()}>{busy?'Получаем…':'Забрать награду'}</button>:<button type="button" className="dm-action" disabled={busy} onClick={onClose}>{task.claimed?'Продолжить игру':'Перейти в игру'}</button>}
+    <div className="dm-reward"><span>{task.claimed?'Награда получена':'Награда'}</span><b>+{money(task.reward)} ₽</b></div>
+    {paid>0&&<p className="dm-paid" role="status">Зачислено +{money(paid)} ₽</p>}
+    {view.expired?<button type="button" className="dm-action" disabled={busy||loading} onClick={reload}>Обновить задание</button>:view.complete&&!task.claimed?<button type="button" className="dm-action" disabled={busy||loading} onClick={()=>void claim()}>{busy?'Получаем…':'Забрать награду'}</button>:<button type="button" className="dm-action" disabled={busy} onClick={onPlay}>{task.claimed?'Продолжить игру':'Перейти в игру'}</button>}
    </>:!error?<p role="status" className="dm-loading">Загружаем задание…</p>:null}
    {loading&&task&&<p className="dm-loading" role="status">Обновляем прогресс…</p>}
    {error&&<p className="dm-error" role="alert">{error}</p>}
-   {(!task||!task.claimed||error)&&<button type="button" className="dm-secondary" disabled={busy||loading} onClick={reload}>{error?'Повторить':'Обновить прогресс'}</button>}
-   <small className="dm-foot">Новое задание каждый день в 00:00 UTC. Прогресс хранится на сервере. Награда выдаётся один раз.</small>
+   {(!task||(!task.claimed&&!view?.expired)||error)&&<button type="button" className="dm-secondary" disabled={busy||loading} onClick={reload}>{error?'Повторить':'Обновить прогресс'}</button>}
+   <small className="dm-foot">Обновление в 00:00 UTC. Награду можно получить один раз.</small>
   </div>
  </dialog>,document.body);
 }

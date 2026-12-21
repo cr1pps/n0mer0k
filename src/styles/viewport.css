@@ -169,3 +169,51 @@
   .reference-app .fr-person-name b,.reference-app .fr-offer b {overflow-wrap:anywhere;white-space:normal!important}
   .reference-app .fr-mini button {min-width:36px}
 }
+
+@layer collection {
+  .reference-app :is(.se-compact,.ap-page) {display:grid!important;grid-template-columns:minmax(0,1fr);gap:9px!important;padding:0 0 12px!important;margin:auto!important;width:100%!important;text-align:left;color:var(--n0-text)!important}
+  .journey-head,.journey-line {display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+  .journey-head h2 {font-size:clamp(17px,5vw,22px)!important;margin:0!important;line-height:1.2}
+  .journey-head button,.journey-shortcuts button,.pass-step button {border:1px solid var(--n0-control-line);min-height:38px;padding:6px 9px;font-size:12px!important;color:var(--n0-gold-light)!important}
+  .journey-head button:first-child {width:38px;font-size:24px!important;line-height:1}
+  .journey-card,.pass-step,.career-totals>div {display:grid;min-width:0;gap:7px;background:var(--n0-card);border:1px solid var(--n0-line);border-radius:14px;padding:12px}
+  .journey-line {flex-wrap:wrap;font-size:13px}
+  .journey-line strong {font-size:19px;line-height:1.2}
+  .journey-line span {font-size:11px;padding:4px 8px;border-radius:7px;background:var(--n0-gold-surface);color:var(--n0-gold-light)}
+  .journey-line small,.step-description small,.career-totals small,.career-count,.journey-caption {font-size:12px;line-height:1.35;color:var(--n0-muted)}
+  .journey-line b,.step-description b,.career-totals b {color:var(--n0-gold-light);font-variant-numeric:tabular-nums}
+  .journey-track {height:6px;border-radius:6px;background:#303846;overflow:hidden}
+  .journey-track i {display:block;background:var(--n0-gold);height:100%;border-radius:inherit}
+  .journey-shortcuts,.career-totals {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .career-totals>div {padding:9px 12px;gap:2px;overflow-wrap:anywhere}
+  .reference-app :is(.se-four-tabs,.se-reward-filter) {display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important;padding:0!important;margin:0!important}
+  .reference-app :is(.se-four-tabs,.se-reward-filter) button {min-width:0!important;min-height:36px!important;font-size:clamp(10px,2.95vw,13px)!important;padding:4px 1px!important;white-space:normal!important}
+  .reference-app :is(.se-four-tabs,.ap-filter) button[aria-pressed=true],.reference-app .pass-step[data-status=ready] button,.mission-v4 .dm-action {background:var(--n0-gold)!important;color:var(--n0-ink)!important}
+  .pass-list {display:grid;gap:6px}
+  .pass-step {grid-template-columns:32px minmax(0,1fr) auto;align-items:center;padding:10px;gap:9px}
+  .pass-step[data-status=ready] {border-color:#977c32;background:#241f16}
+  .step-number {display:grid;place-items:center;aspect-ratio:1;border-radius:10px;background:var(--n0-surface);font-size:14px;font-weight:700}
+  .step-description {display:grid;gap:3px;overflow-wrap:anywhere}
+  .step-description small {font-size:11px}
+  .pass-step button {font-size:11px!important;min-width:70px}
+  .reference-app .pass-step button:disabled {background:transparent!important;color:var(--n0-muted)!important;opacity:1!important;border:0!important}
+  .reference-app .pass-step[data-status=claimed] button {color:#8ed8ac!important}
+  .reference-app .se-premium-panel {background:var(--n0-gold-surface)!important;border-color:#635334!important}
+  .reference-app .ap-tabs {display:flex!important;overflow-x:auto;gap:5px!important;scrollbar-width:none}
+  .reference-app .ap-tabs button {min-height:36px!important;padding:6px 9px!important;font-size:12px!important;flex:none}
+  .reference-app .ap-filter button {flex:1 1 auto;padding:5px 3px!important}
+  .reference-app .ap-item {background:var(--n0-card)!important;padding:10px!important;border-radius:12px!important;gap:9px!important}
+  .reference-app .ap-unlocked .journey-track i {background:#80c8a4}
+  .ap-item-copy {min-width:0;overflow-wrap:anywhere}
+  .ap-item-copy .journey-track {margin:8px 0}
+  .ap-item-foot {flex-wrap:wrap}
+  .mission-v4 .dm-body {padding:15px;gap:12px}
+  .mission-v4 .dm-header h2 {margin:0;font-size:21px}
+  .mission-v4 .dm-task {padding:13px;background:var(--n0-surface)!important;gap:9px}
+  .mission-v4 .dm-task h3 {font-size:18px;line-height:1.2}
+  .mission-v4 .dm-task-head,.mission-left {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;color:var(--n0-muted);font-size:12px}
+  .mission-v4 .dm-track i {background:var(--n0-gold)!important}
+  .mission-v4 .dm-task[data-state=claimed] .dm-track i {background:#80c8a4!important}
+  .mission-v4 .dm-reward {border:1px solid #635334;padding:12px;border-radius:11px;background:var(--n0-gold-surface)!important}
+  .mission-v4 .dm-reward b {color:var(--n0-gold-light)!important}
+}

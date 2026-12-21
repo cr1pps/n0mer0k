@@ -23,7 +23,7 @@ export function SeasonBanner({initData,onOpen}:{initData:string;onOpen:()=>void}
  useEffect(()=>{let alive=true;let previous:number|null=null;const load=()=>gameApi<Season>(initData,'season_state').then(s=>{if(!alive||!s)return;if(previous!==null&&previous!==s.id){window.location.reload();return;}previous=s.id;setState(s)}).catch(()=>{});void load();const t=window.setInterval(()=>{if(document.visibilityState==='visible')void load()},60000);return()=>{alive=false;window.clearInterval(t)};},[initData]);
  return <button className="se-banner" type="button" onClick={onOpen}><b>🏁 {state?'Сезон '+state.id:'Сезон'}</b><span>{state?'До конца '+remaining(state):'Батл-пасс'}</span><strong>›</strong></button>;
 }
-export function SeasonPage({initData,onBalance,onTickets,onInventoryChanged,onBack}:{initData:string;onBalance:(n:number)=>void;onTickets:(n:number)=>void;onInventoryChanged:()=>Promise<void>;onBack:()=>void}){
+export function SeasonPage({initData,onBalance,onTickets,onInventoryChanged,onBack,onDaily}:{onDaily:()=>void;initData:string;onBalance:(n:number)=>void;onTickets:(n:number)=>void;onInventoryChanged:()=>Promise<void>;onBack:()=>void}){
  const [state,setState]=useState<Season|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [reveal,setReveal]=useState<Prize|null>(null);
  const [reload,setReload]=useState(0);
@@ -31,7 +31,7 @@ export function SeasonPage({initData,onBalance,onTickets,onInventoryChanged,onBa
  const [rewardFilter,setRewardFilter]=useState<RewardFilter>('all');
  useEffect(()=>{const timer=window.setInterval(()=>setClock(Date.now()),15000);return()=>window.clearInterval(timer);},[]);
  useEffect(()=>{let alive=true;gameApi<Season>(initData,'season_state').then(s=>{if(alive){setState(s);onTickets(s.tickets);}}).catch(e=>{if(alive)setError(e.message)});return()=>{alive=false};},[initData,onTickets,reload]);
- async function claim(t:Tier){if(!state||busy)return;setBusy(true);try{const r=await gameApi<{state:Season;coins:number;paid:number}>(initData,'season_pass_claim',{seasonId:state.id,tier:t.tier});setState(r.state);onBalance(r.coins);onTickets(r.state.tickets);setNotice('Получено '+money(r.paid)+' ₽ и сезонные награды');}catch(e){setError(e instanceof Error?e.message:'Ошибка');}finally{setBusy(false);}}
+ async function claim(t:Tier){if(!state||busy)return;setBusy(true);setError('');setNotice('');try{const r=await gameApi<{state:Season;coins:number;paid:number}>(initData,'season_pass_claim',{seasonId:state.id,tier:t.tier});setState(r.state);onBalance(r.coins);onTickets(r.state.tickets);setNotice('Получено '+money(r.paid)+' ₽ и сезонные награды');}catch(e){setError(e instanceof Error?e.message:'Ошибка');}finally{setBusy(false);}}
  async function openBox(box:Box){if(busy||box.opened)return;setBusy(true);setError('');try{const r=await gameApi<{state:Season;coins:number;prize:Prize}>(initData,'season_box_open',{boxId:box.id});setState(r.state);onTickets(r.state.tickets);onBalance(r.coins);setReveal(r.prize);await onInventoryChanged().catch(()=>{});}catch(e){setError(e instanceof Error?e.message:'Ошибка');}finally{setBusy(false);}}
  const [tab,setTab]=useState<'pass'|'boxes'|'hall'|'premium'>('pass');
  const [paying,setPaying]=useState(false),[payConfirm,setPayConfirm]=useState(false);
@@ -72,7 +72,7 @@ export function SeasonPage({initData,onBalance,onTickets,onInventoryChanged,onBa
  const premiumReady=state?.tiers.filter(t=>rewardStatus(t,state.spins,true,!!state.premium,expired)==='ready').length??0;
  const displayed=state?filterSeasonTiers(state.tiers,state.spins,rewardFilter,tab==='premium',!!state.premium,expired):[];
  const completed=state?.tiers.filter(t=>state.spins>=t.target).length??0;
- const claimed=state?.tiers.filter(t=>t.claimed).length??0;
+ const claimed=state?.tiers.filter(t=>tab==='premium'?t.premium_claimed:t.claimed).length??0;
  const available=state?.boxes.filter(b=>!b.opened).length??0;
  const goal=state?Math.max(1,...state.tiers.map(t=>t.target)):150;
  const next=state?filterSeasonTiers(state.tiers,state.spins,'all').find(t=>state.spins<t.target):undefined;
@@ -80,40 +80,53 @@ export function SeasonPage({initData,onBalance,onTickets,onInventoryChanged,onBa
  const totalBoxes=state?.tiers.filter(t=>t.box).length??0;
  const [rules,setRules]=useState(false);
  return <section className="se-compact" aria-label="Сезон и батл-пасс">
-  <header className="se-c-top"><button type="button" className="se-c-icon-button" onClick={onBack} aria-label="Назад">‹</button><h2>Сезон и батл-пасс</h2><button type="button" className="se-c-icon-button" onClick={()=>setRules(true)} aria-label="Правила сезона">?</button></header>
+  <header className="journey-head">
+   <button type="button" onClick={onBack} aria-label="Назад">‹</button><h2>Боевой пропуск</h2>
+   <button type="button" onClick={()=>setRules(true)} aria-label="Правила сезона">Правила</button>
+  </header>
   {state?<>
-   <div className="se-c-hero">
-    <div className="se-c-hero-line"><div className="se-c-emblem" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 2 35 9v17l-15 12L5 26V9Z" fill="#222137" stroke="#ad94df" strokeWidth="1.5"/><path d="m20 9 3.2 7.5 8.1.7-6.1 5.3 1.8 8-7-4.2-7 4.2 1.8-8-6.1-5.3 8.1-.7Z" fill="#e5c080"/></svg></div><div className="se-c-heading"><small>СЕЗОН {state.id}</small><b>Путь коллекционера</b></div><span className="se-c-time">{countdown?.text}</span></div>
-    <div className="se-c-progress"><span>Открытия <b>{state.spins}/{goal}</b></span><span>{next?'До этапа '+next.tier+': '+(next.target-state.spins):'Все цели выполнены'}</span></div>
-    <div className="se-c-track" role="progressbar" aria-label="Прогресс сезона" aria-valuenow={Math.min(state.spins,goal)} aria-valuemin={0} aria-valuemax={goal}><i style={{width:Math.min(100,state.spins/goal*100)+'%'}}/></div>
-    <div className="se-c-statline"><span>Этапы <b>{completed}/{state.tiers.length}</b></span><span>Получено <b>{claimed}/{state.tiers.length}</b></span><span>🎟 <b>{state.tickets}</b> тик.</span></div>
+   <div className="journey-card">
+    <div className="journey-line"><strong>Сезон {state.id}</strong><span>{expired?'Завершён':'Осталось '+countdown?.text}</span></div>
+    <div className="journey-line"><small>Открытия</small><b>{money(state.spins)} / {money(goal)}</b></div>
+    <div className="journey-track" role="progressbar" aria-label="Прогресс сезона" aria-valuenow={Math.min(state.spins,goal)} aria-valuemin={0} aria-valuemax={goal}><i style={{width:Math.min(100,state.spins/goal*100)+'%'}}/></div>
+    <div className="journey-line"><small>{expired?'Сезон завершён':next?'До этапа '+next.tier+' ещё '+money(next.target-state.spins):'Все цели выполнены'}</small><small>Билеты · {state.tickets}</small></div>
    </div>
-   <div className="se-premium-entry"><div><b>✦ Premium Pass</b><small>{state.premium?'Активен до конца сезона':premiumSum===null?'Дополнительные награды':'Доп. награды: '+money(premiumSum)+' ₽'}</small></div><button type="button" onClick={()=>setTab('premium')}>{state.premium?'Открыть':typeof state.premium_price==='number'?state.premium_price+' ⭐':'Подробнее'}</button></div>
+   <div className="journey-shortcuts">
+    <button type="button" disabled={busy||paying} onClick={onDaily}>Задания дня ›</button>
+    <button type="button" disabled={busy||paying||expired} onClick={()=>{if(tab!=='premium')setTab('pass');setRewardFilter('ready');}}>Доступно · {tab==='premium'?premiumReady:freeReady}</button>
+   </div>
    <div className="se-c-tabs se-four-tabs" role="group" aria-label="Раздел сезона">{([['pass','Награды'],['premium','Premium'],['boxes','Ящики'],['hall','Зал славы']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>{setTab(id);setRewardFilter('all');}}>{label}{id==='boxes'&&available>0&&<b>{available}</b>}</button>)}</div>
-   <div className="se-refresh-row"><span>{expired?'Сезон завершён':freeReady+' бесплатных · '+premiumReady+' Premium доступно'}</span><button type="button" disabled={busy||paying} onClick={()=>{setError('');setReload(v=>v+1);setClock(Date.now());}}>↻ Обновить</button></div>
+   <div className="se-refresh-row">
+    <span>{tab==='pass'||tab==='premium'?'Получено '+claimed+' из '+state.tiers.length:'Пройдено этапов '+completed+' из '+state.tiers.length}</span>
+    <button type="button" disabled={busy||paying} onClick={()=>{setError('');setReload(v=>v+1);setClock(Date.now());}}>↻ Обновить</button>
+   </div>
    {(tab==='pass'||tab==='premium')&&<div className="se-reward-filter" role="group" aria-label="Фильтр наград">{([['all','Все'],['ready','Доступны'],['claimed','Получены'],['locked','Закрыты']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={rewardFilter===id} onClick={()=>setRewardFilter(id)}>{label}</button>)}</div>}
-   {tab==='pass'&&<>
-    <div className="se-c-label"><b>Бесплатный батл-пасс</b><small>🎟 {totalTickets} · 🎁 {totalBoxes}</small></div>
-    <div className="se-c-pass">
-     <div className="se-c-tablehead"><span>Этап</span><span>Награда</span><span>Тикеты</span><span>Ящик</span><span>Статус</span></div>
-     {displayed.map(t=>{const ready=rewardStatus(t,state.spins,false,false,expired)==='ready';return <article key={t.tier} className={'se-c-tier'+(t.claimed?' is-claimed':ready?' is-ready':'')}>
-      <div className="se-c-tier-index"><b>{t.tier}</b><small>{t.target} откр.</small></div>
-      <div className="se-c-cash"><b>+{money(t.reward)} ₽</b><div className="se-c-track mini"><i style={{width:Math.min(100,state.spins/t.target*100)+'%'}}/></div></div>
-      <span className="se-c-tickets">🎟 {t.tickets}</span>
-      <span className={'se-c-box-icon '+(t.box?'box-'+t.box:'')} title={t.box?boxNames[t.box]:'Нет ящика'}>{t.box?<svg viewBox="0 0 24 24" aria-label={boxNames[t.box]}><path d="m3 7 9-4 9 4v13H3Z" fill="currentColor" fillOpacity=".22" stroke="currentColor" strokeWidth="1.5"/><path d="M3 9h18M8 7v13m8-13v13M10 10h4v4h-4Z" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg>:'—'}</span>
-      <button type="button" className="se-c-claim" disabled={busy||t.claimed||!ready} aria-label={t.claimed?'Этап '+t.tier+' получен':ready?'Забрать этап '+t.tier:'Этап '+t.tier+' закрыт'} onClick={()=>void claim(t)}>{t.claimed?'✓':ready?'Забрать':'🔒'}</button>
-     </article>})}
-     {!displayed.length&&<p className="se-c-empty">Нет наград по выбранному фильтру.</p>}
-    </div>
-    <p className="se-c-note">1 тикет = 1 прокрутка обычной редкости.</p>
-   </>}
+   {tab==='pass'&&<div className="journey-caption">Бесплатно · Билеты {totalTickets} · Ящики {totalBoxes}</div>}
    {tab==='premium'&&<>
-    <div className="se-premium-panel"><b>✦ Дополнительная дорожка</b><small>За каждый выполненный этап — ещё одна фиксированная денежная награда. Бесплатный пасс и ящики доступны без покупки. Действует до конца текущего сезона, без автопродления.</small>
+    <div className="se-premium-panel"><b>{state.premium?'Premium активен':'Premium'}{premiumSum!==null?' · +'+money(premiumSum)+' ₽':''}</b><small>За каждый выполненный этап — ещё одна фиксированная денежная награда. Бесплатный пасс и ящики доступны без покупки. Действует до конца текущего сезона, без автопродления.</small>
     {!state.premium&&<button type="button" className="se-premium-buy" disabled={paying||expired||!state.premium_enabled||!state.premium_sale_open||!Number.isSafeInteger(state.premium_price)||Number(state.premium_price)<=0} onClick={()=>setPayConfirm(true)}>{paying?'Проверяем оплату…':!state.premium_sale_open?'Продажа закрыта':!state.premium_enabled?'Оплата пока недоступна':typeof state.premium_price==='number'?'Купить за '+state.premium_price+' ⭐':'Цена недоступна'}</button>}
     {!state.premium&&<small>Продажа закрывается за 24 часа до конца сезона. Неполученные награды сгорают при сбросе.</small>}
     </div>
-    <div className="se-c-pass">{displayed.map(t=>{const status=rewardStatus(t,state.spins,true,!!state.premium,expired);return <article className={"se-premium-tier is-"+status} key={t.tier}><span>Этап {t.tier}<small>{t.target} откр.</small></span><b>{typeof t.premium_reward==='number'?'+'+money(t.premium_reward)+' ₽':'—'}</b><button type="button" className="se-c-claim" disabled={busy||status!=='ready'} onClick={()=>void claimPremium(t)}>{status==='claimed'?'✓':status==='ready'?'Забрать':'🔒'}</button></article>})}{!displayed.length&&<p className="se-c-empty">Нет наград по выбранному фильтру.</p>}</div>
    </>}
+   {(tab==='pass'||tab==='premium')&&<div className="pass-list">
+    {displayed.map(t=>{
+     const premium=tab==='premium';
+     const status=rewardStatus(t,state.spins,premium,!!state.premium,expired);
+     const value=premium?t.premium_reward:t.reward;
+     const title=status==='ready'?'Забрать':status==='claimed'?'Получено':expired?'Завершён':premium&&!state.premium?'Premium':'Закрыто';
+     return <article className="pass-step" data-status={status} key={t.tier}>
+      <div className="step-number">{t.tier}</div>
+      <div className="step-description">
+       <b>{typeof value==='number'?'+'+money(value)+' ₽':'—'}</b>
+       <small>Открытия · {money(Math.min(state.spins,t.target))} / {money(t.target)}</small>
+       {!premium&&(t.tickets>0||t.box)&&<small>{[t.tickets>0?'Билеты ×'+t.tickets:'',t.box?boxNames[t.box]??'Ящик':''].filter(Boolean).join(' · ')}</small>}
+      </div>
+      <button type="button" disabled={busy||status!=='ready'} aria-label={title+' · этап '+t.tier} onClick={()=>void (premium?claimPremium(t):claim(t))}>{title}</button>
+     </article>;
+    })}
+    {!displayed.length&&<p className="se-c-empty">Нет наград по выбранному фильтру.</p>}
+    {tab==='pass'&&<p className="se-c-note">Один билет даёт одно открытие обычной редкости.</p>}
+   </div>}
    {tab==='boxes'&&<>
     <div className="se-c-label"><b>Сезонные ящики</b><small>{available} доступно</small></div>
     <div className="se-c-boxes">{[3,5,6].map(t=>{const b=state.boxes.find(x=>x.tier===t);const meta=t===3?{name:'Серебряный',plate:80,pr:'Редкие+',car:'Обычное'}:t===5?{name:'Золотой',plate:65,pr:'Эпические+',car:'Редкое'}:{name:'Финальный',plate:50,pr:'Эпические+',car:'Эпическое'};const odds=b?.plate_chance??meta.plate;return <article className={'se-c-box se-box-'+t} key={t}>
