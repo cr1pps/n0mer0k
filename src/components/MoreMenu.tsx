@@ -3,9 +3,10 @@ import { ShopProfile, type ShopState } from './StarsShop';
 import './MoreMenu.css';
 import { HelpCenter } from './HelpCenter';
 
-type Destination = 'play'|'garage'|'market'|'friends'|'luck'|'event'|'settings'|'shop'|'achievements'|'upgrade'|'daily'|'season'|'prestige'|'world'|'business';
+type Destination = 'play'|'garage'|'market'|'friends'|'luck'|'event'|'settings'|'shop'|'achievements'|'upgrade'|'daily'|'season'|'prestige'|'world'|'business'|'craft';
 type IconName = Destination|'arrow'|'lock'|'plate'|'wallet';
 const paths: Record<IconName,string> = {
+ craft:'M4 20v-3L15 6l3 3L7 20H4ZM13 4l2-2 7 7-2 2M4 6l4 4M3 3l2 2',
  business:'M3 9h18v12H3zM8 9V5h8v4M3 14h18M10 12h4v4h-4z',
  world:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15',
  play:'M5 4l15 8-15 8V4Z',
@@ -30,6 +31,7 @@ function MenuIcon({name}:{name:IconName}) {
  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>;
 }
 const links: {id:Destination;title:string;description:string;tone:string}[] = [
+ {id:'craft',title:'Мастерская',description:'Пробный крафт',tone:'purple'},
  {id:'business',title:'Бизнесы',description:'Симулятор развития',tone:'gold'},
  {id:'world',title:'Игровой мир',description:'Региональные коды',tone:'gold'},
  {id:'shop',title:'Магазин',description:'Telegram Stars',tone:'gold'},
@@ -59,7 +61,7 @@ export function MoreMenu({state,level,xp,balance,plateCount,onNavigate}:{state:S
   {([
     {title:'Коллекция и торговля',ids:['garage','market','upgrade','shop']},
     {title:'Прогресс и события',ids:['daily','season','event','achievements','luck','prestige']},
-    {title:'Игровой мир',ids:['world','business']},
+    {title:'Игровой мир',ids:['world','business','craft']},
     {title:'Общение и настройки',ids:['friends','settings']}
    ] as {title:string;ids:Destination[]}[]).map(group=><section className="mh-section" key={group.title}><h3>{group.title}</h3><div className="mh-grid mh-menu-grid">
    {links.filter(link=>group.ids.includes(link.id)).map(link=><button type="button" className={'mh-tile mh-compact-tile mh-tone-'+link.tone} key={link.id} onClick={()=>onNavigate(link.id)}><span className="mh-icon"><MenuIcon name={link.id}/></span><span className="mh-compact-copy"><b>{link.title}</b><small>{link.description}</small></span></button>)}

@@ -1,0 +1,28 @@
+#root .reference-app .n0-craft{display:grid;gap:8px;min-width:0;width:100%;text-align:left;color:#f5f7fa}
+#root .reference-app .n0-craft *{box-sizing:border-box;min-width:0}
+#root .reference-app .n0-craft :is(h2,h3,p){margin:0;overflow-wrap:anywhere}
+#root .reference-app .n0-craft h2{font-size:23px}
+#root .reference-app .n0-craft h3{font-size:15px}
+#root .reference-app .n0-craft :is(small,p){font-size:11px;color:#a5afbe;line-height:1.4;overflow-wrap:anywhere}
+#root .reference-app .n0-craft .nc-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#root .reference-app .n0-craft .nc-head small,#root .reference-app .n0-craft strong{color:#f1d58a}
+#root .reference-app .n0-craft .nc-card{display:grid;gap:8px;padding:10px;background:#151922;border:1px solid #343b49;border-radius:12px}
+#root .reference-app .n0-craft button{min-height:38px;border:1px solid #343b49;background:#1c212b;color:#f5f7fa;border-radius:8px;padding:6px;font:inherit;font-size:12px;white-space:normal;overflow-wrap:anywhere;cursor:pointer;touch-action:manipulation}
+#root .reference-app .n0-craft button[aria-pressed=true]{border-color:#d4af37;background:#332b20;color:#f1d58a}
+#root .reference-app .n0-craft button:disabled{opacity:.55;cursor:default}
+#root .reference-app .n0-craft button:focus-visible{outline:2px solid #f1d58a;outline-offset:1px}
+#root .reference-app .n0-craft :is(.nc-materials,.nc-recipes){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#root .reference-app .n0-craft .nc-materials>div{display:grid;gap:4px;padding:7px;background:#1c212b;border-radius:8px}
+#root .reference-app .n0-craft .nc-materials b{font-size:18px;color:#f1d58a}
+#root .reference-app .n0-craft .nc-recipes button{display:flex;align-items:center;gap:6px;text-align:left}
+#root .reference-app .n0-craft .nc-recipes i{width:9px;height:9px;flex:none;border-radius:50%}
+#root .reference-app .n0-craft .nc-art{position:relative;isolation:isolate;display:grid;place-items:center;min-height:94px;padding:9px;background:radial-gradient(ellipse at 50% 85%,var(--craft-neon),transparent 65%),#0b0d12;border-radius:10px;overflow:hidden}
+#root .reference-app .n0-craft .nc-frame{border:3px solid var(--craft-tone);padding:3px;border-radius:8px;width:min(100%,300px);background:#111720}
+#root .reference-app .n0-craft .nc-frame .n0-license-plate{display:block;width:100%;height:auto}
+#root .reference-app .n0-craft .nc-art .cp-vehicle-art{width:min(100%,220px);height:auto;max-height:none}
+#root .reference-app .n0-craft .nc-art .cp-vehicle-svg{width:100%;height:auto;display:block}
+#root .reference-app .n0-craft .nc-needs{display:grid;gap:5px}
+#root .reference-app .n0-craft .nc-needs>div{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:4px 0;border-bottom:1px solid #252b36}
+#root .reference-app .n0-craft .nc-needs b{color:#86efac;text-align:right;overflow-wrap:anywhere}
+#root .reference-app .n0-craft .nc-needs b[data-missing=true]{color:#fca5a5}
+#root .reference-app .n0-craft .nc-action{background:#d4af37;color:#18140a;border-color:#d4af37;font-weight:800;min-height:40px}
