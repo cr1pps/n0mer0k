@@ -188,8 +188,8 @@ function PurchaseDialog({order, collection, onCancel, onBuy}:{
           <h3 id="cc-purchase-title">Купить «{box.name}»?</h3></div>
       </header>
       <div className="cc-purchase-info">
-        <p>Контейнер появится в инвентаре. При открытии выпадет одна случайная машина. Возможен повтор. Полученные автомобили можно выставлять на рынок игроков, когда эта функция доступна.</p>
-        <h4>Шансы выпадения</h4><p className="cc-pool-disclosure">{pool.length} моделей · {order.version===3?'Индивидуальные шансы':'Равные шансы'} · Выпадает один автомобиль.</p>
+        <p>После покупки открой контейнер в инвентаре. Выпадет одна случайная машина, возможен повтор.</p>
+        <h4>Шансы выпадения</h4><p className="cc-pool-disclosure">Моделей в контейнере — {pool.length} · {order.version===3?'Индивидуальные шансы':'Равные шансы'}</p>
         <ul>{pool.map(id => {
           const name = carById(id)?.name ?? id;
           return <li key={id}><Sprite folder="cars" id={id} name="" eager/>
@@ -208,6 +208,7 @@ function PurchaseDialog({order, collection, onCancel, onBuy}:{
 export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false }: {playMode?:boolean;initData:string;onBalance:(coins:number)=>void;onBack:()=>void}) {
   const [view,setView]=useState<'cars'|'containers'>(playMode?'containers':'cars');
   const [activeBox,setActiveBox]=useState(0);
+  const panel=useRef<HTMLElement>(null);
   const track=useRef<HTMLDivElement>(null);
   function showBox(index:number){
     const target=Math.max(0,Math.min(containers.length-1,index));
@@ -218,6 +219,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
   function changeView(next:'cars'|'containers'){
     if(next===view)return;
     setView(next);setActiveBox(0);
+    panel.current?.closest('.reference-app')?.scrollTo({top:0});
   }
 
   const key=purchaseKey(initData);
@@ -347,6 +349,9 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
   const [activeSet,setActiveSet]=useState('all');
   const catalog=collection?.catalog_version===3?allCars:collection?.catalog_version===2?[...cars,...newCars]:cars;
   const version=collection?.purchase_version===3?3:collection?.purchase_version===2?2:1;
+  const selectedTier=containers[activeBox].rarity;
+  const pool=poolFor(collection,selectedTier,version);
+  const collected=pool.filter(id=>(collection?.owned[id]??0)>0).length;
   const stats=collectionStats(catalog,collection?.owned);
   const sets=collectionSets(catalog,collection?.owned);
   const visible=filterCars(catalog,collection?.owned,{query:collectionQuery,rarity:filter,ownership,set:activeSet});
@@ -354,7 +359,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
   const currentPage=Math.min(page,pageCount-1);
   const shown=visible.slice(currentPage*8,currentPage*8+8);
   const chooseFilter=(next:CarRarity|'all')=>{setFilter(next);setPage(0);};
-  return <section className={playMode?'cc-panel pit':'cc-panel'} aria-label="Каталог автомобилей">
+  return <section ref={panel} className={view==='containers'?'cc-panel pit':'cc-panel'} aria-label="Каталог автомобилей">
     {roll&&<CarRoulette roll={roll} onSkip={()=>finishRoll.current?.()}/>}
     {playMode ? <div className="cc-heading">
       <h3>Контейнеры</h3>
@@ -362,8 +367,6 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
     </div> : <>
     <div className="cc-screen-header"><button type="button" className="cc-back" disabled={busy} onClick={onBack} aria-label="Назад в гараж">‹ Назад</button><h2>Коллекция машин</h2></div>
     <div className="cc-tabs" role="group" aria-label="Раздел коллекции"><button type="button" aria-pressed={view==='cars'} disabled={busy} onClick={()=>changeView('cars')}>Машины</button><button type="button" aria-pressed={view==='containers'} disabled={busy} onClick={()=>changeView('containers')}>Контейнеры</button></div>
-    <div className="cc-heading"><h3>{view==='cars'?'Мои машины':'Магазин контейнеров'}</h3><span>{view==='cars'?(collection?catalog.filter(c=>(collection.owned[c.id]??0)>0).length:'—')+' / '+catalog.length:(activeBox+1)+' / '+containers.length}</span></div>
-    
     </>}
     {!playMode&&view==='containers'&&<p className="cc-note cc-balance">Баланс: <b>{collection?.coins?.toLocaleString('ru-RU')??'—'} ₽</b></p>}
     {notice && <p className="cc-note" role="status">{notice}</p>}
@@ -382,7 +385,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
     {reward&&<CarDialog label="Получена машина" drop onDismiss={()=>setReward(null)}><section className="cp-drop cp-modal-drop" style={{'--cp-tone':tiers[reward.rarity].color} as CSSProperties}><small className="cp-kicker">КОНТЕЙНЕР ОТКРЫТ</small><span className="cp-tier">{tiers[reward.rarity].label}</span><div className="cp-drop-visual"><div className="cp-rays"/><CarWithPlate id={reward.carId} name={carById(reward.carId)?.name??reward.carId}/></div><h3>{carById(reward.carId)?.name??reward.carId}</h3><span className="cp-added">✓ Автомобиль в коллекции</span><button type="button" className="cp-gold" onClick={()=>{openPicker(reward.carId,reward.instanceId);setReward(null);}}>Установить номер</button><div className="cp-actions"><button type="button" onClick={()=>{setReward(null);if(playMode)onBack();else changeView('cars');}}>В автопарк</button><button type="button" onClick={()=>setReward(null)}>Продолжить</button></div></section></CarDialog>}
     {view==='cars' ? <>{marketUnavailable&&<p className="cc-note">Продажа машин пока недоступна. <button className="cc-refresh" type="button" onClick={()=>setMarketReload(n=>n+1)}>Повторить</button></p>}<div className="cc-collection-overview">
       <div className="cc-collection-stats"><div><small>Моделей</small><b>{collection?stats.models+' / '+stats.available:'—'}</b></div><div><small>Экземпляров</small><b>{collection?stats.total:'—'}</b></div><div><small>Дубликатов</small><b>{collection?stats.duplicates:'—'}</b></div></div>
-      {collection&&<><div className="cc-set-track" role="progressbar" aria-label="Прогресс коллекции" aria-valuemin={0} aria-valuemax={100} aria-valuenow={stats.percent}><i style={{width:stats.percent+'%'}}/></div><div className="cc-set-list" aria-label="Тематические комплекты">{sets.map(set=><button type="button" key={set.id} aria-pressed={activeSet===set.id} onClick={()=>{setActiveSet(activeSet===set.id?'all':set.id);setPage(0);}}><strong>{set.name}</strong><small>{set.models} / {set.available}{set.models===set.available?' · Собрано':''}</small><div className="cc-set-track" aria-hidden="true"><i style={{width:set.percent+'%'}}/></div></button>)}</div><p className="cc-note">Комплекты показывают прогресс, без начисления наград.</p></>}
+      {collection&&<><div className="cc-set-track" role="progressbar" aria-label="Прогресс коллекции" aria-valuemin={0} aria-valuemax={100} aria-valuenow={stats.percent}><i style={{width:stats.percent+'%'}}/></div><details className="cc-sets"><summary>Комплекты · {activeSet==='all'?sets.filter(s=>s.models===s.available).length+' из '+sets.length:sets.find(s=>s.id===activeSet)?.name}</summary><div className="cc-set-list" aria-label="Тематические комплекты">{sets.map(set=><button type="button" key={set.id} aria-pressed={activeSet===set.id} onClick={()=>{setActiveSet(activeSet===set.id?'all':set.id);setPage(0);}}><strong>{set.name}</strong><small>{set.models} / {set.available}{set.models===set.available?' · Собрано':''}</small><div className="cc-set-track" aria-hidden="true"><i style={{width:set.percent+'%'}}/></div></button>)}</div><p className="cc-note">Комплекты показывают прогресс, без начисления наград.</p></details></>}
       <input type="search" className="cc-collection-search" aria-label="Поиск автомобиля" placeholder="Поиск: BMW, Supra, R34…" maxLength={100} value={collectionQuery} onChange={e=>{setCollectionQuery(e.target.value);setPage(0);}}/>
       <div className="cc-ownership" aria-label="Наличие автомобилей">{([['all','Все'],['owned','Мои'],['missing','Не получены'],['duplicates','Дубликаты']] as [OwnershipFilter,string][]).map(([id,label])=><button type="button" key={id} disabled={!collection&&id!=='all'} aria-pressed={ownership===id} onClick={()=>{setOwnership(id);setPage(0);}}>{label}</button>)}</div>
       <div className="cc-collection-meta"><span>Найдено: {visible.length} из {catalog.length}</span><button type="button" onClick={()=>{setCollectionQuery('');setOwnership('all');setActiveSet('all');setFilter('all');setPage(0);}}>Сбросить</button></div>
@@ -400,18 +403,14 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
     </article>})}</div>
     {pageCount>1&&<div className="cc-page-nav"><button type="button" className="cc-refresh" aria-label="Предыдущая страница машин" disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>‹</button><small>{currentPage+1} / {pageCount}</small><button type="button" className="cc-refresh" aria-label="Следующая страница машин" disabled={currentPage===pageCount-1} onClick={()=>setPage(currentPage+1)}>›</button></div>}
     </> : <>
-    {playMode ? <div className="pit-tiers" role="group" aria-label="Редкость контейнера">
+    <div className="pit-tiers" role="group" aria-label="Редкость контейнера">
       {containers.map((b,i)=><button type="button" key={b.id} data-tier={b.rarity} aria-pressed={i===activeBox} onClick={()=>showBox(i)}>{tiers[b.rarity].label}</button>)}
-    </div> : <>
-    <div className="cc-carousel-nav"><button type="button" aria-label="Предыдущий контейнер" disabled={activeBox===0} onClick={()=>showBox(activeBox-1)}>‹</button><div className="cc-dots">{containers.map((b,i)=><button type="button" key={b.id} aria-label={b.name} aria-current={activeBox===i?'true':undefined} onClick={()=>showBox(i)} />)}</div><button type="button" aria-label="Следующий контейнер" disabled={activeBox===containers.length-1} onClick={()=>showBox(activeBox+1)}>›</button></div>
-    <div className="cc-swipe-hint">← Листай вправо и влево →</div>
-    </>}
+    </div>
     <div className="cc-carousel" ref={track} onScroll={e=>{const el=e.currentTarget;if(el.clientWidth)setActiveBox(Math.max(0,Math.min(containers.length-1,Math.round(el.scrollLeft/el.clientWidth))));}}>{containers.map((box,i)=>{
-      const pool=poolFor(collection,box.rarity,version);
+
       const count=collection?entriesFor(collection,box.rarity).reduce((n,b)=>n+b.count,0):0;
       return <div className="cc-slide" key={box.id} data-tier={box.rarity}>
       <article className="cc-card cc-box-card" style={{borderColor:tiers[box.rarity].color}}>
-      {playMode ? <>
         <div className="pit-stage">
           <button type="button" aria-label="Предыдущий контейнер" disabled={i===0} onClick={()=>showBox(i-1)}>‹</button>
           <Sprite folder="containers" id={box.id} name={box.name} eager={i===0}/>
@@ -419,31 +418,27 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
         </div>
         <h4>{box.name}</h4>
         {collection && <small className="pit-count">В наличии: {count}</small>}
-      </> : <><Sprite folder="containers" id={box.id} name={box.name}/><h4>{box.name}</h4>
-      <small style={{color:tiers[box.rarity].color}}>{tiers[box.rarity].label}</small>
-      <div className="cc-contents"><h4>Что внутри</h4><p>Один из {poolFor(collection,box.rarity,version).length} автомобилей. Возможен дубликат.</p><div className="cc-drop-grid cc-expanded-drops">{poolFor(collection,box.rarity,version).map(id=><div key={id} className="cc-drop-car"><Sprite folder="cars" id={id} name={carById(id)?.name??id}/><span>{carById(id)?.name??id}</span><b>{chance(collection,box.rarity,version,id)}</b></div>)}</div></div></>}
       <div className="cc-buy-row">
-      <button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm||!collection||typeof collection.coins!=='number'||collection.coins<tiers[box.rarity].coins} onClick={()=>setConfirm({rarity:box.rarity,currency:'coins',version})}>{playMode?'Купить · ':''}{tiers[box.rarity].coins.toLocaleString('ru-RU')} ₽</button>
-      {(!playMode||collection?.stars_enabled)&&<button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm||!collection?.stars_enabled} onClick={()=>setConfirm({rarity:box.rarity,currency:'stars',version})}>⭐ {tiers[box.rarity].stars} Stars</button>}
-      </div>{!playMode&&<small>Доступно: {collection?entriesFor(collection,box.rarity).reduce((sum,b)=>sum+b.count,0):'—'}</small>}
+      <button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm||!collection||typeof collection.coins!=='number'||collection.coins<tiers[box.rarity].coins} onClick={()=>setConfirm({rarity:box.rarity,currency:'coins',version})}>Купить · {tiers[box.rarity].coins.toLocaleString('ru-RU')} ₽</button>
+      {collection?.stars_enabled&&<button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm||!collection?.stars_enabled} onClick={()=>setConfirm({rarity:box.rarity,currency:'stars',version})}>⭐ {tiers[box.rarity].stars} Stars</button>}
+      </div>
       {entriesFor(collection,box.rarity).map(entry=><div className="cc-inventory-open" key={entry.next_id}>
         {(entry.pool_version??1)<version&&<details className="cc-legacy-pool"><summary>Ранее купленный контейнер · шансы</summary><ul>{poolFor(collection,box.rarity,entry.pool_version??1).map(id=><li key={id}><span>{carById(id)?.name??id}</span><b>{chance(collection,box.rarity,entry.pool_version??1,id)}</b></li>)}</ul>{!poolFor(collection,box.rarity,entry.pool_version??1).length&&<p>Шансы недоступны.</p>}</details>}
-        <button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm} onClick={()=>void openBox({id:entry.next_id,rarity:entry.rarity,version:entry.pool_version??1})}>{playMode?'Крутить':'Открыть'}{(entry.pool_version??1)<version?' старый':''} · {entry.count}</button>
+        <button className="cc-action" type="button" disabled={busy||!!pending||!!coinPending||!!confirm} onClick={()=>void openBox({id:entry.next_id,rarity:entry.rarity,version:entry.pool_version??1})}>Открыть{(entry.pool_version??1)<version?' старый':''} · {entry.count}</button>
       </div>)}
-      {!playMode&&entriesFor(collection,box.rarity).length===0&&<button className="cc-action" type="button" disabled>Открыть</button>}
-
       </article>
-      {playMode && collection && pool.length>0 && <div className="pit-pool">
-        <div className="pit-title"><h4>Что внутри</h4><span>{pool.length} моделей</span></div>
-        <div className="pit-grid">{pool.map(id=><div key={id} className="pit-model">
+      </div>})}</div>
+      {collection && pool.length>0 && <div className="pit-pool" data-tier={selectedTier}>
+        <div className="pit-title"><h4>Что внутри</h4><span aria-live="polite">Собрано {collected} из {pool.length}</span></div>
+        <div className="cc-set-track" aria-hidden="true"><i style={{width:100*collected/pool.length+'%'}}/></div>
+        <div className="pit-grid">{pool.map(id=><div key={id} className="pit-model" data-owned={!!collection.owned[id]}>
           <Sprite folder="cars" id={id} name={carById(id)?.name??id}/>
           <span>{carById(id)?.name??id}</span>
-          <small style={{color:'var(--tone)',fontSize:12,fontWeight:700,marginTop:4}}>{chance(collection,box.rarity,version,id)}</small>
+          <small style={{color:'var(--tone)',fontSize:12,fontWeight:700,marginTop:4}}>{chance(collection,selectedTier,version,id)}</small>
           {!!collection?.owned[id] && <b aria-label="В коллекции">✓</b>}
         </div>)}</div>
       </div>}
-      </div>})}</div>
-    {playMode ? <p className="cc-note pit-note">Выпадает одна машина. Возможны повторы.{collection?.stars_enabled?' Поддержка: /paysupport':''}</p> : <p className="cc-note">Внутри каждого контейнера — один автомобиль из указанного набора. Шансы указаны под моделями. {collection?.stars_enabled ? 'Поддержка платежей: команда /paysupport в боте.' : 'Покупки за Stars пока не активированы.'}</p>}</>}
+    <p className="cc-note pit-note">Выпадает одна машина. Возможны повторы.{collection?.stars_enabled?' Поддержка: /paysupport':''}</p></>}
   {picker&&(()=>{
    const model=carById(picker.model);
    const name=model?.name??picker.model;

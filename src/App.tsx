@@ -261,7 +261,7 @@ export default function App() {
   useEffect(() => {
     if (appScrollRef.current) appScrollRef.current.scrollTop = 0;
     window.scrollTo(0, 0);
-  }, [bottomTab, topTab]);
+  }, [bottomTab, topTab, garageView]);
   const [plates, setPlates] = useState<string[]>([]);
   const [isRolling, setIsRolling] = useState(false);
   const [dropRarity, setDropRarity] = useState<Rarity>('common');
