@@ -1,0 +1,85 @@
+name: N0MEROK source backup
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/source-backup.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BACKUP_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BACKUP_SHA }}
+          persist-credentials: false
+      - name: Verify source and create exact SHA archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$BACKUP_SHA"
+          mkdir -p "$RUNNER_TEMP/n0merok-backup"
+          export BACKUP_DIR="$RUNNER_TEMP/n0merok-backup"
+          git archive --format=zip -o "$BACKUP_DIR/N0MEROK-${BACKUP_SHA}.zip" "$BACKUP_SHA"
+          python3 - <<'PY'
+          import base64, hashlib, json, os, re, subprocess, zipfile
+          from pathlib import Path
+          sha=os.environ['BACKUP_SHA']
+          out=Path(os.environ['BACKUP_DIR'])
+          archive=out/f'N0MEROK-{sha}.zip'
+          entries={}
+          for line in subprocess.check_output(['git','ls-tree','-rz','--full-tree',sha]).split(b'\0'):
+              if not line: continue
+              metadata,path=line.split(b'\t',1)
+              mode,kind,oid=metadata.decode().split()
+              if kind!='blob' or mode not in ('100644','100755'):
+                  raise SystemExit('Unsupported tree entry: backup blocked')
+              entries[path.decode('utf-8')]=oid
+          patterns=[
+              rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----',
+              rb'\bgh[pousr]_[A-Za-z0-9]{30,}\b',
+              rb'\bgithub_pat_[A-Za-z0-9_]{40,}\b',
+              rb'\bsb_secret_[A-Za-z0-9_-]{20,}\b',
+              rb'\b[0-9]{7,12}:[A-Za-z0-9_-]{30,}\b',
+          ]
+          with zipfile.ZipFile(archive) as z:
+              if z.testzip() is not None: raise SystemExit('ZIP integrity failure')
+              names=[n for n in z.namelist() if not n.endswith('/')]
+              if len(names)!=len(entries) or set(names)!=set(entries):
+                  raise SystemExit('Archive does not match Git tree')
+              for name in names:
+                  if re.search(r'(^|/)(\.env(?:$|\.)|[^/]+\.(?:pem|p12|key)$|credentials(?:/|$)|secrets(?:/|$))',name,re.I):
+                      raise SystemExit('Potential secret file: backup blocked')
+                  data=z.read(name)
+                  digest=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
+                  if digest!=entries[name]: raise SystemExit('Git blob mismatch')
+                  # Only scan likely text. No detected secret values are printed.
+                  if b'\0' not in data[:4096]:
+                      if any(re.search(p,data) for p in patterns):
+                          raise SystemExit('Potential credential detected: backup blocked')
+                      for token in re.findall(rb'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+',data):
+                          try:
+                              segment=token.split(b'.')[1]
+                              claims=json.loads(base64.urlsafe_b64decode(segment+b'='*((-len(segment))%4)))
+                          except Exception: continue
+                          if isinstance(claims,dict) and claims.get('role')=='service_role':
+                              raise SystemExit('Potential privileged JWT: backup blocked')
+          digest=hashlib.sha256(archive.read_bytes()).hexdigest()
+          (out/'SHA256SUMS.txt').write_text(f'{digest}  {archive.name}\n')
+          (out/'manifest.json').write_text(json.dumps({'repository':'cr1pps/n0mer0k','commit':sha,'tracked_files':len(entries),'source_zip_sha256':digest,'verification':'all tracked Git blob hashes and ZIP CRC checked; heuristic credential scan passed','scope':'tracked repository source only, not database or secrets'},indent=2)+'\n')
+          print(f'Verified {len(entries)} tracked files at {sha}; source ZIP SHA256 {digest}')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: n0merok-source-${{ env.BACKUP_SHA }}
+          path: ${{ runner.temp }}/n0merok-backup/
+          if-no-files-found: error
+          retention-days: 7

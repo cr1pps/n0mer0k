@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { LicensePlate } from './components/LicensePlate';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { ToastMessage } from './types';
 import { useTelegram } from './hooks/useTelegram';
 import { GameLoadingScreen } from './components/GameLoadingScreen';
@@ -25,26 +26,12 @@ import { hapticImpact, hapticNotify } from './lib/telegram';
 import { gameApi, type GamePlayer, type SavedPlate, type LuckProgress } from './lib/gameApi';
 import './components/Market.css';
 
-type Rarity = 'common' | 'uncommon' | 'rare' | 'superrare' | 'epic' | 'legendary' | 'mythic';
-type SpinPrices = Record<Rarity, {cost: number; base: number}>;
-const spinLabels: Record<Rarity,string> = {
-  common: 'Обычные', uncommon: 'Необычные', rare: 'Редкие', superrare: 'Сверхредкие',
-  epic: 'Эпические', legendary: 'Легендарные', mythic: 'Мифические',
-};
+import { PLATE_RARITIES as RARITIES, PLATE_RARITY_PLURALS as spinLabels, type PlateRarity as Rarity, type PlateSpinPrices as SpinPrices } from './config/plateRarities';
 function formatDelta(amount: number) {
   return (amount > 0 ? '+' : amount < 0 ? '−' : '') + Math.abs(amount).toLocaleString('ru-RU') + ' ₽';
 }
 type PlateBonus = { label: string; multiplier: number };
 
-const RARITIES: Record<Rarity, { name: string; reward: number }> = {
-  common: { name: 'Обычный', reward: 500 },
-  uncommon: { name: 'Необычный', reward: 1500 },
-  rare: { name: 'Редкий', reward: 5000 },
-  superrare: { name: 'Сверхредкий', reward: 15000 },
-  epic: { name: 'Эпический', reward: 50000 },
-  legendary: { name: 'Легендарный', reward: 250000 },
-  mythic: { name: 'Мифический', reward: 1000000 },
-};
 
 // Regional game catalogue. Multiple registration codes can belong to one region.
 const specialByRegion = new Map<string,string[]>();
@@ -910,7 +897,6 @@ export default function App() {
   };
   const activePlateKind = batchResults[0]?.kind ?? selectedKind;
   const plateDisplay = getPlateDisplay(plate, activePlateKind);
-  const plateSymbols = isRolling ? rollingSymbols : plateDisplay.body.replace(/\s/g, '').slice(0, 6).split('');
   const livePlateValue = isRolling
     ? rollingSymbols.map((symbol, index) => index < revealedSymbolCount ? symbol : '·').join('')
     : plate;
@@ -964,11 +950,8 @@ export default function App() {
           </button>
         </section>
         <div className={`rarity-progress rarity-${dropRarity}`}><span>{rarityInfo.name}</span><b>{liveDisplayedReward.toLocaleString('ru-RU')} ₽</b></div>
-        <div className={`main-plate-card rarity-${dropRarity}${isRolling ? ' is-rolling' : ''}${newYearSeasonActive ? ' winter-snow-card' : ''}`} role="button" tabIndex={0} aria-label={isRolling?'Пропустить прокрутку номера':useSelectedTicket?'Открыть номер за билет':'Открыть '+batch+'× за '+(spinUnitCost*batch).toLocaleString('ru-RU')+' игровых рублей'} onClick={openByPlate} onKeyDown={(event)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openByPlate();}}}>
-          <div className="main-plate">
-            <div className="main-plate-letters">{isRolling ? plateSymbols.map((symbol, index) => <span key={index} className={`plate-symbol ${isRolling && index === revealedSymbolCount - 1 ? 'is-spinning' : ''}`} style={{ visibility: index >= revealedSymbolCount ? 'hidden' : 'visible' }}>{symbol === ' ' ? '\u00a0' : symbol}</span>) : <span className="plate-full-text">{plateDisplay.body}</span>}</div>
-            {plateDisplay.region && <div className="main-plate-region"><b>{plateDisplay.region}</b><span className="main-plate-flag"><i /><i /><i /></span><small>RUS</small></div>}
-          </div>
+        <div className={`main-plate-card rarity-${dropRarity}${isRolling ? ' is-rolling' : ''}${newYearSeasonActive ? ' winter-snow-card' : ''}`} style={{'--n0-rarity-tone':RARITIES[dropRarity].color} as CSSProperties} role="button" tabIndex={0} aria-label={isRolling?'Пропустить прокрутку номера':useSelectedTicket?'Открыть номер за билет':'Открыть '+batch+'× за '+(spinUnitCost*batch).toLocaleString('ru-RU')+' игровых рублей'} onClick={openByPlate} onKeyDown={(event)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openByPlate();}}}>
+          <LicensePlate plate={plate} kind={activePlateKind} display={plateDisplay} className="n0-main-license" reveal={isRolling?{symbols:rollingSymbols,visibleCount:revealedSymbolCount}:undefined}/>
         </div>
         {isRolling && <button type="button" className="skip-roll-button" onClick={() => { skipRollingRef.current = true; }}>Пропустить прокрутку</button>}
         <div className="plate-bonus-list compact-plate-bonuses" aria-live="polite">
@@ -1260,7 +1243,7 @@ bottomTab === 'market' ? (
         rows={batchResults.map(row=>({...row,...getPlateDisplay(row.plate,row.kind??'civilian'),rarityLabel:RARITIES[row.rarity].name,series:regionalSeries(row.plate,row.kind??'civilian')}))}
         spent={batchSpent} onClose={()=>setBatchSummaryOpen(false)} onSell={sellResult} onKeep={keepResult}/>}
       {countryModalOpen && <div className="selector-backdrop" onClick={()=>setCountryModalOpen(false)}><section className="selector-sheet country-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Какие номера крутить</h2><p>У каждой страны свой кошелёк</p><div className="country-grid">{COUNTRIES.map(x=><button key={x.code} disabled={!x.enabled} className={selectedCountry===x.code?'chosen':''} onClick={()=>{setSelectedCountry(x.code);setCountryModalOpen(false);setKindModalOpen(true);}}>{x.flag} {x.name}{!x.enabled&&<small>Скоро</small>}</button>)}</div><p className="selector-note">Иностранные форматы подключаются отдельно. Сейчас доступна генерация российских номеров.</p></section></div>}
-      {kindModalOpen && <div className="selector-backdrop" onClick={()=>setKindModalOpen(false)}><section className="selector-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Тип номера</h2><div className="kind-list">{PLATE_KINDS.map(x=>{const sampleDisplay=getPlateDisplay(x.sample,x.id);return <button key={x.id} className={selectedKind===x.id?'chosen':''} onClick={()=>{setDailyTheme(null);setSelectedKind(x.id);setKindModalOpen(false);}}><span className="main-plate kind-plate-preview"><span className="main-plate-letters"><span className="plate-full-text">{sampleDisplay.body}</span></span>{sampleDisplay.region && <span className="main-plate-region"><b>{sampleDisplay.region}</b><span className="main-plate-flag"><i /><i /><i /></span><small>RUS</small></span>}</span><span><b>{x.name}</b>{x.id!=='civilian'&&<small className="kind-combo-hint" title={specialPlateExamples(x.id).join(' · ')}>{specialPlateExamples(x.id).length} особых комбинаций</small>}<small>{x.sample}</small></span>{selectedKind===x.id&&<i>✓</i>}</button>})}</div><button className="region-entry" onClick={()=>{setKindModalOpen(false);setRegionModalOpen(true);}}>📍 Регион: {selectedRegion} <span>›</span></button></section></div>}
+      {kindModalOpen && <div className="selector-backdrop" onClick={()=>setKindModalOpen(false)}><section className="selector-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Тип номера</h2><div className="kind-list">{PLATE_KINDS.map(x=>{return <button key={x.id} className={selectedKind===x.id?'chosen':''} onClick={()=>{setDailyTheme(null);setSelectedKind(x.id);setKindModalOpen(false);}}><LicensePlate plate={x.sample} kind={x.id} className="n0-kind-license"/><span><b>{x.name}</b>{x.id!=='civilian'&&<small className="kind-combo-hint" title={specialPlateExamples(x.id).join(' · ')}>{specialPlateExamples(x.id).length} особых комбинаций</small>}<small>{x.sample}</small></span>{selectedKind===x.id&&<i>✓</i>}</button>})}</div><button className="region-entry" onClick={()=>{setKindModalOpen(false);setRegionModalOpen(true);}}>📍 Регион: {selectedRegion} <span>›</span></button></section></div>}
       {regionModalOpen && <div className="selector-backdrop" onClick={()=>setRegionModalOpen(false)}><section className="selector-sheet region-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Регион</h2><p>{selectedKind==='civilian' ? <>Блатные номера и спецсерии · {specialCount} сочетание букв и региона. Введи серию, например АМР, чтобы найти регионы с бонусом ×3.</> : 'Номера выпадут только выбранного региона.'}</p><input className="region-search" value={regionSearch} onChange={e=>setRegionSearch(e.target.value)} placeholder="Код, название или серия"/><div className="region-options"><button className={selectedRegion==='*'?'chosen':''} onClick={()=>{setSelectedRegion('*');setRegionModalOpen(false);}}><b>🎲</b><span><strong>Любой регион</strong><small>Случайный регион</small></span></button>{REGIONS.filter(x=>(x.code+' '+x.name).toLowerCase().includes(regionSearch.trim().toLowerCase()) || (selectedKind==='civilian' && specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()))).map(x=><button key={x.code} className={selectedRegion===x.code?'chosen':''} onClick={()=>{setSelectedRegion(x.code);setRegionModalOpen(false);}}><b>{x.code}</b><span><strong>{x.name}</strong>{selectedKind==='civilian' && specialByRegion.has(x.code) && <small>{specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()) ? regionSearch.trim().toUpperCase() : specialByRegion.get(x.code)?.slice(0,3).join(' · ')} ×3</small>}</span></button>)}</div><small className="wallet-note">Кошелёк: {balance.toLocaleString('ru-RU')} ₽</small></section></div>}
       {streakOpen&&loginStreak&&<LoginStreak initData={tg?.initData??''} initial={loginStreak} onBalance={setBalance} onClose={()=>setStreakOpen(false)}/>}
       {dailyMissionOpen&&!streakOpen&&<DailyMission initData={tg?.initData??''} onClose={()=>setDailyMissionOpen(false)} onBalance={setBalance}/>}

@@ -1,3 +1,4 @@
+import { MARKET_RARITY_NAMES as rarityLabels, MARKET_RARITY_COLORS as rarityColors } from '../config/plateRarities';
 import {carImageUrl} from '../lib/carImages';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import {gameApi} from '../lib/gameApi';
@@ -14,8 +15,6 @@ const presets=[{multiplier:2,chance:40},{multiplier:3,chance:27},{multiplier:5,c
 const money=(v:number)=>Number(v).toLocaleString('ru-RU')+' ₽';
 const factor=(c:number)=>c===27?3:Math.round(8000/c)/100;
 const label=(v:number)=>v.toLocaleString('ru-RU',{maximumFractionDigits:2});
-const rarityLabels:Record<string,string>={common:'Обычный',uncommon:'Необычный',rare:'Редкий',superrare:'Сверхредкий',epic:'Эпический',legendary:'Легендарный',mythic:'Мифический'};
-const rarityColors:Record<string,string>={common:'#aeb5bc',uncommon:'#61cc89',rare:'#66aaff',superrare:'#62c8df',epic:'#ba8bff',legendary:'#efb15b',mythic:'#ff777e'};
 function itemName(k:Kind,name:string){return k==='car'?(carById(name)?.name??name.replace(/_/g,' ')):name;}
 function pendingKey(initData:string){try{const id=JSON.parse(new URLSearchParams(initData).get('user')??'{}').id;return Number.isSafeInteger(id)?'n0merok-item-upgrade:'+id:'';}catch{return '';}}
 function readPending(key:string):Pending|null{try{const v=JSON.parse(key?localStorage.getItem(key)??'null':'null');return v&&['plate','car'].includes(v.kind)&&typeof v.itemId==='string'&&Number.isInteger(v.chance)&&v.chance>=8&&v.chance<=55&&typeof v.requestId==='string'?v:null;}catch{return null;}}

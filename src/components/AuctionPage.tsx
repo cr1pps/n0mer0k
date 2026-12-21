@@ -1,3 +1,4 @@
+import { MARKET_RARITY_NAMES as rarityNames, MARKET_RARITY_COLORS as colors } from '../config/plateRarities';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import {gameApi} from '../lib/gameApi';
 import {CompactGaragePlate} from './GaragePlate';
@@ -7,8 +8,6 @@ type Plate={id:number;plate:string;reward:number;rarity?:string;plate_kind?:stri
 type State={coins:number;items:Lot[];plates:Plate[]};
 const money=(n:number)=>Number(n).toLocaleString('ru-RU')+' ₽';
 const statusNames:Record<string,string>={sold:'Продан',expired:'Без ставок',cancelled:'Отменён'};
-const rarityNames:Record<string,string>={common:'Обычный',uncommon:'Необычный',rare:'Редкий',superrare:'Сверхредкий',epic:'Эпический',legendary:'Легендарный',mythic:'Мифический'};
-const colors:Record<string,string>={common:'#b9bec8',uncommon:'#65d28c',rare:'#6cafff',superrare:'#62c8df',epic:'#bd91ff',legendary:'#f2c371',mythic:'#f47b9a'};
 function Face({plate,kind}:{plate:string;kind?:string}){return <div className="au-plate"><CompactGaragePlate plate={plate} kind={kind}/></div>;}
 export function AuctionPage({initData,onChanged}:{initData:string;onChanged:()=>void}){
  const [state,setState]=useState<State|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[create,setCreate]=useState(false),[plate,setPlate]=useState(''),[price,setPrice]=useState(''),[bid,setBid]=useState<Lot|null>(null),[clock,setClock]=useState(Date.now);

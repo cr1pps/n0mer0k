@@ -1,3 +1,5 @@
+import { LicensePlate } from './LicensePlate';
+import { MARKET_RARITY_NAMES as rarityNames, MARKET_RARITY_COLORS as rarityColors } from '../config/plateRarities';
 import {carImageUrl} from '../lib/carImages';
 
 import { useEffect, useId, useRef, useState } from 'react';
@@ -8,21 +10,8 @@ import { AuctionPage } from './AuctionPage';
 const MARKET_URL =
   'https://gudimsstrxjfoawmggab.supabase.co/functions/v1/market';
 
-function MarketPlate({ value }: { value: string }) {
-  const full = value.trim();
-  const match = /^(.*?)\s+(\d{2,3})$/.exec(full)
-    ?? /^([А-ЯA-Z]\d{3}[А-ЯA-Z]{2})(\d{2,3})$/i.exec(full);
-  const number = match?.[1] ?? full;
-  const region = match?.[2];
-  return <div className="mk-plate-frame" role="img" aria-label={full} title={full}>
-    <div className="mk-plate-face" aria-hidden="true">
-      <span className="mk-plate-body" style={{fontSize: (region ? Math.min(20, 148 / number.length) : Math.min(19, 130 / number.length)) + 'cqw'}}>{number}</span>
-      {region && <span className="mk-plate-code">
-        <span>{region}</span>
-        <span className="mk-plate-country">RUS<i /></span>
-      </span>}
-    </div>
-  </div>;
+function MarketPlate({value}:{value:string}){
+ return <div className="mk-plate-frame" title={value}><LicensePlate plate={value}/></div>;
 }
 
 type Listing = {
@@ -43,15 +32,7 @@ type MarketProps = {
   onRefresh: () => void | Promise<void>;
 };
 
-const rarityNames: Record<string, string> = {
-  common: 'Обычный',
-  uncommon: 'Необычный',
-  rare: 'Редкий',
-  epic: 'Эпический',
-  legendary: 'Легендарный',
-  mythic: 'Мифический',
-  exclusive: 'Эксклюзивный',
-};
+
 
 const money = (value: number) =>
   Number(value).toLocaleString('ru-RU');
@@ -83,10 +64,7 @@ export async function marketApi(
 }
 
 
-const rarityColors: Record<string, string> = {
-  common: '#a4a4a7', uncommon: '#42ca68', rare: '#4d9dff',
-  epic: '#bd86ff', legendary: '#f5cb4e', mythic: '#ff527f', exclusive: '#ff9e22',
-};
+
 type MarketTab = 'showcase' | 'bids' | 'mine';
 type MarketType = 'plate' | 'car';
 type TypeFilter = MarketType | 'all';

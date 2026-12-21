@@ -1,3 +1,5 @@
+// Legacy local TapGame catalogue. Do not import for server-backed plate generation.
+// Its historical six IDs are retained for compatibility; active plates use plateRarities.ts.
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' | 'secret';
 
 export interface RarityInfo {
