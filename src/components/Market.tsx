@@ -1,6 +1,6 @@
 import { LicensePlate } from './LicensePlate';
 import { MARKET_RARITY_NAMES as rarityNames, MARKET_RARITY_COLORS as rarityColors } from '../config/plateRarities';
-import {carImageUrl} from '../lib/carImages';
+import { CarThumbnail } from './CarVisual';
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -222,7 +222,7 @@ export function Market({ initData, onRefresh }: MarketProps) {
 
   function renderLot(item:Listing, showSeller=true){
     return <article key={item.id} className="mk-row">
-      <div className="mk-visual">{item.item_type==='plate'?<MarketPlate value={item.item_name} />:<img width={112} height={55} loading="lazy" decoding="async" src={carImageUrl(item.item_name)} alt={item.item_name.replace(/_/g,' ')} onError={e=>{e.currentTarget.style.visibility='hidden';}}/>}</div>
+      <div className="mk-visual">{item.item_type==='plate'?<MarketPlate value={item.item_name} />:<CarThumbnail id={item.item_name} name={item.item_name.replace(/_/g,' ')} width={112} height={55} market/>}</div>
       <div className="mk-info"><strong className="mk-price">{money(item.price)} {item.stars?'⭐':'₽'}</strong>{item.item_type==='car'&&<span className="mk-model">{item.item_name.replace(/_/g,' ').toUpperCase()}</span>}<span className="mk-rarity" style={{color:rarityColors[item.rarity]||'#bcbcbc'}}>{rarityNames[item.rarity]||item.rarity}</span>
       {showSeller&&<button type="button" className="mk-seller" title="Открыть профиль продавца" onClick={()=>setProfileTarget({listingId:item.id,name:item.seller_name||'Игрок'})}>{item.seller_name||'Игрок'}{item.is_mine?' · ты':''} ›</button>}</div>
       <button type="button" className={'mk-buy'+(item.is_mine?' mk-cancel':'')} disabled={busy} onClick={()=>{setActionError('');setSelected(item);}}>{item.is_mine?'Снять':'Купить'}</button>

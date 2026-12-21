@@ -1,10 +1,10 @@
 /// <reference types="vite/client" />
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {createPortal} from 'react-dom';
-import { CompactGaragePlate, CompactPlateFace } from './GaragePlate';
+import { CompactGaragePlate } from './GaragePlate';
+import { CarThumbnail, CarVisual as CarWithPlate } from './CarVisual';
 import {carDescriptions} from '../lib/carDescriptions';
 import './CarPlate.css';
-import {carImageUrl,carImageAnchor} from '../lib/carImages';
 import { gameApi } from '../lib/gameApi';
 import { getTelegram } from '../lib/telegram';
 import { marketApi, MarketSellButton } from './Market';
@@ -119,10 +119,9 @@ const containers: {id:string; name:string; rarity:CarRarity}[] = [
 ];
 
 function Sprite({folder,id,name,eager=false}:{folder:'cars'|'containers';id:string;name:string;eager?:boolean}) {
-  const [failed,setFailed] = useState(false);
+  const [failedId,setFailedId] = useState<string|null>(null);
   return <div className="cc-sprite" data-sprite={folder}>
-    {failed ? <span className="cc-fallback" role="img" aria-label={name}>{folder==='cars'?'🚘':'📦'}</span>
-      : <img src={folder==='cars'?carImageUrl(id):import.meta.env.BASE_URL+'assets/'+folder+'/'+id+'.png'} alt={name} width={512} height={512} loading={eager?"eager":"lazy"} decoding="async" onError={()=>setFailed(true)} />}
+    {folder==='cars'?<CarThumbnail id={id} name={name} eager={eager}/>:failedId===id?<span className="cc-fallback" role="img" aria-label={name}>📦</span>:<img key={id} src={import.meta.env.BASE_URL+'assets/containers/'+id+'.png'} alt={name} width={512} height={512} loading={eager?'eager':'lazy'} decoding="async" onError={()=>setFailedId(id)}/>}
   </div>;
 }
 
@@ -130,21 +129,6 @@ type MarketCar = {id:string;car_id:string;rarity:CarRarity;is_listed:boolean};
 type AttachedCar={id:string;car_id:string;rarity:CarRarity;plate_id:number|null;plate:string|null;plate_kind:string|null;plate_rarity:string|null;is_listed:boolean};
 type AttachPlate={id:number;plate:string;plate_kind:string;rarity:string;reward:number;attached_car:string|null};
 type AttachmentState={cars:AttachedCar[];plates:AttachPlate[]};
-/** All art and bumper lettering are drawn in the same 1000×1000 source space.
- *  The cropped viewBox is model-specific; changing dialogs cannot move the plate. */
-function CarWithPlate({id,name,plate,kind}:{id:string;name:string;plate?:string|null;kind?:string|null}){
- const [failed,setFailed]=useState(false);
- useEffect(()=>setFailed(false),[id]);
- const [center,x,y,width,angle]=carImageAnchor(id);
- const cropY=center*10-350;
- const scale=width*10/460;
- return <div className="cp-vehicle-art">
-  {failed?<span className="cp-vehicle-fallback" role="img" aria-label={name}>🚘</span>:<svg className="cp-vehicle-svg" viewBox={`0 ${cropY} 1000 700`} width="1000" height="700" preserveAspectRatio="xMidYMid meet" role="img" aria-label={plate?name+', номер '+plate:name}>
-   <image className="cp-vehicle-image" href={carImageUrl(id)} x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" onError={()=>setFailed(true)}/>
-   {plate&&<g className="cp-vehicle-mounted" transform={`translate(${x*10} ${y*10}) rotate(${angle}) scale(${scale}) translate(-230 -55.5)`}><CompactPlateFace plate={plate} kind={kind??undefined}/></g>}
-  </svg>}
- </div>;
-}
 function CarDialog({label,onDismiss,children,busy=false,drop=false}:{label:string;onDismiss:()=>void;children:ReactNode;busy?:boolean;drop?:boolean}){
  const ref=useRef<HTMLDialogElement>(null);
  useEffect(()=>{const el=ref.current;if(el&&!el.open)el.showModal();return()=>{if(el?.open)el.close();};},[]);
