@@ -1251,7 +1251,7 @@ bottomTab === 'market' ? (
 
           bottomTab === 'craft' ? <CraftPage onBack={()=>setBottomTab('more')}/> :
           bottomTab === 'business' ? <BusinessPage onBack={()=>setBottomTab('more')}/> :
-          bottomTab === 'world' ? <WorldPage regions={REGIONS} garage={garagePlates} selectedRegion={selectedRegion} busy={isRolling||pendingSpinCount!==null||batchSummaryOpen} onBack={()=>setBottomTab('more')} onChoose={code=>{if(generatingRef.current||isRolling||pendingSpinCount!==null||batchSummaryOpen||!regions.includes(code))return;setSelectedCountry('RU');setSelectedKind('civilian');setDailyTheme(null);setSelectedRegion(code);setTopTab('numbers');setBottomTab('play');pushToast('Выбран код '+code);}}/> :
+          bottomTab === 'world' ? <WorldPage regions={REGIONS} garage={garagePlates} selectedRegion={selectedRegion} busy={isRolling||pendingSpinCount!==null||batchSummaryOpen} onBack={()=>setBottomTab('more')} onChoose={code=>{if(generatingRef.current||isRolling||pendingSpinCount!==null||batchSummaryOpen||!regions.includes(code))return;setSelectedCountry('RU');setSelectedKind('civilian');setDailyTheme(null);setSelectedRegion(code);setTopTab('numbers');setBottomTab('play');}}/> :
           bottomTab === 'friends' ? <FriendsPage initData={tg?.initData??''} onBalance={setBalance} onChanged={()=>setStartupRetry(v=>v+1)}/> :
           <MoreMenu state={shopState} level={level} xp={xp} balance={balance} plateCount={garagePlates.length} onNavigate={destination=>{if(destination==='daily')setDailyMissionOpen(true);else setBottomTab(destination);}}/>}
         </section>

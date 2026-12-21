@@ -217,3 +217,54 @@
   .mission-v4 .dm-reward {border:1px solid #635334;padding:12px;border-radius:11px;background:var(--n0-gold-surface)!important}
   .mission-v4 .dm-reward b {color:var(--n0-gold-light)!important}
 }
+
+@layer collection {
+  .mode-tag {padding:5px 8px;color:var(--n0-gold-light);background:var(--n0-gold-surface);border-radius:8px;font-size:11px;font-weight:650}
+  .reference-app :is(.mode-copy,.upgrade-risk) {margin:0!important;color:var(--n0-muted)!important;font-size:12px!important;line-height:1.45!important;text-align:left}
+  .reference-app :is(.nw-card,.nc-card,.nb-card,.upgrade-console,.iu-inventory) {border:1px solid var(--n0-line)!important;background:var(--n0-card)!important;padding:11px!important;border-radius:14px!important}
+  .reference-app :is(.nw-card,.nc-card,.nb-card) summary {color:var(--n0-gold-light);padding:3px 0;font-weight:650;font-size:13px}
+  .reference-app :is(.nw-card,.nc-card,.nb-card)[open] summary {margin-bottom:9px}
+  .reference-app :is(.nw-card,.nc-card,.nb-card,.nb-grid) small {font-size:11px!important;line-height:1.4!important}
+  .reference-app :is(.nw-action,.nc-action,.nb-levels button[aria-pressed=true],.iu-tabs button[aria-pressed=true]) {background:var(--n0-gold)!important;color:var(--n0-ink)!important;border-color:var(--n0-gold)!important;min-height:39px}
+  .reference-app :is(.nw-progress i,.nw-progress>i) {background:var(--n0-gold)!important}
+  .reference-app .nw-card:focus {outline:none}
+  .reference-app .nw-selected {text-align:center}
+  .reference-app .nw-selected .n0-license-plate {max-width:245px!important}
+  .reference-app .nw-card input {font-size:16px!important}
+  .material-heading {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:13px}
+  .material-heading b,.profit-panel strong {color:var(--n0-gold-light)}
+  .reference-app .nc-art {border-radius:10px;overflow:hidden}
+  .reference-app .nc-recipes button {min-height:43px!important;font-size:12px!important}
+  .reference-app .nb-grid button {grid-template-columns:26px minmax(0,1fr)!important;align-items:center;gap:1px 8px!important;min-height:62px}
+  .nb-grid button svg {grid-row:span 2}
+  .profit-panel {display:grid;grid-template-columns:1.25fr 1fr;border:1px solid #55462d;background:linear-gradient(115deg,#332b20,#191a1e);border-radius:14px;padding:13px 10px}
+  .profit-panel>div {display:grid;gap:3px;text-align:center}
+  .profit-panel>div+div {border-left:1px solid #514938}
+  .profit-panel strong {font-variant-numeric:tabular-nums;font-size:clamp(16px,5vw,22px)}
+  .reference-app .profit-panel small {font-size:12px!important;color:var(--n0-text)!important}
+  .reference-app .iu-screen {background:transparent!important;gap:8px!important;padding-top:0!important}
+  .upgrade-console {display:grid;grid-template-columns:42% minmax(0,1fr);align-items:center;gap:8px}
+  .upgrade-console .iu-wheel-wrap {grid-area:1/1}
+  .upgrade-console .iu-wheel {width:100%!important;max-width:161px}
+  .upgrade-console .iu-slider {background:transparent!important;padding:0 6px!important;gap:10px;grid-template-columns:minmax(0,1fr)}
+  .iu-slider-top,.iu-slider-bottom {flex-wrap:wrap}
+  .reference-app .iu-slider-top strong {color:var(--n0-gold-light)!important}
+  .reference-app .iu-slider-bottom {font-size:12px!important;color:var(--n0-muted)!important}
+  .iu-slider-bottom span:last-child,.upgrade-risk b {color:#f6aaa2}
+  .reference-app .iu-selected {padding:8px;background:var(--n0-card);border-radius:10px;margin:0;font-size:13px}
+  .reference-app .iu-inventory-head h3 {font-size:14px!important}
+  .reference-app .iu-presets button[aria-pressed=true] small {color:var(--n0-gold-light)}
+  .reference-app .iu-overlay section {padding:16px!important}
+  .reference-app .iu-overlay section button {min-height:40px!important}
+}
+@layer collection {
+  .reference-app .iu-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reference-app .iu-tabs button {min-height:39px}
+  .reference-app .iu-slider input {accent-color:var(--n0-gold)}
+  .reference-app .iu-slider-top {gap:4px}
+  .reference-app .iu-slider-top strong {font-variant-numeric:tabular-nums}
+  @media(max-width:350px){
+    .mode-tag {padding:5px;font-size:10px}
+    .reference-app .iu-slider-top strong,.reference-app .iu-slider-top b {font-size:12px}
+  }
+}

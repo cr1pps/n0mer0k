@@ -78,20 +78,25 @@ export function PlateUpgrade({initData,onBack,onInventoryChanged,plateKinds={},a
  const displayChance=result?.chance??chance;
  const description=item?'Выбран '+itemName(kind,item.name):'Выбери вещь';
  return <section className="iu-screen" aria-label="Апгрейдер">
-  <header className="iu-head"><button type="button" className="iu-back" onClick={onBack} disabled={busy} aria-label="Назад">‹</button><h2>Апгрейдер</h2><span aria-hidden="true"/></header>
-  <p className="iu-intro">Выбери номер или машину и множитель. Повезёт — получишь вещь дороже <b>в {label(multiplier)} раза</b> или сумму игровыми деньгами. Не повезёт — вещь сгорит.</p>
-  <div className="iu-tabs"><button type="button" aria-pressed={kind==='plate'} disabled={locked} onClick={()=>changeKind('plate')}>Номера · {state?.plates.length??0}</button><button type="button" aria-pressed={kind==='car'} disabled={locked} onClick={()=>changeKind('car')}>Машины · {state?.cars.length??0}</button></div>
-  <div className="iu-presets">{presets.map(m=><button type="button" key={m.chance} disabled={locked} aria-pressed={chance===m.chance} onClick={()=>changeChance(m.chance)}><b>×{m.multiplier}</b><small>{m.chance}%</small></button>)}</div>
-  <div className="iu-slider"><div className="iu-slider-top"><b>Свой шанс</b><strong>{chance}% · ×{label(multiplier)}</strong></div><input type="range" min={8} max={55} step={1} value={chance} disabled={locked} aria-label="Свой шанс успеха" style={{background:'linear-gradient(to right,#ffa611 '+((chance-8)/47*100)+'%,#39393d '+((chance-8)/47*100)+'%)'}} onChange={e=>changeChance(Number(e.target.value))}/><div className="iu-slider-bottom"><span>8% — крупный выигрыш</span><span>55% — небольшой</span></div></div>
+  <header className="journey-head">
+   <button type="button" onClick={onBack} aria-label="Назад" disabled={busy}>‹</button>
+   <h2>Апгрейдер</h2><span className="mode-tag">Улучшение</span>
+  </header>
+  <div className="iu-tabs" role="group" aria-label="Тип предмета"><button type="button" aria-pressed={kind==='plate'} disabled={locked} onClick={()=>changeKind('plate')}>Номера · {state?.plates.length??0}</button><button type="button" aria-pressed={kind==='car'} disabled={locked} onClick={()=>changeKind('car')}>Машины · {state?.cars.length??0}</button></div>
+  <div className="iu-presets" role="group" aria-label="Множитель">{presets.map(m=><button type="button" key={m.chance} disabled={locked} aria-pressed={chance===m.chance} onClick={()=>changeChance(m.chance)}><b>×{m.multiplier}</b><small>{m.chance}%</small></button>)}</div>
+  <div className="upgrade-console">
+  <div className="iu-slider"><div className="iu-slider-top"><b>Успех</b><strong>{chance}% · ×{label(multiplier)}</strong></div><input type="range" min={8} max={55} step={1} value={chance} disabled={locked} aria-label="Свой шанс успеха" style={{background:'linear-gradient(to right,#d4af37 '+((chance-8)/47*100)+'%,#39393d '+((chance-8)/47*100)+'%)'}} onChange={e=>changeChance(Number(e.target.value))}/><div className="iu-slider-bottom"><span>Риск потери</span><span>{100-chance}%</span></div></div>
   <div className={"iu-wheel-wrap"+(result?(result.success?" iu-wheel-win":" iu-wheel-loss"):"")+(result&&animations?" iu-wheel-fx":"")}>
    <svg className="iu-wheel" viewBox="0 0 220 220" role="img" aria-label={'Вероятность успеха '+displayChance+'%'}>
-    <circle cx="110" cy="110" r="87" stroke="#621e1a" strokeWidth="19" fill="none"/>
-    <circle cx="110" cy="110" r="87" stroke="#ffa414" strokeWidth="19" fill="none" pathLength="100" strokeDasharray={displayChance+' '+(100-displayChance)} transform="rotate(-90 110 110)"/>
+    <circle cx="110" cy="110" r="87" stroke="#693438" strokeWidth="19" fill="none"/>
+    <circle cx="110" cy="110" r="87" stroke="#d4af37" strokeWidth="19" fill="none" pathLength="100" strokeDasharray={displayChance+' '+(100-displayChance)} transform="rotate(-90 110 110)"/>
     <g transform={'rotate('+angle+' 110 110)'}><circle cx="110" cy="13" r="10" fill="#fff" stroke="#090909" strokeWidth="3"/></g>
     <text className="iu-wheel-percent" x="110" y="106" textAnchor="middle">{displayChance}%</text>
-    <text className="iu-wheel-label" x="110" y="126" textAnchor="middle">{busy?'Прокрутка…':result?(result.success?'Успех':'Неудача'):item?'Шанс успеха':'выбери вещь'}</text>
+    <text className="iu-wheel-label" x="110" y="126" textAnchor="middle">{busy?'Прокрутка…':result?(result.success?'Успех':'Неудача'):item?'Шанс успеха':'Шанс успеха'}</text>
    </svg>
   </div>
+  </div>
+  <p className="upgrade-risk">При успехе получишь предмет дороже или монеты. <b>При неудаче потеряешь выбранный предмет.</b></p>
   {item&&!result&&<div className="iu-selected"><b>{description}</b><span>{money(item.value)} → <strong>{money(target)}</strong></span></div>}
   {result&&<UpgradeResultEffect key={result.request_id} result={result} animations={animations}/>}
   <button type="button" className="iu-action" disabled={busy||(!item&&!pending)} onClick={()=>pending?void attempt():setConfirm(true)}>{busy?'Апгрейд…':pending?'Проверить незавершённый апгрейд':item?'Апгрейд · ×'+label(multiplier):'Выбери номер или машину'}</button>
@@ -109,6 +114,6 @@ export function PlateUpgrade({initData,onBack,onInventoryChanged,plateKinds={},a
   })}</div>
   {!state&&!error?<p>Загрузка…</p>:state&&!visible.length?<p>{items.length?'Ничего не найдено':'Нет доступных предметов'}</p>:null}
   </div>
-  {confirm&&item&&<div className="iu-overlay" role="dialog" aria-modal="true" aria-label="Подтверждение апгрейда"><section><h3>Подтвердить апгрейд?</h3><p>{itemName(kind,item.name)} · {money(item.value)}</p><p>Шанс {chance}%, награда при успехе {money(target)}. При неудаче предмет исчезнет без компенсации. Успех даёт новый предмет или игровые монеты.</p><div><button type="button" onClick={()=>setConfirm(false)}>Отмена</button><button type="button" className="iu-action" onClick={()=>void attempt()}>Подтвердить</button></div></section></div>}
+  {confirm&&item&&<div className="iu-overlay" role="dialog" aria-modal="true" aria-label="Подтверждение апгрейда"><section><h3>Подтвердить апгрейд?</h3><p>{itemName(kind,item.name)} · {money(item.value)}</p><p>Успех — {chance}%. Награда — предмет или монеты на сумму {money(target)}. Риск потерять предмет без компенсации — {100-chance}%.</p><div><button type="button" onClick={()=>setConfirm(false)}>Отмена</button><button type="button" className="iu-action" onClick={()=>void attempt()}>Подтвердить</button></div></section></div>}
  </section>;
 }
