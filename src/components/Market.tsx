@@ -1,8 +1,10 @@
 import { LicensePlate } from './LicensePlate';
 import { MARKET_RARITY_NAMES as rarityNames, MARKET_RARITY_COLORS as rarityColors } from '../config/plateRarities';
 import { CarThumbnail } from './CarVisual';
+import { orderedMarketListings, marketServerSort, marketRarityAllowed, marketQuery, type MarketSort, type MarketTypeFilter } from '../lib/marketPresentation';
+import './MarketRefresh.css';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { TradeDialog } from './Social';
 import { AuctionPage } from './AuctionPage';
@@ -67,23 +69,15 @@ export async function marketApi(
 
 type MarketTab = 'showcase' | 'bids' | 'mine';
 type MarketType = 'plate' | 'car';
-type TypeFilter = MarketType | 'all';
+type TypeFilter = MarketTypeFilter;
 const pageSize = 30;
-
-function orderedListings(rows: Listing[], sort: string) {
-  return [...rows].sort((a,b) => {
-    if(sort === 'price_asc') return Number(a.price)-Number(b.price);
-    if(sort === 'price_desc') return Number(b.price)-Number(a.price);
-    return (Date.parse(b.created_at || '') || 0)-(Date.parse(a.created_at || '') || 0);
-  });
-}
 
 export function Market({ initData, onRefresh }: MarketProps) {
   const [tab,setTab] = useState<MarketTab>('showcase');
   const [itemType,setItemType] = useState<TypeFilter>('all');
   const [search,setSearch] = useState('');
   const [rarity,setRarity] = useState('');
-  const [sort,setSort] = useState('newest');
+  const [sort,setSort] = useState<MarketSort>('newest');
   const [items,setItems] = useState<Listing[]>([]);
   const [next,setNext] = useState<Partial<Record<MarketType,number>>>({});
   const [loading,setLoading] = useState(true);
@@ -130,7 +124,7 @@ export function Market({ initData, onRefresh }: MarketProps) {
 
   async function fetchPage(type:MarketType, offset:number):Promise<Listing[]> {
     const data:unknown = await marketApi(initData,'list',{
-      itemType:type, search:search.trim(), rarity:rarity||null, sort,
+      itemType:type, search:marketQuery(type,search), rarity:rarity||null, sort:marketServerSort(sort),
       v2:true, stars:starsOnly, mine:tab==='mine', offset, limit:pageSize,
     });
     if(!Array.isArray(data)) throw new Error('Некорректный ответ рынка');
@@ -152,7 +146,7 @@ export function Market({ initData, onRefresh }: MarketProps) {
         const offsets:Partial<Record<MarketType,number>>={};
         for(const entry of result)if(entry.rows.length>=pageSize)offsets[entry.type]=entry.rows.length;
         setNext(offsets);
-        setItems(orderedListings(result.flatMap(entry=>entry.rows),sort));
+        setItems(orderedMarketListings(result.flatMap(entry=>entry.rows),sort));
       }catch(e){if(generation.current===token)setError(e instanceof Error?e.message:'Ошибка загрузки рынка');}
       finally{if(generation.current===token)setLoading(false);}
     },search?180:0);
@@ -175,7 +169,7 @@ export function Market({ initData, onRefresh }: MarketProps) {
       setItems(previous=>{
         const combined=new Map(previous.map(item=>[item.id,item]));
         for(const entry of result)for(const item of entry.rows)combined.set(item.id,item);
-        return orderedListings([...combined.values()],sort);
+        return orderedMarketListings([...combined.values()],sort);
       });
     }catch(e){if(generation.current===token)setError(e instanceof Error?e.message:'Не удалось загрузить ещё лоты');}
     finally{if(generation.current===token){moreLock.current=false;setMoreLoading(false);}}
@@ -221,9 +215,9 @@ export function Market({ initData, onRefresh }: MarketProps) {
   }
 
   function renderLot(item:Listing, showSeller=true){
-    return <article key={item.id} className="mk-row">
+    return <article key={item.id} className="mk-row" data-mine={item.is_mine} style={{'--mk-lot-tone':rarityColors[item.rarity]||'#9CA3AF'} as CSSProperties}>
       <div className="mk-visual">{item.item_type==='plate'?<MarketPlate value={item.item_name} />:<CarThumbnail id={item.item_name} name={item.item_name.replace(/_/g,' ')} width={112} height={55} market/>}</div>
-      <div className="mk-info"><strong className="mk-price">{money(item.price)} {item.stars?'⭐':'₽'}</strong>{item.item_type==='car'&&<span className="mk-model">{item.item_name.replace(/_/g,' ').toUpperCase()}</span>}<span className="mk-rarity" style={{color:rarityColors[item.rarity]||'#bcbcbc'}}>{rarityNames[item.rarity]||item.rarity}</span>
+      <div className="mk-info"><span className="mk-lot-kind">{item.item_type==='plate'?'Номер':'Автомобиль'}{item.is_mine?' · Мой лот':''}</span><strong className="mk-price">{money(item.price)} {item.stars?'⭐':'₽'}</strong>{item.item_type==='car'&&<span className="mk-model">{item.item_name.replace(/_/g,' ').toUpperCase()}</span>}<span className="mk-rarity" style={{color:rarityColors[item.rarity]||'#bcbcbc'}}>{rarityNames[item.rarity]||item.rarity}</span>
       {showSeller&&<button type="button" className="mk-seller" title="Открыть профиль продавца" onClick={()=>setProfileTarget({listingId:item.id,name:item.seller_name||'Игрок'})}>{item.seller_name||'Игрок'}{item.is_mine?' · ты':''} ›</button>}</div>
       <button type="button" className={'mk-buy'+(item.is_mine?' mk-cancel':'')} disabled={busy} onClick={()=>{setActionError('');setSelected(item);}}>{item.is_mine?'Снять':'Купить'}</button>
     </article>;
@@ -248,23 +242,26 @@ export function Market({ initData, onRefresh }: MarketProps) {
     </div>
     {tab==='bids'?<AuctionPage initData={initData} onChanged={()=>{setReload(v=>v+1);void onRefresh();}}/>:<>
       <div className="mk-searchbar">
-        <input aria-label="Поиск лотов" value={search} placeholder="Поиск: 777, BMW…" onChange={e=>setSearch(e.target.value)}/>
-        <select aria-label="Сортировка" value={sort} onChange={e=>setSort(e.target.value)}>
+        <input type="search" maxLength={100} aria-label="Поиск лотов" value={search} placeholder="Поиск: 777, BMW…" onChange={e=>setSearch(e.target.value)}/>
+        <select aria-label="Сортировка" value={sort} onChange={e=>setSort(e.target.value as MarketSort)}>
           <option value="newest">Новые</option>
           <option value="price_asc">Дешевле</option>
           <option value="price_desc">Дороже</option>
+          <option value="rarity_desc">По редкости</option>
         </select>
         <button type="button" aria-label="Обновить рынок" disabled={loading||moreLoading||busy} onClick={()=>setReload(n=>n+1)}>↻</button>
       </div>
       <div className="mk-chips" role="group" aria-label="Тип лота">
-        {([['all','Всё'],['plate','Номера'],['car','Машины']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={itemType===id} onClick={()=>setItemType(id)}>{label}</button>)}
+        {([['all','Всё'],['plate','Номера'],['car','Машины']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={itemType===id} onClick={()=>{setItemType(id);if(!marketRarityAllowed(id,rarity))setRarity('');}}>{label}</button>)}
         <button type="button" aria-pressed={starsOnly} onClick={()=>setStarsOnly(v=>!v)}>⭐ За звёзды</button>
       </div>
       <div className="mk-chips" role="group" aria-label="Редкость">
         <button type="button" aria-pressed={rarity===''} onClick={()=>setRarity('')}>Любая редкость</button>
-        {Object.entries(rarityNames).map(([id,label])=><button type="button" key={id} aria-pressed={rarity===id} onClick={()=>setRarity(id)}><span className="mk-dot" style={{background:rarityColors[id]}}/>{label}</button>)}
+        {Object.entries(rarityNames).filter(([id])=>marketRarityAllowed(itemType,id)).map(([id,label])=><button type="button" key={id} aria-pressed={rarity===id} onClick={()=>setRarity(id)}><span className="mk-dot" style={{background:rarityColors[id]}}/>{label}</button>)}
       </div>
 
+      <div className="mk-summary"><span>{loading?'Поиск объявлений…':'Загружено: '+items.length+(Object.keys(next).length?' · есть ещё':'')}</span><button type="button" className="mk-reset" onClick={()=>{setSearch('');setRarity('');setItemType('all');setSort('newest');setStarsOnly(false);}}>Сбросить фильтры</button></div>
+      {sort!=='newest'&&<p className="mk-note mk-sort-note">{sort==='rarity_desc'?'По редкости среди загруженных лотов.':'Стоимость сравнивается отдельно в ₽ и Stars среди загруженных лотов.'}</p>}
       {error&&<div className="market-error" role="alert">{error}</div>}
       {loading?<div className="mk-empty" role="status">Загрузка рынка…</div>:items.length===0?
         (!error&&<div className="mk-empty"><h3>Лотов пока нет</h3><p>{tab==='mine'?'Выстави номер или машину из гаража.':'Попробуй изменить фильтры.'}</p></div>):
@@ -279,7 +276,7 @@ export function Market({ initData, onRefresh }: MarketProps) {
       <dialog ref={dialogRef} className="market-sell-dialog" aria-labelledby={dialogTitle} onCancel={e=>{e.preventDefault();if(!busy)setSelected(null);}} onClick={e=>{if(e.target===e.currentTarget&&!busy)setSelected(null);e.stopPropagation();}}>
         <div className="market-sell-body">
           <header className="market-sell-header"><div><small>РЫНОК ИГРОКОВ</small><h3 id={dialogTitle}>{selected.is_mine?'Снять объявление?':'Подтверждение покупки'}</h3></div><button type="button" className="market-sell-close" disabled={busy} aria-label="Закрыть" onClick={()=>setSelected(null)}>×</button></header>
-          <div className="market-sell-preview">{selected.item_type==='plate'?<MarketPlate value={selected.item_name} />:<strong>{selected.item_name.replace(/_/g,' ')}</strong>}<strong className="market-price">{money(selected.price)} {selected.stars?'⭐':'₽'}</strong></div>
+          <div className="market-sell-preview">{selected.item_type==='plate'?<MarketPlate value={selected.item_name} />:<div className="mk-dialog-car"><CarThumbnail id={selected.item_name} name={selected.item_name.replace(/_/g,' ')} eager width={180} height={95} market/></div>}<strong className="market-price">{money(selected.price)} {selected.stars?'⭐':'₽'}</strong></div>
           <p className="market-sell-note">{selected.is_mine?'Предмет останется в твоей коллекции.':'Предмет будет добавлен в твою коллекцию.'}</p>
           {selected.stars&&!selected.is_mine&&<>
             <p className="market-sell-note">Игровые звёзды можно потратить только в игре. Вывода в Telegram нет.</p>

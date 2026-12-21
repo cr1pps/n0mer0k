@@ -1,0 +1,22 @@
+/* Market 2.0: presentation only, no purchase or sale behavior changes. */
+#root .reference-app .market-compact .mk-tabs{background:#151922;border:1px solid #252b36;border-radius:12px}
+#root .reference-app .market-compact .mk-tabs button[aria-pressed=true]{background:#3a3120;color:#f1d58a}
+#root .reference-app .market-compact .mk-searchbar{grid-template-columns:minmax(0,1fr) minmax(84px,auto) 36px;background:#151922;border:1px solid #343b49;gap:4px;padding:4px 5px 4px 8px}
+#root .reference-app .market-compact .mk-searchbar select{max-width:122px;width:100%;min-height:36px;font-size:12px}
+#root .reference-app .market-compact .mk-chips button{border:1px solid #343b49;background:#1c212b;color:#c5cbd6}
+#root .reference-app .market-compact .mk-chips button[aria-pressed=true]{border-color:#a88b4c;background:#3a3120;color:#f1d58a}
+#root .reference-app .market-compact .mk-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#a5afbe;min-width:0}
+#root .reference-app .market-compact .mk-reset{border:0;background:transparent;color:#f1d58a;padding:5px 2px;min-height:32px;font-size:11px}
+#root .reference-app .market-compact .mk-list{background:transparent;border:0;gap:6px;overflow:visible}
+#root .reference-app .market-compact .mk-row{border:1px solid #343b49;border-left:3px solid var(--mk-lot-tone,#697383);border-radius:11px;background:#151922;grid-template-columns:minmax(0,34%) minmax(0,1fr) auto;gap:6px;padding:9px 7px;min-width:0}
+#root .reference-app .market-compact .mk-row:last-child{border-bottom:1px solid #343b49}
+#root .reference-app .market-compact .mk-row[data-mine=true]{background:#1b2635}
+#root .reference-app .market-compact .mk-price{color:#f1d58a;font-size:clamp(12px,3.8vw,16px)}
+#root .reference-app .market-compact .mk-lot-kind{font-size:10px;color:#a5afbe;line-height:1.15;overflow-wrap:anywhere}
+#root .reference-app .market-compact .mk-buy{border-radius:9px;min-height:38px;min-width:50px;padding:6px;background:#d4af37;color:#18140a}
+#root .reference-app .market-compact .mk-buy.mk-cancel{background:#252b36;color:#f1d58a}
+#root .reference-app .market-compact .mk-more{border-radius:10px;background:#1c212b;border:1px solid #343b49}
+#root .reference-app .market-compact .mk-sort-note{text-align:left;line-height:1.35}
+.market-sell-preview .mk-dialog-car{width:min(180px,100%);height:95px;display:grid;place-items:center;min-width:0;margin:auto}
+.market-sell-preview .mk-dialog-car img{width:100%;height:100%;object-fit:contain;display:block}
+@media(max-width:350px){#root .reference-app .market-compact .mk-searchbar{grid-template-columns:minmax(0,1fr) minmax(76px,96px) 32px}#root .reference-app .market-compact .mk-row{gap:4px;padding:7px 5px}}
