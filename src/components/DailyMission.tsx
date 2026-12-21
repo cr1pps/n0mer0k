@@ -1,46 +1,47 @@
 import { useEffect,useRef,useState } from 'react';
+import { createPortal } from 'react-dom';
 import { gameApi } from '../lib/gameApi';
+import { validDailyTask,missionView,missionMetric,type DailyTask } from '../lib/dailyMissionView';
 import './DailyMission.css';
-type Task={id:string;title:string;description:string;metric:string;target:number;progress:number;reward:number;day:string;claimed:boolean;reset_at:string};
-type Claim={task:Task;coins:number;paid:number};
+type Claim={task:DailyTask;coins:number;paid:number};
 const money=(n:number)=>Number(n).toLocaleString('ru-RU');
 export function DailyMission({initData,onClose,onBalance}:{initData:string;onClose:()=>void;onBalance:(value:number)=>void}){
- const [task,setTask]=useState<Task|null>(null);
+ const [task,setTask]=useState<DailyTask|null>(null);
  const [error,setError]=useState('');
  const [busy,setBusy]=useState(false);
+ const [loading,setLoading]=useState(true);
  const [refresh,setRefresh]=useState(0);
  const [paid,setPaid]=useState(0);
  const [clock,setClock]=useState(Date.now);
- const closeRef=useRef<HTMLButtonElement>(null);
- useEffect(()=>{closeRef.current?.focus();const timer=window.setInterval(()=>setClock(Date.now()),1000);return()=>window.clearInterval(timer);},[]);
- useEffect(()=>{let active=true;setError('');gameApi<Task>(initData,'daily_task_state').then(t=>{if(active)setTask(t);}).catch(e=>{if(active)setError(e instanceof Error?e.message:'Не удалось загрузить задание');});return()=>{active=false;};},[initData,refresh]);
- useEffect(()=>{if(task&&Date.parse(task.reset_at)<=clock&&!busy){setTask(null);setPaid(0);setRefresh(r=>r+1);}},[task,clock,busy]);
- const complete=Boolean(task&&task.progress>=task.target);
- const seconds=Math.max(0,Math.ceil(((task?Date.parse(task.reset_at):clock)-clock)/1000));
- const remaining=[Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(v=>String(v).padStart(2,'0')).join(':');
+ const dialogRef=useRef<HTMLDialogElement>(null);
+ const request=useRef(0),claimLock=useRef(false),expiredDay=useRef('');
+ useEffect(()=>{const dialog=dialogRef.current;const previous=document.activeElement;if(dialog&&!dialog.open)dialog.showModal();const timer=window.setInterval(()=>setClock(Date.now()),1000);return()=>{window.clearInterval(timer);if(dialog?.open)dialog.close();if(previous instanceof HTMLElement&&previous.isConnected)previous.focus({preventScroll:true});};},[]);
+ useEffect(()=>{setTask(null);setPaid(0);setBusy(false);claimLock.current=false;expiredDay.current='';return()=>{++request.current;};},[initData]);
+ useEffect(()=>{const token=++request.current;setError('');setLoading(true);gameApi<DailyTask>(initData,'daily_task_state').then(t=>{if(request.current!==token)return;if(!validDailyTask(t))throw new Error('Сервер вернул некорректное задание');setTask(t);setClock(Date.now());}).catch(e=>{if(request.current===token)setError(e instanceof Error?e.message:'Не удалось загрузить задание');}).finally(()=>{if(request.current===token)setLoading(false);});return()=>{++request.current;};},[initData,refresh]);
+ const view=task?missionView(task,clock):null;
+ useEffect(()=>{if(task&&view?.expired&&!busy&&!loading&&expiredDay.current!==task.day){expiredDay.current=task.day;setPaid(0);setRefresh(r=>r+1);}},[task,view?.expired,busy,loading]);
+ function reload(){if(!claimLock.current&&!loading){setRefresh(r=>r+1);}}
  async function claim(){
-  if(!task||!complete||task.claimed||busy)return;
-  setBusy(true);setError('');
-  try{const r=await gameApi<Claim>(initData,'daily_task_claim',{day:task.day});setTask(r.task);onBalance(Number(r.coins));setPaid(Number(r.paid));}
-  catch(e){setError(e instanceof Error?e.message:'Не удалось получить награду');setRefresh(v=>v+1);}
-  finally{setBusy(false);}
+  if(!task||!view?.complete||missionView(task,Date.now()).expired||task.claimed||busy||loading||claimLock.current)return;
+  claimLock.current=true;const token=++request.current;setBusy(true);setError('');
+  try{const r=await gameApi<Claim>(initData,'daily_task_claim',{day:task.day});if(request.current!==token)return;if(!validDailyTask(r.task)||!Number.isSafeInteger(r.coins)||r.coins<0||!Number.isSafeInteger(r.paid)||r.paid<0)throw new Error('Не удалось подтвердить результат. Обнови прогресс.');setTask(r.task);onBalance(r.coins);setPaid(r.paid);}
+  catch(e){if(request.current===token){setError(e instanceof Error?e.message:'Не удалось получить награду');setRefresh(v=>v+1);}}
+  finally{if(request.current===token){claimLock.current=false;setBusy(false);}}
  }
- return <div className="dm-backdrop" onClick={()=>{if(!busy)onClose();}} onKeyDown={e=>{if(e.key==='Escape'&&!busy)onClose();}}>
-  <section className="dm-window" role="dialog" aria-modal="true" aria-labelledby="dm-title" onClick={e=>e.stopPropagation()}>
-   <button type="button" className="dm-close" ref={closeRef} disabled={busy} onClick={onClose} aria-label="Закрыть">×</button>
-   <div className="dm-kicker">N0MER0K / DAILY</div>
-   <div className="dm-art" aria-hidden="true"><svg viewBox="0 0 96 96" fill="none"><path d="M48 4 87 26v44L48 92 9 70V26L48 4Z" fill="#2b271e" stroke="#a88449" strokeWidth="1.5"/><path d="M48 11 80 30v36L48 85 16 66V30L48 11Z" stroke="#72572f"/><rect x="27" y="29" width="42" height="41" rx="6" fill="#e1bd79" stroke="#f8e3b2" strokeWidth="2"/><path d="M27 41h42M37 24v10m22-10v10" stroke="#5d4223" strokeWidth="3" strokeLinecap="round"/><path d="m37 54 7 7 14-15" stroke="#4b371f" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/><path d="m79 17 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#f3d28a"/></svg></div>
-   <h2 id="dm-title">Ежедневное задание</h2>
-   {task?<><div className="dm-time"><span>До нового задания</span><b>{remaining}</b></div>
-    <div className="dm-task"><div className="dm-task-head"><small>ЗАДАНИЕ НА СЕГОДНЯ</small><span>{task.claimed?'✓ Получено':complete?'Выполнено':'В процессе'}</span></div><h3>{task.title}</h3><p>{task.description}</p>
-    <div className="dm-progress-head"><span>Прогресс</span><b>{money(task.progress)} / {money(task.target)}</b></div><div className="dm-track" role="progressbar" aria-label="Прогресс задания" aria-valuenow={task.progress} aria-valuemin={0} aria-valuemax={task.target}><i style={{width:Math.min(100,task.progress/task.target*100)+'%'}}/></div></div>
-    <div className="dm-reward"><span>Награда</span><b>+{money(task.reward)} ₽</b></div>
-    {paid>0&&<p className="dm-paid" role="status">Награда зачислена на баланс!</p>}
-    {complete&&!task.claimed?<button type="button" className="dm-action" disabled={busy} onClick={()=>void claim()}>{busy?'Получаем…':'Забрать награду'}</button>:<button type="button" className="dm-action" disabled={busy} onClick={onClose}>{task.claimed?'Продолжить игру':'Перейти в игру'}</button>}
-    {!task.claimed&&<button type="button" className="dm-secondary" disabled={busy} onClick={()=>setRefresh(r=>r+1)}>Обновить прогресс</button>}
+ return createPortal(<dialog className="dm-window" ref={dialogRef} aria-labelledby="dm-title" onCancel={e=>{e.preventDefault();if(!claimLock.current)onClose();}} onClick={e=>{if(e.target===e.currentTarget&&!claimLock.current)onClose();}}>
+  <div className="dm-body">
+   <header className="dm-header"><div><small className="dm-kicker">N0MEROK / МИССИИ</small><h2 id="dm-title">Задания дня</h2></div><button type="button" className="dm-close" disabled={busy} onClick={onClose} aria-label="Закрыть">×</button></header>
+   {task&&view?<><div className="dm-time"><span>До обновления · UTC</span><b>{view.remaining}</b></div>
+    <div className="dm-task" data-state={task.claimed?'claimed':view.complete&&!view.expired?'ready':'active'}><div className="dm-task-head"><small>{missionMetric(task.metric)}</small><span>{view.status}</span></div><h3>{task.title}</h3><p>{task.description}</p>
+    <div className="dm-progress-head"><span>{money(view.progress)} / {money(task.target)}</span><b>{view.percent}%</b></div><div className="dm-track" role="progressbar" aria-label="Прогресс задания" aria-valuenow={view.progress} aria-valuemin={0} aria-valuemax={task.target}><i style={{width:view.percent+'%'}}/></div></div>
+    <div className="dm-reward"><span>{task.claimed?'Награда получена':'Награда задания'}</span><b>+{money(task.reward)} ₽</b></div>
+    {paid>0&&<p className="dm-paid" role="status">Зачислено: +{money(paid)} ₽</p>}
+    {view.expired?<button type="button" className="dm-action" disabled={busy||loading} onClick={reload}>Обновить задание</button>:view.complete&&!task.claimed?<button type="button" className="dm-action" disabled={busy||loading} onClick={()=>void claim()}>{busy?'Получаем…':'Забрать награду'}</button>:<button type="button" className="dm-action" disabled={busy} onClick={onClose}>{task.claimed?'Продолжить игру':'Перейти в игру'}</button>}
    </>:!error?<p role="status" className="dm-loading">Загружаем задание…</p>:null}
-   {error&&<div className="dm-error" role="status">{error}<button type="button" disabled={busy} onClick={()=>setRefresh(r=>r+1)}>Повторить</button></div>}
+   {loading&&task&&<p className="dm-loading" role="status">Обновляем прогресс…</p>}
+   {error&&<p className="dm-error" role="alert">{error}</p>}
+   {(!task||!task.claimed||error)&&<button type="button" className="dm-secondary" disabled={busy||loading} onClick={reload}>{error?'Повторить':'Обновить прогресс'}</button>}
    <small className="dm-foot">Новое задание каждый день в 00:00 UTC. Прогресс хранится на сервере. Награда выдаётся один раз.</small>
-  </section>
- </div>;
+  </div>
+ </dialog>,document.body);
 }
