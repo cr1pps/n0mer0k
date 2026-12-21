@@ -1,3 +1,4 @@
+import {useState} from 'react';
 import { levelProgress,rankName } from '../lib/levelProgress';
 import { ShopProfile, type ShopState } from './StarsShop';
 import './MoreMenu.css';
@@ -31,6 +32,8 @@ function MenuIcon({name}:{name:IconName}) {
  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>;
 }
 const links: {id:Destination;title:string;description:string;tone:string}[] = [
+ {id:'friends',title:'Друзья',description:'Запросы и обмены',tone:'neutral'},
+ {id:'settings',title:'Настройки',description:'Звук и управление',tone:'neutral'},
  {id:'craft',title:'Мастерская',description:'Пробный крафт',tone:'purple'},
  {id:'business',title:'Бизнесы',description:'Симулятор развития',tone:'gold'},
  {id:'world',title:'Игровой мир',description:'Региональные коды',tone:'gold'},
@@ -44,29 +47,41 @@ const links: {id:Destination;title:string;description:string;tone:string}[] = [
  {id:'garage',title:'Гараж',description:'Номера и авто',tone:'blue'},
  {id:'market',title:'Рынок',description:'Торговля и аукцион',tone:'cyan'},
  {id:'event',title:'События',description:'Подарки и акции',tone:'purple'},
- {id:'friends',title:'Друзья',description:'Приглашения и обмен',tone:'blue'},
- {id:'settings',title:'Настройки',description:'Звук и управление',tone:'neutral'}
+
+
 ];
 export function MoreMenu({state,level,xp,balance,plateCount,onNavigate}:{state:ShopState|null;level:number;xp:number;balance:number;plateCount:number;onNavigate:(destination:Destination)=>void}){
+ const [query,setQuery]=useState('');
+ const needle=query.trim().toLowerCase().replace(/ё/g,'е');
+ const showHelp=!needle||"помощь справка правила игры документы условия конфиденциальность как играть".includes(needle);
+ const filtered=links.filter(link=>(link.title+' '+link.description).toLowerCase().replace(/ё/g,'е').includes(needle));
  const progress=levelProgress(xp,level);
  const money=new Intl.NumberFormat('ru-RU').format(balance);
  return <section className="more-hub" aria-label="Ещё">
-  <header className="mh-heading"><div><span className="mh-kicker">N0MER0K / ЛИЧНЫЙ КАБИНЕТ</span><h2>Ещё</h2></div><span className="mh-mark" aria-hidden="true"><i/><i/><i/></span></header>
+  <header className="mh-heading">
+   <h2>Ещё</h2>
+   <button className="hub-options" type="button" onClick={()=>onNavigate('settings')}><MenuIcon name="settings"/>Настройки</button>
+  </header>
   <div className="mh-player">
    {state?<ShopProfile state={state}/>:<div className="mh-fallback-profile"><span className="mh-avatar">N</span><div><b>Игрок N0MER0K</b><small>Коллекционер номеров</small></div></div>}
    <div className="mh-progress-head"><b>Ур. {level} · {rankName(level)}</b><span>{progress.current} / {progress.needed} XP</span></div>
    <div className="mh-progress" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuenow={progress.percent} aria-valuemin={0} aria-valuemax={100}><i style={{width:progress.percent+'%'}}/></div>
    <div className="mh-stats"><div><MenuIcon name="wallet"/><span>Баланс<b>{money} ₽</b></span></div><div><MenuIcon name="plate"/><span>Номеров<b>{plateCount.toLocaleString('ru-RU')}</b></span></div></div>
   </div>
+  <label className="hub-search"><input type="search" aria-label="Поиск по разделам" placeholder="Найти раздел" maxLength={70} value={query} onChange={e=>setQuery(e.target.value)}/></label>
+  {!showHelp && !filtered.length && <p className="hub-empty">Ничего не найдено</p>}
   {([
     {title:'Коллекция и торговля',ids:['garage','market','upgrade','shop']},
     {title:'Прогресс и события',ids:['daily','season','event','achievements','luck','prestige']},
     {title:'Игровой мир',ids:['world','business','craft']},
-    {title:'Общение и настройки',ids:['friends','settings']}
-   ] as {title:string;ids:Destination[]}[]).map(group=><section className="mh-section" key={group.title}><h3>{group.title}</h3><div className="mh-grid mh-menu-grid">
-   {links.filter(link=>group.ids.includes(link.id)).map(link=><button type="button" className={'mh-tile mh-compact-tile mh-tone-'+link.tone} key={link.id} onClick={()=>onNavigate(link.id)}><span className="mh-icon"><MenuIcon name={link.id}/></span><span className="mh-compact-copy"><b>{link.title}</b><small>{link.description}</small></span></button>)}
+    {title:'Другие разделы',ids:needle?['friends','settings']:[]}
+
+   ] as {title:string;ids:Destination[]}[]).filter(group=>filtered.some(link=>group.ids.includes(link.id))).map(group=><section className="mh-section" key={group.title}><h3>{group.title}</h3><div className="mh-grid mh-menu-grid">
+   {filtered.filter(link=>group.ids.includes(link.id)).map(link=><button type="button" className={'mh-tile mh-compact-tile mh-tone-'+link.tone} key={link.id} onClick={()=>onNavigate(link.id)}><span className="mh-icon"><MenuIcon name={link.id}/></span><span className="mh-compact-copy"><b>{link.title}</b><small>{link.description}</small></span></button>)}
   </div></section>)}
-  <section className="mh-section"><h3>Помощь</h3><div className="mh-grid mh-menu-grid"><HelpCenter/></div></section>
+  {showHelp && <section className="mh-section"><h3>{needle?'Помощь':'Общение и помощь'}</h3><div className="mh-grid mh-menu-grid">
+   {!needle&&<button type="button" className="mh-tile mh-compact-tile" onClick={()=>onNavigate('friends')}><span className="mh-icon"><MenuIcon name="friends"/></span><span className="mh-compact-copy"><b>Друзья</b><small>Запросы и обмены</small></span></button>}
+   <HelpCenter/></div></section>}
   <button type="button" className="mh-return" onClick={()=>onNavigate('play')}><MenuIcon name="play"/>Вернуться в игру</button>
  </section>;
 }

@@ -121,3 +121,51 @@
   .cc-purchase footer button:first-child {background:var(--n0-surface)!important;color:var(--n0-text)!important}
   .cc-purchase footer button:last-child, .cp-vehicle-dialog .cp-gold {background:var(--n0-gold)!important;color:var(--n0-ink)!important}
 }
+
+@layer collection {
+  .preferences {display:grid;gap:10px;text-align:left}
+  .preferences header,.ref-summary {display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .reference-app :is(.preferences header,.mh-heading,.fr-head) h2 {margin:0!important;font-size:23px!important}
+  .reference-app :is(.preferences header button,.hub-options,.fr-head button) {
+    display:flex;align-items:center;gap:6px;min-height:38px;padding:8px 12px;
+    font-size:13px;border:1px solid var(--n0-control-line);color:var(--n0-gold-light)!important;
+  }
+  .hub-options svg,.pref-toggle svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--n0-gold-light)}
+  .reference-app :is(.preferences,.mh-section) h3 {margin:6px 0 0!important;font-size:13px!important;letter-spacing:normal!important;text-transform:none!important;color:var(--n0-muted)!important}
+  .pref-box,.ref-card {border-radius:14px;background:var(--n0-card);border:1px solid var(--n0-line);padding:0 12px;min-width:0}
+  .pref-toggle {display:grid;grid-template-columns:22px 1fr 42px;align-items:center;gap:10px;text-align:left;width:100%;padding:13px 0!important;background:transparent!important;color:var(--n0-text)!important;border:0!important;border-radius:0!important}
+  .pref-toggle+.pref-toggle,.pref-batch {border-top:1px solid var(--n0-line)!important}
+  .preferences b {font-size:14px;line-height:1.3}
+  .preferences small,.preferences p,.ref-card p,.ref-card small {display:block;font-size:12px;color:var(--n0-muted);line-height:1.4;margin:3px 0 0;font-weight:400}
+  .pref-toggle i {display:block;width:42px;height:25px;border-radius:14px;background:#40495a;padding:3px}
+  .pref-toggle i::after {display:block;content:'';width:19px;height:19px;background:white;border-radius:50%}
+  .pref-toggle[aria-checked=true] i {background:var(--n0-gold)}
+  .pref-toggle[aria-checked=true] i::after {transform:translateX(17px);background:#201c10}
+  .pref-batch {padding:12px 0}
+  .pref-batch>div,.reference-app .fr-tabs {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:8px}
+  .pref-batch button,.preferences>.gold-action {min-height:40px;border:1px solid var(--n0-line);font-size:14px}
+  .preferences p {text-align:center}
+  .reference-app .pref-batch button[aria-pressed=true],.reference-app .fr-tabs button[aria-pressed=true],.reference-app .ref-summary .fr-gold {background:var(--n0-gold)!important;color:var(--n0-ink)!important}
+  .reference-app .mh-section {display:grid;gap:7px}
+  .reference-app .mh-tile .mh-icon {color:var(--n0-gold-light)!important;background:var(--n0-gold-surface)!important;border:0!important}
+  .reference-app .mh-tile .mh-compact-copy b {color:var(--n0-text)!important}
+  .reference-app .mh-progress i {background:var(--n0-gold)!important}
+  .hub-search input {width:100%;min-height:42px;border-radius:10px;border:1px solid var(--n0-control-line);padding:8px 12px;font-size:16px}
+  .hub-empty {color:var(--n0-muted);text-align:center}
+  .ref-card {padding:12px;display:grid;gap:9px}
+  .ref-summary>div {display:grid;gap:2px;overflow-wrap:anywhere}
+  .ref-summary b {font-size:16px;color:var(--n0-gold-light);font-variant-numeric:tabular-nums}
+  .ref-summary button {flex:none}
+  .ref-buttons,.ref-form {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .ref-buttons button {font-size:12px;min-height:47px!important;padding:5px 8px!important}
+  .ref-buttons button:first-child {display:grid;grid-template-columns:1fr 17px;text-align:left;align-items:center;gap:0 5px}
+  .ref-buttons svg {width:17px;grid-area:1/2/3/3;color:var(--n0-gold-light)}
+  .ref-buttons span {font-size:10px;color:var(--n0-muted)}
+  .ref-buttons strong {user-select:text}
+  .ref-card .ref-feedback {color:var(--n0-gold-light);overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+  .ref-form {grid-template-columns:1fr auto;margin-top:6px}
+  .reference-app .fr-add summary {color:var(--n0-gold-light)!important;min-height:30px;line-height:30px}
+  .reference-app .fr-tabs button {font-size:clamp(11px,3vw,13px)!important;padding:6px 2px!important}
+  .reference-app .fr-person-name b,.reference-app .fr-offer b {overflow-wrap:anywhere;white-space:normal!important}
+  .reference-app .fr-mini button {min-width:36px}
+}

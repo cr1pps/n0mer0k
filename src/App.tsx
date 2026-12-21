@@ -249,6 +249,7 @@ export default function App() {
   const [garageView,setGarageView]=useState<'numbers'|'cars'>('numbers');
   const [garageFilters,setGarageFilters]=useState<GarageFilters>(DEFAULT_GARAGE_FILTERS);
   useEffect(()=>{if(bottomTab!=='garage')setGarageView('numbers');},[bottomTab]);
+  const [settingsSaved,setSettingsSaved]=useState<boolean|null>(null);
   const [settings, setSettings] = useState(() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem('n0merok-settings') || '{}');
@@ -642,7 +643,7 @@ export default function App() {
 
 
   useEffect(() => {
-    try { window.localStorage.setItem('n0merok-settings', JSON.stringify(settings)); } catch {}
+    try { window.localStorage.setItem('n0merok-settings', JSON.stringify(settings)); setSettingsSaved(true); } catch { setSettingsSaved(false); }
     document.documentElement.classList.toggle('n0merok-reduce-motion', !settings.animations);
   }, [settings]);
 
@@ -1097,17 +1098,33 @@ export default function App() {
         <section className="shop-screen" aria-label="Магазин"><StarsShop tg={tg} state={shopState} refresh={refreshShop} onEquip={equipShop} error={shopError||(!shopInit?'Открой игру через Telegram':'')}/></section>
       ) : bottomTab === 'achievements' ? renderAchievements() : bottomTab==='season'?<SeasonPage initData={tg?.initData??''} onBalance={setBalance} onTickets={setSeasonTickets} onInventoryChanged={async()=>{if(!tg?.initData)return;const {player,garage,luck_progress}=await gameApi<{player:GamePlayer;garage:SavedPlate[];luck_progress:LuckProgress}>(tg.initData,'profile');setBalance(Number(player.coins));setXp(Number(player.xp));setLevel(Number(player.level));setAchievements(player.achievements||{});setSeasonTickets(Number(player.season_tickets??0));if(luck_progress)setLuckProgress(luck_progress);setGaragePlates(garage.map(g=>({id:Number(g.id),plate:g.plate,rarity:g.rarity as Rarity,reward:Number(g.reward),status:'garage' as const,kind:g.plate_kind as PlateKind,seasonalEventId:g.seasonal_event_id??null,isVault:Boolean(g.is_vault)})));}} onBack={()=>setBottomTab('more')}/>:bottomTab==='prestige'?<PrestigePage initData={tg?.initData??''} onPlayer={p=>{applyAchievementPlayer(p);void refreshShop().catch(()=>{});}} onBack={()=>setBottomTab('more')}/>:bottomTab === 'upgrade' ? <PlateUpgrade initData={tg?.initData??''} plateKinds={Object.fromEntries(garagePlates.filter(p=>p.id!=null).map(p=>[String(p.id),p.kind??'civilian']))} animations={settings.animations} onInventoryChanged={refreshUpgradeInventory} onBack={()=>setBottomTab('more')}/> : (
         <section className="bottom-page">
-          {bottomTab === 'settings' ? <div className="feature-page settings-page">
-            <div className="feature-icon">⚙️</div><span className="event-season-tag">ПЕРСОНАЛИЗАЦИЯ</span><h2>Настройки</h2><p>Настрой игру под себя. Изменения сохраняются автоматически.</p>
-            <div className="settings-group">
-              <div className="settings-row"><span className="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3V9Zm12-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></span><span className="settings-copy"><b>Звуки</b><small>Звуковое сопровождение игры</small></span><button type="button" className={'settings-switch'+(settings.sound?' enabled':'')} role="switch" aria-checked={settings.sound} onClick={() => updateSetting('sound', !settings.sound)}><i/></button></div>
-              <div className="settings-row"><span className="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 3h8v18H8zM4 6v12M20 6v12M1 9v6m22-6v6"/></svg></span><span className="settings-copy"><b>Вибрация</b><small>Тактильный отклик при действиях</small></span><button type="button" className={'settings-switch'+(settings.haptics?' enabled':'')} role="switch" aria-checked={settings.haptics} onClick={() => updateSetting('haptics', !settings.haptics)}><i/></button></div>
-              <div className="settings-row"><span className="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12h4m-2-5h7m-2 10H5m9-14 1 5 5 1-5 1-1 5-1-5-5-1 5-1 1-5Z"/></svg></span><span className="settings-copy"><b>Анимации</b><small>Плавность и визуальные эффекты</small></span><button type="button" className={'settings-switch'+(settings.animations?' enabled':'')} role="switch" aria-checked={settings.animations} onClick={() => updateSetting('animations', !settings.animations)}><i/></button></div>
-              <div className="settings-row"><span className="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6l8-3Zm-4 9 3 3 5-6"/></svg></span><span className="settings-copy"><b>Подтверждать открытие</b><small>Показывать стоимость до списания средств</small></span><button type="button" className={'settings-switch'+(settings.confirmSpend?' enabled':'')} role="switch" aria-checked={settings.confirmSpend} onClick={() => updateSetting('confirmSpend', !settings.confirmSpend)}><i/></button></div>
+          {bottomTab === 'settings' ? <section className="preferences">
+            <header><h2>Настройки</h2><button type="button" onClick={()=>setBottomTab('more')}>‹ Ещё</button></header>
+            <h3>Звук и эффекты</h3>
+            <div className="pref-box">
+              {([
+                ['sound','Звук','Звуки при открытии номера','M3 9h4l5-4v14l-5-4H3z M16 9a5 5 0 0 1 0 6 M19 6a9 9 0 0 1 0 12'],
+                ['haptics','Вибрация','Отклик при получении номера','M8 3h8v18H8z M4 7v10 M20 7v10 M1 10v4 M23 10v4'],
+                ['animations','Анимации','Переходы и визуальные эффекты','M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z']
+              ] as const).map(([key,title,description,path])=>
+                <button key={key} type="button" className="pref-toggle" role="switch" aria-label={title} aria-checked={settings[key]} onClick={()=>updateSetting(key,!settings[key])}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path}/></svg>
+                  <span><b>{title}</b><small>{description}</small></span><i/>
+                </button>)}
             </div>
-            <div className="settings-group"><div className="settings-group-title">ИГРОВОЙ ПРОЦЕСС</div><div className="settings-row settings-batch-row"><span className="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h2v6H8zM14 9h2v6h-2z"/></svg></span><span className="settings-copy"><b>Количество открытий</b><small>Выбранное значение будет включаться при запуске игры</small></span><div className="settings-choice">{[1,5,10].map((count) => <button type="button" key={count} className={settings.defaultBatch===count?'selected':''} onClick={() => { updateSetting('defaultBatch', count); setBatch(count); }}>{count}×</button>)}</div></div></div>
-            <div className="settings-saved-note">✓ Настройки сохраняются на этом устройстве</div><button className="event-garage-link" onClick={() => setBottomTab('play')}>Вернуться в игру ›</button>
-          </div> : bottomTab === 'event' ? <div className="feature-page new-year-event-page">
+            <h3>Открытие номеров</h3>
+            <div className="pref-box">
+              <button type="button" className="pref-toggle" role="switch" aria-checked={settings.confirmSpend} aria-label="Подтверждать открытие" onClick={()=>updateSetting('confirmSpend',!settings.confirmSpend)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6z M8 12l3 3 5-6"/></svg>
+                <span><b>Подтверждать открытие</b><small>Показать цену перед списанием</small></span><i/>
+              </button>
+              <div className="pref-batch"><b>Количество при запуске</b>
+                <div role="group" aria-label="Количество открытий">{[1,5,10].map(count=><button type="button" key={count} aria-pressed={settings.defaultBatch===count} onClick={()=>{updateSetting('defaultBatch',count);setBatch(count);}}>{count}×</button>)}</div>
+              </div>
+            </div>
+            {settingsSaved!==null&&<p role="status">{settingsSaved?'Настройки сохранены на этом устройстве':'Не удалось сохранить настройки. Они действуют до перезапуска игры.'}</p>}
+            <button type="button" className="gold-action" onClick={()=>setBottomTab('play')}>Вернуться в игру</button>
+          </section> : bottomTab === 'event' ? <div className="feature-page new-year-event-page">
             <div className="feature-icon">🎄</div>
             <span className="event-season-tag">ЗИМНЯЯ СКАЗКА · СЕЗОННОЕ СОБЫТИЕ 2027</span>
             <h2>Новый Год 2027</h2>
