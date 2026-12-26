@@ -946,16 +946,16 @@ export default function App() {
       <>
         <div className={`rarity-progress rarity-${previewRarity} home-result-strip`} style={{'--home-rarity-tone':rarityInfo.color} as CSSProperties}>
           <span className="home-rarity-label"><i aria-hidden="true"/>{rarityInfo.name}</span>
-          <div className="home-result-value"><small>{isRolling?'Предварительная оценка':batchResults[0]?.plate===plate?'Стоимость номера':'Пример номера'}</small><b>{isRolling||batchResults[0]?.plate===plate?liveDisplayedReward.toLocaleString('ru-RU')+' ₽':'—'}</b></div>
+          <div className="home-result-value"><small>{isRolling?'Оценка':batchResults[0]?.plate===plate?'Стоимость номера':'Пример номера'}</small><b>{isRolling||batchResults[0]?.plate===plate?liveDisplayedReward.toLocaleString('ru-RU')+' ₽':'—'}</b></div>
         </div>
         <div className={`main-plate-card rarity-${previewRarity}${isRolling ? ' is-rolling' : ''}`} style={{'--n0-rarity-tone':rarityInfo.color} as CSSProperties} role="button" tabIndex={0} aria-label={isRolling?'Пропустить прокрутку номера':useSelectedTicket?'Открыть номер за билет':'Открыть '+batch+'× за '+(spinUnitCost*batch).toLocaleString('ru-RU')+' игровых рублей'} onClick={openByPlate} onKeyDown={(event)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openByPlate();}}}>
           <div className="n0-rarity-aura" aria-hidden="true"/>
           {!isRolling&&animate&&batchResults.length>0&&<div key={spinRevision.current} className="drop-flash" aria-hidden="true"/>}
           <LicensePlate plate={plate} kind={activePlateKind} display={plateDisplay} className="n0-main-license" reveal={isRolling?{symbols:rollingSymbols,visibleCount:revealedSymbolCount}:undefined}/>
         </div>
-        {isRolling && <button type="button" className="skip-roll-button" onClick={() => { skipRollingRef.current = true; }}>Пропустить прокрутку</button>}
         <div className="plate-bonus-list compact-plate-bonuses" aria-live="polite">
           <span>{matchedSeries ? 'Спецсерия '+matchedSeries+' ×3' : plateBonuses.length ? plateBonuses.slice(0,2).map(b=>b.label).join(' · ') : isRolling ? 'Комбинация формируется…' : 'Особых комбинаций нет'}</span>
+          {isRolling && <button type="button" onClick={() => { skipRollingRef.current = true; }}>Пропустить прокрутку</button>}
           {!isRolling && <button type="button" style={{background:'transparent',color:'#f4d18c',border:0,padding:'6px',fontSize:12}} onClick={()=>comboRef.current?.showModal()}>Комбинации ({plateBonuses.length+(matchedSeries?1:0)}) ›</button>}
         </div>
         <dialog ref={comboRef} className="market-sell-dialog" aria-label="Комбинации номера" onClick={e=>{if(e.target===e.currentTarget)comboRef.current?.close();e.stopPropagation();}}>
@@ -972,8 +972,8 @@ export default function App() {
           </div>
         </dialog>
         <button type="button" disabled={isRolling} onClick={()=>setRegionModalOpen(true)} className="plate-meta">
-          {plateDisplay.region && <>Регион {region} · {REGIONS.find(r=>r.code===region)?.name ?? 'Россия'} · </>}
-          Следующий регион {selectedRegion==='*'?'любой':selectedRegion} ›
+          {plateDisplay.region && <span>Регион {region} · {REGIONS.find(r=>r.code===region)?.name ?? 'Россия'}</span>}
+          <span>Следующий регион {selectedRegion==='*'?'любой':selectedRegion} ›</span>
         </button>
         <div className="home-mini-events" aria-label="События и режимы">
           <SeasonBanner initData={tg?.initData??''} onOpen={()=>setBottomTab('season')}/>
@@ -1085,7 +1085,7 @@ export default function App() {
     <>
     <div ref={appScrollRef} data-notice={!!currentToast&&!batchSummaryOpen} className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${!animate ? ' settings-no-animations' : ''}`} style={shopStyles(shopState)} data-ui-version="3" data-design="collection-v4" data-page={bottomTab} data-shop-vip={vipActive(shopState)?'yes':undefined} data-shop-frame={equippedItem(shopState,'frame')?.id} data-shop-effect={equippedItem(shopState,'effect')?.id} data-shop-garage={equippedItem(shopState,'garage')?.id} data-shop-car={equippedItem(shopState,'car')?.id} data-shop-in-garage={bottomTab==='garage'?'yes':undefined}>
       {bottomTab==='play' && <>
-      <header className="game-topbar" data-gains={balanceGains.length}>
+      <header className="game-topbar">
         <button type="button" className="menu-circle" aria-label="Открыть меню" onClick={() => setBottomTab('more')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/></svg></button>
         <div className="level-pill" title={levelProgress(xp,level).current+' / '+levelProgress(xp,level).needed+' XP'} role="button" tabIndex={0} onClick={()=>setBottomTab('achievements')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setBottomTab('achievements');}}}><b>Ур. {level}</b><span><i style={{ width: levelProgress(xp,level).percent + '%' }}/></span></div>
         <button type="button" className="clover-pill" aria-label="Открыть удачу и прогресс" title={`До удачи ×5: ${luckProgress.until_100} бросков · до суперудачи ×25: ${luckProgress.until_500} бросков`} onClick={() => setBottomTab('luck')}><span className="clover-ring" style={{ '--luck-progress': `${luckProgress.total_spins % 100}%` } as React.CSSProperties}><span>🍀</span></span><small>{luckProgress.total_spins % 100}/100</small></button>
@@ -1217,7 +1217,7 @@ bottomTab === 'market' ? (
             <button disabled={isRolling||useSelectedTicket} onClick={() => setBatch(batch === 1 ? 5 : batch === 5 ? 10 : 1)}>{useSelectedTicket?1:batch}×</button>
           </div>
 
-          <div className="plate-tap-price" aria-live="polite"><span>{isRolling?'Нажми на номер, чтобы пропустить':'Нажми на номер'}</span><b>{useSelectedTicket?'Бесплатно · 1×':(spinUnitCost*batch).toLocaleString('ru-RU')+' ₽ · '+batch+'×'}</b></div>
+          <div className="plate-tap-price" aria-live="polite"><span>{isRolling?'Пропустить':'Нажми на номер'}</span><b>{useSelectedTicket?'Бесплатно · 1×':(spinUnitCost*batch).toLocaleString('ru-RU')+' ₽ · '+batch+'×'}</b></div>
         </div>
       )}
       {pendingSpinCount !== null && <GameDialog title="Подтвердить открытие?" onClose={()=>setPendingSpinCount(null)}>
