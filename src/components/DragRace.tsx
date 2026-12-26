@@ -2,6 +2,7 @@ import {memo,useEffect,useRef,useState} from 'react';
 import {advance,distance,green,press,race,rev} from '../lib/drag';
 import {CarVisual} from './CarVisual';
 import {saved} from './Workshop';
+import {NightStrip,Tachometer} from './NightStrip';
 import './DragRace.css';
 
 type Model={id:string;name:string;rarity:string};
@@ -18,6 +19,7 @@ export function DragRace({car,rival,unit,back}:Props){
  const key='n0mer0k:402:v1:'+car.id;
  const [best,setBest]=useState(()=>record(key));
  const [newBest,setNewBest]=useState(false);
+ const [reduce]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('n0merok-reduce-motion'));
  const [running,setRunning]=useState(false);
  const state=useRef(race(power,0)),origin=useRef(0);
  const [,render]=useState(0);
@@ -63,18 +65,17 @@ export function DragRace({car,rival,unit,back}:Props){
  return <section className="dr402">
   <header><div><small>УЛИЧНЫЕ ГОНКИ</small><h3>Спринт · 402 м</h3></div><button className="cp-close" type="button" aria-label="К автомобилю" onClick={back}>×</button></header>
   <div className="dr402-stage">
-   <div className="dr402-sky">{Array.from({length:23},(_,i)=><i key={i} style={{height:12+(i*31)%49+'%'}}/>)}</div>
-   <div className="dr402-road"><i style={{backgroundPositionY:(you.metres*6)%32+'px'}}/></div>
+   <NightStrip metres={reduce?0:Math.max(you.metres,cpu.metres)} speed={reduce?0:Math.max(you.speed,cpu.speed)}/>
    <div className="dr402-lights">{[0,1,2].map(n=><i key={n} style={{color:!running?'#424a57':!waiting?'#50f5ac':tick>=n*70?'#ff4f50':'#424a57'}}/>)}</div>
-   {[car,rival].map((model,i)=><div key={i} className="dr402-driver" style={{transform:'scale('+(1-Math.min(.44,Math.max(0,(i?you.metres-cpu.metres:cpu.metres-you.metres)*.018)))+')'}}>
+   {[car,rival].map((model,i)=><div key={i} className="dr402-driver" style={{transform:reduce?'none':'scale('+(1-Math.min(.44,Math.max(0,(i?you.metres-cpu.metres:cpu.metres-you.metres)*.018)))+')'}}>
     <Vehicle model={model} unit={i?undefined:unit}/></div>)}
   </div>
   <div className="dr402-names"><b>Ты · {car.name}</b><b>ИИ · {rival.name}</b></div>
   <div className="dr402-lanes">{[you,cpu].map((c,i)=><div key={i}><i style={{width:c.metres/distance*100+'%'}}/><span>{Math.floor(c.metres)} м</span></div>)}</div>
-  <div className="dr402-stats"><b>{Math.round(you.speed*3.6)} км/ч</b><b>{you.gear+1} / 6</b><b>{seconds(Math.max(0,time))}</b></div>
-  <div className="dr402-revs"><i style={{left:rev(you)*100+'%'}}/></div>
+  <div className="dr402-stats"><b>{Math.round(you.speed*3.6)} км/ч</b><b className="dr402-gear" aria-label={'Передача '+(you.gear+1)}>{you.gear+1} <small>/ 6</small></b><b>{seconds(Math.max(0,time))}</b></div>
+  <Tachometer ratio={rev(you)} zone={zone&&running}/>
   <div className="dr402-msg" role="status"><strong>{result||(!running?'Тренировка без ставок':instructions)}</strong>
-   <small>{result?(result==='Фальстарт'?'Нажми «Газ» после зелёного сигнала':you.finish||cpu.finish?(newBest?'Новый рекорд! ':'')+'Разрыв '+gap.toFixed(1)+' м · Точных смен '+you.perfect:'Вернись на старт'):running?'Газ автоматический · Передачи вручную':'На зелёный жми «Газ», затем повышай передачу в зелёной зоне.'}</small>
+   <small>{result?(result==='Фальстарт'?'Нажми «Газ» после зелёного сигнала':you.finish||cpu.finish?(newBest?'Новый рекорд! ':'')+'Разрыв '+gap.toFixed(1)+' м · Точных смен '+you.perfect:'Вернись на старт'):running?'Тахометр · × 1000 об/мин':'На зелёный жми «Газ», затем повышай передачу в зелёной зоне.'}</small>
   </div>
   <button type="button" className="dr402-go" data-go={running&&(!waiting&&launch||zone)} onClick={action} disabled={running&&you.gear===5}
    onKeyDown={e=>{if(e.repeat)e.preventDefault();}}><span>{!running?result?'Ещё заезд':'На старт':launch?'Газ':you.gear===5?'Финишная прямая':'Передача ↑'}</span></button>
