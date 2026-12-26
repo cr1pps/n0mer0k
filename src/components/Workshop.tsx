@@ -1,4 +1,6 @@
 import {useId,useState} from 'react';
+import type {Build} from './PerformanceShop';
+import {gameApi} from '../lib/gameApi';
 import {NEON_TONES} from '../lib/carTuningPreview';
 
 const paint=['','#eb3047','#298afa','#13b78c','#ffac21','#9e61fc','#aabaca','#434e60'];
@@ -6,15 +8,7 @@ const paintNames=['Заводской','Рубин','Лазурь','Мята','�
 const rims=['Штатные','Спорт','Турбо','Классика'];
 const tint=[0,.28,.55,.8];
 export type Style={paint:number;glass:number;rim:number;light:number};
-const stock:Style={paint:0,glass:0,rim:0,light:0};
-const key=(id:string)=>'n0mer0k:workshop:1:'+id;
-export function saved(id?:string):Style{
- if(!id)return stock;
- try{
-  const v=JSON.parse(localStorage.getItem(key(id))||'null');
-  return v&&Object.keys(stock).every(k=>Number.isInteger(v[k])&&v[k]>=0)&&v.paint<paint.length&&v.glass<tint.length&&v.rim<rims.length&&v.light<NEON_TONES.length?v:stock;
- }catch{return stock;}
-}
+export const stock:Style={paint:0,glass:0,rim:0,light:0};
 export const glow=(s:Style)=>NEON_TONES[s.light].color;
 // Windscreen bounds in a 120-unit square, measured on each front sprite.
 // Top, bottom and half widths of upper/lower edges.
@@ -123,21 +117,25 @@ export function Wheel({index}:{index:number}){
 }
 const tabs=['Кузов','Стёкла','Диски','Неон'];
 const fields=['paint','glass','rim','light'] as const;
-export function Workshop({id,draft,change,close}:{id?:string;draft:Style;change:(v:Style)=>void;close:(ok:boolean)=>void}){
- const [tab,setTab]=useState(0),[error,setError]=useState(false);
+export function Workshop({id,draft,change,close,initData,owned,sync}:{initData:string;owned:string[];sync:(b:Build)=>void;id?:string;draft:Style;change:(v:Style)=>void;close:(ok:boolean)=>void}){
+ const [tab,setTab]=useState(0),[error,setError]=useState(''),[busy,setBusy]=useState(false),[confirm,setConfirm]=useState(false);
  const labels=[paintNames,['Без плёнки','Светлая','Средняя','Тёмная'],rims,NEON_TONES.map(t=>t.label)][tab];
  const field=fields[tab];
- function apply(){
-  if(!id)return;
-  try{localStorage.setItem(key(id),JSON.stringify(draft));}catch{setError(true);return;}
-  close(true);
+ const price=50000*fields.filter(k=>draft[k]&&!owned.includes(k+draft[k])).length;
+ async function apply(){
+  if(!id||busy)return;
+  if(price&&!confirm){setConfirm(true);return;}
+  setBusy(true);
+  try{const b=await gameApi<Build>(initData,'drag_style',{carId:id,look:draft,price});sync(b);close(true);}
+  catch(e){setError(e instanceof Error?e.message:'Не удалось сохранить');setConfirm(false);}
+  finally{setBusy(false);}
  }
  return <div className="cp-workshop">
-  <div className="tw-row">{tabs.map((v,i)=><button type="button" key={v} aria-pressed={tab===i} onClick={()=>setTab(i)}>{v}</button>)}</div>
-  <div className={'tw-options tw-'+field}>{labels.map((v,i)=><button type="button" aria-label={v} key={v} aria-pressed={draft[field]===i} onClick={()=>change({...draft,[field]:i})}>
+  <div className="tw-row">{tabs.map((v,i)=><button type="button" key={v} aria-pressed={tab===i} disabled={busy} onClick={()=>{setTab(i);setConfirm(false);}}>{v}</button>)}</div>
+  <div className={'tw-options tw-'+field}>{labels.map((v,i)=><button type="button" aria-label={v} key={v} aria-pressed={draft[field]===i} disabled={busy} onClick={()=>{setConfirm(false);setError('');change({...draft,[field]:i});}}>
    {tab===2?<Wheel index={i}/>:<i style={{background:tab===1?`linear-gradient(125deg,#9abbda,#071421 ${100-25*i}%)`:tab===0?paint[i]:NEON_TONES[i].color}}/>}<span>{v}</span></button>)}</div>
-  <small>{error?'Не удалось сохранить. Проверь доступ к хранилищу.':labels[draft[field]]+' · Бесплатно на этом устройстве'}</small>
-  <div className="tw-row"><button type="button" onClick={()=>close(false)}>Назад</button><button type="button" onClick={()=>change(stock)}>Сбросить</button>
-   <button type="button" disabled={!id} className="tw-apply" onClick={apply}>Сохранить</button></div>
+  <small>{error||(confirm?'Купить выбранные варианты для этой машины?':labels[draft[field]]+' · 50 000 ₽ за новый вариант')}</small>
+  <div className="tw-row"><button type="button" disabled={busy} onClick={()=>confirm?setConfirm(false):close(false)}>{confirm?'Отмена':'Назад'}</button><button type="button" disabled={busy} onClick={()=>{change(stock);setConfirm(false);}}>Сбросить</button>
+   <button type="button" disabled={!id||busy} className="tw-apply" onClick={apply}>{busy?'…':price?(confirm?'Купить ':'')+price.toLocaleString('ru-RU')+' ₽':'Применить'}</button></div>
  </div>;
 }

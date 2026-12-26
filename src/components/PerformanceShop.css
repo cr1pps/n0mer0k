@@ -35,3 +35,9 @@
  .perf-shop h3{font-size:14px}
  .perf-part button{min-height:35px}
 }
+.perf-part{grid-template-columns:1fr 98px}
+.perf-actions{grid-template-columns:1fr 1.65fr}
+.perf-times{grid-template-columns:1.35fr 1fr 1fr}
+.perf-times b{font-size:clamp(11px,3.6vw,14px);overflow-wrap:anywhere}
+.perf-times div{min-width:0}
+.perf-shop button:disabled{opacity:.58}

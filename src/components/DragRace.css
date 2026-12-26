@@ -49,3 +49,4 @@
 .dr402-stats .dr402-gear{flex:none;background:#2a2831;border:1px solid #7c6036;border-radius:8px;line-height:1.15;padding:3px 12px;font-size:22px}
 .dr402-gear small{font-size:12px;color:#d4b584}
 @media(max-height:700px){.dr402{gap:4px}.dr402-revs{height:12px}.dr402-scale{line-height:13px}.dr402-stats .dr402-gear{font-size:18px;padding:2px 9px}.dr402-msg small{font-size:11px}}
+.dr-wait-car{position:absolute;width:58%;bottom:0;left:21%}

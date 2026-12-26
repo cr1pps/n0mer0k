@@ -41,3 +41,21 @@ test('nitro is single use from third gear and does not affect the rival',()=>{
  assert.deepEqual(r.cpu,stock.cpu);
  assert.equal(race(1,250,setup).boostEnd,0);
 });
+
+import {laneAt} from '../src/lib/drag.ts';
+test('online lanes use only server controls, including a false start and one nitro',()=>{
+ const setup={engine:3,turbo:0,gearbox:0,nitro:3};
+ const lane={model:'lada_niva',spec:setup,inputs:[],boost:null};
+ assert.equal(laneAt(lane,2000,.83).you.metres,0);
+ assert.equal(laneAt({...lane,inputs:[-1]},0,.83).result,'Фальстарт');
+ const ref=race(.83,0,setup);
+ const inputs=[25,185,350,560,850,1200];
+ for(let t=1;t<=1300;t++){
+  advance(ref,t);
+  if(inputs.includes(t))press(ref);
+  if(t===380)boost(ref);
+ }
+ const r=laneAt({...lane,inputs,boost:380},1300,.83);
+ assert.equal(r.you.finish,ref.you.finish);
+ assert.deepEqual(r.you,ref.you);
+});

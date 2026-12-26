@@ -3,15 +3,6 @@ export const distance=402;
 export const standard={engine:0,turbo:0,gearbox:0,nitro:0};
 export type Setup=typeof standard;
 export const classPower=(rarity:string)=>({common:.83,rare:1,epic:1.18,legendary:1.38} as Record<string,number>)[rarity]??1;
-export const setupKey=(id:string)=>'n0mer0k:drag:setup:1:'+id;
-export function readSetup(id:string):Setup{
- try{
-  const v=JSON.parse(localStorage.getItem(setupKey(id))||'null');
-  if(v&&Object.keys(standard).every(k=>Number.isInteger(v[k])&&v[k]>=0&&v[k]<=3))
-   return {engine:v.engine,turbo:v.turbo,gearbox:v.gearbox,nitro:v.nitro};
- }catch{/* Storage may be disabled. */}
- return standard;
-}
 const limits=[13,23,33,44,57,74];
 const acceleration=[7.6,6.2,4.9,3.9,3.1,2.4];
 function driver(){
@@ -86,4 +77,20 @@ export function estimate(power:number,setup:Setup){
   if(r.tick>=r.you.ready)boost(r);
  }
  return r.you.finish;
+}
+
+// Replay only server-stamped controls. Neither player submits a time or a distance.
+export type Lane={model:string;inputs:number[];boost:number|null;spec:Setup};
+export function laneAt(lane:Lane,tick:number,power:number){
+ const r=race(power,0,{...standard,...lane.spec,nitro:3});
+ let next=0;
+ const inputs=lane.inputs;
+ if(inputs[0]<0){r.result='Фальстарт';return r;}
+ for(let t=0;t<=Math.min(tick,4200)&&!r.you.finish;t++){
+  r.tick=t;
+  if(t>0)step(r.you,t,power*(1+(4*r.setup.engine+(r.you.gear>=2?6*r.setup.turbo:0)+(t<=r.boostEnd?40:0))/100));
+  if(inputs[next]===t){press(r);next++;}
+  if(lane.boost===t)boost(r);
+ }
+ return r;
 }

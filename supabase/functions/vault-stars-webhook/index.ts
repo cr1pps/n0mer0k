@@ -61,6 +61,7 @@ Deno.serve(async (req) => {
       const query = update.pre_checkout_query;
       let approved = false;
       try {
+        const dragOrder=String(query.invoice_payload||"").startsWith("drag:");
         const carOrder = String(query.invoice_payload || "").startsWith("car:");
         if (carOrder && (Deno.env.get("CAR_STARS_ENABLED") !== "true" || !Deno.env.get("CAR_PAYMENT_SUPPORT"))) throw new Error("Car Stars checkout disabled");
         const marketOrder = String(query.invoice_payload || "").startsWith("market:");
@@ -68,13 +69,13 @@ Deno.serve(async (req) => {
         if(seasonOrder&&(Deno.env.get("SEASON_STARS_ENABLED")!=="true"||!Deno.env.get("CAR_PAYMENT_SUPPORT")))throw new Error("Season checkout disabled");
         const shopOrder = String(query.invoice_payload || "").startsWith("shop:");
         if(shopOrder && (Deno.env.get("SHOP_STARS_ENABLED")!=="true" || !Deno.env.get("CAR_PAYMENT_SUPPORT"))) throw new Error("Shop checkout disabled");
-        const { data, error } = await db.rpc(seasonOrder ? "season_premium_validate" : shopOrder ? "shop_validate_order" : marketOrder ? "market_star_payment" : carOrder ? "validate_car_star_order" : "validate_vault_star_order", {
+        const { data, error } = await db.rpc(dragOrder ? "drag_payment" : seasonOrder ? "season_premium_validate" : shopOrder ? "shop_validate_order" : marketOrder ? "market_star_payment" : carOrder ? "validate_car_star_order" : "validate_vault_star_order", {
           p_payload: String(query.invoice_payload || ""),
           p_telegram_id: Number(query.from?.id),
           p_currency: String(query.currency || ""),
           p_total_amount: Number(query.total_amount),
           ...(marketOrder ? {p_checkout:String(query.id)} : {}),
-          ...((carOrder || shopOrder || seasonOrder) ? {p_checkout_id:String(query.id)} : {}),
+          ...((dragOrder || carOrder || shopOrder || seasonOrder) ? {p_checkout_id:String(query.id)} : {}),
         });
         if (error) throw error;
         approved = data === true;
@@ -100,6 +101,17 @@ Deno.serve(async (req) => {
         if(data!==true){
           try{await telegramCall(token,"refundStarPayment",{user_id:telegramId,telegram_payment_charge_id:charge});}
           catch(e){if(!String(e).includes("CHARGE_ALREADY_REFUNDED"))throw e;}
+        }
+        return Response.json({ok:true});
+      }
+      if (String(payment.invoice_payload || "").startsWith("drag:")) {
+        const charge=String(payment.telegram_payment_charge_id||"");
+        if(!charge || !Number.isSafeInteger(telegramId) || payment.currency!=="XTR") throw new Error("Invalid drag payment");
+        const {data,error}=await db.rpc("drag_payment",{p_payload:payment.invoice_payload,p_telegram_id:telegramId,p_currency:payment.currency,p_total_amount:payment.total_amount,p_charge_id:charge});
+        if(error) throw error;
+        if(data!==true){
+          try { await telegramCall(token,"refundStarPayment",{user_id:telegramId,telegram_payment_charge_id:charge}); }
+          catch(e){if(!String(e).includes("CHARGE_ALREADY_REFUNDED")) throw e;}
         }
         return Response.json({ok:true});
       }

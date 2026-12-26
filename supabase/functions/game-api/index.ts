@@ -85,6 +85,14 @@ Deno.serve(async (req) => {
     // Log the operation name only; never log initData, bot tokens, or user payloads.
     console.info("game-api request", { action });
     const user = await verifyTelegramInitData(String(body.initData || ""), botToken);
+    // A ticket is issued only after the normal membership check. Polling still
+    // verifies Telegram initData and constrains every request to the ticket owner.
+    if(action==="drag_poll"||action==="drag_leave"){
+      const db=createClient(supabaseUrl,serviceRoleKey,{auth:{persistSession:false}});
+      const {data,error}=await db.rpc("drag_service",{uid:user.id,op:action,args:{ticket:body.ticket,event:body.event,seq:body.seq}});
+      if(error)return jsonError(error.code==="P0001"?error.message:"Заезд недоступен",409);
+      return Response.json(data,{headers:{...cors,"Cache-Control":"no-store"}});
+    }
     const membership = await checkTelegramChannelMembership(botToken, Number(user.id));
     if (!membership.ok) {
       return jsonError("Не удалось проверить подписку. Убедись, что бот @n0mer0k2027_bot добавлен администратором канала и попробуй снова.", 503);
@@ -104,6 +112,25 @@ Deno.serve(async (req) => {
       .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until, vault_slots, vip_until, prestige_rank, season_tickets").single();
     if (playerError) throw playerError;
 
+    if(["drag_info","drag_style","drag_part","drag_invoice","drag_use","drag_join"].includes(action)){
+      if(action==="drag_invoice"){
+        if(!Deno.env.get("TELEGRAM_WEBHOOK_SECRET")||!Deno.env.get("CAR_PAYMENT_SUPPORT"))return jsonError("Оплата Stars недоступна",503);
+        const hook=await fetch(`https://api.telegram.org/bot${botToken}/getWebhookInfo`).then(r=>r.json());
+        if(!hook.ok||hook.result?.url!==supabaseUrl.replace(/\/$/,"")+"/functions/v1/vault-stars-webhook")return jsonError("Приём платежей не настроен",503);
+      }
+      const {data,error}=await db.rpc("drag_service",{uid:user.id,op:action,args:{carId:body.carId,part:body.part,level:body.level,look:body.look,price:body.price,ticket:body.ticket,run:body.run}});
+      if(error)return jsonError(error.code==="P0001"?error.message:"Не удалось обновить данные машины",409);
+      const headers={...cors,"Cache-Control":"no-store"};
+      if(action!=="drag_invoice")return Response.json(data,{headers});
+      const parts:Record<string,string>={engine:"Двигатель",turbo:"Турбина",gearbox:"Коробка передач"};
+      const fuel=data.part==="nitro";
+      const title=fuel?"Нитро · 5 заездов":parts[data.part]+" · уровень 3";
+      const description=fuel?"5 зарядов для гаража. Одно включение за заезд с третьей передачи.":"Для одного экземпляра "+data.model+". Улучшение остаётся у владельца для этой машины и не передаётся при продаже.";
+      const response=await fetch(`https://api.telegram.org/bot${botToken}/createInvoiceLink`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,description,payload:data.payload,currency:"XTR",provider_token:"",prices:[{label:title,amount:data.amount}]})});
+      const invoice=await response.json();
+      if(!response.ok||!invoice.ok||typeof invoice.result!=="string")return jsonError("Не удалось создать счёт",502);
+      return Response.json({invoice_url:invoice.result,order:data.payload},{headers});
+    }
     if (action === "achievements" || action === "profile") {
       const {data: snapshot,error: snapshotError}=await db.rpc("player_achievement_snapshot",{p_player_id:player.id});
       if(snapshotError) throw snapshotError;
@@ -292,6 +319,10 @@ Deno.serve(async (req) => {
       }
       const {data,error}=await db.rpc(action,args);
       if(error){console.error("car_plate error",error.code,error.message);return jsonError(error.code==="P0001"?error.message:"Не удалось обновить номер",error.code==="P0001"?409:500);}
+      const {data:builds,error:buildError}=await db.from("drag_builds").select("car,look,owned,spec").eq("owner",player.id);
+      if(buildError)throw buildError;
+      const byCar=new Map(builds.map(b=>[b.car,b]));
+      for(const car of data.cars)car.build=byCar.get(car.id);
       return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
     // Isolate collection calls from the legacy profile and generation responses.
