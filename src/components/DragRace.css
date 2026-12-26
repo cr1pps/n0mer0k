@@ -1,0 +1,42 @@
+.dr402,.dr402 *{box-sizing:border-box}
+.dr402{height:100%;overflow-y:auto;padding:13px;display:flex;flex-direction:column;justify-content:space-between;gap:9px;background:linear-gradient(165deg,#182436,#10141e 60%);font:13px system-ui;color:#ecf4ff;font-variant-numeric:tabular-nums}
+.dr402>*{flex:none}
+.dr402 header,.dr402 footer,.dr402-stats,.dr402-names{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.dr402 header small{font-size:9px;letter-spacing:2px;color:#ffda8c;font-weight:750}
+.dr402 h3{margin:2px 0 0;font-size:19px;font-style:italic}
+.dr402 button,.dr402-enter{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.dr402-stage{position:relative;isolation:isolate;overflow:hidden;border-radius:12px;height:clamp(110px,20dvh,157px);background:linear-gradient(#0d162f,#5d467a 42%,#ff9472 58%)}
+.dr402-sky{position:absolute;inset:0 0 35%;display:flex;align-items:end}
+.dr402-sky i{flex:1;background:#141d34 repeating-linear-gradient(0deg,transparent 0 6px,#ebc18355 6px 8px);border:3px solid #141d34}
+.dr402-road{position:absolute;inset:54% 0 0;background:linear-gradient(75deg,#f2bb641f,transparent 40%,#56bfff1a),linear-gradient(#12131f,#394160);border-top:2px solid #ffc590;perspective:80px}
+.dr402-road i{position:absolute;inset:0 49.4%;background:repeating-linear-gradient(white 0 19px,transparent 19px 32px);transform:rotateX(48deg) scaleY(2)}
+.dr402-driver{position:absolute;width:47%;bottom:4%;left:2%;transform-origin:center 35%;filter:drop-shadow(0 5px 3px #0009)}
+.dr402-driver:last-child{left:51%}
+.dr402-lights{position:absolute;z-index:2;top:5px;left:50%;transform:translateX(-50%);display:flex;gap:7px;padding:6px 9px;border-radius:25px;background:#080c14;border:1px solid #4c5671}
+.dr402-lights i{background:currentColor;border-radius:50%;width:14px;height:14px;box-shadow:0 0 10px currentColor}
+.dr402-names b{min-width:0;max-width:49%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#ffda8c}
+.dr402-names b+b{color:#8cd5ff}
+.dr402-lanes{display:grid;gap:5px}
+.dr402-lanes div{position:relative;margin-right:49px;background:#303949;height:7px;border-radius:3px;border-right:2px solid white}
+.dr402-lanes i{display:block;height:100%;border-radius:3px;background:#f3c15f}
+.dr402-lanes div+div i{background:#6fc5ff}
+.dr402-lanes span{position:absolute;top:-4px;right:-48px;font-size:10px}
+.dr402-stats{font-size:18px;font-style:italic}
+.dr402-stats b{flex:1;white-space:nowrap}
+.dr402-stats b:nth-child(2){text-align:center;color:#ffcf72}
+.dr402-stats b:last-child{text-align:right}
+.dr402-revs{height:13px;position:relative;background:linear-gradient(to right,#43516a 84%,#40dc98 84% 97%,#ff5959 97%);border-radius:4px;margin:0 3px}
+.dr402-revs i{position:absolute;top:-4px;bottom:-4px;width:4px;background:white;border-radius:3px;transform:translateX(-50%);box-shadow:0 0 6px #101725}
+.dr402-msg{text-align:center;min-height:56px;display:grid;align-content:center;gap:3px}
+.dr402-msg strong{font-size:18px}
+.dr402-msg small,.dr402 footer{color:#afbcd1;font-size:12px}
+.dr402-go,.cp-vehicle-controls .dr402-enter{background:linear-gradient(120deg,#ffe4ac,#e6ab42);color:#211707;border:none;border-radius:12px;font-size:19px;font-weight:800;min-height:58px;width:100%}
+.cp-vehicle-controls .dr402-enter{background:linear-gradient(115deg,#143f43,#18303c);border:1px solid #337965;color:#8bf3ce;min-height:41px;font-size:14px}
+.dr402-go[data-go=true]{background:#67edba}
+.dr402-go:disabled{opacity:.7}
+.dr402 footer button{border:none;color:#ecf4ff;background:#273043;padding:9px 12px;border-radius:8px}
+@media(max-height:700px){.dr402{gap:6px;padding:9px}.dr402-stage{height:110px}.dr402-driver{width:min(43%,132px);left:6%}.dr402-msg{min-height:50px}.dr402-go{min-height:48px}.dr402-stats{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.dr402-road i{background-position-y:0!important}.dr402-driver{transform:none!important}}
+.dr402-go{padding:0;overflow:hidden}
+.dr402-go span{display:grid;place-items:center;width:100%;min-height:inherit;border-radius:10px;background:linear-gradient(110deg,#ffe5ae,#eaae46);color:#261a08}
+.dr402-go[data-go=true] span{background:#69f1b2;color:#072415}

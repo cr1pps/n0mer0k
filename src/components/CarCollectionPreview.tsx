@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {DragRace} from './DragRace';
 import {createPortal} from 'react-dom';
 import { CompactGaragePlate } from './GaragePlate';
 import { CarThumbnail, CarVisual as CarWithPlate } from './CarVisual';
@@ -255,7 +256,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
   const [reward,setReward] = useState<{carId:string;instanceId:string;rarity:CarRarity}|null>(null);
   const [compare,setCompare]=useState(false);
   const [tuningPreview,setTuningPreview]=useState(()=>saved());
-  const [attachments,setAttachments]=useState<AttachmentState|null>(null),[picker,setPicker]=useState<{model:string;instance?:string;mode:'details'|'plates'|'tuning'}|null>(null),[attachBusy,setAttachBusy]=useState(false),[attachLoading,setAttachLoading]=useState(false),[attachError,setAttachError]=useState(''),[attachSearch,setAttachSearch]=useState('');
+  const [attachments,setAttachments]=useState<AttachmentState|null>(null),[picker,setPicker]=useState<{model:string;instance?:string;mode:'details'|'plates'|'tuning'|'race'}|null>(null),[attachBusy,setAttachBusy]=useState(false),[attachLoading,setAttachLoading]=useState(false),[attachError,setAttachError]=useState(''),[attachSearch,setAttachSearch]=useState('');
   const attachLock=useRef(false),attachRequest=useRef(0);
   async function loadAttachments(){if(!initData||attachLock.current)return;const token=++attachRequest.current;setAttachLoading(true);try{const data=await gameApi<AttachmentState>(initData,'car_plate_state');if(token===attachRequest.current){setAttachments(data);setAttachError('');}}catch(e){if(token===attachRequest.current)setAttachError(e instanceof Error?e.message:'Не удалось загрузить номера');}finally{if(token===attachRequest.current)setAttachLoading(false);}}
   useEffect(()=>{if(initData&&collection&&view==='cars')void loadAttachments();return()=>{if(!attachLock.current)++attachRequest.current;};},[initData,collection,view,marketReload]);
@@ -446,6 +447,11 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
    const rarity=model?.rarity??'common';
    const instances=attachments?.cars.filter(c=>c.car_id===picker.model)??[];
    const current=picker.instance?instances.find(c=>c.id===picker.instance):instances.find(c=>c.plate&&!c.is_listed)??instances.find(c=>!c.is_listed)??instances[0];
+   if(picker.mode==='race'&&current&&!current.is_listed&&model){
+    const rival=allCars.find(c=>c.rarity===model.rarity&&c.id!==model.id)??model;
+    const back=()=>setPicker({...picker,mode:'details' as const});
+    return <CarDialog label="Уличные гонки" onDismiss={back}><DragRace car={model} unit={current} rival={rival} back={back}/></CarDialog>;
+   }
    const count=collection?.owned[picker.model]??instances.length;
    const choices=(attachments?.plates??[]).filter(p=>(!p.attached_car||p.attached_car===current?.id)&&p.plate.toUpperCase().includes(attachSearch.trim().toUpperCase()));
    const changing=picker.mode==='plates';
@@ -473,6 +479,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
       <div className="cp-description"><h4>Об автомобиле</h4><p>{carDescriptions[picker.model]??'Коллекционная модель из автомобильных контейнеров N0MER0K.'}</p></div>
       <div className="cp-mounted-status"><span>Номер автомобиля</span><strong>{current?.plate??'Не установлен'}</strong></div>
       {current?.plate&&<div className="cp-detail-plate"><CompactGaragePlate plate={current.plate} kind={current.plate_kind??undefined}/></div>}
+      {current&&!current.is_listed&&<button type="button" className="dr402-enter" disabled={blocked} onClick={()=>setPicker({...picker,instance:current.id,mode:'race'})}>Уличные гонки · 402 м</button>}
       {count>0&&<button type="button" className="cp-gold" disabled={blocked||!current||current.is_listed} onClick={()=>{setAttachSearch('');setPicker({...picker,instance:current?.id??picker.instance,mode:'plates'});}}>{current?.plate?'Сменить номер':'Установить номер'}</button>}
       {current&&!current.is_listed&&<button type="button" className="cp-secondary" disabled={blocked} onClick={()=>{setCompare(false);setTuningPreview(saved(current.id));setPicker({...picker,instance:current.id,mode:'tuning'});}}>Тюнинг · мастерская</button>}
       {!count&&<p>Открой автомобиль в контейнере, чтобы добавить его в коллекцию.</p>}
