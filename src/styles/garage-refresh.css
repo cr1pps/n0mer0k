@@ -1,24 +1,64 @@
-/* TASK 077: garage-only catalogue layout. */
-#root .reference-app .garage-saved-numbers .saved-numbers-heading{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:6px;margin-bottom:8px}
-#root .reference-app .garage-saved-numbers .sell-all-button{margin-left:auto;max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:34px}
-#root .reference-app .garage-saved-numbers .vault-panel{margin:8px 0;padding:10px;border-radius:12px;box-shadow:none;background:#1a222e;border-color:#48556f}
-#root .reference-app .garage-saved-numbers .vault-panel p{margin:5px 0 7px;line-height:1.35}
-#root .reference-app .garage-filter-panel{display:grid;gap:6px;min-width:0;margin:8px 0;padding:8px;border:1px solid #3c414c;background:#191e27;border-radius:12px}
-#root .reference-app .garage-filter-panel input,#root .reference-app .garage-filter-panel select{width:100%;min-width:0;box-sizing:border-box;min-height:36px;border:1px solid #4b5360;border-radius:8px;background:#111720;color:#eceff5;font-family:inherit;font-size:16px;padding:5px 7px}
-#root .reference-app .garage-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-#root .reference-app .garage-filter-grid label{display:grid;min-width:0;gap:3px;color:#b9c1ce;font-size:10px}
-#root .reference-app .garage-filter-scope{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
-#root .reference-app .garage-filter-scope button{min-width:0;min-height:34px;padding:4px 2px;border-radius:8px;border:1px solid #444a55;background:#252b36;color:#c5cbd6;font-size:10px;overflow-wrap:anywhere}
-#root .reference-app .garage-filter-scope button[aria-pressed=true]{border-color:#d4af37;background:#3c3120;color:#f1d58a;font-weight:700}
-#root .reference-app .garage-filter-meta{display:flex;justify-content:space-between;align-items:center;gap:6px;color:#b9c1ce;font-size:11px}
-#root .reference-app .garage-filter-meta button{border:0;background:transparent;color:#f1d58a;min-height:28px;padding:3px;font-size:11px}
-#root .reference-app .garage-saved-numbers .saved-number-row{border:1px solid var(--garage-tone,#697383)!important;box-shadow:inset 3px 0 0 var(--garage-tone,#697383)!important;background:#171c25!important;grid-template-columns:minmax(0,1fr) minmax(0,.8fr)!important;min-width:0;gap:6px!important;padding:8px!important;border-radius:11px!important}
-#root .reference-app .garage-saved-numbers .saved-number-copy{grid-column:1!important;min-width:0;gap:4px;align-items:flex-start}
-#root .reference-app .garage-saved-numbers .saved-number-copy>small{color:var(--garage-tone,#b9c1ce)!important;font-size:10px;overflow-wrap:anywhere;line-height:1.25}
-#root .reference-app .garage-saved-numbers .saved-number-row>b{grid-column:2!important;grid-row:1!important;justify-self:end;text-align:right;max-width:100%;color:#f1d58a;overflow-wrap:anywhere!important;white-space:normal!important}
-#root .reference-app .garage-saved-numbers .saved-number-row .n0-garage-license{width:min(160px,100%);height:auto;max-width:100%}
-#root .reference-app .garage-saved-numbers .garage-plate-actions>button{min-height:34px!important}
-#root .reference-app .garage-saved-numbers .saved-number-row[data-vault=true]{background:#1b2635!important}
-#root .reference-app .garage-saved-numbers .saved-number-row[data-vault=true] .saved-number-copy>small{color:#c0d8ff!important}
-#root .reference-app .garage-filter-panel :is(button,input,select):focus-visible{outline:2px solid #f1d58a;outline-offset:1px}
-@media(max-width:350px){#root .reference-app .garage-filter-panel{padding:5px}#root .reference-app .garage-filter-scope button{font-size:9px}}
+@layer collection {
+  .gc {display:grid;gap:8px;grid-template-columns:minmax(0,1fr);text-align:left;container:garage / inline-size}
+  .gc :is(button,summary,select,input) {min-width:0;cursor:pointer;font-size:12px!important;line-height:1.25!important}
+  .gc button {padding:5px 7px!important;min-height:36px;border:1px solid var(--n0-control-line)!important;border-radius:9px!important;box-shadow:none!important}
+  .gc :is(button,summary,input,select):focus-visible {outline:2px solid var(--n0-gold-light);outline-offset:1px}
+  .gc-head,.gc-count,.gc-tools summary,.gc-search button {display:flex;align-items:center;gap:6px}
+  .gc-head h2 {white-space:nowrap;margin:0;font-size:22px!important}
+  .gc-head span {flex:none;font-size:12px;padding:4px 8px;border-radius:30px;color:var(--n0-gold-light);background:var(--n0-gold-surface)}
+  .gc-head button {margin-left:auto;font-size:11px!important;color:var(--n0-gold-light)!important}
+  .gc-tools,.gc-search,.gc-scopes,.gc-filter,#gc-options:not([hidden]) {display:grid;gap:6px;min-width:0}
+  .gc-tools,#gc-options:not([hidden]) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gc-tools details {border:1px solid var(--n0-control-line);background:var(--n0-surface);border-radius:9px;padding:0 10px;font-size:12px}
+  .gc-tools summary {justify-content:space-between;min-height:36px;font-weight:650}
+  .gc-tools summary::-webkit-details-marker {display:none}
+  .gc-tools summary:after {content:'⌄';color:var(--n0-muted)}
+  .gc-tools summary b {margin-left:auto;color:var(--n0-gold-light)}
+  .gc-tools details[open] {grid-column:1/-1;padding-bottom:10px}
+  .gc-tools details[open] summary:after {transform:rotate(180deg)}
+  .gc-tools:has(details[open])>button {grid-column:1/-1}
+  .gc-tools p {margin:0 0 8px;color:var(--n0-muted)}
+  .gc-filter {margin-bottom:3px}
+  .gc-search {grid-template-columns:minmax(0,1fr) auto}
+  .gc-search input,.gc select {width:100%;padding:7px 9px!important;min-height:38px;border-radius:9px!important}
+  .gc-search input {font-size:16px!important;cursor:text;appearance:none;border:1px solid var(--n0-control-line)!important;background:var(--n0-card)!important;color:var(--n0-text)!important}
+  .gc-search input::placeholder {color:var(--n0-muted);font-size:13px}
+  .gc select {background:var(--n0-card)!important;color:var(--n0-text)!important;border:1px solid var(--n0-control-line)!important}
+  .gc-search button[aria-expanded=true],.gc-scopes button[aria-pressed=true] {background:var(--n0-gold-surface)!important;color:var(--n0-gold-light)!important;border-color:var(--n0-gold)!important}
+  .gc-scopes {grid-template-columns:1fr 1.32fr 1fr 1.15fr;gap:4px}
+  .gc-scopes button {font-size:11px!important;padding-inline:1px!important}
+  .gc-count,.gc-empty,.gc label {color:var(--n0-muted);font-size:12px}
+  .gc label {display:grid;min-width:0;gap:4px}
+  .gc-count {justify-content:space-between}
+  .gc-count button {min-height:30px;color:var(--n0-gold-light)!important}
+  .gc-empty {text-align:center;padding:18px}
+  .gc-card {
+    border:1px solid var(--n0-line);border-left:3px solid var(--tone);background:var(--n0-card);
+    border-radius:13px;padding:8px 10px;display:grid;gap:7px;grid-template-columns:minmax(0,1fr);
+  }
+  .gc-card[data-vault=true] {background:#162130}
+  .gc-card .gc-preview {
+    display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 12px;
+    gap:8px;padding:2px 0!important;background:transparent!important;border:0!important;min-height:42px;
+  }
+  .gc-preview :is(.n0-garage-license,img) {width:min(160px,100%)!important;max-width:100%;height:auto!important}
+  .gc-preview>svg:last-child {color:var(--n0-muted)}
+  .gc-preview[aria-expanded=true]>svg:last-child {transform:rotate(180deg)}
+  .gc-value {display:grid;gap:3px;text-align:right;font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+  .gc-value b {color:var(--n0-gold-light);font-size:14px}
+  .gc-value small {font-size:11px;color:color-mix(in srgb,var(--tone) 80%,white)}
+  .gc-detail {border-top:1px solid var(--n0-line);padding:8px 0 2px;display:grid;gap:5px;font-size:12px;line-height:1.35;color:var(--n0-muted)}
+  .gc-detail strong {color:var(--n0-text)}
+  .gc-detail div {display:flex;justify-content:space-between;gap:5px}
+  .gc-detail b,.gc-event {color:var(--n0-gold-light)}
+  .gc-actions {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;align-items:center}
+  .gc-actions button {width:100%!important;margin:0!important;padding:4px 2px!important;font-size:11px!important;min-height:36px!important}
+  .gc-event,.gc-actions span {font-size:11px;font-weight:600}
+  .gc-actions span {color:#bdd9ff}
+  @container garage (max-width:320px) {
+    .gc-card {padding:7px}
+    .gc-card .gc-preview {gap:5px}
+    .gc-value b {font-size:12px}
+    .gc-tools>button,.gc-scopes button,.gc-head button {font-size:10.5px!important}
+  }
+}

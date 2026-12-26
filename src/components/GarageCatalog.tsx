@@ -1,0 +1,93 @@
+import {useState,type CSSProperties,type ReactNode} from 'react';
+import {PLATE_RARITIES,PLATE_RARITY_ORDER} from '../config/plateRarities';
+import {DEFAULT_GARAGE_FILTERS,filterGarage,type GarageFilters,type GarageRow} from '../lib/garageFilters';
+import {GaragePlate} from './GaragePlate';
+import {MarketSellButton} from './Market';
+
+type Entry=GarageRow & {id?:number;kind?:string};
+type Props<T extends Entry>={
+  rows:T[]; filters:GarageFilters; change:(next:GarageFilters)=>void;
+  region:(row:T)=>string; details:(row:T)=>ReactNode;
+  busy:boolean; sellingAll:boolean; slots:number; initData:string;
+  cars:()=>void; buySlots:()=>void; vault:(row:T)=>void;
+  sell:(row:T)=>Promise<void>; sellAll:()=>void;
+};
+const scopes=[['all','Все'],['open','Вне сейфа'],['vault','Сейф'],['event','События']] as const;
+const cash=(n:number)=>n.toLocaleString('ru-RU')+' ₽';
+
+export function GarageCatalog<T extends Entry>(props:Props<T>){
+  const {rows,filters,change}=props;
+  const [expanded,setExpanded]=useState<string|null>(null);
+  const [selling,setSelling]=useState<string|null>(null);
+  const [options,setOptions]=useState(false);
+  const visible=filterGarage(rows,filters,props.region);
+  const used=rows.filter(row=>row.isVault).length;
+  const busy=props.busy||props.sellingAll||selling!==null;
+  const filtered=filters.query!==''||filters.scope!=='all'||filters.rarity!=='all'||filters.sort!=='default';
+  async function sell(row:T,key:string){
+    if(busy||row.isVault||row.seasonalEventId||!window.confirm('Продать номер '+row.plate+' за '+cash(row.reward)+'?'))return;
+    setSelling(key);
+    try {await props.sell(row);} finally {setSelling(null);}
+  }
+
+  return <section className="gc" aria-label="Гараж">
+    <header className="gc-head">
+      <h2>Гараж</h2><span>{rows.length}</span>
+      {rows.some(r=>!r.isVault&&!r.seasonalEventId)&&
+        <button type="button" disabled={busy} onClick={props.sellAll}>{props.sellingAll?'Продаём…':'Продать всё вне сейфа'}</button>}
+    </header>
+    <div className="gc-tools">
+      <button type="button" onClick={props.cars}>Коллекция машин ›</button>
+      <details>
+        <summary>Сейф <b>{used} / {props.slots}</b></summary>
+        <p>Номера в сейфе защищены от продажи. Для продажи сначала извлеки номер.</p>
+        <button type="button" className="gold-action" disabled={busy} onClick={props.buySlots}>+5 мест · 119 ⭐</button>
+      </details>
+    </div>
+    <div className="gc-filter">
+      <div className="gc-search">
+        <input type="search" aria-label="Поиск по номеру или региону" placeholder="Номер или регион" value={filters.query} onChange={e=>change({...filters,query:e.target.value})}/>
+        <button type="button" aria-expanded={options} aria-controls="gc-options" aria-label="Редкость и сортировка" onClick={()=>setOptions(!options)}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M2 7h5m5 0h10M2 17h11m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg> Фильтры
+        </button>
+      </div>
+      <div className="gc-scopes">{scopes.map(([scope,title])=>
+        <button type="button" key={scope} aria-pressed={filters.scope===scope} onClick={()=>change({...filters,scope})}>{title}</button>)}</div>
+      <div id="gc-options" hidden={!options}>
+        <label>Редкость<select value={filters.rarity} onChange={e=>change({...filters,rarity:e.target.value as GarageFilters['rarity']})}>
+          <option value="all">Все редкости</option>{PLATE_RARITY_ORDER.map(id=><option key={id} value={id}>{PLATE_RARITIES[id].name}</option>)}
+        </select></label>
+        <label>Сортировка<select value={filters.sort} onChange={e=>change({...filters,sort:e.target.value as GarageFilters['sort']})}>
+          <option value="default">По умолчанию</option><option value="price-desc">Дорогие сверху</option><option value="price-asc">Дешёвые сверху</option><option value="rarity">По редкости</option>
+        </select></label>
+      </div>
+      {filtered&&<div className="gc-count"><span role="status">Найдено {visible.length} из {rows.length}</span>
+        <button type="button" onClick={()=>change(DEFAULT_GARAGE_FILTERS)}>Сбросить</button></div>}
+    </div>
+    {!visible.length&&<p className="gc-empty">{rows.length?'По этим фильтрам номеров нет.':'Сохрани номер после прокрутки, и он появится здесь.'}</p>}
+    {visible.map(row=>{
+      const key=String(row.id??row.plate);
+      const open=expanded===key;
+      const event=!!row.seasonalEventId;
+      const winter=row.seasonalEventId==='new_year_2027_31days'&&row.plate==='НГ2027 77';
+      const rarity=PLATE_RARITIES[row.rarity];
+      return <article className="gc-card" key={key} data-vault={!!row.isVault} style={{'--tone':event?'#d4af37':rarity.color} as CSSProperties}>
+        <button type="button" className="gc-preview" aria-expanded={open} aria-label={'Подробности номера '+row.plate} onClick={()=>setExpanded(open?null:key)}>
+          {winter?<img src={import.meta.env.BASE_URL+'assets/events/new-year-2027-ng.svg'} alt={row.plate+' RUS'} width={480} height={122} loading="lazy"/>:<GaragePlate plate={row.plate} kind={row.kind}/>}
+          <span className="gc-value"><b>{event?'Эксклюзив':cash(row.reward)}</b><small>{event?'Событие':rarity.name}</small></span>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m1 4 5 5 5-5"/></svg>
+        </button>
+        {open&&<div className="gc-detail">{props.details(row)}</div>}
+        {event?<div className="gc-event">Новогодняя коллекция · навсегда</div>:
+          <div className="gc-actions">
+            {row.isVault&&<span>🔒 В сейфе</span>}
+            <button type="button" disabled={busy} onClick={()=>props.vault(row)}>{row.isVault?'Извлечь':'В сейф'}</button>
+            {!row.isVault&&<>
+              <button type="button" disabled={busy} onClick={()=>void sell(row,key)}>{selling===key?'Продаём…':'Продать'}</button>
+              {row.id!=null&&<MarketSellButton initData={busy?'':props.initData} itemType="plate" itemId={row.id} itemName={row.plate}/>}
+            </>}
+          </div>}
+      </article>;
+    })}
+  </section>;
+}

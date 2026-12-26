@@ -11,8 +11,8 @@ import { specialPlateBonuses, specialPlateExamples } from './lib/specialPlateBon
 import { StarsShop, equippedItem, shopStyles, vipActive, type ShopState } from './components/StarsShop';
 import './styles/home.css';
 import './styles/garage-refresh.css';
-import { filterGarage, DEFAULT_GARAGE_FILTERS, type GarageFilters, type GarageScope, type GarageSort } from './lib/garageFilters';
-import { PLATE_RARITY_ORDER } from './config/plateRarities';
+import { DEFAULT_GARAGE_FILTERS, type GarageFilters } from './lib/garageFilters';
+import { GarageCatalog } from './components/GarageCatalog';
 import { MoreMenu } from './components/MoreMenu';
 import { WorldPage } from './components/WorldPage';
 import { BusinessPage } from './components/BusinessPage';
@@ -24,12 +24,12 @@ import { DailyThemeButton, type DailyTheme } from './components/DailyThemeButton
 import { LoginStreak, type StreakState } from './components/LoginStreak';
 import { DailyMission } from './components/DailyMission';
 import { PlateUpgrade } from './components/PlateUpgrade';
-import { GaragePlate, getPlateDisplay } from './components/GaragePlate';
+import { getPlateDisplay } from './components/GaragePlate';
 import { BatchResultsDialog } from './components/BatchResultsDialog';
 import { AchievementsPage } from './components/AchievementsPage';
 import { levelProgress } from './lib/levelProgress';
 import { CarCollectionPreview } from './components/CarCollectionPreview';
-import { Market, MarketSellButton } from './components/Market';
+import { Market } from './components/Market';
 import './components/Market.css';
 import { hapticImpact, hapticNotify } from './lib/telegram';
 import { gameApi, type GamePlayer, type SavedPlate, type LuckProgress } from './lib/gameApi';
@@ -155,6 +155,11 @@ const PLATE_KINDS:Array<{id:PlateKind;name:string;sample:string}>=[
 {id:'civilian',name:'Гражданский',sample:'А777АА 77'},{id:'taxi',name:'Такси',sample:'АА 123 77'},{id:'police',name:'Полиция',sample:'А 1234 77'},{id:'military',name:'Военный',sample:'1234 АА 77'},{id:'diplomatic',name:'Дипломатический',sample:'222 CD 0 77'},{id:'motorcycle',name:'Мотоцикл',sample:'1234 АА 77'},{id:'trailer',name:'Прицеп',sample:'АА 1234 77'},{id:'transit',name:'Транзитный',sample:'Т 123 АА 77'},{id:'scooter',name:'Самокат курьера',sample:'🛴 • 123АА'},{id:'courier',name:'Рюкзак курьера',sample:'🎒 • 123АА'},{id:'tractor',name:'Тракторный',sample:'1234 АА 77'},{id:'soviet',name:'Советский',sample:'А 001 АА 77'}];
 const COUNTRIES=[{flag:'🇷🇺',name:'Россия',code:'RU',enabled:true},{flag:'🇧🇾',name:'Беларусь',code:'BY'},{flag:'🇰🇿',name:'Казахстан',code:'KZ'},{flag:'🇦🇪',name:'ОАЭ',code:'AE'},{flag:'🇦🇧',name:'Абхазия',code:'AB'},{flag:'🇺🇦',name:'Украина',code:'UA'},{flag:'🇩🇪',name:'Германия',code:'DE'},{flag:'🇦🇿',name:'Азербайджан',code:'AZ'},{flag:'🇦🇲',name:'Армения',code:'AM'},{flag:'🇬🇪',name:'Грузия',code:'GE'},{flag:'🇺🇸',name:'США',code:'US'},{flag:'🇺🇿',name:'Узбекистан',code:'UZ'},{flag:'🇬🇧',name:'Великобритания',code:'GB'},{flag:'🇨🇳',name:'Китай',code:'CN'},{flag:'🇹🇷',name:'Турция',code:'TR'},{flag:'🇰🇬',name:'Киргизия',code:'KG'}];
 const REGIONS:Array<{code:string;name:string;multiplier:number}>=[{code:'01',name:'Республика Адыгея',multiplier:1.3},{code:'02',name:'Республика Башкортостан',multiplier:1.2},{code:'03',name:'Республика Бурятия',multiplier:1},{code:'04',name:'Республика Алтай',multiplier:1},{code:'05',name:'Республика Дагестан',multiplier:1},{code:'06',name:'Республика Ингушетия',multiplier:1},{code:'07',name:'Кабардино-Балкарская Республика',multiplier:1},{code:'08',name:'Республика Калмыкия',multiplier:1},{code:'09',name:'Карачаево-Черкесская Республика',multiplier:1},{code:'10',name:'Республика Карелия',multiplier:1},{code:'11',name:'Республика Коми',multiplier:1},{code:'12',name:'Республика Марий Эл',multiplier:1},{code:'13',name:'Республика Мордовия',multiplier:1},{code:'14',name:'Республика Саха (Якутия)',multiplier:1},{code:'15',name:'Республика Северная Осетия — Алания',multiplier:1},{code:'16',name:'Республика Татарстан',multiplier:1.2},{code:'17',name:'Республика Тыва',multiplier:1},{code:'18',name:'Удмуртская Республика',multiplier:1},{code:'19',name:'Республика Хакасия',multiplier:1},{code:'21',name:'Чувашская Республика',multiplier:1},{code:'22',name:'Алтайский край',multiplier:1},{code:'23',name:'Краснодарский край',multiplier:1.2},{code:'24',name:'Красноярский край',multiplier:1.2},{code:'25',name:'Приморский край',multiplier:1},{code:'26',name:'Ставропольский край',multiplier:1},{code:'27',name:'Хабаровский край',multiplier:1},{code:'28',name:'Амурская область',multiplier:1},{code:'29',name:'Архангельская область',multiplier:1},{code:'30',name:'Астраханская область',multiplier:1},{code:'31',name:'Белгородская область',multiplier:1},{code:'32',name:'Брянская область',multiplier:1},{code:'33',name:'Владимирская область',multiplier:1},{code:'34',name:'Волгоградская область',multiplier:1},{code:'35',name:'Вологодская область',multiplier:1},{code:'36',name:'Воронежская область',multiplier:1},{code:'37',name:'Ивановская область',multiplier:1},{code:'38',name:'Иркутская область',multiplier:1},{code:'39',name:'Калининградская область',multiplier:1},{code:'40',name:'Калужская область',multiplier:1},{code:'41',name:'Камчатский край',multiplier:1},{code:'42',name:'Кемеровская область — Кузбасс',multiplier:1},{code:'43',name:'Кировская область',multiplier:1},{code:'44',name:'Костромская область',multiplier:1},{code:'45',name:'Курганская область',multiplier:1},{code:'46',name:'Курская область',multiplier:1},{code:'47',name:'Ленинградская область',multiplier:1},{code:'48',name:'Липецкая область',multiplier:1},{code:'49',name:'Магаданская область',multiplier:1},{code:'50',name:'Московская область',multiplier:1.2},{code:'51',name:'Мурманская область',multiplier:1},{code:'52',name:'Нижегородская область',multiplier:1.2},{code:'53',name:'Новгородская область',multiplier:1},{code:'54',name:'Новосибирская область',multiplier:3},{code:'55',name:'Омская область',multiplier:1},{code:'56',name:'Оренбургская область',multiplier:1},{code:'57',name:'Орловская область',multiplier:1},{code:'58',name:'Пензенская область',multiplier:1},{code:'59',name:'Пермский край',multiplier:1},{code:'60',name:'Псковская область',multiplier:1},{code:'61',name:'Ростовская область',multiplier:1.2},{code:'62',name:'Рязанская область',multiplier:1},{code:'63',name:'Самарская область',multiplier:1},{code:'64',name:'Саратовская область',multiplier:1},{code:'65',name:'Сахалинская область',multiplier:1},{code:'66',name:'Свердловская область',multiplier:1.3},{code:'67',name:'Смоленская область',multiplier:1},{code:'68',name:'Тамбовская область',multiplier:1},{code:'69',name:'Тверская область',multiplier:1},{code:'70',name:'Томская область',multiplier:1},{code:'71',name:'Тульская область',multiplier:1},{code:'72',name:'Тюменская область',multiplier:1},{code:'73',name:'Ульяновская область',multiplier:1},{code:'74',name:'Челябинская область',multiplier:1},{code:'75',name:'Забайкальский край',multiplier:1},{code:'76',name:'Ярославская область',multiplier:1},{code:'77',name:'Москва',multiplier:2.3},{code:'78',name:'Санкт-Петербург',multiplier:1.4},{code:'79',name:'Еврейская автономная область',multiplier:1},{code:'80',name:'Донецкая Народная Республика',multiplier:1},{code:'81',name:'Луганская Народная Республика',multiplier:1},{code:'82',name:'Республика Крым',multiplier:1},{code:'83',name:'Ненецкий автономный округ',multiplier:1},{code:'84',name:'Херсонская область',multiplier:1},{code:'85',name:'Запорожская область',multiplier:1},{code:'86',name:'Ханты-Мансийский автономный округ — Югра',multiplier:1.4},{code:'87',name:'Чукотский автономный округ',multiplier:1},{code:'89',name:'Ямало-Ненецкий автономный округ',multiplier:1.5},{code:'90',name:'Московская область',multiplier:1},{code:'92',name:'Севастополь',multiplier:1},{code:'93',name:'Краснодарский край',multiplier:1},{code:'94',name:'Байконур',multiplier:1},{code:'95',name:'Чеченская Республика',multiplier:1},{code:'96',name:'Свердловская область',multiplier:1},{code:'97',name:'Москва',multiplier:1.6},{code:'98',name:'Санкт-Петербург',multiplier:1},{code:'99',name:'Москва',multiplier:1.8},{code:'101',name:'Республика Адыгея',multiplier:1},{code:'102',name:'Республика Башкортостан',multiplier:1},{code:'105',name:'Республика Дагестан',multiplier:1},{code:'113',name:'Республика Мордовия',multiplier:1},{code:'116',name:'Республика Татарстан',multiplier:1},{code:'121',name:'Чувашская Республика',multiplier:1},{code:'122',name:'Алтайский край',multiplier:1},{code:'123',name:'Краснодарский край',multiplier:1},{code:'124',name:'Красноярский край',multiplier:1},{code:'125',name:'Приморский край',multiplier:1},{code:'126',name:'Ставропольский край',multiplier:1},{code:'131',name:'Белгородская область',multiplier:1},{code:'133',name:'Владимирская область',multiplier:1},{code:'134',name:'Волгоградская область',multiplier:1},{code:'136',name:'Воронежская область',multiplier:1},{code:'138',name:'Иркутская область',multiplier:1},{code:'142',name:'Кемеровская область — Кузбасс',multiplier:1},{code:'147',name:'Ленинградская область',multiplier:1},{code:'150',name:'Московская область',multiplier:1},{code:'152',name:'Нижегородская область',multiplier:1},{code:'154',name:'Новосибирская область',multiplier:1},{code:'155',name:'Омская область',multiplier:1},{code:'156',name:'Оренбургская область',multiplier:1},{code:'159',name:'Пермский край',multiplier:1},{code:'161',name:'Ростовская область',multiplier:1},{code:'163',name:'Самарская область',multiplier:1},{code:'164',name:'Саратовская область',multiplier:1},{code:'166',name:'Свердловская область',multiplier:1},{code:'172',name:'Тюменская область',multiplier:1},{code:'173',name:'Ульяновская область',multiplier:1},{code:'174',name:'Челябинская область',multiplier:1},{code:'177',name:'Москва',multiplier:1.6},{code:'178',name:'Санкт-Петербург',multiplier:1},{code:'180',name:'Донецкая Народная Республика',multiplier:1},{code:'181',name:'Луганская Народная Республика',multiplier:1},{code:'184',name:'Херсонская область',multiplier:1},{code:'185',name:'Запорожская область',multiplier:1},{code:'186',name:'Ханты-Мансийский автономный округ — Югра',multiplier:1},{code:'190',name:'Московская область',multiplier:1},{code:'193',name:'Краснодарский край',multiplier:1},{code:'196',name:'Свердловская область',multiplier:1},{code:'197',name:'Москва',multiplier:1},{code:'198',name:'Санкт-Петербург',multiplier:1},{code:'199',name:'Москва',multiplier:1},{code:'224',name:'Красноярский край',multiplier:1},{code:'250',name:'Московская область',multiplier:1},{code:'252',name:'Нижегородская область',multiplier:1},{code:'323',name:'Краснодарский край',multiplier:1},{code:'550',name:'Московская область',multiplier:1},{code:'702',name:'Республика Башкортостан',multiplier:1},{code:'716',name:'Республика Татарстан',multiplier:1},{code:'750',name:'Московская область',multiplier:1},{code:'761',name:'Ростовская область',multiplier:1},{code:'763',name:'Самарская область',multiplier:1},{code:'774',name:'Челябинская область',multiplier:1},{code:'777',name:'Москва',multiplier:2.3},{code:'778',name:'Санкт-Петербург',multiplier:1},{code:'790',name:'Московская область',multiplier:1},{code:'797',name:'Москва',multiplier:1},{code:'799',name:'Москва',multiplier:1},{code:'977',name:'Москва',multiplier:1},{code:'997',name:'Москва',multiplier:1}];
+const regionNames=new Map(REGIONS.map(region=>[region.code,region.name]));
+function garageRegion(item:{plate:string;kind?:PlateKind}){
+  const code=getPlateDisplay(item.plate,item.kind).region;
+  return code ? regionNames.get(code)??'' : '';
+}
 type BottomTab = 'play' | 'garage' | 'market' | 'friends' | 'more' | 'luck' | 'event' | 'settings' | 'shop' | 'achievements' | 'upgrade' | 'season' | 'prestige' | 'world' | 'business' | 'craft';
 type TopTab = 'numbers' | 'cars';
 
@@ -259,7 +264,7 @@ export default function App() {
   type PlateItem = { collectible?: boolean; plate: string; rarity: Rarity; reward: number; status: ResultStatus; id?: number; kind?: PlateKind; seasonalEventId?: string | null; isVault?: boolean };
   const [batchResults, setBatchResults] = useState<PlateItem[]>([]);
   const [garagePlates, setGaragePlates] = useState<PlateItem[]>([]);
-  const visibleGaragePlates=filterGarage(garagePlates,garageFilters);
+
   const [seasonTickets,setSeasonTickets]=useState(0);
   const [ticketSelected,setTicketSelected]=useState(false);
   const refreshUpgradeInventory=useCallback(async()=>{
@@ -1167,31 +1172,25 @@ export default function App() {
               onBack={()=>setBottomTab('more')} onGarage={()=>setBottomTab('garage')}/>
           : bottomTab === 'luck' ?
             <LuckPage progress={luckProgress} countdown={luckActive?formatBonusCountdown((luckUntil??bonusClock)-bonusClock):null}
-              onBack={()=>setBottomTab('more')} onPlay={()=>{setBottomTab('play');setTopTab('numbers')}}/> : bottomTab === 'garage' ? (garageView==='cars' ? <CarCollectionPreview initData={tg?.initData ?? ''} onBalance={setBalance} onBack={()=>setGarageView('numbers')} /> : <><section className="saved-numbers-section garage-saved-numbers"><div className="saved-numbers-heading"><h2>Гараж</h2><b>{garagePlates.length}</b>{garagePlates.some((item) => !item.seasonalEventId && !item.isVault) && <button className="sell-all-button" disabled={isSellingAll} onClick={() => void sellAllGaragePlates()}>{isSellingAll ? 'Продаём…' : 'Продать всё вне сейфа'}</button>}</div><div className="garage-tools"><button type="button" onClick={()=>setGarageView('cars')}>Коллекция машин ›</button><details className="vault-panel"><summary className="vault-panel-heading"><span>Сейф ›</span><b>{garagePlates.filter((item) => item.isVault).length} / {vaultSlots}</b></summary><p>Защищённое хранилище. Чтобы продать номер, сначала извлеки его из сейфа.</p><div className="vault-actions"><button className="gold-action" disabled={vaultBusy} onClick={() => void buyVaultSlots()}>+5 мест · 119 ⭐</button></div></details></div><div className="garage-filter-panel" aria-label="Поиск и фильтры гаража">
-  <input type="search" aria-label="Поиск по номеру" placeholder="Поиск номера или региона" value={garageFilters.query} onChange={e=>setGarageFilters(f=>({...f,query:e.target.value}))}/>
-  <div className="garage-filter-scope">{([['all','Все'],['open','Вне сейфа'],['vault','Сейф'],['event','События']] as [GarageScope,string][]).map(([scope,label])=><button type="button" key={scope} aria-pressed={garageFilters.scope===scope} onClick={()=>setGarageFilters(f=>({...f,scope}))}>{label}</button>)}</div>
-  <details><summary>Редкость и сортировка</summary><div className="garage-filter-grid"><label>Редкость<select value={garageFilters.rarity} onChange={e=>setGarageFilters(f=>({...f,rarity:e.target.value as GarageFilters['rarity']}))}><option value="all">Все редкости</option>{PLATE_RARITY_ORDER.map(id=><option key={id} value={id}>{RARITIES[id].name}</option>)}</select></label><label>Сортировка<select value={garageFilters.sort} onChange={e=>setGarageFilters(f=>({...f,sort:e.target.value as GarageSort}))}><option value="default">По умолчанию</option><option value="price-desc">Дорогие сверху</option><option value="price-asc">Дешёвые сверху</option><option value="rarity">По редкости</option></select></label></div>
-  </details><div className="garage-filter-meta"><span>Найдено: {visibleGaragePlates.length} из {garagePlates.length}</span><button type="button" onClick={()=>setGarageFilters(DEFAULT_GARAGE_FILTERS)}>Сбросить</button></div>
-</div>{garagePlates.length === 0 ? <div className="saved-numbers-empty">Сохраняй редкие номера после генерации — они появятся здесь.</div> : visibleGaragePlates.length===0?<div className="saved-numbers-empty">Нет номеров по выбранным фильтрам.</div>:<div className="saved-numbers-list">{visibleGaragePlates.map((item, index) => <div className="saved-number-row" data-vault={Boolean(item.isVault)} style={{'--garage-tone':item.seasonalEventId?'#D4AF37':RARITIES[item.rarity]?.color??'#9CA3AF'} as CSSProperties} key={item.id??item.plate+'-'+index}><div className={`saved-number-copy rarity-${item.rarity}`}>{item.seasonalEventId==='new_year_2027_31days'&&item.plate==='НГ2027 77'?<img className="event-winter-garage-art" src={import.meta.env.BASE_URL+'assets/events/new-year-2027-ng.svg'} alt={item.plate+' RUS'} width={480} height={122} loading="lazy"/>:<GaragePlate plate={item.plate} kind={item.kind}/>}<small>{item.isVault ? '🔒 В сейфе' : item.seasonalEventId ? '🎄 Новогодняя коллекция · навсегда' : RARITIES[item.rarity].name}</small></div><b>{item.seasonalEventId ? 'ЭКСКЛЮЗИВ' : item.reward.toLocaleString('ru-RU') + ' ₽'}</b>{!item.seasonalEventId && <div className="garage-plate-actions"><button disabled={vaultBusy||isSellingAll} onClick={() => void toggleVaultPlate(item)}>{item.isVault ? 'Извлечь' : 'В сейф'}</button>
-{!item.isVault && (
-  <>
-    <button type="button" disabled={isSellingAll||vaultBusy} onClick={() => {if(window.confirm('Продать номер '+item.plate+' за '+item.reward.toLocaleString('ru-RU')+' игровых ₽?'))void sellSavedPlate(item);}}>
-      Продать
-    </button>
-
-    {!item.seasonalEventId && item.id != null && !isSellingAll && !vaultBusy && (
-      <MarketSellButton
-        initData={tg?.initData ?? ''}
-        itemType="plate"
-        itemId={item.id}
-        itemName={item.plate}
-      />
-    )}
-  </>
-)}
-</div>}</div>)}</div>}</section></>) :
-          
-bottomTab === 'market' ? (
+              onBack={()=>setBottomTab('more')} onPlay={()=>{setBottomTab('play');setTopTab('numbers')}}/> : bottomTab === 'garage' ? (garageView==='cars' ? <CarCollectionPreview initData={tg?.initData ?? ''} onBalance={setBalance} onBack={()=>setGarageView('numbers')} /> : 
+              <GarageCatalog rows={garagePlates} filters={garageFilters} change={setGarageFilters}
+                busy={vaultBusy} sellingAll={isSellingAll} slots={vaultSlots} initData={tg?.initData??''}
+                cars={()=>setGarageView('cars')} buySlots={buyVaultSlots} vault={toggleVaultPlate}
+                sell={sellSavedPlate} sellAll={sellAllGaragePlates} region={garageRegion}
+                details={item=>{
+                  if(item.seasonalEventId)return <strong>Номер события нельзя продать.</strong>;
+                  const kind=item.kind??'civilian';
+                  const bonuses=getPlateBonuses(item.plate,kind);
+                  const series=regionalSeries(item.plate,kind);
+                  return <>
+                    <strong>{[PLATE_KINDS.find(k=>k.id===kind)?.name,garageRegion(item)].filter(Boolean).join(' · ')}</strong>
+                    {series&&<div>Спецсерия {series}<b>×3</b></div>}
+                    {bonuses.map((bonus,i)=><div key={i}>{bonus.label}<b>×{bonus.multiplier.toLocaleString('ru-RU')}</b></div>)}
+                    {!series&&!bonuses.length&&<span>Особых комбинаций нет</span>}
+                  </>;
+                }}/>
+              ) :
+              bottomTab === 'market' ? (
   <Market
     initData={tg?.initData ?? ''}
     onRefresh={async () => {
