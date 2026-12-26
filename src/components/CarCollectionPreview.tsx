@@ -476,9 +476,9 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
    const blocked=attachBusy||attachLoading;
    return <CarDialog label={tuning?'Мастерская':changing?'Установка номера':name} busy={attachBusy} onDismiss={()=>setPicker(null)}>
     <section className="cp-vehicle-panel" style={{'--cp-tone':tiers[rarity].color} as CSSProperties}>
-     <header className="cp-vehicle-heading"><div><small>{tuning?'МАСТЕРСКАЯ':changing?'ПЕРСОНАЛИЗАЦИЯ':'КОЛЛЕКЦИЯ АВТОМОБИЛЕЙ'}</small><h3>{name}</h3></div><button type="button" className="cp-close" disabled={attachBusy} onClick={()=>setPicker(null)} aria-label="Закрыть">×</button></header>
+     <header className="cp-vehicle-heading"><div><small>{tuning?'МАСТЕРСКАЯ':changing?'ПЕРСОНАЛИЗАЦИЯ':'КОЛЛЕКЦИЯ АВТОМОБИЛЕЙ'}</small><h3>{name}</h3></div>{tuning&&<button className="tw-compare" type="button" aria-pressed={compare} onClick={()=>setCompare(!compare)}>{compare?'Тюнинг':'Оригинал'}</button>}<button type="button" className="cp-close" disabled={attachBusy} onClick={()=>setPicker(null)} aria-label="Закрыть">×</button></header>
      <div className="cp-vehicle-stage"><CarWithPlate id={picker.model} name={name} plate={current?.plate} kind={current?.plate_kind} look={tuning&&compare?undefined:appearance}/>
-      {tuning&&<button className="tw-compare" type="button" aria-pressed={compare} onClick={()=>setCompare(!compare)}>{compare?'Тюнинг':'Оригинал'}</button>}</div>
+      </div>
      <div className="cp-vehicle-meta"><span className="cp-vehicle-rarity"><i/>{tiers[rarity].label}</span><span>{count?'В коллекции ×'+count:'Не получена'}</span></div>
      {!tuning&&instances.length>1&&<label className="cp-instance-label">Экземпляр автомобиля<select value={current?.id??''} disabled={blocked} onChange={e=>setPicker({...picker,instance:e.target.value})}><option value="" disabled>Выбери машину</option>{instances.map((c,i)=><option key={c.id} value={c.id}>Машина {i+1}{c.plate?' · '+c.plate:''}{c.is_listed?' · на рынке':''}</option>)}</select></label>}
      <div className="cp-vehicle-scroll" key={picker.mode}>
@@ -499,7 +499,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
       {current&&!current.is_listed&&<button type="button" className="dr402-enter" disabled={blocked} onClick={()=>setPicker({...picker,instance:current.id,mode:'online'})}>Гонка онлайн · 1 на 1</button>}
       {current&&!current.is_listed&&<button type="button" className="cp-secondary" disabled={blocked} onClick={()=>setPicker({...picker,instance:current.id,mode:'performance'})}>Технический тюнинг</button>}
       {count>0&&<button type="button" className="cp-gold" disabled={blocked||!current||current.is_listed} onClick={()=>{setAttachSearch('');setPicker({...picker,instance:current?.id??picker.instance,mode:'plates'});}}>{current?.plate?'Сменить номер':'Установить номер'}</button>}
-      {current&&!current.is_listed&&<button type="button" className="cp-secondary" disabled={blocked} onClick={()=>{setCompare(false);setTuningPreview(current.build?.look??stock);setPicker({...picker,instance:current.id,mode:'tuning'});}}>Стайлинг автомобиля</button>}
+      {current&&!current.is_listed&&<button type="button" className="cp-secondary" disabled={blocked} onClick={()=>{setCompare(false);setTuningPreview({...stock,...current.build?.look});setPicker({...picker,instance:current.id,mode:'tuning'});}}>Стайлинг автомобиля</button>}
       {!count&&<p>Открой автомобиль в контейнере, чтобы добавить его в коллекцию.</p>}
       {current?.is_listed&&<p>Автомобиль выставлен на рынке.</p>}
       {count>0&&!current&&!attachLoading&&<p>Данные экземпляра недоступны. <button type="button" className="cp-secondary" onClick={()=>void loadAttachments()}>Обновить</button></p>}

@@ -1,5 +1,6 @@
-import {Finish,glow,type Style} from './Workshop';
-import { useState } from 'react';
+import {FrontParts,Wing,ride} from './BodyParts';
+import {Finish,glow,hoodTop,type Style} from './Workshop';
+import { useId,useState } from 'react';
 import { carImageAnchor, carImageUrl } from '../lib/carImages';
 import { carMountGeometry } from '../lib/carMountGeometry';
 import { CompactPlateFace } from './GaragePlate';
@@ -18,12 +19,19 @@ export function CarThumbnail({id,name,eager=false,width=512,height=512,market=fa
 export function CarVisual({id,name,plate,kind,previewFilter,look}:{id:string;name:string;plate?:string|null;kind?:string|null;previewFilter?:string;look?:Style}){
  const src=carImageUrl(id);
  const [failedSource,setFailedSource]=useState<string|null>(null);
+ const clip='ground'+useId().replace(/:/g,'');
+ const {drop,ground}=ride(id,look?.stance??0);
  const {cropY,transform}=carMountGeometry(carImageAnchor(id));
  return <div className="cp-vehicle-art" style={look&&glow(look)?{background:`radial-gradient(ellipse 51% 17% at 50% 84%, ${glow(look)}, transparent)`}:undefined}>
   {failedSource===src?<span className="cp-vehicle-fallback" role="img" aria-label={name}>🚘</span>:<svg className="cp-vehicle-svg" viewBox={`0 ${cropY} 1000 700`} width="1000" height="700" preserveAspectRatio="xMidYMid meet" role="img" aria-label={plate&&transform?name+', номер '+plate:name}>
+   {!!drop&&<defs><clipPath id={clip}><rect width="1000" height={ground-drop}/></clipPath></defs>}
+   <g transform={drop?`translate(0 ${drop})`:undefined}><g clipPath={drop?`url(#${clip})`:undefined}>
+   {!!look?.spoiler&&<Wing model={id} variant={look.spoiler}/>}
    <image key={src} className="cp-vehicle-image" style={previewFilter?{filter:previewFilter}:undefined} href={src} x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" onError={()=>setFailedSource(src)}/>
-   {look&&<Finish model={id} src={src} look={look}/>}
+   {look&&<Finish model={id} src={src} look={look}/>}</g>
+   {look&&!!(look.vinyl||look.kit||look.lamps)&&<FrontParts model={id} look={look} hood={hoodTop(id)}/>}
    {plate&&transform&&<g className="cp-vehicle-mounted" transform={transform}><CompactPlateFace plate={plate} kind={kind??undefined}/></g>}
+   </g>
   </svg>}
  </div>;
 }

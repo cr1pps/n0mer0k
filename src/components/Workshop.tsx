@@ -7,8 +7,8 @@ const paint=['','#eb3047','#298afa','#13b78c','#ffac21','#9e61fc','#aabaca','#43
 const paintNames=['Заводской','Рубин','Лазурь','Мята','Янтарь','Ирис','Серебро','Графит'];
 const rims=['Штатные','Спорт','Турбо','Классика'];
 const tint=[0,.28,.55,.8];
-export type Style={paint:number;glass:number;rim:number;light:number};
-export const stock:Style={paint:0,glass:0,rim:0,light:0};
+export type Style={paint:number;glass:number;rim:number;light:number;spoiler:number;kit:number;lamps:number;vinyl:number;stance:number};
+export const stock:Style={paint:0,glass:0,rim:0,light:0,spoiler:0,kit:0,lamps:0,vinyl:0,stance:0};
 export const glow=(s:Style)=>NEON_TONES[s.light].color;
 // Windscreen bounds in a 120-unit square, measured on each front sprite.
 // Top, bottom and half widths of upper/lower edges.
@@ -70,6 +70,7 @@ const glass:Record<string,number[]>={
  vw_golf:[24,44,27,37],
  vw_transporter_t1:[29,45,27,29],
 };
+export const hoodTop=(model:string)=>glass[model]?.[1]??45;
 // Bias the paint towards existing coloured panels on saturated sprites.
 // Neutral highlights, headlamps and tyres retain their original finish.
 const pigment:Record<string,string>={};
@@ -115,11 +116,13 @@ export function Wheel({index}:{index:number}){
   <circle r="4" stroke="#afb5be" fill="#111723"/><circle r="1.5" fill="#fbd17a"/>
  </svg>;
 }
-const tabs=['Кузов','Стёкла','Диски','Неон'];
-const fields=['paint','glass','rim','light'] as const;
+const tabs=['Кузов','Стёкла','Диски','Неон','Спойлер','Обвес','Винил','Фары','Посадка'];
+const fields=['paint','glass','rim','light','spoiler','kit','vinyl','lamps','stance'] as const;
 export function Workshop({id,draft,change,close,initData,owned,sync}:{initData:string;owned:string[];sync:(b:Build)=>void;id?:string;draft:Style;change:(v:Style)=>void;close:(ok:boolean)=>void}){
  const [tab,setTab]=useState(0),[error,setError]=useState(''),[busy,setBusy]=useState(false),[confirm,setConfirm]=useState(false);
- const labels=[paintNames,['Без плёнки','Светлая','Средняя','Тёмная'],rims,NEON_TONES.map(t=>t.label)][tab];
+ const labels=[paintNames,['Без плёнки','Светлая','Средняя','Тёмная'],rims,NEON_TONES.map(t=>t.label),
+  ['Без крыла','Спорт','Гран-при','Эво'],['Заводской','Карбон','Красный','Трек'],
+  ['Без винила','Полосы','Шеврон','Гранж'],['Штатные','Лёд','Янтарь','Сирень'],['Штатная','Низкая','Спорт','Ультра']][tab];
  const field=fields[tab];
  const price=50000*fields.filter(k=>draft[k]&&!owned.includes(k+draft[k])).length;
  async function apply(){
@@ -131,10 +134,10 @@ export function Workshop({id,draft,change,close,initData,owned,sync}:{initData:s
   finally{setBusy(false);}
  }
  return <div className="cp-workshop">
-  <div className="tw-row">{tabs.map((v,i)=><button type="button" key={v} aria-pressed={tab===i} disabled={busy} onClick={()=>{setTab(i);setConfirm(false);}}>{v}</button>)}</div>
-  <div className={'tw-options tw-'+field}>{labels.map((v,i)=><button type="button" aria-label={v} key={v} aria-pressed={draft[field]===i} disabled={busy} onClick={()=>{setConfirm(false);setError('');change({...draft,[field]:i});}}>
-   {tab===2?<Wheel index={i}/>:<i style={{background:tab===1?`linear-gradient(125deg,#9abbda,#071421 ${100-25*i}%)`:tab===0?paint[i]:NEON_TONES[i].color}}/>}<span>{v}</span></button>)}</div>
-  <small>{error||(confirm?'Купить выбранные варианты для этой машины?':labels[draft[field]]+' · 50 000 ₽ за новый вариант')}</small>
+  <div className="tw-row tw-categories">{tabs.map((v,i)=><button type="button" key={v} aria-pressed={tab===i} disabled={busy} onClick={()=>{setTab(i);setConfirm(false);}}>{v}</button>)}</div>
+  <div className={'tw-options tw-'+field}>{labels.map((v,i)=><button type="button" aria-label={v} key={v} data-bought={i>0&&owned.includes(field+i)} aria-pressed={(draft[field]??0)===i} disabled={busy} onClick={()=>{setConfirm(false);setError('');change({...draft,[field]:i});}}>
+   {tab===2?<Wheel index={i}/>:tab>=4?<i data-opt={i}/>:<i style={{background:tab===1?`linear-gradient(125deg,#9abbda,#071421 ${100-25*i}%)`:tab===0?paint[i]:NEON_TONES[i].color}}/>}<span>{v}</span></button>)}</div>
+  <small>{error||(confirm?'Для этой машины · '+fields.filter(k=>draft[k]&&!owned.includes(k+draft[k])).map(k=>tabs[fields.indexOf(k)]).join(', '):labels[draft[field]??0]+(owned.includes(field+draft[field])?' · Куплено':' · 50 000 ₽ за новый вариант'))}</small>
   <div className="tw-row"><button type="button" disabled={busy} onClick={()=>confirm?setConfirm(false):close(false)}>{confirm?'Отмена':'Назад'}</button><button type="button" disabled={busy} onClick={()=>{change(stock);setConfirm(false);}}>Сбросить</button>
    <button type="button" disabled={!id||busy} className="tw-apply" onClick={apply}>{busy?'…':price?(confirm?'Купить ':'')+price.toLocaleString('ru-RU')+' ₽':'Применить'}</button></div>
  </div>;

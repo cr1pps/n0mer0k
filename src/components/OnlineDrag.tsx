@@ -5,7 +5,8 @@ import type {Build,GarageUnit} from './PerformanceShop';
 import {CarVisual} from './CarVisual';
 import {NightStrip,Tachometer} from './NightStrip';
 import './DragRace.css';
-type Snapshot={waiting?:boolean;tick:number|null;me:Lane;peer:Lane;name:string;class:string};
+import type {Style} from './Workshop';
+type Snapshot={waiting?:boolean;tick:number|null;me:Lane;peer:Lane&{look?:Style};name:string;class:string};
 type Props={unit:GarageUnit&{car_id:string};initData:string;modelName:(id:string)=>string;back:()=>void};
 const time=(t:number)=>(t/100).toFixed(2).replace('.',',')+' с';
 export function OnlineDrag({unit,initData,modelName,back}:Props){
@@ -98,7 +99,7 @@ export function OnlineDrag({unit,initData,modelName,back}:Props){
    <NightStrip speed={reduce?0:Math.max(a.speed,b.speed)} metres={reduce?0:Math.max(a.metres,b.metres)}/>
    <div className="dr402-lights">{[0,1,2].map(i=><i key={i} style={{color:tick>=0?'#50f5ac':tick>=-300+i*100?'#ff4f50':'#424a57'}}/>)}</div>
    {[snap.me,snap.peer].map((lane,i)=><div className="dr402-driver" key={i} style={{transform:reduce?'none':'scale('+(1-Math.min(.44,Math.max(0,(i?a.metres-b.metres:b.metres-a.metres)*.018)))+')'}}>
-    <CarVisual id={lane.model} name={modelName(lane.model)} plate={i?null:unit.plate} kind={unit.plate_kind} look={i?undefined:unit.build?.look}/></div>)}
+    <CarVisual id={lane.model} name={modelName(lane.model)} plate={i?null:unit.plate} kind={unit.plate_kind} look={i?snap.peer.look:unit.build?.look}/></div>)}
   </div>
   <div className="dr402-names"><b>Ты · {modelName(snap.me.model)}</b><b>{snap.name} · {modelName(snap.peer.model)}</b></div>
   <div className="dr402-lanes">{[a,b].map((c,i)=><div key={i}><i style={{width:c.metres/distance*100+'%'}}/><span>{Math.floor(c.metres)} м</span></div>)}</div>

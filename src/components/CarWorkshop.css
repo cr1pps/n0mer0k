@@ -14,11 +14,33 @@
 .tw-light span,.tw-paint span{display:none}
 .tw-light button,.tw-paint button{min-height:42px;padding:0}
 .tw-light i,.tw-paint i{width:min(24px,6vw);height:min(24px,6vw)}
-.cp-vehicle-stage .tw-compare{position:absolute;right:4px;top:4px;color:#fff;border:1px solid #ffffff33;background:#111722dd;border-radius:7px;font-size:10px;padding:6px}
+.cp-vehicle-heading .tw-compare{margin-left:auto;flex:none;min-height:32px;color:#fff;border:1px solid #ffffff33;background:#111722dd;border-radius:7px;font-size:10px;padding:6px}
 @media(max-height:680px){
  .cp-workshop{gap:4px}
  .cp-workshop small{font-size:10px}
  .cp-workshop button{min-height:32px}
  .tw-options svg{height:31px}
  .cp-inspection-dialog .cp-vehicle-panel:has(.cp-workshop) .cp-vehicle-meta{display:none}
+}
+.tw-categories{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tw-options button{position:relative}
+.tw-options button[data-bought=true]:after{content:"✓";position:absolute;top:0;right:2px;color:#79edba;background:#0f202b;border-radius:50%;padding:0 1px;font-size:9px}
+.tw-options i[data-opt]:not([data-opt="0"]){width:32px;height:16px;box-shadow:none;border:none;background:#98b0c8;border-radius:2px}
+.tw-options i[data-opt="2"]{background:#ff634b!important}
+.tw-options i[data-opt="3"]{background:#6ee1ed!important}
+.tw-spoiler i[data-opt]:not([data-opt="0"]){clip-path:polygon(0 0,100% 0,100% 28%,80% 28%,73% 100%,63% 100%,69% 28%,31% 28%,37% 100%,27% 100%,20% 28%,0 28%)}
+.tw-kit i[data-opt]:not([data-opt="0"]){clip-path:polygon(0 8%,18% 62%,82% 62%,100% 8%,100% 80%,70% 93%,30% 93%,0 80%)}
+.tw-vinyl i[data-opt="1"]{background:linear-gradient(90deg,transparent 20%,white 20% 45%,transparent 45% 55%,white 55% 80%,transparent 80%)!important}
+.tw-vinyl i[data-opt="2"]{background:#ffb333!important;clip-path:polygon(0 0,50% 60%,100% 0,100% 40%,50% 100%,0 40%)}
+.tw-vinyl i[data-opt="3"]{background:linear-gradient(70deg,transparent 28%,#ff4755 28% 53%,transparent 53% 60%,white 60% 69%,transparent 69%)!important}
+.tw-lamps i[data-opt]:not([data-opt="0"]){border-radius:50%;background:#7bdcff!important;width:20px;box-shadow:inset 0 0 5px white}
+.tw-lamps i[data-opt="2"]:not([data-opt="0"]){background:#ffb23d!important}
+.tw-lamps i[data-opt="3"]:not([data-opt="0"]){background:#c796ff!important}
+.tw-stance i[data-opt]:not([data-opt="0"]){clip-path:polygon(0 22%,40% 22%,40% 0,60% 0,60% 22%,100% 22%,50% 100%)}
+.cp-inspection-dialog .cp-vehicle-panel:has(.tw-categories) .cp-vehicle-meta{display:none}
+.cp-inspection-dialog .cp-vehicle-panel:has(.tw-categories) .cp-vehicle-art{width:min(100%,245px,34dvh)}
+.cp-workshop .tw-categories button{min-height:33px}
+@media(max-height:680px){
+ .cp-inspection-dialog .cp-vehicle-panel:has(.tw-categories) .cp-vehicle-art{width:min(100%,220px,28dvh)}
+ .cp-workshop .tw-categories button{min-height:30px}
 }
