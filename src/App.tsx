@@ -1,7 +1,7 @@
 import {GameDialog} from './components/GameDialog';
 import {WinterPage,LuckPage,type NewYearDailyStatus} from './components/Rewards';
 import { LicensePlate } from './components/LicensePlate';
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { ToastMessage } from './types';
 import { useTelegram } from './hooks/useTelegram';
 import { GameLoadingScreen } from './components/GameLoadingScreen';
@@ -202,6 +202,7 @@ export default function App() {
   const [subscriptionCheckVersion, setSubscriptionCheckVersion] = useState(0);
   const [subscriptionMessage, setSubscriptionMessage] = useState('');
   const [bottomTab, setBottomTab] = useState<BottomTab>('play');
+  const lastMainTab=useRef<BottomTab>('play');
   const [garageView,setGarageView]=useState<'numbers'|'cars'>('numbers');
   const [garageFilters,setGarageFilters]=useState<GarageFilters>(DEFAULT_GARAGE_FILTERS);
   useEffect(()=>{if(bottomTab!=='garage')setGarageView('numbers');},[bottomTab]);
@@ -215,10 +216,24 @@ export default function App() {
   const updateSetting = <K extends keyof typeof settings>(key: K, value: (typeof settings)[K]) => setSettings(current => ({ ...current, [key]: value }));
   const [topTab, setTopTab] = useState<TopTab>('numbers');
   const appScrollRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (appScrollRef.current) appScrollRef.current.scrollTop = 0;
-    window.scrollTo(0, 0);
-  }, [bottomTab, topTab, garageView]);
+  const [reducedMotion,setReducedMotion]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const animate=settings.animations&&!reducedMotion;
+  useEffect(()=>{
+    const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update=()=>setReducedMotion(media.matches);
+    media.addEventListener('change',update);
+    return ()=>media.removeEventListener('change',update);
+  },[]);
+  useLayoutEffect(()=>{
+    const page=appScrollRef.current;
+    if(!page)return;
+    page.scrollTop=0;
+    if(!animate||!page.animate)return;
+    const transitions=Array.from(page.children).filter(el=>
+      !el.matches('.bottom-game-nav,.plate-tap-dock,dialog,[role=dialog],.game-topbar,.home-mode-row')
+    ).map(el=>el.animate([{opacity:.45},{opacity:1}],{duration:155,easing:'ease-out'}));
+    return ()=>transitions.forEach(a=>a.cancel());
+  },[bottomTab,topTab,garageView,animate]);
   const [plates, setPlates] = useState<string[]>([]);
   const [isRolling, setIsRolling] = useState(false);
   const [dropRarity, setDropRarity] = useState<Rarity>('common');
@@ -295,15 +310,31 @@ export default function App() {
   const [claimingNewYearDaily, setClaimingNewYearDaily] = useState(false);
   const generatingRef = useRef(false);
   const skipRollingRef = useRef(false);
-  const rollIntervalRef = useRef<number | null>(null);
+  const spinRevision=useRef(0);
   const [rollingSymbols, setRollingSymbols] = useState<string[]>(['А', '7', '7', '7', 'А', 'А']);
   const [revealedSymbolCount, setRevealedSymbolCount] = useState(6);
 
-  const pushToast = useCallback((text: string, type: ToastMessage['type'] = 'info') => {
-    const id = `${Date.now()}-${Math.random()}`;
-    setToasts((prev) => [...prev, { id, text, type }]);
-    setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 2200);
-  }, []);
+  const noticeId=useRef(0);
+  const dismissToast=useCallback((id:string)=>setToasts(prev=>prev.filter(t=>t.id!==id)),[]);
+  const pushToast=useCallback((text:string,type:ToastMessage['type']='info')=>{
+    const entry={id:String(++noticeId.current),text,type};
+    setToasts(prev=>{
+      const rest=prev.filter(t=>t.text!==text);
+      if(type==='error')return [entry,...rest].slice(0,3);
+      return [...rest.slice(0,2),entry];
+    });
+  },[]);
+  const currentToast=toasts[0];
+  useEffect(()=>{
+    if(!currentToast)return;
+    const timeout=window.setTimeout(()=>dismissToast(currentToast.id),currentToast.type==='error'?6000:3000);
+    return ()=>window.clearTimeout(timeout);
+  },[currentToast,dismissToast]);
+  useLayoutEffect(()=>{
+    setToasts(prev=>prev.filter(t=>t.type==='error'));
+    setBalanceGains([]);
+  },[bottomTab,topTab,garageView]);
+  const feedback=<Toast toasts={toasts} onDismiss={dismissToast}/>;
 
   const persistProgress = useCallback(async (payload: { coinsDelta?: number; xpDelta?: number; platesDelta?: number; foundRarities?: string[] }) => {
     if (!tg?.initData) return null;
@@ -451,7 +482,8 @@ export default function App() {
     setBatchSummaryOpen(false);
     setBatchResults([]);
     generatingRef.current = true;
-    skipRollingRef.current = false;
+    const revision=++spinRevision.current;
+    skipRollingRef.current = !animate;
     setIsRolling(true);
     // Keep the plate blank while the server chooses the authoritative result.
     // The animation will reveal that exact result instead of showing a fake plate first.
@@ -514,7 +546,7 @@ export default function App() {
         // The server result is fixed before the reel animation begins.
         // Reveal its actual characters from left to right; never substitute a preview plate.
         const reelCharacters = Array.from('АВЕКМНОРСТУХ0123456789');
-        setRollingSymbols(finalPlateSymbols.map(() => reelCharacters[Math.floor(Math.random() * reelCharacters.length)]));
+        if(!skipRollingRef.current)setRollingSymbols(finalPlateSymbols.map(() => reelCharacters[Math.floor(Math.random() * reelCharacters.length)]));
         setRevealedSymbolCount(0);
         setDropRarity(resultRows[0]?.rarity ?? 'common');
         setDisplayedReward(resultRows[0]?.reward ?? RARITIES.common.reward);
@@ -524,16 +556,16 @@ export default function App() {
           if (skipRollingRef.current) break;
           setRevealedSymbolCount(index + 1);
           // Spin this reel through changing letters/digits, then lock the exact server result.
-          for (let frame = 0; frame < 5; frame += 1) {
+          for (let frame = 0; frame < 3; frame += 1) {
             if (skipRollingRef.current) break;
-            await new Promise<void>((resolve) => window.setTimeout(resolve, 40));
+            await new Promise<void>((resolve) => window.setTimeout(resolve, 32));
             if (skipRollingRef.current) break;
             const spinningCharacter = reelCharacters[Math.floor(Math.random() * reelCharacters.length)];
             setRollingSymbols((current) => current.map((symbol, symbolIndex) => symbolIndex === index ? spinningCharacter : symbol));
           }
           if (skipRollingRef.current) break;
           setRollingSymbols((current) => current.map((symbol, symbolIndex) => symbolIndex === index ? finalPlateSymbols[index] : symbol));
-          await new Promise<void>((resolve) => window.setTimeout(resolve, 50));
+          await new Promise<void>((resolve) => window.setTimeout(resolve, 24));
         }
         // Skipping only ends the visual reveal; the server-generated result stays unchanged.
         if (skipRollingRef.current) {
@@ -559,6 +591,7 @@ export default function App() {
 
         // Refresh profile in the background; it must not delay or alter the displayed result.
         void gameApi<{ player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress }>(tg.initData, 'profile').then((freshProfile) => {
+          if(revision!==spinRevision.current)return;
           setBalance(Number(freshProfile.player.coins));
           setSeasonTickets(Number(freshProfile.player.season_tickets??0));
           setXp(Number(freshProfile.player.xp));
@@ -595,13 +628,16 @@ export default function App() {
         generatingRef.current = false;
       }
     })();
-  }, [batch, minimum, spinUnitCost, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, settings.haptics, settings.sound, dailyTheme]);
+  }, [batch, minimum, spinUnitCost, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, settings.haptics, settings.sound, dailyTheme, animate]);
 
 
   useEffect(() => {
     try { window.localStorage.setItem('n0merok-settings', JSON.stringify(settings)); setSettingsSaved(true); } catch { setSettingsSaved(false); }
-    document.documentElement.classList.toggle('n0merok-reduce-motion', !settings.animations);
   }, [settings]);
+  useLayoutEffect(()=>{
+    document.documentElement.classList.toggle('n0merok-reduce-motion',!animate);
+    if(!animate)skipRollingRef.current=true;
+  },[animate]);
 
   useEffect(() => {
     if (!ready) return;
@@ -739,7 +775,8 @@ export default function App() {
   }, []);
 
   useEffect(() => () => {
-    if (rollIntervalRef.current !== null) window.clearInterval(rollIntervalRef.current);
+    skipRollingRef.current=true;
+    ++spinRevision.current;
   }, []);
 
   useEffect(() => {
@@ -747,7 +784,27 @@ export default function App() {
     tg.MainButton.hide();
   }, [tg, ready]);
 
-  useEffect(() => { if (ready && tg) tg.BackButton.hide(); }, [tg, ready]);
+  useEffect(()=>{
+    const back=tg?.BackButton;
+    if(!ready||!back)return;
+    const inCollection=bottomTab==='garage'&&garageView==='cars';
+    const nested=!['play','garage','friends','market','more'].includes(bottomTab);
+    if(!nested&&!inCollection){lastMainTab.current=bottomTab;back.hide();return;}
+    const goBack=()=>{
+      const modal=document.querySelector<HTMLDialogElement>('dialog[open]');
+      if(modal){
+        const cancel=new Event('cancel',{cancelable:true});
+        modal.dispatchEvent(cancel);
+        return;
+      }
+      if(document.querySelector('[aria-modal="true"]:not(dialog)'))return;
+      if(inCollection)setGarageView('numbers');
+      else setBottomTab(lastMainTab.current);
+    };
+    back.onClick(goBack);
+    back.show();
+    return ()=>{back.offClick(goBack);back.hide();};
+  },[ready,tg,bottomTab,garageView]);
 
   const sellSavedPlate = useCallback(async (item: PlateItem) => {
     if (item.isVault) { pushToast('Номер находится в сейфе. Сначала извлеки его.', 'info'); return; }
@@ -762,6 +819,7 @@ export default function App() {
         setAchievements(response.player.achievements || {});
       } else setBalance((value) => value + item.reward);
       setGaragePlates((rows) => rows.filter((row) => row.id !== item.id || row.plate !== item.plate));
+      pushToast('Номер продан','success');
     } catch (error) {
       pushToast(error instanceof Error ? error.message : 'Не удалось продать номер', 'error');
     }
@@ -892,6 +950,7 @@ export default function App() {
         </div>
         <div className={`main-plate-card rarity-${previewRarity}${isRolling ? ' is-rolling' : ''}`} style={{'--n0-rarity-tone':rarityInfo.color} as CSSProperties} role="button" tabIndex={0} aria-label={isRolling?'Пропустить прокрутку номера':useSelectedTicket?'Открыть номер за билет':'Открыть '+batch+'× за '+(spinUnitCost*batch).toLocaleString('ru-RU')+' игровых рублей'} onClick={openByPlate} onKeyDown={(event)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openByPlate();}}}>
           <div className="n0-rarity-aura" aria-hidden="true"/>
+          {!isRolling&&animate&&batchResults.length>0&&<div key={spinRevision.current} className="drop-flash" aria-hidden="true"/>}
           <LicensePlate plate={plate} kind={activePlateKind} display={plateDisplay} className="n0-main-license" reveal={isRolling?{symbols:rollingSymbols,visibleCount:revealedSymbolCount}:undefined}/>
         </div>
         {isRolling && <button type="button" className="skip-roll-button" onClick={() => { skipRollingRef.current = true; }}>Пропустить прокрутку</button>}
@@ -1023,13 +1082,14 @@ export default function App() {
   }
 
   return (
-    <div ref={appScrollRef} className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${!settings.animations ? ' settings-no-animations' : ''}`} style={shopStyles(shopState)} data-ui-version="3" data-design="collection-v4" data-page={bottomTab} data-shop-vip={vipActive(shopState)?'yes':undefined} data-shop-frame={equippedItem(shopState,'frame')?.id} data-shop-effect={equippedItem(shopState,'effect')?.id} data-shop-garage={equippedItem(shopState,'garage')?.id} data-shop-car={equippedItem(shopState,'car')?.id} data-shop-in-garage={bottomTab==='garage'?'yes':undefined}>
+    <>
+    <div ref={appScrollRef} data-notice={!!currentToast&&!batchSummaryOpen} className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${!animate ? ' settings-no-animations' : ''}`} style={shopStyles(shopState)} data-ui-version="3" data-design="collection-v4" data-page={bottomTab} data-shop-vip={vipActive(shopState)?'yes':undefined} data-shop-frame={equippedItem(shopState,'frame')?.id} data-shop-effect={equippedItem(shopState,'effect')?.id} data-shop-garage={equippedItem(shopState,'garage')?.id} data-shop-car={equippedItem(shopState,'car')?.id} data-shop-in-garage={bottomTab==='garage'?'yes':undefined}>
       {bottomTab==='play' && <>
-      <header className="game-topbar">
+      <header className="game-topbar" data-gains={balanceGains.length}>
         <button type="button" className="menu-circle" aria-label="Открыть меню" onClick={() => setBottomTab('more')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/></svg></button>
         <div className="level-pill" title={levelProgress(xp,level).current+' / '+levelProgress(xp,level).needed+' XP'} role="button" tabIndex={0} onClick={()=>setBottomTab('achievements')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setBottomTab('achievements');}}}><b>Ур. {level}</b><span><i style={{ width: levelProgress(xp,level).percent + '%' }}/></span></div>
         <button type="button" className="clover-pill" aria-label="Открыть удачу и прогресс" title={`До удачи ×5: ${luckProgress.until_100} бросков · до суперудачи ×25: ${luckProgress.until_500} бросков`} onClick={() => setBottomTab('luck')}><span className="clover-ring" style={{ '--luck-progress': `${luckProgress.total_spins % 100}%` } as React.CSSProperties}><span>🍀</span></span><small>{luckProgress.total_spins % 100}/100</small></button>
-        <div className="balance"><small>Баланс</small><b>{balance.toLocaleString('ru-RU').replace(/\s/g, ' ')}&nbsp;₽</b><div className="balance-gains" aria-live="polite">{balanceGains.map((gain) => <span key={gain.id} className={gain.amount < 0 ? "balance-gain spin-loss" : "balance-gain"}>{formatDelta(gain.amount)}</span>)}</div></div>
+        <div className="balance"><small aria-hidden={balanceGains.length>0}>Баланс</small><b>{balance.toLocaleString('ru-RU').replace(/\s/g, ' ')}&nbsp;₽</b><div className="balance-gains" aria-live="polite">{balanceGains.map((gain) => <span key={gain.id} className={gain.amount < 0 ? "balance-gain spin-loss" : "balance-gain"}>{formatDelta(gain.amount)}</span>)}</div></div>
       </header>
       <div className="home-mode-row">
         <nav className="play-switch" aria-label="Режим игры" data-mode={bottomTab==='play'?topTab:''}>
@@ -1052,7 +1112,7 @@ export default function App() {
 
       {bottomTab === 'play' ? renderTopPage() : bottomTab === 'shop' ? (
         <section className="shop-screen" aria-label="Магазин"><StarsShop tg={tg} state={shopState} refresh={refreshShop} onEquip={equipShop} error={shopError||(!shopInit?'Открой игру через Telegram':'')}/></section>
-      ) : bottomTab === 'achievements' ? renderAchievements() : bottomTab==='season'?<SeasonPage onDaily={()=>setDailyMissionOpen(true)} initData={tg?.initData??''} onBalance={setBalance} onTickets={setSeasonTickets} onInventoryChanged={async()=>{if(!tg?.initData)return;const {player,garage,luck_progress}=await gameApi<{player:GamePlayer;garage:SavedPlate[];luck_progress:LuckProgress}>(tg.initData,'profile');setBalance(Number(player.coins));setXp(Number(player.xp));setLevel(Number(player.level));setAchievements(player.achievements||{});setSeasonTickets(Number(player.season_tickets??0));if(luck_progress)setLuckProgress(luck_progress);setGaragePlates(garage.map(g=>({id:Number(g.id),plate:g.plate,rarity:g.rarity as Rarity,reward:Number(g.reward),status:'garage' as const,kind:g.plate_kind as PlateKind,seasonalEventId:g.seasonal_event_id??null,isVault:Boolean(g.is_vault)})));}} onBack={()=>setBottomTab('more')}/>:bottomTab==='prestige'?<PrestigePage initData={tg?.initData??''} onPlayer={p=>{applyAchievementPlayer(p);void refreshShop().catch(()=>{});}} onBack={()=>setBottomTab('more')}/>:bottomTab === 'upgrade' ? <PlateUpgrade initData={tg?.initData??''} plateKinds={Object.fromEntries(garagePlates.filter(p=>p.id!=null).map(p=>[String(p.id),p.kind??'civilian']))} animations={settings.animations} onInventoryChanged={refreshUpgradeInventory} onBack={()=>setBottomTab('more')}/> : (
+      ) : bottomTab === 'achievements' ? renderAchievements() : bottomTab==='season'?<SeasonPage onDaily={()=>setDailyMissionOpen(true)} initData={tg?.initData??''} onBalance={setBalance} onTickets={setSeasonTickets} onInventoryChanged={async()=>{if(!tg?.initData)return;const {player,garage,luck_progress}=await gameApi<{player:GamePlayer;garage:SavedPlate[];luck_progress:LuckProgress}>(tg.initData,'profile');setBalance(Number(player.coins));setXp(Number(player.xp));setLevel(Number(player.level));setAchievements(player.achievements||{});setSeasonTickets(Number(player.season_tickets??0));if(luck_progress)setLuckProgress(luck_progress);setGaragePlates(garage.map(g=>({id:Number(g.id),plate:g.plate,rarity:g.rarity as Rarity,reward:Number(g.reward),status:'garage' as const,kind:g.plate_kind as PlateKind,seasonalEventId:g.seasonal_event_id??null,isVault:Boolean(g.is_vault)})));}} onBack={()=>setBottomTab('more')}/>:bottomTab==='prestige'?<PrestigePage initData={tg?.initData??''} onPlayer={p=>{applyAchievementPlayer(p);void refreshShop().catch(()=>{});}} onBack={()=>setBottomTab('more')}/>:bottomTab === 'upgrade' ? <PlateUpgrade initData={tg?.initData??''} plateKinds={Object.fromEntries(garagePlates.filter(p=>p.id!=null).map(p=>[String(p.id),p.kind??'civilian']))} animations={animate} onInventoryChanged={refreshUpgradeInventory} onBack={()=>setBottomTab('more')}/> : (
         <section className="bottom-page">
           {bottomTab === 'settings' ? <section className="preferences">
             <header><h2>Настройки</h2><button type="button" onClick={()=>setBottomTab('more')}>‹ Ещё</button></header>
@@ -1170,9 +1230,14 @@ bottomTab === 'market' ? (
         <div className="dialog-actions"><button type="button" onClick={()=>setPendingSpinCount(null)}>Отмена</button><button type="button" className="gold-action" onClick={()=>{const count=pendingSpinCount;setPendingSpinCount(null);handleGenerate(count);}}>Подтвердить</button></div>
       </GameDialog>}
       <nav className="bottom-game-nav" aria-label="Основное меню">
-        {bottomItems.map(item=><button type="button" key={item.id} aria-current={bottomTab===item.id?'page':undefined} className={bottomTab===item.id?'active':''} onClick={()=>setBottomTab(item.id)}><svg className="n0-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={item.icon}/></svg><b>{item.label}</b></button>)}
+        {bottomItems.map(item=><button type="button" key={item.id} aria-current={bottomTab===item.id?'page':undefined} className={bottomTab===item.id?'active':''} onClick={()=>{
+          if(item.id===bottomTab){
+            if(item.id==='garage'&&garageView==='cars')setGarageView('numbers');
+            else appScrollRef.current?.scrollTo({top:0,behavior:animate?'smooth':'auto'});
+          }else setBottomTab(item.id);
+        }}><svg className="n0-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={item.icon}/></svg><b>{item.label}</b></button>)}
       </nav>
-      {batchSummaryOpen && batchResults.length > 0 && <BatchResultsDialog
+      {batchSummaryOpen && batchResults.length > 0 && <BatchResultsDialog feedback={feedback}
         rows={batchResults.map(row=>({...row,...getPlateDisplay(row.plate,row.kind??'civilian'),rarityLabel:RARITIES[row.rarity].name,series:regionalSeries(row.plate,row.kind??'civilian')}))}
         spent={batchSpent} onClose={()=>setBatchSummaryOpen(false)} onSell={sellResult} onKeep={keepResult}/>}
       {countryModalOpen && <GameDialog title="Страна" variant="selector-sheet country-sheet" onClose={()=>setCountryModalOpen(false)}><p>У каждой страны свой кошелёк</p><div className="country-grid">{COUNTRIES.map(x=><button key={x.code} disabled={!x.enabled} className={selectedCountry===x.code?'chosen':''} onClick={()=>{setSelectedCountry(x.code);setCountryModalOpen(false);setKindModalOpen(true);}}>{x.flag} {x.name}{!x.enabled&&<small>Скоро</small>}</button>)}</div><p className="selector-note">Иностранные форматы подключаются отдельно. Сейчас доступна генерация российских номеров.</p></GameDialog>}
@@ -1180,7 +1245,8 @@ bottomTab === 'market' ? (
       {regionModalOpen && <GameDialog title="Регион" variant="selector-sheet region-sheet" onClose={()=>setRegionModalOpen(false)}><p>{selectedKind==='civilian' ? <>Блатные номера и спецсерии · {specialCount} сочетание букв и региона. Введи серию, например АМР, чтобы найти регионы с бонусом ×3.</> : 'Номера выпадут только выбранного региона.'}</p><input className="region-search" value={regionSearch} onChange={e=>setRegionSearch(e.target.value)} placeholder="Код, название или серия"/><div className="region-options"><button className={selectedRegion==='*'?'chosen':''} onClick={()=>{setSelectedRegion('*');setRegionModalOpen(false);}}><b>🎲</b><span><strong>Любой регион</strong><small>Случайный регион</small></span></button>{REGIONS.filter(x=>(x.code+' '+x.name).toLowerCase().includes(regionSearch.trim().toLowerCase()) || (selectedKind==='civilian' && specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()))).map(x=><button key={x.code} className={selectedRegion===x.code?'chosen':''} onClick={()=>{setSelectedRegion(x.code);setRegionModalOpen(false);}}><b>{x.code}</b><span><strong>{x.name}</strong>{selectedKind==='civilian' && specialByRegion.has(x.code) && <small>{specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()) ? regionSearch.trim().toUpperCase() : specialByRegion.get(x.code)?.slice(0,3).join(' · ')} ×3</small>}</span></button>)}</div><small className="wallet-note">Кошелёк: {balance.toLocaleString('ru-RU')} ₽</small></GameDialog>}
       {streakOpen&&loginStreak&&<LoginStreak initData={tg?.initData??''} initial={loginStreak} onBalance={setBalance} onClose={()=>setStreakOpen(false)}/>}
       {dailyMissionOpen&&!streakOpen&&<DailyMission onPlay={()=>{setDailyMissionOpen(false);setTopTab('numbers');setBottomTab('play');}} initData={tg?.initData??''} onClose={()=>setDailyMissionOpen(false)} onBalance={setBalance}/>}
-      <Toast toasts={toasts}/>
     </div>
+    {!batchSummaryOpen&&feedback}
+    </>
   );
 }

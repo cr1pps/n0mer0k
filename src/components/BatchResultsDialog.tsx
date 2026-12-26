@@ -1,6 +1,6 @@
 import { LicensePlate } from './LicensePlate';
 import { MARKET_RARITY_COLORS as colors } from '../config/plateRarities';
-import {useEffect,useRef,useState,type CSSProperties} from 'react';
+import {useEffect,useRef,useState,type ReactNode,type CSSProperties} from 'react';
 import './BatchResultsDialog.css';
 
 export type BatchDisplayRow={id?:number;plate:string;body:string;region:string|null;rarity:string;rarityLabel:string;reward:number;status:'sold'|'garage'|'pending';collectible?:boolean;series?:string;kind?:string};
@@ -12,7 +12,7 @@ function ResultPlate({row}:{row:BatchDisplayRow}){
  return <LicensePlate plate={row.plate} display={{body:row.body,region:row.region}} className="br-license"/>;
 }
 
-export function BatchResultsDialog({rows,spent,onClose,onSell,onKeep}:{rows:BatchDisplayRow[];spent:number;onClose:()=>void;onSell:(id:number)=>Promise<void>;onKeep:(id:number)=>void}){
+export function BatchResultsDialog({rows,spent,onClose,onSell,onKeep,feedback}:{feedback?:ReactNode;rows:BatchDisplayRow[];spent:number;onClose:()=>void;onSell:(id:number)=>Promise<void>;onKeep:(id:number)=>void}){
  const best=rows.reduce((a,b)=>b.reward>a.reward?b:a,rows[0]);
  const total=rows.reduce((sum,r)=>sum+r.reward,0),delta=total-spent;
  const sold=rows.filter(r=>r.status==='sold').length,kept=rows.filter(r=>r.status==='garage').length,pending=rows.length-sold-kept;
@@ -27,6 +27,7 @@ export function BatchResultsDialog({rows,spent,onClose,onSell,onKeep}:{rows:Batc
    <header className="br-header"><div className="br-heading"><small>РЕЗУЛЬТАТЫ ГЕНЕРАЦИИ</small><h2>{rows.length===1?'Номер получен':rows.length+' номеров получено'}</h2></div><button type="button" className="br-x" aria-label="Закрыть" disabled={selling!==null} onClick={close}>×</button></header>
    <div className="br-best" style={{'--br-best':colors[best.rarity]??'#c5cbd4'} as CSSProperties}><span className="br-star" aria-hidden="true">★</span><div><small>Лучшее выпадение</small><b>{best.rarityLabel}</b></div><strong>{cash(best.reward)}</strong></div>
    <div className="br-counts"><span>Продано <b>{sold}</b></span><span>В гараже <b>{kept}</b></span>{pending>0&&<span>Выбрать <b>{pending}</b></span>}</div>
+   {feedback}
    <div className="br-list">
     {rows.map((row,index)=><article className={'br-row'+(row===best?' br-top-drop':'')} key={(row.id??'auto')+'-'+index} style={{'--br-rarity':colors[row.rarity]??'#c5cbd4'} as CSSProperties}>
      <div className="br-row-top"><div className="br-plate-wrap"><ResultPlate row={row}/></div><div className="br-value"><span className="br-rarity"><i/>{row.rarityLabel}</span><strong>{cash(row.reward)}</strong><small className={'br-state br-state-'+row.status}>{row.status==='sold'?'✓ ':row.status==='garage'?'✓ ':''}{statusText[row.status]}</small></div></div>

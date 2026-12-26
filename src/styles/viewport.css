@@ -268,3 +268,40 @@
     .reference-app .iu-slider-top strong,.reference-app .iu-slider-top b {font-size:12px}
   }
 }
+
+@layer collection {
+  /* Reserve the notice's actual height above the fixed controls. */
+  #root>.reference-app[data-notice=true] {flex:1 1 0!important;height:auto!important}
+  #root>.reference-app+.game-notice {margin:0 auto 74px}
+  #root>.home-screen:not(.car-play)+.game-notice {margin-bottom:150px}
+  .game-notice {
+    display:grid;grid-template-columns:22px minmax(0,1fr) 32px;align-items:center;
+    gap:8px;padding:5px 6px 5px 10px;width:min(480px,calc(100% - 18px));
+    flex:none;border-radius:12px;border:1px solid var(--n0-control-line);background:var(--n0-card);
+    color:var(--n0-text);font-size:12px;line-height:1.4;--tone:var(--n0-gold-light);
+  }
+  .game-notice[data-tone=error] {--tone:#ffa39b;border-color:#714045}
+  .game-notice>span {display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--n0-surface);color:var(--tone);font-weight:750}
+  .game-notice>div {overflow-wrap:anywhere;max-height:clamp(38px,14dvh,98px);overflow:auto}
+  .game-notice button {width:32px;min-height:32px;border:0!important;border-radius:8px;background:var(--n0-surface)!important;color:var(--n0-muted)!important;font-size:19px!important}
+  .br-panel .game-notice {width:100%;margin:0;background:var(--n0-bg)}
+  .br-dialog .br-panel {max-height:calc(var(--game-height) - 18px)}
+  .reference-app .balance small[aria-hidden=true] {visibility:hidden}
+  .reference-app .balance-gains {top:0!important;right:0;gap:1px}
+  .reference-app .balance .balance-gain {margin:0!important;line-height:14px!important;font-size:11px!important;color:#98dfb4!important;font-weight:500!important;opacity:1!important;animation:none!important}
+  .reference-app .balance .balance-gain.spin-loss {color:#ff9e99!important}
+  .reference-app .balance .balance-gain:nth-child(2) {margin-top:22px!important}
+  .reference-app .game-topbar[data-gains="2"] {margin-bottom:21px!important}
+  .reference-app .game-topbar[data-gains="3"] {margin-bottom:36px!important}
+  .drop-flash {position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at center,var(--n0-rarity-tone),transparent 78%);opacity:0}
+  @media(prefers-reduced-motion:no-preference) {
+    html:not(.n0merok-reduce-motion) .drop-flash {animation:plate-light 620ms ease-out}
+    html:not(.n0merok-reduce-motion) .game-notice {animation:notice-enter 155ms ease-out}
+    html:not(.n0merok-reduce-motion) .reference-app .balance .balance-gain {animation:gain-in 1.9s ease-out both!important}
+    html:not(.n0merok-reduce-motion) .game-dialog[open] .game-dialog-body {animation:notice-enter 135ms ease-out}
+    html:not(.n0merok-reduce-motion) .reference-app :is(.bottom-game-nav,.home-mode-row) button {transition:background-color .14s,color .14s}
+  }
+  @keyframes gain-in {from{opacity:0;transform:translateY(-3px)}15%,75%{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(2px)}}
+  @keyframes plate-light {from{opacity:.9}to{opacity:0}}
+  @keyframes notice-enter {from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+}
