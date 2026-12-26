@@ -37,7 +37,7 @@
     margin:auto!important;max-height:calc(var(--game-height) - 12px)!important;
     max-width:min(480px,calc(100vw - var(--game-left) - var(--game-right) - 12px))!important;overflow-y:auto!important;
   }
-  #root :is(.selector-sheet,.spin-confirm-dialog,.batch-summary,.dm-backdrop>.dm-window,.ss-dialog,.iu-overlay>section,.pr-overlay>section){
+  #root :is(.batch-summary,.dm-backdrop>.dm-window,.ss-dialog,.iu-overlay>section,.pr-overlay>section){
     max-height:100%!important;overflow-y:auto!important;
   }
   .reference-app .plate-meta {

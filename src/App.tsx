@@ -1,3 +1,5 @@
+import {GameDialog} from './components/GameDialog';
+import {WinterPage,LuckPage,type NewYearDailyStatus} from './components/Rewards';
 import { LicensePlate } from './components/LicensePlate';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { ToastMessage } from './types';
@@ -165,52 +167,6 @@ function formatBonusCountdown(ms: number): string {
   return days > 0 ? `${days}д ${clock}` : clock;
 }
 
-
-type NewYearDailyStatus = {
-  current_day: string;
-  day_index: number;
-  event_active: boolean;
-  streak: number;
-  mini_event_streak: number;
-  claimed_today: boolean;
-  claimed_days: string[];
-  streak_reward_claimed: boolean;
-  twelve_day_reward_claimed: boolean;
-  claimed_day_count: number;
-  thirty_one_day_reward_claimed: boolean;
-};
-
-const NEW_YEAR_ADVENT_DAYS = Array.from({ length: 31 }, (_, index) => {
-  const date = new Date(Date.UTC(2026, 11, 18 + index)).toISOString().slice(0, 10);
-  return {
-    date,
-    label: String(index + 1),
-    dateLabel: new Date(`${date}T00:00:00Z`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
-    icon: ['❄️','🎁','🧤','🕯️','⭐','🛷','🔔'][index % 7],
-    task: 'Зайди в игру и открой подарок',
-  };
-});
-
-const NEW_YEAR_TWELVE_DAYS = [
-  { date: '2027-01-01', title: 'Первый рассвет', task: 'Зайди в игру и забери подарок', icon: '🌅' },
-  { date: '2027-01-02', title: 'Снежный след', task: 'Зайди в игру и забери подарок', icon: '🐾' },
-  { date: '2027-01-03', title: 'Морозный гараж', task: 'Зайди в игру и забери подарок' },
-  { date: '2027-01-04', title: 'Звёздная ночь', task: 'Зайди в игру и забери подарок', icon: '🌟' },
-  { date: '2027-01-05', title: 'Снежный вихрь', task: 'Зайди в игру и забери подарок', icon: '🌨️' },
-  { date: '2027-01-06', title: 'Праздничный маршрут', task: 'Зайди в игру и забери подарок', icon: '🛷' },
-  { date: '2027-01-07', title: 'Рождественское чудо', task: 'Зайди в игру и забери подарок', icon: '🕊️' },
-  { date: '2027-01-08', title: 'Ледяной блеск', task: 'Зайди в игру и забери подарок', icon: '💎' },
-  { date: '2027-01-09', title: 'Северное сияние', task: 'Зайди в игру и забери подарок', icon: '🌌' },
-  { date: '2027-01-10', title: 'Тёплый вечер', task: 'Зайди в игру и забери подарок', icon: '🧣' },
-  { date: '2027-01-11', title: 'Волшебный финал', task: 'Зайди в игру и забери подарок', icon: '✨' },
-  { date: '2027-01-12', title: 'Двенадцатая ночь', task: 'Зайди в игру и забери подарок', icon: '🎆' },
-];
-
-function getNewYearDailyReward(dayIndex: number): number {
-  if (dayIndex <= 14) return 5000 + dayIndex * 1000;
-  if (dayIndex <= 26) return 12000 + (dayIndex - 14) * 2500;
-  return 42000 + (dayIndex - 26) * 5000;
-}
 
 export default function App() {
   const { tg, ready } = useTelegram();
@@ -447,7 +403,7 @@ export default function App() {
           return [...added, ...current];
         });
       }
-      if (!result.claimed) pushToast('Подарок за сегодня уже получен.', 'info');
+      if (!result.claimed) pushToast('Подарок за этот день уже получен.', 'info');
       else if (result.twelve_day_reward) pushToast('12 дней Нового года завершены! Эксклюзивный номер в гараже!', 'success');
       else if (result.streak_reward) pushToast('7 дней подряд! Эксклюзивный номер добавлен в гараж!', 'success');
       else if ((result as typeof result & { thirty_one_day_reward?: boolean }).thirty_one_day_reward) pushToast('🎄 Все 31 подарка собраны! Эксклюзивный зимний номер в гараже!', 'success');
@@ -1124,81 +1080,12 @@ export default function App() {
             </div>
             {settingsSaved!==null&&<p role="status">{settingsSaved?'Настройки сохранены на этом устройстве':'Не удалось сохранить настройки. Они действуют до перезапуска игры.'}</p>}
             <button type="button" className="gold-action" onClick={()=>setBottomTab('play')}>Вернуться в игру</button>
-          </section> : bottomTab === 'event' ? <div className="feature-page new-year-event-page">
-            <div className="feature-icon">🎄</div>
-            <span className="event-season-tag">ЗИМНЯЯ СКАЗКА · СЕЗОННОЕ СОБЫТИЕ 2027</span>
-            <h2>Новый Год 2027</h2>
-            <p>Собери все 31 подарок и получи единственный новогодний номер с сияющей гирляндой и маленькой ёлкой.</p>
-            <button className="event-garage-link" onClick={() => setBottomTab('garage')}>Открыть коллекцию в гараже ›</button>
-
-            <section className="advent-section">
-              <div className="advent-section-heading"><span>🏠</span><div><h3>31 день новогодних подарков</h3><small>18 декабря — 17 января · пропущенные подарки можно забрать позже</small></div></div>
-              <div className="garland-grand-prize">
-                <small>ГЛАВНАЯ НАГРАДА · 31 ИЗ 31</small>
-                <div className="event-winter-prize-art">
-                  <img src={import.meta.env.BASE_URL+'assets/events/new-year-2027-ng.svg'} alt="Новогодний коллекционный номер НГ2027, регион 77, RUS" width={480} height={122} decoding="async" />
-                </div>
-                <span>Эксклюзивный номер · ледяное покрытие · золотая рамка</span>
-                <b>{Math.min(newYearDailyStatus?.claimed_day_count ?? 0, 31)} / 31 подарков собрано</b>
-                <div className="advent-streak-track"><i style={{width: `${Math.min(newYearDailyStatus?.claimed_day_count ?? 0, 31) / 31 * 100}%`}} /></div>
-                {newYearDailyStatus?.thirty_one_day_reward_claimed && <em>✓ НАГРАДА ПОЛУЧЕНА</em>}
-              </div>
-              <div className="advent-streak-panel">
-                <div><b>🔥 Серия входов</b><strong>{newYearDailyStatus?.streak ?? 0} дней подряд</strong></div>
-                <div className="advent-streak-track"><i style={{width: `${Math.min(newYearDailyStatus?.streak ?? 0, 7) / 7 * 100}%`}} /></div>
-                <small>7 дней подряд — гарантированный эксклюзивный номер навсегда.</small>
-              </div>
-              <div className="advent-houses">
-                {NEW_YEAR_ADVENT_DAYS.map((day) => {
-                  const claimed = newYearDailyStatus?.claimed_days.includes(day.date) ?? false;
-                  const today = newYearDailyStatus?.current_day === day.date;
-                  const missed = !claimed && !today && !!newYearDailyStatus?.current_day && day.date < newYearDailyStatus.current_day;
-                  const locked = !claimed && !today && !missed;
-                  const rewardIndex = Number(day.label);
-                  const canClaim = !claimed && (today || missed) && !!newYearDailyStatus?.event_active;
-                  return <button type="button" key={day.date} className={`advent-house${claimed ? ' claimed' : today ? ' today' : missed ? ' missed' : locked ? ' locked' : ''}`} disabled={!canClaim || claimingNewYearDaily} onClick={() => void claimNewYearDaily(day.date)}>
-                    <small>ДЕНЬ {day.label} · {day.dateLabel}</small><span>{claimed ? '🎁' : day.icon}</span>
-                    <b>{claimed ? 'ОТКРЫТО' : today ? 'ЗАБРАТЬ СЕГОДНЯ' : missed ? 'ЗАБРАТЬ ПРОПУЩЕННЫЙ' : 'СКОРО'}</b>
-                    <em>{getNewYearDailyReward(rewardIndex).toLocaleString('ru-RU')} ₽</em>
-                    <small className="advent-house-task">{day.task}</small>
-                  </button>;
-                })}
-              </div>
-              <p className="advent-task-note">Каждый домик — отдельный подарок. Если пропустил день, нажми на любой прошлый незабранный домик: его награда останется доступна. Собери все 31 подарка, чтобы получить главный номер с гирляндой.</p>
-            </section>
-
-            <section className="advent-section twelve-days-section">
-              <div className="advent-section-heading"><span>🎆</span><div><h3>12 дней Нового года</h3><small>Отдельные мини-события · 1–12 января</small></div></div>
-              <div className="advent-streak-panel mini-streak-panel">
-                <div><b>✨ Серия мини-событий</b><strong>{newYearDailyStatus?.mini_event_streak ?? 0}/12 дней</strong></div>
-                <div className="advent-streak-track"><i style={{width: `${Math.min(newYearDailyStatus?.mini_event_streak ?? 0, 12) / 12 * 100}%`}} /></div>
-                <small>Заверши все 12 дней подряд и получи второй эксклюзивный номер.</small>
-              </div>
-              <div className="twelve-day-grid">
-                {NEW_YEAR_TWELVE_DAYS.map((day, index) => {
-                  const claimed = newYearDailyStatus?.claimed_days.includes(day.date) ?? false;
-                  const today = newYearDailyStatus?.current_day === day.date;
-                  const missed = !claimed && !today && !!newYearDailyStatus?.current_day && day.date < newYearDailyStatus.current_day;
-                  return <div key={day.date} className={`twelve-day-card${claimed ? ' claimed' : today ? ' today' : missed ? ' missed' : ' locked'}`}>
-                    <span>{day.icon}</span><b>ДЕНЬ {index + 1}</b><strong>{day.title}</strong><small>{day.task}</small>
-                    <small>{getNewYearDailyReward(index + 15).toLocaleString('ru-RU')} ₽</small>
-                    <em>{claimed ? '✓ ПОЛУЧЕНО' : today ? 'СЕГОДНЯ' : missed ? 'ПРОПУЩЕНО' : 'СКОРО'}</em>
-                  </div>;
-                })}
-              </div>
-            </section>
-
-            <div className="advent-daily-claim">
-              <div><b>{newYearDailyStatus?.claimed_today ? '🎁 Подарок на сегодня получен' : '🎁 Твой подарок ждёт!'}</b>
-                <small>{newYearDailyStatus?.event_active ? `Награда дня: ${getNewYearDailyReward(newYearDailyStatus.day_index).toLocaleString('ru-RU')} ₽ · серия сохраняется на сервере` : 'Подарки доступны с 18 декабря по 17 января. Пропущенные дни можно наверстать в календаре.'}</small>
-              </div>
-              <button className="gold-action" disabled={!newYearDailyStatus?.event_active || newYearDailyStatus.claimed_today || claimingNewYearDaily} onClick={() => void claimNewYearDaily()}>
-                {claimingNewYearDaily ? 'ОТКРЫВАЕМ…' : newYearDailyStatus?.claimed_today ? '✓ ПОЛУЧЕНО' : 'ОТКРЫТЬ ДОМИК'}
-              </button>
-            </div>
-            <small className="new-year-event-footnote">Каждый день календаря можно забрать только один раз. Пропущенные дни доступны для догоняющего получения. Эксклюзивные номера нельзя продать или удалить.</small>
-            <button className="event-garage-link" onClick={() => setBottomTab('garage')}>Открыть коллекцию в гараже ›</button>
-          </div> : bottomTab === 'luck' ? <div className="feature-page luck-progress-page"><div className="feature-icon">🍀</div><h2>Удача</h2><p>Бесплатные гарантированные усиленные броски. Счётчик сохраняется за твоим аккаунтом.</p><div className="luck-milestone-card"><div><b>Удача ×5</b><strong>через {luckProgress.until_100} брос.</strong></div><div className="luck-progress-track"><i style={{width: `${(luckProgress.total_spins % 100)}%`}} /></div><small>{luckProgress.total_spins % 100}/100 до следующей удачи</small></div><div className="luck-milestone-card super"><div><b>Суперудача ×25</b><strong>через {luckProgress.until_500} брос.</strong></div><div className="luck-progress-track"><i style={{width: `${(luckProgress.total_spins % 500) / 5}%`}} /></div><small>{luckProgress.total_spins % 500}/500 до суперудачи</small></div><p className="luck-progress-total">Всего бросков: <b>{luckProgress.total_spins.toLocaleString('ru-RU')}</b></p><p className="luck-progress-note">На каждом 100-м броске выбирается самый дорогой из 5 сгенерированных номеров. На каждом 500-м — самый дорогой из 25. На 500-м срабатывает только суперудача ×25.</p><button className="gold-action" onClick={() => {setBottomTab('play');setTopTab('numbers')}}>К генерации номеров</button></div> : bottomTab === 'garage' ? (garageView==='cars' ? <CarCollectionPreview initData={tg?.initData ?? ''} onBalance={setBalance} onBack={()=>setGarageView('numbers')} /> : <><section className="saved-numbers-section garage-saved-numbers"><div className="saved-numbers-heading"><h2>Гараж</h2><b>{garagePlates.length}</b>{garagePlates.some((item) => !item.seasonalEventId && !item.isVault) && <button className="sell-all-button" disabled={isSellingAll} onClick={() => void sellAllGaragePlates()}>{isSellingAll ? 'Продаём…' : 'Продать всё вне сейфа'}</button>}</div><div className="garage-tools"><button type="button" onClick={()=>setGarageView('cars')}>Коллекция машин ›</button><details className="vault-panel"><summary className="vault-panel-heading"><span>Сейф ›</span><b>{garagePlates.filter((item) => item.isVault).length} / {vaultSlots}</b></summary><p>Защищённое хранилище. Чтобы продать номер, сначала извлеки его из сейфа.</p><div className="vault-actions"><button className="gold-action" disabled={vaultBusy} onClick={() => void buyVaultSlots()}>+5 мест · 119 ⭐</button></div></details></div><div className="garage-filter-panel" aria-label="Поиск и фильтры гаража">
+          </section> : bottomTab === 'event' ?
+            <WinterPage status={newYearDailyStatus} busy={claimingNewYearDaily} claim={claimNewYearDaily}
+              onBack={()=>setBottomTab('more')} onGarage={()=>setBottomTab('garage')}/>
+          : bottomTab === 'luck' ?
+            <LuckPage progress={luckProgress} countdown={luckActive?formatBonusCountdown((luckUntil??bonusClock)-bonusClock):null}
+              onBack={()=>setBottomTab('more')} onPlay={()=>{setBottomTab('play');setTopTab('numbers')}}/> : bottomTab === 'garage' ? (garageView==='cars' ? <CarCollectionPreview initData={tg?.initData ?? ''} onBalance={setBalance} onBack={()=>setGarageView('numbers')} /> : <><section className="saved-numbers-section garage-saved-numbers"><div className="saved-numbers-heading"><h2>Гараж</h2><b>{garagePlates.length}</b>{garagePlates.some((item) => !item.seasonalEventId && !item.isVault) && <button className="sell-all-button" disabled={isSellingAll} onClick={() => void sellAllGaragePlates()}>{isSellingAll ? 'Продаём…' : 'Продать всё вне сейфа'}</button>}</div><div className="garage-tools"><button type="button" onClick={()=>setGarageView('cars')}>Коллекция машин ›</button><details className="vault-panel"><summary className="vault-panel-heading"><span>Сейф ›</span><b>{garagePlates.filter((item) => item.isVault).length} / {vaultSlots}</b></summary><p>Защищённое хранилище. Чтобы продать номер, сначала извлеки его из сейфа.</p><div className="vault-actions"><button className="gold-action" disabled={vaultBusy} onClick={() => void buyVaultSlots()}>+5 мест · 119 ⭐</button></div></details></div><div className="garage-filter-panel" aria-label="Поиск и фильтры гаража">
   <input type="search" aria-label="Поиск по номеру" placeholder="Поиск номера или региона" value={garageFilters.query} onChange={e=>setGarageFilters(f=>({...f,query:e.target.value}))}/>
   <div className="garage-filter-scope">{([['all','Все'],['open','Вне сейфа'],['vault','Сейф'],['event','События']] as [GarageScope,string][]).map(([scope,label])=><button type="button" key={scope} aria-pressed={garageFilters.scope===scope} onClick={()=>setGarageFilters(f=>({...f,scope}))}>{label}</button>)}</div>
   <details><summary>Редкость и сортировка</summary><div className="garage-filter-grid"><label>Редкость<select value={garageFilters.rarity} onChange={e=>setGarageFilters(f=>({...f,rarity:e.target.value as GarageFilters['rarity']}))}><option value="all">Все редкости</option>{PLATE_RARITY_ORDER.map(id=><option key={id} value={id}>{RARITIES[id].name}</option>)}</select></label><label>Сортировка<select value={garageFilters.sort} onChange={e=>setGarageFilters(f=>({...f,sort:e.target.value as GarageSort}))}><option value="default">По умолчанию</option><option value="price-desc">Дорогие сверху</option><option value="price-asc">Дешёвые сверху</option><option value="rarity">По редкости</option></select></label></div>
@@ -1273,16 +1160,24 @@ bottomTab === 'market' ? (
           <div className="plate-tap-price" aria-live="polite"><span>{isRolling?'Нажми на номер, чтобы пропустить':'Нажми на номер'}</span><b>{useSelectedTicket?'Бесплатно · 1×':(spinUnitCost*batch).toLocaleString('ru-RU')+' ₽ · '+batch+'×'}</b></div>
         </div>
       )}
-      {pendingSpinCount !== null && <div className="batch-summary-backdrop"><section className="spin-confirm-dialog" role="dialog" aria-modal="true"><div className="feature-icon">🎰</div><h2>Подтвердить открытие?</h2>{spinPrices && <p><b>{spinLabels[minimum]}</b> · Гарантия редкости. Цена продажи может быть ниже стоимости открытия. Номера дороже 3 млн ₽ редких высших категорий имеют дополнительное ограничение шанса и не повторяются, пока находятся у любого игрока.</p>}<p>Будет открыто <b>{pendingSpinCount} {pendingSpinCount === 1 ? 'номер' : 'номеров'}</b>. Стоимость: <b>{(spinUnitCost * pendingSpinCount).toLocaleString('ru-RU')} ₽</b>.</p><div className="spin-confirm-actions"><button type="button" onClick={() => setPendingSpinCount(null)}>Отмена</button><button type="button" className="gold-action" onClick={() => { const count = pendingSpinCount; setPendingSpinCount(null); handleGenerate(count); }}>Подтвердить</button></div></section></div>}
+      {pendingSpinCount !== null && <GameDialog title="Подтвердить открытие?" onClose={()=>setPendingSpinCount(null)}>
+        <div className="journey-card">
+          <div className="journey-line"><small>Количество</small><b>{pendingSpinCount}</b></div>
+          {spinPrices&&<div className="journey-line"><small>Редкость от</small><b>{spinLabels[minimum]}</b></div>}
+          <div className="journey-line"><small>К списанию</small><strong>{(spinUnitCost*pendingSpinCount).toLocaleString('ru-RU')} ₽</strong></div>
+        </div>
+        <p>Цена продажи может быть ниже стоимости открытия. Для редких номеров дороже 3 млн ₽ шанс снижен. Пока такой номер есть у игрока, он не выпадет повторно.</p>
+        <div className="dialog-actions"><button type="button" onClick={()=>setPendingSpinCount(null)}>Отмена</button><button type="button" className="gold-action" onClick={()=>{const count=pendingSpinCount;setPendingSpinCount(null);handleGenerate(count);}}>Подтвердить</button></div>
+      </GameDialog>}
       <nav className="bottom-game-nav" aria-label="Основное меню">
         {bottomItems.map(item=><button type="button" key={item.id} aria-current={bottomTab===item.id?'page':undefined} className={bottomTab===item.id?'active':''} onClick={()=>setBottomTab(item.id)}><svg className="n0-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={item.icon}/></svg><b>{item.label}</b></button>)}
       </nav>
       {batchSummaryOpen && batchResults.length > 0 && <BatchResultsDialog
         rows={batchResults.map(row=>({...row,...getPlateDisplay(row.plate,row.kind??'civilian'),rarityLabel:RARITIES[row.rarity].name,series:regionalSeries(row.plate,row.kind??'civilian')}))}
         spent={batchSpent} onClose={()=>setBatchSummaryOpen(false)} onSell={sellResult} onKeep={keepResult}/>}
-      {countryModalOpen && <div className="selector-backdrop" onClick={()=>setCountryModalOpen(false)}><section className="selector-sheet country-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Какие номера крутить</h2><p>У каждой страны свой кошелёк</p><div className="country-grid">{COUNTRIES.map(x=><button key={x.code} disabled={!x.enabled} className={selectedCountry===x.code?'chosen':''} onClick={()=>{setSelectedCountry(x.code);setCountryModalOpen(false);setKindModalOpen(true);}}>{x.flag} {x.name}{!x.enabled&&<small>Скоро</small>}</button>)}</div><p className="selector-note">Иностранные форматы подключаются отдельно. Сейчас доступна генерация российских номеров.</p></section></div>}
-      {kindModalOpen && <div className="selector-backdrop" onClick={()=>setKindModalOpen(false)}><section className="selector-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Тип номера</h2><div className="kind-list">{PLATE_KINDS.map(x=>{return <button key={x.id} className={selectedKind===x.id?'chosen':''} onClick={()=>{setDailyTheme(null);setSelectedKind(x.id);setKindModalOpen(false);}}><LicensePlate plate={x.sample} kind={x.id} className="n0-kind-license"/><span><b>{x.name}</b>{x.id!=='civilian'&&<small className="kind-combo-hint" title={specialPlateExamples(x.id).join(' · ')}>{specialPlateExamples(x.id).length} особых комбинаций</small>}<small>{x.sample}</small></span>{selectedKind===x.id&&<i>✓</i>}</button>})}</div><button className="region-entry" onClick={()=>{setKindModalOpen(false);setRegionModalOpen(true);}}>📍 Регион: {selectedRegion} <span>›</span></button></section></div>}
-      {regionModalOpen && <div className="selector-backdrop" onClick={()=>setRegionModalOpen(false)}><section className="selector-sheet region-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><h2>Регион</h2><p>{selectedKind==='civilian' ? <>Блатные номера и спецсерии · {specialCount} сочетание букв и региона. Введи серию, например АМР, чтобы найти регионы с бонусом ×3.</> : 'Номера выпадут только выбранного региона.'}</p><input className="region-search" value={regionSearch} onChange={e=>setRegionSearch(e.target.value)} placeholder="Код, название или серия"/><div className="region-options"><button className={selectedRegion==='*'?'chosen':''} onClick={()=>{setSelectedRegion('*');setRegionModalOpen(false);}}><b>🎲</b><span><strong>Любой регион</strong><small>Случайный регион</small></span></button>{REGIONS.filter(x=>(x.code+' '+x.name).toLowerCase().includes(regionSearch.trim().toLowerCase()) || (selectedKind==='civilian' && specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()))).map(x=><button key={x.code} className={selectedRegion===x.code?'chosen':''} onClick={()=>{setSelectedRegion(x.code);setRegionModalOpen(false);}}><b>{x.code}</b><span><strong>{x.name}</strong>{selectedKind==='civilian' && specialByRegion.has(x.code) && <small>{specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()) ? regionSearch.trim().toUpperCase() : specialByRegion.get(x.code)?.slice(0,3).join(' · ')} ×3</small>}</span></button>)}</div><small className="wallet-note">Кошелёк: {balance.toLocaleString('ru-RU')} ₽</small></section></div>}
+      {countryModalOpen && <GameDialog title="Страна" variant="selector-sheet country-sheet" onClose={()=>setCountryModalOpen(false)}><p>У каждой страны свой кошелёк</p><div className="country-grid">{COUNTRIES.map(x=><button key={x.code} disabled={!x.enabled} className={selectedCountry===x.code?'chosen':''} onClick={()=>{setSelectedCountry(x.code);setCountryModalOpen(false);setKindModalOpen(true);}}>{x.flag} {x.name}{!x.enabled&&<small>Скоро</small>}</button>)}</div><p className="selector-note">Иностранные форматы подключаются отдельно. Сейчас доступна генерация российских номеров.</p></GameDialog>}
+      {kindModalOpen && <GameDialog title="Тип номера" variant="selector-sheet kind-sheet" onClose={()=>setKindModalOpen(false)}><div className="kind-list">{PLATE_KINDS.map(x=>{return <button key={x.id} className={selectedKind===x.id?'chosen':''} onClick={()=>{setDailyTheme(null);setSelectedKind(x.id);setKindModalOpen(false);}}><LicensePlate plate={x.sample} kind={x.id} className="n0-kind-license"/><span><b>{x.name}</b>{x.id!=='civilian'&&<small className="kind-combo-hint" title={specialPlateExamples(x.id).join(' · ')}>{specialPlateExamples(x.id).length} особых комбинаций</small>}<small>{x.sample}</small></span>{selectedKind===x.id&&<i>✓</i>}</button>})}</div><button className="region-entry" onClick={()=>{setKindModalOpen(false);setRegionModalOpen(true);}}>📍 Регион: {selectedRegion} <span>›</span></button></GameDialog>}
+      {regionModalOpen && <GameDialog title="Регион" variant="selector-sheet region-sheet" onClose={()=>setRegionModalOpen(false)}><p>{selectedKind==='civilian' ? <>Блатные номера и спецсерии · {specialCount} сочетание букв и региона. Введи серию, например АМР, чтобы найти регионы с бонусом ×3.</> : 'Номера выпадут только выбранного региона.'}</p><input className="region-search" value={regionSearch} onChange={e=>setRegionSearch(e.target.value)} placeholder="Код, название или серия"/><div className="region-options"><button className={selectedRegion==='*'?'chosen':''} onClick={()=>{setSelectedRegion('*');setRegionModalOpen(false);}}><b>🎲</b><span><strong>Любой регион</strong><small>Случайный регион</small></span></button>{REGIONS.filter(x=>(x.code+' '+x.name).toLowerCase().includes(regionSearch.trim().toLowerCase()) || (selectedKind==='civilian' && specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()))).map(x=><button key={x.code} className={selectedRegion===x.code?'chosen':''} onClick={()=>{setSelectedRegion(x.code);setRegionModalOpen(false);}}><b>{x.code}</b><span><strong>{x.name}</strong>{selectedKind==='civilian' && specialByRegion.has(x.code) && <small>{specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()) ? regionSearch.trim().toUpperCase() : specialByRegion.get(x.code)?.slice(0,3).join(' · ')} ×3</small>}</span></button>)}</div><small className="wallet-note">Кошелёк: {balance.toLocaleString('ru-RU')} ₽</small></GameDialog>}
       {streakOpen&&loginStreak&&<LoginStreak initData={tg?.initData??''} initial={loginStreak} onBalance={setBalance} onClose={()=>setStreakOpen(false)}/>}
       {dailyMissionOpen&&!streakOpen&&<DailyMission onPlay={()=>{setDailyMissionOpen(false);setTopTab('numbers');setBottomTab('play');}} initData={tg?.initData??''} onClose={()=>setDailyMissionOpen(false)} onBalance={setBalance}/>}
       <Toast toasts={toasts}/>

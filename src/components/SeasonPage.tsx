@@ -1,3 +1,4 @@
+import {GameDialog} from './GameDialog';
 import {useEffect,useRef,useState} from 'react';
 import {gameApi} from '../lib/gameApi';
 import {getTelegram} from '../lib/telegram';
@@ -176,14 +177,14 @@ export function PrestigePage({initData,onPlayer,onBack}:{initData:string;onPlaye
  const max=state!==null&&state.rank>=20;
  const percent=state?Math.min(100,Math.max(0,state.level/Math.max(1,state.required)*100)):0;
  return <section className="pr-page" aria-label="Возрождение">
-  <header className="pr-header"><button type="button" className="pr-back" onClick={onBack} disabled={busy} aria-label="Назад">‹</button><h2>Возрождение</h2><span className="pr-header-tag">ПРЕСТИЖ</span></header>
+  <header className="journey-head"><button type="button" onClick={onBack} disabled={busy} aria-label="Назад">‹</button><h2>Возрождение</h2><span className="mode-tag">Престиж</span></header>
   {state?<>
    <div className="pr-hero">
-    <div className="pr-hero-content"><PrestigeEmblem rank={state.rank}/><div className="pr-hero-copy"><small>ПОСТОЯННЫЙ РАНГ</small><h3>{state.rank===0?'Начало пути':max?'Высший ранг':'Ранг '+state.rank}</h3><span>{state.rank} из 20 · {state.rank>0?'🦅 Значок активен':'Путь к знаку орла'}</span><p>Начни заново. Стань сильнее.</p></div></div>
+    <div className="pr-hero-content"><PrestigeEmblem rank={state.rank}/><div className="pr-hero-copy"><small>ПОСТОЯННЫЙ РАНГ</small><h3>{state.rank===0?'Начало пути':max?'Высший ранг':'Ранг '+state.rank}</h3><span>{state.rank} из 20 · {state.rank>0?'Значок активен':'Путь к знаку орла'}</span></div></div>
     <div className="pr-rank-track" role="progressbar" aria-label="Ранг возрождения" aria-valuemin={0} aria-valuemax={20} aria-valuenow={state.rank}>{Array.from({length:20},(_,i)=><i key={i} className={i<state.rank?'pr-rank-done':i===state.rank?'pr-rank-next':''}/>)}</div>
     <div className="pr-rank-caption"><span>0</span><span>10</span><span>20</span></div>
    </div>
-   <div className="pr-label"><h3>Твои постоянные бонусы</h3><span>Навсегда</span></div>
+   <div className="pr-label"><h3>Постоянные бонусы</h3></div>
    <div className="pr-bonuses">
     <div className="pr-bonus pr-sale"><span className="pr-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v4c0 4 12 4 12 0V6M3 10v4c0 2 3 3 6 3"/><circle cx="16.5" cy="16.5" r="4.5"/><path d="M16.5 14.5v4m-2-2h4"/></svg></span><div><small>Продажа номеров</small><strong>+{state.sale_bonus}%</strong>{!max&&<span>След. +{state.sale_bonus+2}%</span>}</div></div>
     <div className="pr-bonus pr-xp"><span className="pr-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m12 2 2.8 6.2 6.7.7-5 4.5 1.4 6.6-5.9-3.4-5.9 3.4 1.4-6.6-5-4.5 6.7-.7Z"/><path d="M12 9v5m-2.5-2.5h5"/></svg></span><div><small>Опыт (XP)</small><strong>+{state.xp_bonus}%</strong>{!max&&<span>След. +{state.xp_bonus+3}%</span>}</div></div>
@@ -194,12 +195,22 @@ export function PrestigePage({initData,onPlayer,onBack}:{initData:string;onPlaye
      <div className="pr-progress" role="progressbar" aria-label="Прогресс до возрождения" aria-valuemin={0} aria-valuemax={state.required} aria-valuenow={Math.min(state.level,state.required)}><i style={{width:percent+'%'}}/></div>
      <div className="pr-reward"><span>Награда за ранг</span><strong>+{money(state.next_reward)} ₽</strong></div>
     </div>
-    <button type="button" className="pr-action" disabled={!state.eligible||busy} onClick={()=>setConfirm(true)}>{busy?'Возрождение…':state.eligible?'🦅 Возродиться':'Возрождение с '+state.required+' уровня'}</button>
+    <button type="button" className="pr-action" disabled={!state.eligible||busy} onClick={()=>setConfirm(true)}>{busy?'Возрождение…':state.eligible?'Возродиться':'Возрождение с '+state.required+' уровня'}</button>
    </>}
    <div className="pr-rules"><div><span className="pr-rule-dot pr-reset">↻</span><div><b>Сбрасываются уровень и опыт</b><small>Начнёшь с 1-го уровня и 0 XP.</small></div></div><div><span className="pr-rule-dot pr-keep">✓</span><div><b>Имущество и бонусы остаются</b><small>Баланс, номера, машины и постоянные ранги сохраняются.</small></div></div></div>
   </>:<div className="pr-empty"><PrestigeEmblem rank={0}/><span>{error||'Загрузка ранга…'}</span>{error&&<button type="button" className="pr-secondary" onClick={()=>{setError('');setReload(v=>v+1)}}>Повторить</button>}</div>}
   {error&&state&&<div className="pr-error" role="alert">{error}</div>}
-  {confirm&&state&&<div className="pr-overlay" role="dialog" aria-modal="true" aria-label="Подтверждение возрождения"><section><PrestigeEmblem rank={state.rank+1}/><h3>Возродиться до ранга {state.rank+1}?</h3><p>Уровень и опыт сбросятся. Имущество останется. Ты получишь {money(state.next_reward)} ₽ и постоянные +2% к продаже, +3% к опыту.</p><button type="button" className="pr-action" disabled={busy} onClick={()=>void claim()}>{busy?'Выполняется…':'Подтвердить'}</button><button type="button" className="pr-secondary" disabled={busy} onClick={()=>setConfirm(false)}>Отмена</button></section></div>}
-  {earned&&<div className="pr-overlay pr-success" role="dialog" aria-modal="true" aria-label="Новый ранг"><section><PrestigeEmblem rank={earned.rank}/><small>НОВЫЙ РАНГ</small><h3>Возрождение успешно!</h3><strong>+{money(earned.reward)} ₽</strong><p>Постоянные бонусы повышены. Новый путь начинается.</p><button type="button" className="pr-action" onClick={()=>setEarned(null)}>Продолжить</button></section></div>}
+  {confirm&&state&&<GameDialog title={'Перейти на ранг '+(state.rank+1)+'?'} locked={busy} onClose={()=>setConfirm(false)}>
+   <div className="rank-reward"><PrestigeEmblem rank={state.rank+1}/><strong>+{money(state.next_reward)} ₽</strong></div>
+   <p><b>Уровень сбросится до 1, опыт до 0 XP.</b> Баланс, машины и номера сохранятся.</p>
+   <div className="journey-card"><div className="journey-line"><small>Продажа номеров</small><b>+{state.sale_bonus}% → +{state.sale_bonus+2}%</b></div>
+    <div className="journey-line"><small>Опыт</small><b>+{state.xp_bonus}% → +{state.xp_bonus+3}%</b></div></div>
+   <div className="dialog-actions"><button type="button" disabled={busy} onClick={()=>setConfirm(false)}>Отмена</button><button type="button" className="gold-action" disabled={busy} onClick={()=>void claim()}>{busy?'Подождите…':'Подтвердить'}</button></div>
+  </GameDialog>}
+  {earned&&<GameDialog title={'Новый ранг · '+earned.rank} onClose={()=>setEarned(null)}>
+   <div className="rank-reward"><PrestigeEmblem rank={earned.rank}/><strong>+{money(earned.reward)} ₽</strong></div>
+   <p>Постоянные бонусы повышены. Ты снова на первом уровне.</p>
+   <button type="button" className="gold-action" onClick={()=>setEarned(null)}>Продолжить</button>
+  </GameDialog>}
  </section>;
 }
