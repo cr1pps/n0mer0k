@@ -68,7 +68,7 @@ export async function gameApi<T>(
     }
 
     if (!response.ok) {
-      throw new Error(result?.error || `Ошибка сервера (HTTP ${response.status})`);
+      throw Object.assign(new Error(result?.error || `Ошибка сервера (HTTP ${response.status})`), {status:response.status});
     }
     if (result === null) throw new Error('Сервер вернул пустой ответ');
     return result;
