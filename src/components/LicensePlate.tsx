@@ -28,7 +28,7 @@ function ReelText({body,reveal,center,width,size}:{
   const letters=Array.from(body);
   const index=reveal.visibleCount-1;
   const symbol=reveal.symbols[index];
-  const spinning=!!symbol && symbol!==letters[index];
+  const spinning=!!symbol && /[А-ЯЁ0-9]/.test(symbol);
   const locked=Math.max(0,spinning?index:index+1);
   // SVG character indices use UTF-16 offsets, including emoji prefixes.
   const offset=letters.slice(0,locked).join('').length;
@@ -45,7 +45,7 @@ function ReelText({body,reveal,center,width,size}:{
     <text ref={line} className="n0-license-glyph" x={center} y="81" fontSize={size} textAnchor="middle" textLength={width} lengthAdjust="spacingAndGlyphs" fill="#111" xmlSpace="preserve">
       {body.slice(0,offset)}<tspan opacity="0">{body.slice(offset)}</tspan>
     </text>
-    {spinning&&<text ref={reel} visibility="hidden" className="n0-license-glyph" y="81" fontSize={size} textAnchor="middle" lengthAdjust="spacingAndGlyphs" fill="#111">{symbol}</text>}
+    {spinning&&<text key={index} ref={reel} visibility="hidden" className="n0-license-glyph reel-active" y="81" fontSize={size} textAnchor="middle" lengthAdjust="spacingAndGlyphs" fill="#111">{symbol}</text>}
   </>;
 }
 

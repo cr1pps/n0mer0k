@@ -320,16 +320,41 @@
   .reference-app .balance-gain {flex:none!important;white-space:nowrap!important;letter-spacing:0!important}
   .reference-app .balance .balance-gain {margin:0!important;line-height:14px!important;font-size:11px!important;color:#98dfb4!important;font-weight:500!important;opacity:1!important;animation:none!important}
   .reference-app .balance .balance-gain.spin-loss {color:#ff9e99!important}
-  .drop-flash {position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at center,var(--n0-rarity-tone),transparent 78%);opacity:0}
+  .br-dialog .br-row {position:relative;isolation:isolate}
+  .br-row>.drop-flash {
+    --n0-rarity-tone:var(--br-rarity);z-index:-1;
+    /* Keep the sweep clear of prices and actions. */
+    --rim:linear-gradient(to bottom,#000,transparent 7px,transparent calc(100% - 7px),#000),
+      linear-gradient(to right,#000,transparent 7px,transparent calc(100% - 7px),#000);
+    -webkit-mask-image:var(--rim);mask-image:var(--rim);
+  }
+  .drop-flash {
+    position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;border-radius:inherit;
+    color:var(--n0-rarity-tone);opacity:0;
+    background:linear-gradient(180deg,currentColor,transparent 24% 76%,currentColor);
+    box-shadow:inset 0 0 18px currentColor;
+  }
+  .drop-flash:is([data-rarity=legendary],[data-rarity=mythic])::before,
+  .drop-flash[data-rarity=mythic]::after {
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(112deg,transparent 33%,currentColor 45%,#fffbde 50%,currentColor 55%,transparent 67%);
+  }
   @media(prefers-reduced-motion:no-preference) {
-    html:not(.n0merok-reduce-motion) .drop-flash {animation:plate-light 620ms ease-out}
+    html:not(.n0merok-reduce-motion) .reel-active {animation:reel-enter 74ms ease-out both}
+    html:not(.n0merok-reduce-motion) .drop-flash {animation:plate-light 670ms ease-out}
+    html:not(.n0merok-reduce-motion) .drop-flash:is([data-rarity=legendary],[data-rarity=mythic]) {animation:precious-light 1050ms ease-out}
+    .drop-flash::before {animation:drop-sweep 820ms ease-in-out both}
+    .drop-flash[data-rarity=mythic]::after {animation:drop-sweep 900ms 70ms ease-in-out reverse both}
     html:not(.n0merok-reduce-motion) .game-notice {animation:notice-enter 155ms ease-out}
     html:not(.n0merok-reduce-motion) .reference-app .balance .balance-gain {animation:gain-in 1.9s ease-out both!important}
     html:not(.n0merok-reduce-motion) .game-dialog[open] .game-dialog-body {animation:notice-enter 135ms ease-out}
     html:not(.n0merok-reduce-motion) .reference-app :is(.bottom-game-nav,.home-mode-row) button {transition:background-color .14s,color .14s}
   }
   @keyframes gain-in {from{opacity:0;transform:translateY(-3px)}15%,75%{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(2px)}}
-  @keyframes plate-light {from{opacity:.9}to{opacity:0}}
+  @keyframes reel-enter {from{opacity:.18}to{opacity:1}}
+  @keyframes plate-light {0%,100%{opacity:0}18%{opacity:.59}}
+  @keyframes precious-light {0%,100%{opacity:0}15%{opacity:.82}60%{opacity:.58}}
+  @keyframes drop-sweep {from{transform:translateX(-85%)}to{transform:translateX(85%)}}
   @keyframes notice-enter {from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 }
 

@@ -1,3 +1,4 @@
+import {DropLight} from './DropFeedback';
 import { LicensePlate } from './LicensePlate';
 import { MARKET_RARITY_COLORS as colors } from '../config/plateRarities';
 import {useEffect,useRef,useState,type ReactNode,type CSSProperties} from 'react';
@@ -12,7 +13,7 @@ function ResultPlate({row}:{row:BatchDisplayRow}){
  return <LicensePlate plate={row.plate} display={{body:row.body,region:row.region}} className="br-license"/>;
 }
 
-export function BatchResultsDialog({rows,spent,onClose,onSell,onKeep,feedback}:{feedback?:ReactNode;rows:BatchDisplayRow[];spent:number;onClose:()=>void;onSell:(id:number)=>Promise<void>;onKeep:(id:number)=>void}){
+export function BatchResultsDialog({rows,spent,onClose,onSell,onKeep,feedback,highlight}:{highlight?:boolean;feedback?:ReactNode;rows:BatchDisplayRow[];spent:number;onClose:()=>void;onSell:(id:number)=>Promise<void>;onKeep:(id:number)=>void}){
  const best=rows.reduce((a,b)=>b.reward>a.reward?b:a,rows[0]);
  const total=rows.reduce((sum,r)=>sum+r.reward,0),delta=total-spent;
  const sold=rows.filter(r=>r.status==='sold').length,kept=rows.filter(r=>r.status==='garage').length,pending=rows.length-sold-kept;
@@ -30,6 +31,7 @@ export function BatchResultsDialog({rows,spent,onClose,onSell,onKeep,feedback}:{
    {feedback}
    <div className="br-list">
     {rows.map((row,index)=><article className={'br-row'+(row===best?' br-top-drop':'')} key={(row.id??'auto')+'-'+index} style={{'--br-rarity':colors[row.rarity]??'#c5cbd4'} as CSSProperties}>
+     {highlight&&<DropLight rarity={row.rarity}/>}
      <div className="br-row-top"><div className="br-plate-wrap"><ResultPlate row={row}/></div><div className="br-value"><span className="br-rarity"><i/>{row.rarityLabel}</span><strong>{cash(row.reward)}</strong><small className={'br-state br-state-'+row.status}>{row.status==='sold'?'✓ ':row.status==='garage'?'✓ ':''}{statusText[row.status]}</small></div></div>
      {(row.collectible||row.series)&&<div className="br-tags">{row.collectible&&<span>Коллекционный</span>}{row.series&&<span>Спецсерия {row.series} ×3</span>}</div>}
      {row.status==='pending'&&<div className="br-actions"><button type="button" disabled={selling!==null||row.id===undefined} onClick={()=>row.id!==undefined&&void sell(row.id)}>{selling!==null&&selling===row.id?'Продажа…':'Продать'}</button><button type="button" disabled={selling!==null||row.id===undefined} onClick={()=>{if(row.id!==undefined&&!lock.current)onKeep(row.id);}}>Оставить</button></div>}

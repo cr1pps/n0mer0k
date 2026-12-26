@@ -1,3 +1,4 @@
+import {DropLight,RewardLabel} from './components/DropFeedback';
 import {GameDialog} from './components/GameDialog';
 import {WinterPage,LuckPage,type NewYearDailyStatus} from './components/Rewards';
 import { LicensePlate } from './components/LicensePlate';
@@ -311,6 +312,12 @@ export default function App() {
   const generatingRef = useRef(false);
   const skipRollingRef = useRef(false);
   const spinRevision=useRef(0);
+  const [litSpin,setLitSpin]=useState(0);
+  useEffect(()=>{
+    if(!litSpin)return;
+    const timer=window.setTimeout(()=>setLitSpin(0),1100);
+    return ()=>window.clearTimeout(timer);
+  },[litSpin]);
   const [rollingSymbols, setRollingSymbols] = useState<string[]>(['А', '7', '7', '7', 'А', 'А']);
   const [revealedSymbolCount, setRevealedSymbolCount] = useState(6);
 
@@ -481,6 +488,7 @@ export default function App() {
 
     setBatchSummaryOpen(false);
     setBatchResults([]);
+    setLitSpin(0);
     generatingRef.current = true;
     const revision=++spinRevision.current;
     skipRollingRef.current = !animate;
@@ -500,7 +508,7 @@ export default function App() {
         }
       } catch {}
     }
-    if (settings.haptics) hapticImpact('medium');
+    if (settings.haptics) { try { hapticImpact('medium'); } catch { /* Optional device feedback. */ } }
 
     void (async () => {
       try {
@@ -591,7 +599,17 @@ export default function App() {
             }, 1900);
           }
         }
-        if (settings.haptics) hapticNotify('success');
+        if (animate && !skipRollingRef.current) setLitSpin(revision);
+        if (settings.haptics) {
+          // A batch receives one result cue, based on its highest rarity.
+          const special=resultRows.some(row=>row.rarity==='legendary'||row.rarity==='mythic');
+          const rare=resultRows.some(row=>['rare','superrare','epic'].includes(row.rarity));
+          try {
+            if(special) hapticImpact('heavy');
+            else if(rare) hapticNotify('success');
+            else hapticImpact('light');
+          } catch { /* A missing device effect cannot invalidate a completed spin. */ }
+        }
 
         // Refresh profile in the background; it must not delay or alter the displayed result.
         void gameApi<{ player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress }>(tg.initData, 'profile').then((freshProfile) => {
@@ -950,11 +968,11 @@ export default function App() {
       <>
         <div className={`rarity-progress rarity-${previewRarity} home-result-strip`} style={{'--home-rarity-tone':rarityInfo.color} as CSSProperties}>
           <span className="home-rarity-label"><i aria-hidden="true"/>{rarityInfo.name}</span>
-          <div className="home-result-value"><small>{isRolling?'Оценка':batchResults[0]?.plate===plate?'Стоимость номера':'Пример номера'}</small><b>{isRolling||batchResults[0]?.plate===plate?liveDisplayedReward.toLocaleString('ru-RU')+' ₽':'—'}</b></div>
+          <div className="home-result-value"><small>{isRolling?'Оценка':batchResults[0]?.plate===plate?'Стоимость номера':'Пример номера'}</small><RewardLabel amount={isRolling||batchResults[0]?.plate===plate?liveDisplayedReward:null} animate={animate&&!skipRollingRef.current&&(isRolling||!!litSpin)}/></div>
         </div>
         <div className={`main-plate-card rarity-${previewRarity}${isRolling ? ' is-rolling' : ''}`} style={{'--n0-rarity-tone':rarityInfo.color} as CSSProperties} role="button" tabIndex={0} aria-label={isRolling?'Пропустить прокрутку номера':useSelectedTicket?'Открыть номер за билет':'Открыть '+batch+'× за '+(spinUnitCost*batch).toLocaleString('ru-RU')+' игровых рублей'} onClick={openByPlate} onKeyDown={(event)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openByPlate();}}}>
           <div className="n0-rarity-aura" aria-hidden="true"/>
-          {!isRolling&&animate&&batchResults.length>0&&<div key={spinRevision.current} className="drop-flash" aria-hidden="true"/>}
+          {!!litSpin&&animate&&!batchSummaryOpen&&<DropLight key={litSpin} rarity={previewRarity}/>}
           <LicensePlate plate={plate} kind={activePlateKind} display={plateDisplay} className="n0-main-license" reveal={isRolling?{symbols:rollingSymbols,visibleCount:revealedSymbolCount}:undefined}/>
         </div>
         <div className="plate-bonus-list compact-plate-bonuses" aria-live="polite">
@@ -1241,9 +1259,9 @@ bottomTab === 'market' ? (
           }else setBottomTab(item.id);
         }}><svg className="n0-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={item.icon}/></svg><b>{item.label}</b></button>)}
       </nav>
-      {batchSummaryOpen && batchResults.length > 0 && <BatchResultsDialog feedback={feedback}
+      {batchSummaryOpen && batchResults.length > 0 && <BatchResultsDialog feedback={feedback} highlight={animate&&!!litSpin}
         rows={batchResults.map(row=>({...row,...getPlateDisplay(row.plate,row.kind??'civilian'),rarityLabel:RARITIES[row.rarity].name,series:regionalSeries(row.plate,row.kind??'civilian')}))}
-        spent={batchSpent} onClose={()=>setBatchSummaryOpen(false)} onSell={sellResult} onKeep={keepResult}/>}
+        spent={batchSpent} onClose={()=>{setLitSpin(0);setBatchSummaryOpen(false)}} onSell={sellResult} onKeep={keepResult}/>}
       {countryModalOpen && <GameDialog title="Страна" variant="selector-sheet country-sheet" onClose={()=>setCountryModalOpen(false)}><p>У каждой страны свой кошелёк</p><div className="country-grid">{COUNTRIES.map(x=><button key={x.code} disabled={!x.enabled} className={selectedCountry===x.code?'chosen':''} onClick={()=>{setSelectedCountry(x.code);setCountryModalOpen(false);setKindModalOpen(true);}}>{x.flag} {x.name}{!x.enabled&&<small>Скоро</small>}</button>)}</div><p className="selector-note">Иностранные форматы подключаются отдельно. Сейчас доступна генерация российских номеров.</p></GameDialog>}
       {kindModalOpen && <GameDialog title="Тип номера" variant="selector-sheet kind-sheet" onClose={()=>setKindModalOpen(false)}><div className="kind-list">{PLATE_KINDS.map(x=>{return <button key={x.id} className={selectedKind===x.id?'chosen':''} onClick={()=>{setDailyTheme(null);setSelectedKind(x.id);setKindModalOpen(false);}}><LicensePlate plate={x.sample} kind={x.id} className="n0-kind-license"/><span><b>{x.name}</b>{x.id!=='civilian'&&<small className="kind-combo-hint" title={specialPlateExamples(x.id).join(' · ')}>{specialPlateExamples(x.id).length} особых комбинаций</small>}<small>{x.sample}</small></span>{selectedKind===x.id&&<i>✓</i>}</button>})}</div><button className="region-entry" onClick={()=>{setKindModalOpen(false);setRegionModalOpen(true);}}>📍 Регион: {selectedRegion} <span>›</span></button></GameDialog>}
       {regionModalOpen && <GameDialog title="Регион" variant="selector-sheet region-sheet" onClose={()=>setRegionModalOpen(false)}><p>{selectedKind==='civilian' ? <>Блатные номера и спецсерии · {specialCount} сочетание букв и региона. Введи серию, например АМР, чтобы найти регионы с бонусом ×3.</> : 'Номера выпадут только выбранного региона.'}</p><input className="region-search" value={regionSearch} onChange={e=>setRegionSearch(e.target.value)} placeholder="Код, название или серия"/><div className="region-options"><button className={selectedRegion==='*'?'chosen':''} onClick={()=>{setSelectedRegion('*');setRegionModalOpen(false);}}><b>🎲</b><span><strong>Любой регион</strong><small>Случайный регион</small></span></button>{REGIONS.filter(x=>(x.code+' '+x.name).toLowerCase().includes(regionSearch.trim().toLowerCase()) || (selectedKind==='civilian' && specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()))).map(x=><button key={x.code} className={selectedRegion===x.code?'chosen':''} onClick={()=>{setSelectedRegion(x.code);setRegionModalOpen(false);}}><b>{x.code}</b><span><strong>{x.name}</strong>{selectedKind==='civilian' && specialByRegion.has(x.code) && <small>{specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()) ? regionSearch.trim().toUpperCase() : specialByRegion.get(x.code)?.slice(0,3).join(' · ')} ×3</small>}</span></button>)}</div><small className="wallet-note">Кошелёк: {balance.toLocaleString('ru-RU')} ₽</small></GameDialog>}
