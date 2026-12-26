@@ -545,8 +545,11 @@ export default function App() {
         const finalPlateSymbols = Array.from(finalPlateBody);
         // The server result is fixed before the reel animation begins.
         // Reveal its actual characters from left to right; never substitute a preview plate.
-        const reelCharacters = Array.from('АВЕКМНОРСТУХ0123456789');
-        if(!skipRollingRef.current)setRollingSymbols(finalPlateSymbols.map(() => reelCharacters[Math.floor(Math.random() * reelCharacters.length)]));
+        const randomSymbol = (final:string) => {
+          const pool = /[0-9]/.test(final) ? '0123456789' : /[А-ЯЁ]/.test(final) ? 'АВЕКМНОРСТУХ' : '';
+          return pool ? pool[Math.floor(Math.random()*pool.length)] : final;
+        };
+        if(!skipRollingRef.current)setRollingSymbols(finalPlateSymbols.map(randomSymbol));
         setRevealedSymbolCount(0);
         setDropRarity(resultRows[0]?.rarity ?? 'common');
         setDisplayedReward(resultRows[0]?.reward ?? RARITIES.common.reward);
@@ -555,12 +558,13 @@ export default function App() {
         for (let index = 0; index < finalPlateSymbols.length; index += 1) {
           if (skipRollingRef.current) break;
           setRevealedSymbolCount(index + 1);
+          if (!/[0-9А-ЯЁ]/.test(finalPlateSymbols[index])) continue;
           // Spin this reel through changing letters/digits, then lock the exact server result.
           for (let frame = 0; frame < 3; frame += 1) {
             if (skipRollingRef.current) break;
             await new Promise<void>((resolve) => window.setTimeout(resolve, 32));
             if (skipRollingRef.current) break;
-            const spinningCharacter = reelCharacters[Math.floor(Math.random() * reelCharacters.length)];
+            const spinningCharacter = randomSymbol(finalPlateSymbols[index]);
             setRollingSymbols((current) => current.map((symbol, symbolIndex) => symbolIndex === index ? spinningCharacter : symbol));
           }
           if (skipRollingRef.current) break;

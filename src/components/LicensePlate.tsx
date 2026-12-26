@@ -1,3 +1,4 @@
+import {useLayoutEffect, useRef} from 'react';
 import './LicensePlate.css';
 
 export type PlateDisplay = {body:string;region:string|null};
@@ -17,6 +18,37 @@ export function getPlateDisplay(plateValue:string,kind='civilian'):PlateDisplay 
   return {body:trimmed,region:null};
 }
 
+// Keep textLength tied to the final lettering. Only the active reel is
+// painted separately, so a wide random letter cannot rescale locked glyphs.
+function ReelText({body,reveal,center,width,size}:{
+  body:string;reveal:PlateReveal;center:number;width:number;size:number
+}){
+  const line=useRef<SVGTextElement>(null);
+  const reel=useRef<SVGTextElement>(null);
+  const letters=Array.from(body);
+  const index=reveal.visibleCount-1;
+  const symbol=reveal.symbols[index];
+  const spinning=!!symbol && symbol!==letters[index];
+  const locked=Math.max(0,spinning?index:index+1);
+  // SVG character indices use UTF-16 offsets, including emoji prefixes.
+  const offset=letters.slice(0,locked).join('').length;
+  useLayoutEffect(()=>{
+    const text=line.current, active=reel.current;
+    if(!text||!active||offset>=text.getNumberOfChars())return;
+    const box=text.getExtentOfChar(offset);
+    if(box.width<=0)return;
+    active.setAttribute('x',String(box.x+box.width/2));
+    active.setAttribute('textLength',String(box.width));
+    active.setAttribute('visibility','visible');
+  },[body,offset,spinning,center,width,size]);
+  return <>
+    <text ref={line} className="n0-license-glyph" x={center} y="81" fontSize={size} textAnchor="middle" textLength={width} lengthAdjust="spacingAndGlyphs" fill="#111" xmlSpace="preserve">
+      {body.slice(0,offset)}<tspan opacity="0">{body.slice(offset)}</tspan>
+    </text>
+    {spinning&&<text ref={reel} visibility="hidden" className="n0-license-glyph" y="81" fontSize={size} textAnchor="middle" lengthAdjust="spacingAndGlyphs" fill="#111">{symbol}</text>}
+  </>;
+}
+
 // Keep the existing 460x111 vehicle overlay coordinate system. All callers
 // scale this single face uniformly, including the mounted plate <g>.
 export function LicensePlateFace({display,reveal}:{display:PlateDisplay;reveal?:PlateReveal}){
@@ -24,15 +56,13 @@ export function LicensePlateFace({display,reveal}:{display:PlateDisplay;reveal?:
   const w=region?352:460;
   const count=Array.from(body).length;
   const width=Math.min(w-32,Math.max(58,count*49));
-  const symbols=reveal?.symbols??Array.from(body);
-  const visible=reveal?Math.max(0,Math.min(symbols.length,reveal.visibleCount)):symbols.length;
+  const size=count>8?72:83;
   const showRegion=!reveal||reveal.symbols.length>0;
   return <g className="n0-license-face">
     <rect x="3" y="3" width="454" height="105" rx="8" fill="#fafafa" stroke={reveal?"none":"#181818"} strokeWidth="4"/>
     {!reveal&&<rect x="8" y="8" width="444" height="95" rx="4" fill="none" stroke="#222" strokeWidth="1.5"/>}
-    <text className="n0-license-glyph" x={w/2} y="81" fontSize={count>8?72:83} textAnchor="middle" textLength={width} lengthAdjust="spacingAndGlyphs" fill="#111" xmlSpace="preserve">
-      {reveal?<>{symbols.slice(0,visible).join('')}<tspan opacity="0">{symbols.slice(visible).join('')}</tspan></>:body}
-    </text>
+    {reveal ? <ReelText body={body} reveal={reveal} center={w/2} width={width} size={size}/> :
+      <text className="n0-license-glyph" x={w/2} y="81" fontSize={size} textAnchor="middle" textLength={width} lengthAdjust="spacingAndGlyphs" fill="#111" xmlSpace="preserve">{body}</text>}
     {region&&<g>
       <path d="M352 8V103" stroke="#181818" strokeWidth="3"/>
       {showRegion&&<>
