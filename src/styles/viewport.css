@@ -305,3 +305,53 @@
   @keyframes plate-light {from{opacity:.9}to{opacity:0}}
   @keyframes notice-enter {from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 }
+
+@layer collection {
+  /* Measure the usable area after Telegram and device insets. */
+  #root {container:game / size}
+  @container game (min-width:440px) and (max-height:440px) {
+    #root>.home-screen:not(.car-play),#root>.home-screen:not(.car-play)+.game-notice {
+      --rail:clamp(202px,39cqw,340px);
+    }
+    #root>.home-screen:not(.car-play) {
+      width:calc(100% - var(--rail))!important;max-width:600px!important;
+      margin:0 var(--rail) 0 auto!important;height:100%!important;
+      padding:6px 7px!important;flex:none!important;
+    }
+    #root>.home-screen:not(.car-play) :is(.bottom-game-nav,.plate-tap-dock) {
+      left:auto!important;right:6px!important;transform:none!important;
+      width:calc(var(--rail) - 8px)!important;
+    }
+    #root>.home-screen:not(.car-play) .game-controls {
+      display:grid!important;grid-template-columns:minmax(0,1fr) 52px!important;
+      gap:4px!important;
+    }
+    #root>.home-screen .game-controls .spin-tier {grid-row:2;grid-column:1}
+    #root>.home-screen .game-controls :is(button,.spin-tier) {width:100%!important;min-width:0!important;font-size:10px!important;padding:2px!important}
+    #root>.home-screen .plate-tap-price {flex-wrap:wrap;gap:2px!important;font-size:10px!important}
+    #root>.home-screen .plate-tap-price b {margin-left:auto}
+    #root>.home-screen .bottom-game-nav>button {min-width:0!important;padding:2px 0!important}
+    #root>.home-screen .bottom-game-nav>button>b {font-size:9px!important}
+    #root>.home-screen .game-topbar:is([data-gains="0"],[data-gains="1"]),#root>.home-screen .home-mode-row {margin-bottom:4px!important;gap:4px!important}
+    #root>.home-screen .home-mode-row button {font-size:11px!important;padding-inline:4px!important;min-width:0!important}
+    #root>.home-screen .balance b {font-size:14px!important}
+    #root>.home-screen:not(.car-play)+.game-notice {
+      position:absolute;right:6px;top:4px;margin:0;width:calc(var(--rail) - 8px);
+      max-height:calc(100% - 194px);overflow:auto;font-size:11px;padding:3px 4px;
+    }
+  }
+  @container game (min-width:440px) and (max-height:440px) {
+    #root>.home-screen .main-plate-card {max-width:clamp(240px,calc(390cqh - 680px),500px)!important;margin-inline:auto!important}
+    #root>.home-screen .home-result-strip {min-height:40px!important;padding:3px 8px 5px!important}
+    #root>.home-screen .home-result-value b {font-size:15px!important}
+    #root>.home-screen .home-rarity-label {font-size:12px!important}
+  }
+  @container game (min-width:440px) and (max-width:530px) and (max-height:440px) {
+    #root>.home-screen .game-topbar {display:flex!important;gap:3px!important}
+    #root>.home-screen .level-pill {width:46px!important;min-width:0!important;padding:2px!important}
+    #root>.home-screen .balance {flex:1;min-width:0!important}
+    #root>.home-screen .balance b {font-size:12px!important}
+    #root>.home-screen .home-result-value {min-width:0!important;width:100%!important;max-width:none!important}
+    #root>.home-screen .home-rarity-label {font-size:11px!important;white-space:nowrap}
+  }
+}
