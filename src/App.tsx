@@ -1,3 +1,4 @@
+import { Casino } from './components/Casino';
 import {DropLight,RewardLabel} from './components/DropFeedback';
 import {GameDialog} from './components/GameDialog';
 import {WinterPage,LuckPage,type NewYearDailyStatus} from './components/Rewards';
@@ -160,7 +161,7 @@ function garageRegion(item:{plate:string;kind?:PlateKind}){
   const code=getPlateDisplay(item.plate,item.kind).region;
   return code ? regionNames.get(code)??'' : '';
 }
-type BottomTab = 'play' | 'garage' | 'market' | 'friends' | 'more' | 'luck' | 'event' | 'settings' | 'shop' | 'achievements' | 'upgrade' | 'season' | 'prestige' | 'world' | 'business' | 'craft';
+type BottomTab = 'casino' | 'play' | 'garage' | 'market' | 'friends' | 'more' | 'luck' | 'event' | 'settings' | 'shop' | 'achievements' | 'upgrade' | 'season' | 'prestige' | 'world' | 'business' | 'craft';
 type TopTab = 'numbers' | 'cars';
 
 function formatBonusCountdown(ms: number): string {
@@ -1218,6 +1219,7 @@ export default function App() {
   />
 ) :
 
+          bottomTab === 'casino' ? <Casino initData={tg?.initData??''} balance={balance} onBalance={setBalance} back={()=>setBottomTab('more')}/> :
           bottomTab === 'craft' ? <CraftPage onBack={()=>setBottomTab('more')}/> :
           bottomTab === 'business' ? <BusinessPage onBack={()=>setBottomTab('more')}/> :
           bottomTab === 'world' ? <WorldPage regions={REGIONS} garage={garagePlates} selectedRegion={selectedRegion} busy={isRolling||pendingSpinCount!==null||batchSummaryOpen} onBack={()=>setBottomTab('more')} onChoose={code=>{if(generatingRef.current||isRolling||pendingSpinCount!==null||batchSummaryOpen||!regions.includes(code))return;setSelectedCountry('RU');setSelectedKind('civilian');setDailyTheme(null);setSelectedRegion(code);setTopTab('numbers');setBottomTab('play');}}/> :

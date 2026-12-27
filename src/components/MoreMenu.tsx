@@ -4,9 +4,10 @@ import { ShopProfile, type ShopState } from './StarsShop';
 import './MoreMenu.css';
 import { HelpCenter } from './HelpCenter';
 
-type Destination = 'race'|'play'|'garage'|'market'|'friends'|'luck'|'event'|'settings'|'shop'|'achievements'|'upgrade'|'daily'|'season'|'prestige'|'world'|'business'|'craft';
+type Destination = 'casino'|'race'|'play'|'garage'|'market'|'friends'|'luck'|'event'|'settings'|'shop'|'achievements'|'upgrade'|'daily'|'season'|'prestige'|'world'|'business'|'craft';
 type IconName = Destination|'arrow'|'lock'|'plate'|'wallet';
 const paths: Record<IconName,string> = {
+ casino:'M3 7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4ZM7.5 7.5h1m7 0h1M12 12h.1m-4.6 4.5h1m7 0h1',
  race:'M5 21V4m0 1c5-5 9 4 15-1v10c-6 5-10-4-15 1m5-11v10m5-8v10M5 10c5-5 9 4 15-1',
  craft:'M4 20v-3L15 6l3 3L7 20H4ZM13 4l2-2 7 7-2 2M4 6l4 4M3 3l2 2',
  business:'M3 9h18v12H3zM8 9V5h8v4M3 14h18M10 12h4v4h-4z',
@@ -39,6 +40,7 @@ const links: {id:Destination;title:string;description:string;tone:string}[] = [
  {id:'business',title:'Бизнесы',description:'Симулятор развития',tone:'gold'},
  {id:'world',title:'Игровой мир',description:'Региональные коды',tone:'gold'},
  {id:'race',title:'Гонка',description:'Онлайн · 1 на 1',tone:'gold'},
+ {id:'casino',title:'Казино',description:'Рулетка, кости, слоты',tone:'purple'},
  {id:'shop',title:'Магазин',description:'Telegram Stars',tone:'gold'},
  {id:'upgrade',title:'Апгрейдер',description:'Номера и машины',tone:'purple'},
  {id:'daily',title:'Задания дня',description:'Ежедневные награды',tone:'green'},
@@ -73,7 +75,7 @@ export function MoreMenu({state,level,xp,balance,plateCount,onNavigate}:{state:S
   <label className="hub-search"><input type="search" aria-label="Поиск по разделам" placeholder="Найти раздел" maxLength={70} value={query} onChange={e=>setQuery(e.target.value)}/></label>
   {!showHelp && !filtered.length && <p className="hub-empty">Ничего не найдено</p>}
   {([
-    {title:'Коллекция и торговля',ids:['race','garage','market','upgrade','shop']},
+    {title:'Коллекция и торговля',ids:['race','casino','garage','market','upgrade','shop']},
     {title:'Прогресс и события',ids:['daily','season','event','achievements','luck','prestige']},
     {title:'Игровой мир',ids:['world','business','craft']},
     {title:'Другие разделы',ids:needle?['friends','settings']:[]}

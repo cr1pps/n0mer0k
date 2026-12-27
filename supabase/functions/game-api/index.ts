@@ -121,6 +121,12 @@ Deno.serve(async (req) => {
       .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until, vault_slots, vip_until, prestige_rank, season_tickets").single();
     if (playerError) throw playerError;
 
+    if(action==="casino_state"||action==="casino_play"){
+      const req=action==="casino_play"?{roundId:body.roundId,game:body.game,choice:body.choice,stake:body.stake}:null;
+      const {data,error}=await db.rpc("casino_service",{uid:user.id,req});
+      if(error)return jsonError(error.code==="P0001"?error.message:"Не удалось проверить раунд",error.code==="P0001"?409:500);
+      return Response.json(data,{headers:{...cors,"Cache-Control":"no-store"}});
+    }
     if(["drag_info","drag_style","drag_part","drag_invoice","drag_use","drag_join"].includes(action)){
       const {data,error}=await db.rpc("drag_service",{uid:user.id,op:action,args:{carId:body.carId,part:body.part,level:body.level,look:body.look,price:body.price,ticket:body.ticket,run:body.run}});
       if(error)return jsonError(error.code==="P0001"?error.message:"Не удалось обновить данные машины",409);
