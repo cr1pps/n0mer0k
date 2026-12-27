@@ -1,0 +1,11 @@
+.ad-content{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;font-size:13px;color:#b4bfce;text-align:left}
+.ad-row,.ad-content label{display:flex;align-items:center;gap:9px;justify-content:space-between}
+.ad-content label{justify-content:flex-start;padding:7px 0}
+.ad-content input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:#ffd27d}
+.ad-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.ad-cards>div,.ad-content details{background:#191e29;border:1px solid #313745;border-radius:13px;padding:11px;overflow-wrap:anywhere}
+.ad-cards b{display:block;font-size:21px;color:#ffda8c;margin-bottom:5px}
+.ad-content button,.ad-content a{display:block;color:#ffda8c;background:#2c251c;border:1px solid #665335;padding:10px 13px;border-radius:10px;text-decoration:none;font:600 13px system-ui}
+.ad-content details>*+*{margin-top:7px}
+.ad-content summary{font-weight:650;color:#f4f5fa;padding:3px 0;cursor:pointer}
+@media(max-width:360px){.ad-panel .game-dialog-body header h2{font-size:16px!important}.ad-cards>div{font-size:12px;padding:9px}}

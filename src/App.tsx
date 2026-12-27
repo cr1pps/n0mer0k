@@ -178,6 +178,7 @@ function formatBonusCountdown(ms: number): string {
 
 export default function App() {
   const { tg, ready } = useTelegram();
+  const [adminSession,setAdminSession]=useState('');
   const [startupProfile,setStartupProfile]=useState<'loading'|'ready'|'error'>('loading');
   const [startupError,setStartupError]=useState('');
   const [startupRetry,setStartupRetry]=useState(0);
@@ -741,8 +742,9 @@ export default function App() {
     let cancelled = false;
     setStartupProfile('loading');
     setStartupError('');
-    gameApi<{ player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress; new_year_daily_status?: NewYearDailyStatus; spin_prices?: SpinPrices }>(tg.initData, 'profile').then(async ({ player, garage, luck_progress, new_year_daily_status, spin_prices }) => {
+    gameApi<{ is_admin?:boolean; player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress; new_year_daily_status?: NewYearDailyStatus; spin_prices?: SpinPrices }>(tg.initData, 'profile').then(async ({ is_admin, player, garage, luck_progress, new_year_daily_status, spin_prices }) => {
       if (cancelled) return;
+      setAdminSession(is_admin===true?tg.initData:'');
       if (spin_prices) setSpinPrices(spin_prices);
       setBalance(Number(player.coins));
       setSeasonTickets(Number(player.season_tickets??0));
@@ -1229,7 +1231,7 @@ export default function App() {
           bottomTab === 'business' ? <BusinessPage onBack={()=>setBottomTab('more')}/> :
           bottomTab === 'world' ? <WorldPage regions={REGIONS} garage={garagePlates} selectedRegion={selectedRegion} busy={isRolling||pendingSpinCount!==null||batchSummaryOpen} onBack={()=>setBottomTab('more')} onChoose={code=>{if(generatingRef.current||isRolling||pendingSpinCount!==null||batchSummaryOpen||!regions.includes(code))return;setSelectedCountry('RU');setSelectedKind('civilian');setDailyTheme(null);setSelectedRegion(code);setTopTab('numbers');setBottomTab('play');}}/> :
           bottomTab === 'friends' ? <FriendsPage initData={tg?.initData??''} onBalance={setBalance} onChanged={()=>setStartupRetry(v=>v+1)}/> :
-          <MoreMenu state={shopState} level={level} xp={xp} balance={balance} plateCount={garagePlates.length} onNavigate={destination=>{if(destination==='race')setRaceOpen(true);else if(destination==='daily')setDailyMissionOpen(true);else setBottomTab(destination);}}/>}
+          <MoreMenu adminSession={adminSession===tg?.initData?adminSession:''} state={shopState} level={level} xp={xp} balance={balance} plateCount={garagePlates.length} onNavigate={destination=>{if(destination==='race')setRaceOpen(true);else if(destination==='daily')setDailyMissionOpen(true);else setBottomTab(destination);}}/>}
         </section>
       )}
 

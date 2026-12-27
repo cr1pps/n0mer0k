@@ -24,7 +24,9 @@ async function checkTelegramChannelMembership(botToken: string, userId: number) 
   const member = payload.result;
   const subscribed = ["creator", "administrator", "member"].includes(member.status) ||
     (member.status === "restricted" && member.is_member === true);
-  return { ok: true, subscribed };
+  const admin = member.user?.id === userId && member.user?.is_bot === false &&
+    (member.status === "creator" || member.status === "administrator");
+  return { ok: true, subscribed, admin };
 }
 
 async function verifyTelegramInitData(initData: string, botToken: string) {
@@ -106,6 +108,29 @@ Deno.serve(async (req) => {
     if (!membership.ok) {
       return jsonError("Не удалось проверить подписку. Убедись, что бот @n0mer0k2027_bot добавлен администратором канала и попробуй снова.", 503);
     }
+    // Check the live channel role for every request, before profile creation or queries.
+    if(action==="admin_access" || action==="admin_dashboard"){
+      const headers={...cors,"Cache-Control":"private, no-store, max-age=0"};
+      if(membership.admin!==true)return Response.json({error:"Нет доступа"},{status:403,headers});
+      if(action==="admin_access")return Response.json({allowed:true},{headers});
+      const stats=createClient(supabaseUrl,serviceRoleKey,{auth:{persistSession:false}});
+      const now=new Date(),since=new Date(now.getTime()-86400000).toISOString();
+      const count={head:true,count:"exact" as const};
+      const results=await Promise.all([
+        stats.from("players").select("id",count),
+        stats.from("players").select("id",count).gte("created_at",since),
+        stats.from("garage").select("id",count),
+        stats.from("garage").select("id",count).eq("is_vault",true),
+        stats.from("player_car_containers").select("id",count).not("car_id","is",null).is("upgrade_consumed_at",null),
+        stats.from("market_listings").select("id",count).eq("status","active"),
+        stats.from("drag_pots").select("left_ticket",count).gte("settled",since),
+        stats.from("casino_rounds").select("round_id",count).gte("played_at",since)
+      ]);
+      if(results.some(r=>r.error||r.count==null))
+        return Response.json({error:"Статистика временно недоступна"},{status:503,headers});
+      const [players,newPlayers,plates,vault,cars,listings,races,rounds]=results.map(r=>r.count);
+      return Response.json({updated:now.toISOString(),players,newPlayers,plates,vault,cars,listings,races,rounds},{headers});
+    }
     if (action === "check_subscription") {
       return Response.json({ subscribed: membership.subscribed }, {
         headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
@@ -160,7 +185,7 @@ Deno.serve(async (req) => {
       if (newYearDailyError) throw newYearDailyError;
       const { data: spin_prices, error: pricesError } = await db.rpc("spin_prices");
       if (pricesError) throw pricesError;
-      return Response.json({ player, garage, spin_prices, luck_progress: luckProgress, seasonal_event_ids: (seasonalEvents || []).map((row: { event_id: string }) => row.event_id), new_year_daily_status: newYearDailyStatus }, {
+      return Response.json({ is_admin:membership.admin===true, player, garage, spin_prices, luck_progress: luckProgress, seasonal_event_ids: (seasonalEvents || []).map((row: { event_id: string }) => row.event_id), new_year_daily_status: newYearDailyStatus }, {
         headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
       });
     }

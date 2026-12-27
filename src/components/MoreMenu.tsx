@@ -1,9 +1,10 @@
-import {useState} from 'react';
+import {lazy,Suspense,useState} from 'react';
 import { levelProgress,rankName } from '../lib/levelProgress';
 import { ShopProfile, type ShopState } from './StarsShop';
 import './MoreMenu.css';
 import { HelpCenter } from './HelpCenter';
 
+const AdminPanel=lazy(()=>import('./AdminPanel'));
 type Destination = 'casino'|'race'|'play'|'garage'|'market'|'friends'|'luck'|'event'|'settings'|'shop'|'achievements'|'upgrade'|'daily'|'season'|'prestige'|'world'|'business'|'craft';
 type IconName = Destination|'arrow'|'lock'|'plate'|'wallet';
 const paths: Record<IconName,string> = {
@@ -54,7 +55,7 @@ const links: {id:Destination;title:string;description:string;tone:string}[] = [
 
 
 ];
-export function MoreMenu({state,level,xp,balance,plateCount,onNavigate}:{state:ShopState|null;level:number;xp:number;balance:number;plateCount:number;onNavigate:(destination:Destination)=>void}){
+export function MoreMenu({adminSession,state,level,xp,balance,plateCount,onNavigate}:{adminSession:string;state:ShopState|null;level:number;xp:number;balance:number;plateCount:number;onNavigate:(destination:Destination)=>void}){
  const [query,setQuery]=useState('');
  const needle=query.trim().toLowerCase().replace(/ё/g,'е');
  const showHelp=!needle||"помощь справка правила игры документы условия конфиденциальность как играть".includes(needle);
@@ -66,6 +67,7 @@ export function MoreMenu({state,level,xp,balance,plateCount,onNavigate}:{state:S
    <h2>Ещё</h2>
    <button className="hub-options" type="button" onClick={()=>onNavigate('settings')}><MenuIcon name="settings"/>Настройки</button>
   </header>
+  {adminSession&&<Suspense fallback={null}><AdminPanel key={adminSession} initData={adminSession}/></Suspense>}
   <div className="mh-player">
    {state?<ShopProfile state={state}/>:<div className="mh-fallback-profile"><span className="mh-avatar">N</span><div><b>Игрок N0MEROK</b><small>Коллекционер номеров</small></div></div>}
    <div className="mh-progress-head"><b>Ур. {level} · {rankName(level)}</b><span>{progress.current} / {progress.needed} XP</span></div>
