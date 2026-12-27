@@ -4,7 +4,7 @@ import { MARKET_RARITY_COLORS as colors } from '../config/plateRarities';
 import {useEffect,useRef,useState,type ReactNode,type CSSProperties} from 'react';
 import './BatchResultsDialog.css';
 
-export type BatchDisplayRow={id?:number;plate:string;body:string;region:string|null;rarity:string;rarityLabel:string;reward:number;status:'sold'|'garage'|'pending';collectible?:boolean;series?:string;kind?:string};
+export type BatchDisplayRow={id?:number;plate:string;body:string;region:string|null;rarity:string;rarityLabel:string;reward:number;status:'sold'|'garage'|'pending';collectible?:boolean;theme?:string;series?:string;kind?:string};
 const cash=(n:number)=>Number(n).toLocaleString('ru-RU')+' ₽';
 const signed=(n:number)=>(n>0?'+':n<0?'−':'')+cash(Math.abs(n));
 const statusText={sold:'Продан',garage:'В гараже',pending:'Выбери действие'};
@@ -33,7 +33,7 @@ export function BatchResultsDialog({rows,spent,onClose,onSell,onKeep,feedback,hi
     {rows.map((row,index)=><article className={'br-row'+(row===best?' br-top-drop':'')} key={(row.id??'auto')+'-'+index} style={{'--br-rarity':colors[row.rarity]??'#c5cbd4'} as CSSProperties}>
      {highlight&&<DropLight rarity={row.rarity}/>}
      <div className="br-row-top"><div className="br-plate-wrap"><ResultPlate row={row}/></div><div className="br-value"><span className="br-rarity"><i/>{row.rarityLabel}</span><strong>{cash(row.reward)}</strong><small className={'br-state br-state-'+row.status}>{row.status==='sold'?'✓ ':row.status==='garage'?'✓ ':''}{statusText[row.status]}</small></div></div>
-     {(row.collectible||row.series)&&<div className="br-tags">{row.collectible&&<span>Коллекционный</span>}{row.series&&<span>Спецсерия {row.series} ×3</span>}</div>}
+     {(row.collectible||row.series||row.theme)&&<div className="br-tags">{row.collectible&&<span>Коллекционный</span>}{row.theme&&<span>{row.theme}</span>}{row.series&&<span>Спецсерия {row.series} ×3</span>}</div>}
      {row.status==='pending'&&<div className="br-actions"><button type="button" disabled={selling!==null||row.id===undefined} onClick={()=>row.id!==undefined&&void sell(row.id)}>{selling!==null&&selling===row.id?'Продажа…':'Продать'}</button><button type="button" disabled={selling!==null||row.id===undefined} onClick={()=>{if(row.id!==undefined&&!lock.current)onKeep(row.id);}}>Оставить</button></div>}
     </article>)}
    </div>

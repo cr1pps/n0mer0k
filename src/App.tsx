@@ -1,3 +1,4 @@
+import {seriesName,seriesExample} from './lib/plateSeries';
 import { Casino } from './components/Casino';
 import {DropLight,RewardLabel} from './components/DropFeedback';
 import {GameDialog} from './components/GameDialog';
@@ -248,6 +249,8 @@ export default function App() {
   const [displayedReward, setDisplayedReward] = useState(RARITIES.common.reward);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [countryModalOpen,setCountryModalOpen]=useState(false);
+  const [chosenExample,setChosenExample]=useState<number|null>(null);
+  const [exampleIndex,nextExample]=useState(0);
   const [kindModalOpen,setKindModalOpen]=useState(false);
   const [regionModalOpen,setRegionModalOpen]=useState(false);
   const [selectedCountry,setSelectedCountry]=useState('RU');
@@ -934,7 +937,7 @@ export default function App() {
   }, [garagePlates, isSellingAll, tg, pushToast]);
 
   const comboRef = useRef<HTMLDialogElement>(null);
-  const plate = plates[0] ?? PLATE_KINDS.find(x=>x.id===selectedKind)?.sample ?? 'А777АА 77';
+  const plate = plates[0] ?? (chosenExample===null?PLATE_KINDS.find(x=>x.id===selectedKind)?.sample ?? 'А777АА 77':seriesExample(selectedKind,chosenExample,selectedRegion).plate);
   const requestSpin = (count: number) => {
     if (settings.confirmSpend) setPendingSpinCount(count);
     else handleGenerate(count);
@@ -951,6 +954,7 @@ export default function App() {
   const livePlateValue = isRolling
     ? rollingSymbols.map((symbol, index) => index < revealedSymbolCount ? symbol : '·').join('')
     : plate;
+  const themeSeries=!isRolling&&batchResults[0]?.plate===plate?seriesName(activePlateKind,plateDisplay.body):undefined;
   const matchedSeries = !isRolling && batchResults[0]?.plate===plate ? regionalSeries(plate, activePlateKind) : '';
   const plateBonuses = getPlateBonuses(livePlateValue, activePlateKind);
   const plateMultiplier = plateBonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
@@ -983,16 +987,17 @@ export default function App() {
           <LicensePlate plate={plate} kind={activePlateKind} display={plateDisplay} className="n0-main-license" reveal={isRolling?{symbols:rollingSymbols,visibleCount:revealedSymbolCount}:undefined}/>
         </div>
         <div className="plate-bonus-list compact-plate-bonuses" aria-live="polite">
-          <span>{matchedSeries ? 'Спецсерия '+matchedSeries+' ×3' : plateBonuses.length ? plateBonuses.slice(0,2).map(b=>b.label).join(' · ') : isRolling ? 'Комбинация формируется…' : 'Особых комбинаций нет'}</span>
+          <span>{matchedSeries ? 'Спецсерия '+matchedSeries+' ×3' : themeSeries ? 'Серия «'+themeSeries+'»' : plateBonuses.length ? plateBonuses.slice(0,2).map(b=>b.label).join(' · ') : isRolling ? 'Комбинация формируется…' : 'Особых комбинаций нет'}</span>
           {isRolling && <button type="button" onClick={() => { skipRollingRef.current = true; }}>Пропустить прокрутку</button>}
-          {!isRolling && <button type="button" style={{background:'transparent',color:'#f4d18c',border:0,padding:'6px',fontSize:12}} onClick={()=>comboRef.current?.showModal()}>Комбинации ({plateBonuses.length+(matchedSeries?1:0)}) ›</button>}
+          {!isRolling && <button type="button" style={{background:'transparent',color:'#f4d18c',border:0,padding:'6px',fontSize:12}} onClick={()=>comboRef.current?.showModal()}>Комбинации ({plateBonuses.length+(matchedSeries?1:0)+(themeSeries?1:0)}) ›</button>}
         </div>
         <dialog ref={comboRef} className="market-sell-dialog" aria-label="Комбинации номера" onClick={e=>{if(e.target===e.currentTarget)comboRef.current?.close();e.stopPropagation();}}>
           <div className="market-sell-body">
             <header className="market-sell-header"><div><small>КОМБИНАЦИИ</small><h3>{plate}</h3></div><button type="button" className="market-sell-close" aria-label="Закрыть" onClick={()=>comboRef.current?.close()}>×</button></header>
             <div className="market-sell-totals">
               {plateBonuses.map(b=><div key={b.label}><span>{b.label}</span><b>×{b.multiplier.toLocaleString('ru-RU')}</b></div>)}
-              {!plateBonuses.length && <div>Особых сочетаний букв и цифр нет</div>}
+              {themeSeries && <div><span>Игровая серия</span><b>{themeSeries}</b></div>}
+              {!themeSeries && !matchedSeries && !plateBonuses.length && <div>Особых сочетаний букв и цифр нет</div>}
               {batchResults[0]?.collectible && batchResults[0]?.plate===plate && <div><span>Коллекционный номер</span><b>Повторно не выпадет</b></div>}
               {matchedSeries && <div><span>Спецсерия {matchedSeries}</span><b>×3 к цене</b></div>}
               <div><span>{batchResults[0]?.plate===plate?'Цена номера':'Пример номера'}</span><b>{batchResults[0]?.plate===plate ? displayedReward.toLocaleString('ru-RU')+' ₽' : '—'}</b></div>
@@ -1264,10 +1269,14 @@ export default function App() {
         }}><svg className="n0-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={item.icon}/></svg><b>{item.label}</b></button>)}
       </nav>
       {batchSummaryOpen && batchResults.length > 0 && <BatchResultsDialog feedback={feedback} highlight={animate&&!!litSpin}
-        rows={batchResults.map(row=>({...row,...getPlateDisplay(row.plate,row.kind??'civilian'),rarityLabel:RARITIES[row.rarity].name,series:regionalSeries(row.plate,row.kind??'civilian')}))}
+        rows={batchResults.map(row=>({...row,...getPlateDisplay(row.plate,row.kind??'civilian'),rarityLabel:RARITIES[row.rarity].name,theme:seriesName(row.kind??'civilian',getPlateDisplay(row.plate,row.kind).body),series:regionalSeries(row.plate,row.kind??'civilian')}))}
         spent={batchSpent} onClose={()=>{setLitSpin(0);setBatchSummaryOpen(false)}} onSell={sellResult} onKeep={keepResult}/>}
       {countryModalOpen && <GameDialog title="Страна" variant="selector-sheet country-sheet" onClose={()=>setCountryModalOpen(false)}><p>У каждой страны свой кошелёк</p><div className="country-grid">{COUNTRIES.map(x=><button key={x.code} disabled={!x.enabled} className={selectedCountry===x.code?'chosen':''} onClick={()=>{setSelectedCountry(x.code);setCountryModalOpen(false);setKindModalOpen(true);}}>{x.flag} {x.name}{!x.enabled&&<small>Скоро</small>}</button>)}</div><p className="selector-note">Иностранные форматы подключаются отдельно. Сейчас доступна генерация российских номеров.</p></GameDialog>}
-      {kindModalOpen && <GameDialog title="Тип номера" variant="selector-sheet kind-sheet" onClose={()=>setKindModalOpen(false)}><div className="kind-list">{PLATE_KINDS.map(x=>{return <button key={x.id} className={selectedKind===x.id?'chosen':''} onClick={()=>{setDailyTheme(null);setSelectedKind(x.id);setKindModalOpen(false);}}><LicensePlate plate={x.sample} kind={x.id} className="n0-kind-license"/><span><b>{x.name}</b>{x.id!=='civilian'&&<small className="kind-combo-hint" title={specialPlateExamples(x.id).join(' · ')}>{specialPlateExamples(x.id).length} особых комбинаций</small>}<small>{x.sample}</small></span>{selectedKind===x.id&&<i>✓</i>}</button>})}</div><button className="region-entry" onClick={()=>{setKindModalOpen(false);setRegionModalOpen(true);}}>📍 Регион: {selectedRegion} <span>›</span></button></GameDialog>}
+      {kindModalOpen && <GameDialog title="Тип номера" variant="selector-sheet kind-sheet" onClose={()=>setKindModalOpen(false)}>
+       <button type="button" className="region-entry" onClick={()=>nextExample(i=>(i+1)%256)}>Другие примеры · бесплатно <span>↻</span></button>
+       <div className="kind-list">{PLATE_KINDS.map(x=>{
+        const sample=seriesExample(x.id,exampleIndex,selectedRegion);
+        return <button key={x.id} className={selectedKind===x.id?'chosen':''} onClick={()=>{setDailyTheme(null);setChosenExample(exampleIndex);setSelectedKind(x.id);setKindModalOpen(false);}}><LicensePlate plate={sample.plate} kind={x.id} className="n0-kind-license"/><span><b>{x.name}</b>{x.id!=='civilian'&&<small className="kind-combo-hint" title={specialPlateExamples(x.id).join(' · ')}>{specialPlateExamples(x.id).length} особых комбинаций</small>}<small>{sample.name}</small></span>{selectedKind===x.id&&<i>✓</i>}</button>})}</div><button className="region-entry" onClick={()=>{setKindModalOpen(false);setRegionModalOpen(true);}}>📍 Регион: {selectedRegion} <span>›</span></button></GameDialog>}
       {regionModalOpen && <GameDialog title="Регион" variant="selector-sheet region-sheet" onClose={()=>setRegionModalOpen(false)}><p>{selectedKind==='civilian' ? <>Блатные номера и спецсерии · {specialCount} сочетание букв и региона. Введи серию, например АМР, чтобы найти регионы с бонусом ×3.</> : 'Номера выпадут только выбранного региона.'}</p><input className="region-search" value={regionSearch} onChange={e=>setRegionSearch(e.target.value)} placeholder="Код, название или серия"/><div className="region-options"><button className={selectedRegion==='*'?'chosen':''} onClick={()=>{setSelectedRegion('*');setRegionModalOpen(false);}}><b>🎲</b><span><strong>Любой регион</strong><small>Случайный регион</small></span></button>{REGIONS.filter(x=>(x.code+' '+x.name).toLowerCase().includes(regionSearch.trim().toLowerCase()) || (selectedKind==='civilian' && specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()))).map(x=><button key={x.code} className={selectedRegion===x.code?'chosen':''} onClick={()=>{setSelectedRegion(x.code);setRegionModalOpen(false);}}><b>{x.code}</b><span><strong>{x.name}</strong>{selectedKind==='civilian' && specialByRegion.has(x.code) && <small>{specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()) ? regionSearch.trim().toUpperCase() : specialByRegion.get(x.code)?.slice(0,3).join(' · ')} ×3</small>}</span></button>)}</div><small className="wallet-note">Кошелёк: {balance.toLocaleString('ru-RU')} ₽</small></GameDialog>}
       {streakOpen&&loginStreak&&<LoginStreak initData={tg?.initData??''} initial={loginStreak} onBalance={setBalance} onClose={()=>setStreakOpen(false)}/>}
       {dailyMissionOpen&&!streakOpen&&<DailyMission onPlay={()=>{setDailyMissionOpen(false);setTopTab('numbers');setBottomTab('play');}} initData={tg?.initData??''} onClose={()=>setDailyMissionOpen(false)} onBalance={setBalance}/>}

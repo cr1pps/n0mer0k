@@ -61,5 +61,5 @@
  .game-dialog-body .country-grid button small {color:var(--n0-muted)!important;font-size:10px}
  .game-dialog-body .kind-list button {grid-template-columns:clamp(86px,27vw,112px) minmax(0,1fr) 16px!important;gap:5px!important}
  .game-dialog-body .kind-list button b {font-size:clamp(12px,3.6vw,14px)!important}
- .game-dialog-body .kind-list button i {width:16px;height:16px;background:var(--n0-gold)!important}
+ .game-dialog-body .kind-list button i {width:16px!important;height:16px!important;background:var(--n0-gold)!important}
 }
