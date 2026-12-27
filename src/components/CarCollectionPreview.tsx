@@ -211,6 +211,7 @@ function PurchaseDialog({order, collection, onCancel, onBuy}:{
 export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false }: {playMode?:boolean;initData:string;onBalance:(coins:number)=>void;onBack:()=>void}) {
   const [view,setView]=useState<'cars'|'containers'>(playMode?'containers':'cars');
   const [activeBox,setActiveBox]=useState(0);
+  const stakeActive=useRef(false);
   const panel=useRef<HTMLElement>(null);
   const track=useRef<HTMLDivElement>(null);
   function showBox(index:number){
@@ -454,8 +455,11 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
     setAttachments(old=>old?{...old,cars:old.cars.map(c=>c.id===current?.id?{...c,build}:c)}:old);
    };
    if(picker.mode==='online'&&current&&!current.is_listed&&model){
-    const back=()=>setPicker({...picker,mode:'details' as const});
-    return <CarDialog label="Гонка онлайн" onDismiss={back}><OnlineDrag unit={current} initData={initData} modelName={id=>carById(id)?.name??id} back={back}/></CarDialog>;
+    const back=()=>{
+     if(stakeActive.current&&!window.confirm('Выйти из гонки? После начала отсчёта соперник получит весь банк.'))return;
+     setPicker({...picker,mode:'details' as const});
+    };
+    return <CarDialog label="Гонка онлайн" onDismiss={back}><OnlineDrag stakeActive={stakeActive} onBalance={onBalance} unit={current} initData={initData} modelName={id=>carById(id)?.name??id} back={back}/></CarDialog>;
    }
    if(picker.mode==='performance'&&current&&!current.is_listed&&model){
     const back=()=>setPicker({...picker,mode:'details' as const});
