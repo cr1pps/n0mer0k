@@ -58,7 +58,7 @@ const links: {id:Destination;title:string;description:string;tone:string}[] = [
 export function MoreMenu({adminSession,state,level,xp,balance,plateCount,onNavigate}:{adminSession:string;state:ShopState|null;level:number;xp:number;balance:number;plateCount:number;onNavigate:(destination:Destination)=>void}){
  const [query,setQuery]=useState('');
  const needle=query.trim().toLowerCase().replace(/ё/g,'е');
- const showHelp=!needle||"помощь справка правила игры документы условия конфиденциальность как играть".includes(needle);
+ const showHelp=!needle||"помощь справка правила игры документы условия конфиденциальность политика конфиденциальности пользовательское соглашение правила сезона поддержка paysupport возврат как играть".includes(needle);
  const filtered=links.filter(link=>(link.title+' '+link.description).toLowerCase().replace(/ё/g,'е').includes(needle));
  const progress=levelProgress(xp,level);
  const money=new Intl.NumberFormat('ru-RU').format(balance);
