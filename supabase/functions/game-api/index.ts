@@ -87,6 +87,15 @@ Deno.serve(async (req) => {
     const user = await verifyTelegramInitData(String(body.initData || ""), botToken);
     // A ticket is issued only after the normal membership check. Polling still
     // verifies Telegram initData and constrains every request to the ticket owner.
+    const starsEnabled=!!Deno.env.get("TELEGRAM_WEBHOOK_SECRET")&&Deno.env.get("STARS_PAUSED")!=="true";
+    if(["shop_create_invoice","car_create_invoice","season_premium_invoice","drag_invoice","vault_create_invoice"].includes(action)){
+      if(!starsEnabled)return jsonError("Оплата Stars временно приостановлена",503);
+      const hook=await fetch(`https://api.telegram.org/bot${botToken}/getWebhookInfo`).then(r=>r.json());
+      const allowed=hook.result?.allowed_updates;
+      if(!hook.ok||hook.result?.url!==supabaseUrl.replace(/\/$/,"")+"/functions/v1/vault-stars-webhook"||
+        (allowed?.length&&(!allowed.includes("message")||!allowed.includes("pre_checkout_query"))))
+        return jsonError("Приём платежей временно недоступен",503);
+    }
     if(action==="drag_poll"||action==="drag_leave"){
       const db=createClient(supabaseUrl,serviceRoleKey,{auth:{persistSession:false}});
       const {data,error}=await db.rpc("drag_service",{uid:user.id,op:action,args:{ticket:body.ticket,event:body.event,seq:body.seq}});
@@ -113,11 +122,6 @@ Deno.serve(async (req) => {
     if (playerError) throw playerError;
 
     if(["drag_info","drag_style","drag_part","drag_invoice","drag_use","drag_join"].includes(action)){
-      if(action==="drag_invoice"){
-        if(!Deno.env.get("TELEGRAM_WEBHOOK_SECRET")||!Deno.env.get("CAR_PAYMENT_SUPPORT"))return jsonError("Оплата Stars недоступна",503);
-        const hook=await fetch(`https://api.telegram.org/bot${botToken}/getWebhookInfo`).then(r=>r.json());
-        if(!hook.ok||hook.result?.url!==supabaseUrl.replace(/\/$/,"")+"/functions/v1/vault-stars-webhook")return jsonError("Приём платежей не настроен",503);
-      }
       const {data,error}=await db.rpc("drag_service",{uid:user.id,op:action,args:{carId:body.carId,part:body.part,level:body.level,look:body.look,price:body.price,ticket:body.ticket,run:body.run}});
       if(error)return jsonError(error.code==="P0001"?error.message:"Не удалось обновить данные машины",409);
       const headers={...cors,"Cache-Control":"no-store"};
@@ -169,12 +173,8 @@ Deno.serve(async (req) => {
     }
     // Independent release switch; never enables the entire Stars shop.
     if(action==="season_premium_invoice"){
-      if(Deno.env.get("SEASON_STARS_ENABLED")!=="true"||!Deno.env.get("CAR_PAYMENT_SUPPORT")||!Deno.env.get("TELEGRAM_WEBHOOK_SECRET"))return jsonError("Оплата Premium пока не включена",503);
       const sid=Number(body.seasonId);
       if(!Number.isSafeInteger(sid))return jsonError("Неверный сезон",400);
-      const hook=await fetch(`https://api.telegram.org/bot${botToken}/getWebhookInfo`).then(r=>r.json());
-      const expected=(Deno.env.get("SUPABASE_URL")||"").replace(/\/$/,"")+"/functions/v1/vault-stars-webhook";
-      if(hook?.ok!==true||hook?.result?.url!==expected)return jsonError("Приём платежей ещё не настроен",503);
       const payload="season:"+crypto.randomUUID();
       const {data:price,error}=await db.rpc("season_premium_create",{p:player.id,sid,pl:payload});
       if(error)return jsonError("Пасс уже куплен или продажа закрыта",409);
@@ -196,7 +196,7 @@ Deno.serve(async (req) => {
       if(action==="prestige_claim"){if(!Number.isSafeInteger(rank))return jsonError("Неверный ранг",400);args={...args,expected_rank:rank};}
       const {data,error}=await db.rpc(action,args);
       if(error){console.error(action,error.code,error.message);return jsonError("Действие недоступно. Проверь прогресс.",409);}
-      const enabled=Deno.env.get("SEASON_STARS_ENABLED")==="true"&&Boolean(Deno.env.get("CAR_PAYMENT_SUPPORT"))&&Boolean(Deno.env.get("TELEGRAM_WEBHOOK_SECRET"));
+      const enabled=starsEnabled;
       return Response.json(action==="season_state"?{...data,premium_enabled:enabled}:data?.state?{...data,state:{...data.state,premium_enabled:enabled}}:data,{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
     if(action.startsWith("auction_")){
@@ -285,7 +285,7 @@ Deno.serve(async (req) => {
       if(catalog.error) throw catalog.error;
       if(owned.error) throw owned.error;
       if(equipped.error) throw equipped.error;
-      return Response.json({catalog:catalog.data,owned:(owned.data||[]).map(x=>x.item_id),equipped:Object.fromEntries((equipped.data||[]).map(x=>[x.slot,x.item_id])),username:player.username,vault_slots:player.vault_slots,vip_until:player.vip_until,prestige_rank:player.prestige_rank,enabled:Deno.env.get("SHOP_STARS_ENABLED")==="true" && Boolean(Deno.env.get("CAR_PAYMENT_SUPPORT"))},{headers:{...cors,"Cache-Control":"private, no-store"}});
+      return Response.json({catalog:catalog.data,owned:(owned.data||[]).map(x=>x.item_id),equipped:Object.fromEntries((equipped.data||[]).map(x=>[x.slot,x.item_id])),username:player.username,vault_slots:player.vault_slots,vip_until:player.vip_until,prestige_rank:player.prestige_rank,enabled:starsEnabled},{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
     if(action==="shop_equip"){
       const {data,error}=await db.rpc("shop_equip",{p_player_id:player.id,p_slot:String(body.slot??""),p_item_id:body.itemId===null?null:String(body.itemId??"")});
@@ -300,7 +300,6 @@ Deno.serve(async (req) => {
       return Response.json({status:data.status,item_id:data.item_id},{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
     if(action==="shop_create_invoice"){
-      if(Deno.env.get("SHOP_STARS_ENABLED")!=="true" || !Deno.env.get("CAR_PAYMENT_SUPPORT")) return jsonError("Оплата магазина пока не включена",503);
       const payload="shop:"+crypto.randomUUID();
       const {data:order,error}=await db.rpc("shop_create_order",{p_player_id:player.id,p_item_id:String(body.itemId??""),p_payload:payload});
       if(error) return jsonError("Товар недоступен или уже приобретён",400);
@@ -329,7 +328,7 @@ Deno.serve(async (req) => {
     if (action === "car_collection") {
       const { data, error } = await db.rpc("get_player_car_collection", { p_player_id: player.id });
       if (error) throw error;
-      return Response.json({ ...data, purchase_version: data?.catalog_version === 3 ? 3 : data?.catalog_version === 2 ? 2 : 1, coins: Number(player.coins), stars_enabled: Deno.env.get("CAR_STARS_ENABLED") === "true" && Boolean(Deno.env.get("CAR_PAYMENT_SUPPORT")) }, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
+      return Response.json({ ...data, purchase_version: data?.catalog_version === 3 ? 3 : data?.catalog_version === 2 ? 2 : 1, coins: Number(player.coins), stars_enabled: starsEnabled }, { headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" } });
     }
 
     if (action === "buy_car_container_coins" || action === "car_create_invoice") {
@@ -348,8 +347,6 @@ Deno.serve(async (req) => {
         // A definitive business failure is returned as JSON, so the client may safely clear the retry key.
         return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
       }
-      if (Deno.env.get("CAR_STARS_ENABLED") !== "true" || !Deno.env.get("CAR_PAYMENT_SUPPORT"))
-        return jsonError("Покупки за Stars ещё не активированы",503);
       const payload = "car:" + crypto.randomUUID();
       const {data:price,error:orderError}=await db.rpc("create_car_star_order_v3",{
         p_player_id:player.id,p_rarity:rarity,p_payload:payload,

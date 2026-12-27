@@ -160,7 +160,7 @@ function garageRegion(item:{plate:string;kind?:PlateKind}){
   const code=getPlateDisplay(item.plate,item.kind).region;
   return code ? regionNames.get(code)??'' : '';
 }
-type BottomTab = 'play' | 'garage' | 'market' | 'friends' | 'more' | 'luck' | 'event' | 'settings' | 'shop' | 'achievements' | 'upgrade' | 'season' | 'prestige' | 'world' | 'business' | 'craft';
+type BottomTab = 'races' | 'play' | 'garage' | 'market' | 'friends' | 'more' | 'luck' | 'event' | 'settings' | 'shop' | 'achievements' | 'upgrade' | 'season' | 'prestige' | 'world' | 'business' | 'craft';
 type TopTab = 'numbers' | 'cars';
 
 function formatBonusCountdown(ms: number): string {
@@ -815,7 +815,7 @@ export default function App() {
     const back=tg?.BackButton;
     if(!ready||!back)return;
     const inCollection=bottomTab==='garage'&&garageView==='cars';
-    const nested=!['play','garage','friends','market','more'].includes(bottomTab);
+    const nested=!['play','garage','friends','market','more','races'].includes(bottomTab);
     if(!nested&&!inCollection){lastMainTab.current=bottomTab;back.hide();return;}
     const goBack=()=>{
       const modal=document.querySelector<HTMLDialogElement>('dialog[open]');
@@ -964,6 +964,7 @@ export default function App() {
 
   const bottomItems: {id:BottomTab;label:string;icon:string}[] = [
     {id:'play',label:'Играть',icon:'M8 5l12 7-12 7V5Z'}, {id:'garage',label:'Гараж',icon:'M3 21V9l9-6 9 6v12M7 21V11h10v10M7 15h10M7 18h10'},
+    {id:'races',label:'Гонки',icon:'M4 21V4c5-5 10 5 16 0v11c-6 5-11-5-16 0M4 9c5-5 10 5 16 0M9 4v10M15 6v10'},
     {id:'market',label:'Рынок',icon:'M3 9h18l-2-5H5L3 9Zm0 0v3a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9M5 15v6h14v-6M10 21v-6h4v6'}, {id:'friends',label:'Друзья',icon:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'},
     {id:'more',label:'Ещё',icon:'M5 6h14M5 12h14M5 18h14'}
   ];
@@ -1021,8 +1022,8 @@ export default function App() {
               <strong>{claimingBonus === action ? 'Загрузка…' : wait > 0 ? formatBonusCountdown(wait) : 'Забрать'}</strong>
             </button>;
           })}
-          <button onClick={() => pushToast('Лотерея дня скоро начнётся!')}>
-            <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6Zm11 1v2m0 2v2m0 2v2"/></svg>Лотерея дня</b><span>Скоро</span><strong>Ожидание</strong>
+          <button className="home-race-link" type="button" disabled={isRolling} onClick={()=>setBottomTab('races')}>
+           <b>Уличные гонки</b><span>402 м</span><strong>К старту ›</strong>
           </button>
           <button disabled={luckActive} onClick={() => void claimLuck()}>
             <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 12c-2-5-7-7-9-3-2 4 3 7 9 3Zm0 0c-5 2-7 7-3 9 4 2 7-3 3-9Zm0 0c2 5 7 7 9 3 2-4-3-7-9-3Zm0 0c5-2 7-7 3-9-4-2-7 3-3 9Z"/></svg>Удача ×5</b><span>{luckActive ? 'Активна' : 'На 1 час'}</span>
@@ -1110,7 +1111,12 @@ export default function App() {
 
   return (
     <>
-    <div ref={appScrollRef} data-notice={!!currentToast&&!batchSummaryOpen} className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${!animate ? ' settings-no-animations' : ''}`} style={shopStyles(shopState)} data-ui-version="3" data-design="collection-v4" data-page={bottomTab} data-shop-vip={vipActive(shopState)?'yes':undefined} data-shop-frame={equippedItem(shopState,'frame')?.id} data-shop-effect={equippedItem(shopState,'effect')?.id} data-shop-garage={equippedItem(shopState,'garage')?.id} data-shop-car={equippedItem(shopState,'car')?.id} data-shop-in-garage={bottomTab==='garage'?'yes':undefined}>
+    <div ref={appScrollRef} data-notice={!!currentToast&&!batchSummaryOpen} className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${!animate ? ' settings-no-animations' : ''}`} style={shopStyles(shopState)} data-ui-version="3" data-shell="motorsport" data-design="collection-v4" data-page={bottomTab} data-shop-vip={vipActive(shopState)?'yes':undefined} data-shop-frame={equippedItem(shopState,'frame')?.id} data-shop-effect={equippedItem(shopState,'effect')?.id} data-shop-garage={equippedItem(shopState,'garage')?.id} data-shop-car={equippedItem(shopState,'car')?.id} data-shop-in-garage={bottomTab==='garage'?'yes':undefined}>
+      {bottomTab!=='play'&&<div className="ms-strip">
+       <button type="button" aria-label="На главную" onClick={()=>{setTopTab('numbers');setBottomTab('play');}}><i/>N0MER0K</button>
+       <b>{balance.toLocaleString('ru-RU')} ₽</b>
+       {bottomTab!=='shop'&&<button className="ms-stars" onClick={()=>setBottomTab('shop')} aria-label="Магазин Telegram Stars">★ Stars</button>}
+      </div>}
       {bottomTab==='play' && <>
       <header className="game-topbar">
         <button type="button" className="menu-circle" aria-label="Открыть меню" onClick={() => setBottomTab('more')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/></svg></button>
@@ -1124,12 +1130,12 @@ export default function App() {
             aria-pressed={bottomTab==='play' && topTab===mode}
             disabled={isRolling}
             onClick={()=>{setTopTab(mode);setBottomTab('play')}}>
-            {mode==='numbers'?'Номера':'Машины'}
+            {mode==='numbers'?'Номера':'Контейнеры'}
           </button>)}
         </nav>
-        <button type="button" className="home-shop-button" disabled={isRolling} onClick={()=>setBottomTab('shop')}>
+        <button type="button" className="home-shop-button" aria-label="Магазин Telegram Stars" disabled={isRolling} onClick={()=>setBottomTab('shop')}>
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><path d="M5 8h14l2 13H3L5 8Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M9 9V6a3 3 0 0 1 6 0v3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/><path d="m12 11 1 2.2 2.4.3-1.7 1.7.4 2.4-2.1-1.1-2.1 1.1.4-2.4-1.7-1.7 2.4-.3L12 11Z" fill="currentColor"/></svg>
-          <span>Магазин</span>
+          <span>Stars</span>
         </button>
       </div>
       </>}
@@ -1137,7 +1143,7 @@ export default function App() {
         <button className="new-year-event-pill" onClick={() => setBottomTab('event')}><b>🎄 Новый год 2027</b><span>Открыть ›</span></button>
       </div>}
 
-      {bottomTab === 'play' ? renderTopPage() : bottomTab === 'shop' ? (
+      {bottomTab === 'play' ? renderTopPage() : bottomTab==='races'?<CarCollectionPreview key="race-hub" raceMode initData={tg?.initData??''} onBalance={setBalance} onBack={()=>{setTopTab('cars');setBottomTab('play');}}/>:bottomTab === 'shop' ? (
         <section className="shop-screen" aria-label="Магазин"><StarsShop tg={tg} state={shopState} refresh={refreshShop} onEquip={equipShop} error={shopError||(!shopInit?'Открой игру через Telegram':'')}/></section>
       ) : bottomTab === 'achievements' ? renderAchievements() : bottomTab==='season'?<SeasonPage onDaily={()=>setDailyMissionOpen(true)} initData={tg?.initData??''} onBalance={setBalance} onTickets={setSeasonTickets} onInventoryChanged={async()=>{if(!tg?.initData)return;const {player,garage,luck_progress}=await gameApi<{player:GamePlayer;garage:SavedPlate[];luck_progress:LuckProgress}>(tg.initData,'profile');setBalance(Number(player.coins));setXp(Number(player.xp));setLevel(Number(player.level));setAchievements(player.achievements||{});setSeasonTickets(Number(player.season_tickets??0));if(luck_progress)setLuckProgress(luck_progress);setGaragePlates(garage.map(g=>({id:Number(g.id),plate:g.plate,rarity:g.rarity as Rarity,reward:Number(g.reward),status:'garage' as const,kind:g.plate_kind as PlateKind,seasonalEventId:g.seasonal_event_id??null,isVault:Boolean(g.is_vault)})));}} onBack={()=>setBottomTab('more')}/>:bottomTab==='prestige'?<PrestigePage initData={tg?.initData??''} onPlayer={p=>{applyAchievementPlayer(p);void refreshShop().catch(()=>{});}} onBack={()=>setBottomTab('more')}/>:bottomTab === 'upgrade' ? <PlateUpgrade initData={tg?.initData??''} plateKinds={Object.fromEntries(garagePlates.filter(p=>p.id!=null).map(p=>[String(p.id),p.kind??'civilian']))} animations={animate} onInventoryChanged={refreshUpgradeInventory} onBack={()=>setBottomTab('more')}/> : (
         <section className="bottom-page">
@@ -1251,7 +1257,7 @@ export default function App() {
         <div className="dialog-actions"><button type="button" onClick={()=>setPendingSpinCount(null)}>Отмена</button><button type="button" className="gold-action" onClick={()=>{const count=pendingSpinCount;setPendingSpinCount(null);handleGenerate(count);}}>Подтвердить</button></div>
       </GameDialog>}
       <nav className="bottom-game-nav" aria-label="Основное меню">
-        {bottomItems.map(item=><button type="button" key={item.id} aria-current={bottomTab===item.id?'page':undefined} className={bottomTab===item.id?'active':''} onClick={()=>{
+        {bottomItems.map(item=><button type="button" key={item.id} data-target={item.id} aria-current={bottomTab===item.id?'page':undefined} className={bottomTab===item.id?'active':''} onClick={()=>{
           if(item.id===bottomTab){
             if(item.id==='garage'&&garageView==='cars')setGarageView('numbers');
             else appScrollRef.current?.scrollTo({top:0,behavior:animate?'smooth':'auto'});

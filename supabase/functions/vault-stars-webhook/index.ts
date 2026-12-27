@@ -11,7 +11,24 @@ async function telegramCall(token: string, method: string, body: Record<string, 
   return result.result;
 }
 
+let statusCache:{until:number;ready:boolean}|undefined;
+async function starsStatus(){
+  if(statusCache&&statusCache.until>Date.now())return statusCache.ready;
+  const token=Deno.env.get("TELEGRAM_BOT_TOKEN"),url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SERVICE_ROLE_KEY");
+  if(!token||!url||!key||!Deno.env.get("TELEGRAM_WEBHOOK_SECRET")||Deno.env.get("STARS_PAUSED")==="true")return false;
+  const info=await telegramCall(token,"getWebhookInfo",{});
+  const events=info.allowed_updates;
+  const ready=info.url===url.replace(/\/$/,"")+"/functions/v1/vault-stars-webhook"&&
+    (!events?.length||events.includes("message")&&events.includes("pre_checkout_query"));
+  statusCache={until:Date.now()+60000,ready};
+  return ready;
+}
+
 Deno.serve(async (req) => {
+  if(req.method==="GET"&&new URL(req.url).pathname.endsWith("/status")){
+    const ready=await starsStatus().catch(()=>false);
+    return Response.json({ready,support:Deno.env.get("CAR_PAYMENT_SUPPORT")?.trim()?"contact":"inbox"},{headers:{...cors,"Cache-Control":"no-store"}});
+  }
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return Response.json({ error: "POST required" }, { status: 405 });
   const expectedSecret = Deno.env.get("TELEGRAM_WEBHOOK_SECRET");
@@ -49,11 +66,16 @@ Deno.serve(async (req) => {
     }
 
     if (message?.chat?.type === "private" && /^\/paysupport(?:@\w+)?(?:\s|$)/i.test(messageText)) {
-      const support = Deno.env.get("CAR_PAYMENT_SUPPORT");
-      await telegramCall(token,"sendMessage",{
-        chat_id:Number(message.chat.id),
-        text:support ? "Поддержка по оплате N0MEROK: "+support+". Укажи дату, сумму и ID платежа из чека Telegram. Не отправляй пароли или токены." : "Поддержка по оплате пока не настроена владельцем игры.",
-      });
+      const support=Deno.env.get("CAR_PAYMENT_SUPPORT")?.trim();
+      const issue=messageText.replace(/^\/paysupport(?:@\w+)?/i,"").trim().slice(0,600);
+      let text="Для обращения отправь /paysupport и кратко опиши проблему в том же сообщении. Укажи сумму и дату покупки. Не отправляй пароли, коды или данные карты.";
+      if(support)text="Поддержка по оплате N0MEROK — "+support+". Укажи дату, сумму и ID платежа из чека Telegram. Не отправляй пароли или токены.";
+      else if(issue){
+        const {data,error}=await db.from("star_support_requests").upsert({telegram_id:message.chat.id,update_id:update.update_id,issue},{onConflict:"update_id"}).select("id").single();
+        if(error)throw error;
+        text="Обращение по оплате зарегистрировано. Номер — "+data.id;
+      }
+      await telegramCall(token,"sendMessage",{chat_id:Number(message.chat.id),text});
       return Response.json({ok:true});
     }
 
@@ -61,14 +83,12 @@ Deno.serve(async (req) => {
       const query = update.pre_checkout_query;
       let approved = false;
       try {
+        if(Deno.env.get("STARS_PAUSED")==="true"||query.currency!=="XTR"||!Number.isSafeInteger(query.total_amount)||query.total_amount<1)throw Error("Checkout unavailable");
         const dragOrder=String(query.invoice_payload||"").startsWith("drag:");
         const carOrder = String(query.invoice_payload || "").startsWith("car:");
-        if (carOrder && (Deno.env.get("CAR_STARS_ENABLED") !== "true" || !Deno.env.get("CAR_PAYMENT_SUPPORT"))) throw new Error("Car Stars checkout disabled");
         const marketOrder = String(query.invoice_payload || "").startsWith("market:");
         const seasonOrder = String(query.invoice_payload || "").startsWith("season:");
-        if(seasonOrder&&(Deno.env.get("SEASON_STARS_ENABLED")!=="true"||!Deno.env.get("CAR_PAYMENT_SUPPORT")))throw new Error("Season checkout disabled");
         const shopOrder = String(query.invoice_payload || "").startsWith("shop:");
-        if(shopOrder && (Deno.env.get("SHOP_STARS_ENABLED")!=="true" || !Deno.env.get("CAR_PAYMENT_SUPPORT"))) throw new Error("Shop checkout disabled");
         const { data, error } = await db.rpc(dragOrder ? "drag_payment" : seasonOrder ? "season_premium_validate" : shopOrder ? "shop_validate_order" : marketOrder ? "market_star_payment" : carOrder ? "validate_car_star_order" : "validate_vault_star_order", {
           p_payload: String(query.invoice_payload || ""),
           p_telegram_id: Number(query.from?.id),

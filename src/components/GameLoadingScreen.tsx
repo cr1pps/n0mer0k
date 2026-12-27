@@ -13,7 +13,7 @@ export function GameLoadingScreen({stage,error,onRetry}:{stage:Stage;error?:stri
  return <main className="game-loading-screen" aria-label="Загрузка N0MER0K" aria-busy={!failed}>
   <div className="gl-content">
    <div className="gl-brand"><span>N</span><em>0</em><span>MER</span><em>0</em><span>K</span></div>
-   <div className="gl-tag">КОЛЛЕКЦИЯ АВТОМОБИЛЬНЫХ НОМЕРОВ</div>
+   <div className="gl-tag">НОМЕРА · АВТОМОБИЛИ · ГОНКИ</div>
    <div className="gl-plate"><LicensePlate plate="А777АА 77"/></div>
    <h1>{current.title}</h1>
    <p role="status" aria-live="polite">{current.text}</p>
