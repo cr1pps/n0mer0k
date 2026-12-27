@@ -9,7 +9,7 @@ import type {Style} from './Workshop';
 const rub=(n:number)=>n.toLocaleString('ru-RU')+' ₽';
 type Receipt={outcome:string;paid:number;coins:number};
 type Snapshot={coins?:number;waiting?:boolean;tick:number|null;me:Lane;peer:Lane&{look?:Style};name:string;class:string};
-type Props={stakeActive:{current:boolean};onBalance:(coins:number)=>void;unit:GarageUnit&{car_id:string};initData:string;modelName:(id:string)=>string;back:()=>void};
+type Props={carPicker?:React.ReactNode;stakeActive:{current:boolean};onBalance:(coins:number)=>void;unit:GarageUnit&{car_id:string};initData:string;modelName:(id:string)=>string;back:()=>void};
 const time=(t:number)=>(t/100).toFixed(2).replace('.',',')+' с';
 export function OnlineDrag(props:Props){
  const [amount,choose]=useState(0),[start,launch]=useState(false);
@@ -24,6 +24,7 @@ export function OnlineDrag(props:Props){
  return <section className="dr402 dr-stakes">
   <header><div><small>ОНЛАЙН · 402 М</small><h3>Гонка 1 на 1</h3></div><button type="button" className="cp-close" aria-label="Закрыть" onClick={props.back}>×</button></header>
   <div className="dr402-stage"><NightStrip speed={0} metres={0}/><div className="dr-wait-car"><CarVisual id={props.unit.car_id} name={props.modelName(props.unit.car_id)} plate={props.unit.plate} kind={props.unit.plate_kind} look={props.unit.build?.look}/></div></div>
+  {props.carPicker}
   <div className="dr-stake-line"><b>Ставка</b><span>{balance===undefined?error||'Загрузка…':'Баланс '+rub(balance)}</span></div>
   <div className="dr-options">{[0,10000,50000,100000].map(n=><button type="button" aria-pressed={amount===n} key={n} onClick={()=>choose(n)}>{n?rub(n):'Без ставки'}</button>)}</div>
   <div className="dr-rules" role="status">{amount?<><strong>Банк победителя · {rub(2*amount)}</strong>
@@ -31,7 +32,7 @@ export function OnlineDrag(props:Props){
   <button type="button" className="dr402-go" disabled={short} onClick={()=>launch(true)}><span>{short?'Не хватает ₽':amount?'Играть за '+rub(amount):'Найти соперника'}</span></button>
  </section>;
 }
-function Match({unit,initData,modelName,back,amount,onBalance,stakeActive}:Props&{amount:number}){
+function Match({carPicker,unit,initData,modelName,back,amount,onBalance,stakeActive}:Props&{amount:number}){
  const [receipt,settled]=useState<Receipt>();
  const wallet=useRef(onBalance);
  wallet.current=onBalance;
@@ -129,7 +130,7 @@ function Match({unit,initData,modelName,back,amount,onBalance,stakeActive}:Props
   <div className="dr-rules" role="status"><strong>{receipt.outcome}</strong>
   {receipt.paid===amount?'Возврат '+rub(amount):receipt.paid?'Банк '+rub(receipt.paid)+' · Прибыль +'+rub(amount):'Потеряно '+rub(amount)}
   <div>Баланс {rub(receipt.coins)}</div></div>
-  <button type="button" className="dr402-go" onClick={back}><span>К машине</span></button></section>;
+  <button type="button" className="dr402-go" onClick={back}><span>{carPicker?'В меню':'К машине'}</span></button></section>;
  if(error||!racing||!a||!b)return <section className="dr402">{header}
   <div className="dr402-stage"><NightStrip speed={0} metres={0}/><div className="dr-wait-car"><CarVisual id={unit.car_id} name={modelName(unit.car_id)} plate={unit.plate} kind={unit.plate_kind} look={unit.build?.look}/></div></div>
   <div className="dr402-msg" role="status"><strong>{error||(!snap?'Подключение…':snap.waiting?'Ищем игрока…':'Соперник найден')}</strong>
@@ -152,7 +153,7 @@ function Match({unit,initData,modelName,back,amount,onBalance,stakeActive}:Props
   <div className="dr402-msg" role="status"><strong>{result||(tick<0?'Старт через '+Math.ceil(-tick/100):finish?'Проверка финиша…':launch?'Жми газ!':zone?'Переключай!':a.gear===5?'Финишная прямая':tick<you.until?you.feedback:'Лови зелёную зону')}</strong>
    <small>{result?'Заезд завершён':tick<0?'Дождись зелёного сигнала':'Онлайн · время нажатий фиксирует сервер'}</small></div>
   <div className="dr402-pedals">
-   <button type="button" className="dr402-go" data-go={!result&&tick>=0&&(launch||zone)} disabled={!result&&(busy||!!finish||a.gear===5)} onClick={()=>result?back():send.current('press')}><span>{result?'К машине':launch?'Газ':'Передача ↑'}</span></button>
+   <button type="button" className="dr402-go" data-go={!result&&tick>=0&&(launch||zone)} disabled={!result&&(busy||!!finish||a.gear===5)} onClick={()=>result?back():send.current('press')}><span>{result?(carPicker?'В меню':'К машине'):launch?'Газ':'Передача ↑'}</span></button>
    {fuel>0&&!result&&<button type="button" className="dr402-boost" data-active={used&&you.boostEnd>tick} disabled={busy||used||a.gear<2||!!finish} onClick={()=>send.current('boost')}><span>НИТРО<small>{used?you.boostEnd>tick?time(you.boostEnd-tick):'Пусто':'×'+fuel}</small></span></button>}
   </div>
   <footer>{amount?'Банк '+rub(amount*2):'Без ставок'}<button type="button" onClick={back}>{amount?'Сдаться':'Выйти'}</button></footer>

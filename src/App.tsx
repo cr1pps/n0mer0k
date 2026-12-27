@@ -28,7 +28,7 @@ import { getPlateDisplay } from './components/GaragePlate';
 import { BatchResultsDialog } from './components/BatchResultsDialog';
 import { AchievementsPage } from './components/AchievementsPage';
 import { levelProgress } from './lib/levelProgress';
-import { CarCollectionPreview } from './components/CarCollectionPreview';
+import { CarCollectionPreview, RaceShortcut } from './components/CarCollectionPreview';
 import { Market } from './components/Market';
 import './components/Market.css';
 import { hapticImpact, hapticNotify } from './lib/telegram';
@@ -209,6 +209,7 @@ export default function App() {
   const [subscriptionMessage, setSubscriptionMessage] = useState('');
   const [bottomTab, setBottomTab] = useState<BottomTab>('play');
   const lastMainTab=useRef<BottomTab>('play');
+  const [raceOpen,setRaceOpen]=useState(false);
   const [garageView,setGarageView]=useState<'numbers'|'cars'>('numbers');
   const [garageFilters,setGarageFilters]=useState<GarageFilters>(DEFAULT_GARAGE_FILTERS);
   useEffect(()=>{if(bottomTab!=='garage')setGarageView('numbers');},[bottomTab]);
@@ -816,7 +817,7 @@ export default function App() {
     if(!ready||!back)return;
     const inCollection=bottomTab==='garage'&&garageView==='cars';
     const nested=!['play','garage','friends','market','more'].includes(bottomTab);
-    if(!nested&&!inCollection){lastMainTab.current=bottomTab;back.hide();return;}
+    if(!nested&&!inCollection&&!raceOpen){lastMainTab.current=bottomTab;back.hide();return;}
     const goBack=()=>{
       const modal=document.querySelector<HTMLDialogElement>('dialog[open]');
       if(modal){
@@ -831,7 +832,7 @@ export default function App() {
     back.onClick(goBack);
     back.show();
     return ()=>{back.offClick(goBack);back.hide();};
-  },[ready,tg,bottomTab,garageView]);
+  },[ready,tg,bottomTab,garageView,raceOpen]);
 
   const sellSavedPlate = useCallback(async (item: PlateItem) => {
     if (item.isVault) { pushToast('Номер находится в сейфе. Сначала извлеки его.', 'info'); return; }
@@ -1221,7 +1222,7 @@ export default function App() {
           bottomTab === 'business' ? <BusinessPage onBack={()=>setBottomTab('more')}/> :
           bottomTab === 'world' ? <WorldPage regions={REGIONS} garage={garagePlates} selectedRegion={selectedRegion} busy={isRolling||pendingSpinCount!==null||batchSummaryOpen} onBack={()=>setBottomTab('more')} onChoose={code=>{if(generatingRef.current||isRolling||pendingSpinCount!==null||batchSummaryOpen||!regions.includes(code))return;setSelectedCountry('RU');setSelectedKind('civilian');setDailyTheme(null);setSelectedRegion(code);setTopTab('numbers');setBottomTab('play');}}/> :
           bottomTab === 'friends' ? <FriendsPage initData={tg?.initData??''} onBalance={setBalance} onChanged={()=>setStartupRetry(v=>v+1)}/> :
-          <MoreMenu state={shopState} level={level} xp={xp} balance={balance} plateCount={garagePlates.length} onNavigate={destination=>{if(destination==='daily')setDailyMissionOpen(true);else setBottomTab(destination);}}/>}
+          <MoreMenu state={shopState} level={level} xp={xp} balance={balance} plateCount={garagePlates.length} onNavigate={destination=>{if(destination==='race')setRaceOpen(true);else if(destination==='daily')setDailyMissionOpen(true);else setBottomTab(destination);}}/>}
         </section>
       )}
 
@@ -1250,6 +1251,8 @@ export default function App() {
         <p>Цена продажи может быть ниже стоимости открытия. Для редких номеров дороже 3 млн ₽ шанс снижен. Пока такой номер есть у игрока, он не выпадет повторно.</p>
         <div className="dialog-actions"><button type="button" onClick={()=>setPendingSpinCount(null)}>Отмена</button><button type="button" className="gold-action" onClick={()=>{const count=pendingSpinCount;setPendingSpinCount(null);handleGenerate(count);}}>Подтвердить</button></div>
       </GameDialog>}
+      {raceOpen&&<RaceShortcut initData={tg?.initData??''} onBalance={setBalance} close={()=>setRaceOpen(false)}
+        containers={()=>{setRaceOpen(false);setTopTab('cars');setBottomTab('play');}}/>}
       <nav className="bottom-game-nav" aria-label="Основное меню">
         {bottomItems.map(item=><button type="button" key={item.id} aria-current={bottomTab===item.id?'page':undefined} className={bottomTab===item.id?'active':''} onClick={()=>{
           if(item.id===bottomTab){

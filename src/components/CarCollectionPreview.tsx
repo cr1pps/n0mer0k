@@ -516,3 +516,37 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
   })()}
   </section>;
 }
+
+export function RaceShortcut({initData,onBalance,close,containers}:{
+ initData:string;onBalance:(coins:number)=>void;close:()=>void;containers:()=>void;
+}){
+ const [cars,setCars]=useState<AttachedCar[]|null>(null);
+ const [index,select]=useState(0);
+ const [error,setError]=useState(false);
+ const [attempt,retry]=useState(0);
+ const stakeActive=useRef(false);
+ useEffect(()=>{
+  let active=true;
+  setError(false);
+  gameApi<AttachmentState>(initData,'car_plate_state').then(data=>{
+   if(active)setCars(data.cars.filter(car=>!car.is_listed&&carById(car.car_id)));
+  }).catch(()=>{if(active)setError(true);});
+  return()=>{active=false;};
+ },[initData,attempt]);
+ function back(){
+  if(!stakeActive.current||window.confirm('Выйти из гонки? После начала отсчёта соперник получит весь банк.'))close();
+ }
+ const car=cars?.[index];
+ return <CarDialog label="Гонка онлайн" onDismiss={back}>
+  {car&&cars?<OnlineDrag key={car.id} unit={car} modelName={id=>carById(id)?.name??id}
+   initData={initData} onBalance={onBalance} stakeActive={stakeActive} back={back}
+   carPicker={<select className="dr-car-choice" aria-label="Машина для гонки" value={index} onChange={e=>select(Number(e.target.value))}>
+    {cars.map((c,i)=><option key={c.id} value={i}>{i+1}. {carById(c.car_id)?.name} {c.plate??''}</option>)}
+   </select>}/>:
+   <section className="dr402 dr-stakes">
+    <header><h3>Гонка онлайн</h3><button type="button" aria-label="Закрыть" className="cp-close" onClick={back}>×</button></header>
+    <p role="status">{error?'Не удалось загрузить машины.':cars?'Для гонки нужна машина, которая не выставлена на продажу.':'Загружаем машины…'}</p>
+    {(error||cars)&&<button type="button" className="dr402-go" onClick={error?()=>retry(n=>n+1):containers}><span>{error?'Повторить':'К контейнерам'}</span></button>}
+   </section>}
+ </CarDialog>;
+}

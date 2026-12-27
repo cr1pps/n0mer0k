@@ -64,3 +64,7 @@
  .dr-stakes .dr402-stage{display:none}
  .dr-stakes .dr-rules{font-size:12px}
 }
+.dr402 .dr-car-choice{width:100%;min-width:0;min-height:40px;background:#1a2234;color:#eef3ff;border:1px solid #354057;border-radius:10px;padding:0 10px;font:600 14px system-ui}
+.dr402.dr-stakes:has(.dr-car-choice){gap:8px}
+.dr-stakes:has(.dr-car-choice) .dr402-stage{height:clamp(90px,13dvh,144px)}
+.dr-stakes:has(.dr-car-choice) .dr-wait-car{left:50%;transform:translateX(-50%);width:min(52%,17dvh)}
