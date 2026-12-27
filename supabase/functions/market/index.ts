@@ -188,7 +188,7 @@ Deno.serve(async (req) => {
         if(error) return json({error:error.message==="Rate limit"?"Повтори через минуту":"Лот занят или уже продан"},409);
         const invoice=await fetch("https://api.telegram.org/bot"+botToken+"/createInvoiceLink",{
           method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({title:data.title,description:"Покупка предмета на рынке N0MER0K",payload:data.payload,provider_token:"",currency:"XTR",prices:[{label:"Покупка",amount:data.amount}]})
+          body:JSON.stringify({title:data.title,description:"Покупка предмета на рынке N0MEROK",payload:data.payload,provider_token:"",currency:"XTR",prices:[{label:"Покупка",amount:data.amount}]})
         });
         const link=await invoice.json();
         if(!link.ok) return json({error:"Telegram не создал счёт"},502);

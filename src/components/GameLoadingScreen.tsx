@@ -10,10 +10,10 @@ const stages = {
 };
 export function GameLoadingScreen({stage,error,onRetry}:{stage:Stage;error?:string;onRetry?:()=>void}){
  const current=stages[stage], failed=stage==='error'||stage==='external';
- return <main className="game-loading-screen" aria-label="Загрузка N0MER0K" aria-busy={!failed}>
+ return <main className="game-loading-screen" aria-label="Загрузка N0MEROK" aria-busy={!failed}>
   <div className="gl-content">
-   <div className="gl-brand"><span>N</span><em>0</em><span>MER</span><em>0</em><span>K</span></div>
-   <div className="gl-tag">НОМЕРА · АВТОМОБИЛИ · ГОНКИ</div>
+   <div className="gl-brand"><span>N</span><em>0</em><span>MER</span><em>O</em><span>K</span></div>
+   <div className="gl-tag">КОЛЛЕКЦИЯ АВТОМОБИЛЬНЫХ НОМЕРОВ</div>
    <div className="gl-plate"><LicensePlate plate="А777АА 77"/></div>
    <h1>{current.title}</h1>
    <p role="status" aria-live="polite">{current.text}</p>
@@ -21,6 +21,6 @@ export function GameLoadingScreen({stage,error,onRetry}:{stage:Stage;error?:stri
    {stage==='error'&&<><small className="gl-error">{error}</small><button type="button" className="gl-action" onClick={onRetry}>Повторить загрузку</button></>}
    {stage==='external'&&<a className="gl-action" href="https://t.me/n0mer0k2027_bot">Открыть в Telegram</a>}
   </div>
-  <div className="gl-footer">N0MER0K <span>·</span> ТВОЯ КОЛЛЕКЦИЯ</div>
+  <div className="gl-footer">N0MEROK <span>·</span> ТВОЯ КОЛЛЕКЦИЯ</div>
  </main>;
 }

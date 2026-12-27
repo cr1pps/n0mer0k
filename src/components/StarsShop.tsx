@@ -24,7 +24,7 @@ export function shopStyles(state:ShopState|null):CSSProperties {
 export function ShopProfile({state}:{state:ShopState|null}){
  if(!state)return null;
  const title=equippedItem(state,'title'),badge=equippedItem(state,'badge'),nick=equippedItem(state,'nick');
- const username=state.username?'@'+state.username:'Игрок N0MER0K';
+ const username=state.username?'@'+state.username:'Игрок N0MEROK';
  return <div className={'ss-profile '+(equippedItem(state,'profile')?'ss-profile-animated':'')} style={shopStyles(state)}>
    <div className="ss-avatar">{username.replace('@','').slice(0,1).toUpperCase()}</div>
    <div className="ss-profile-text"><b className={nick?'ss-nick-'+nick.id.split('-')[1]:''}>{username} {Boolean(state.prestige_rank)&&<span title={'Возрождение '+state.prestige_rank}>🦅 {state.prestige_rank}</span>} {badge?.icon} {vipActive(state)&&<span className="ss-vip-badge">VIP</span>}</b><small>{title?title.icon+' '+title.name:'Коллекционер номеров'}</small></div>
@@ -98,9 +98,9 @@ export function StarsShop({tg,state,refresh,onEquip,error}:{tg:TelegramWebApp|nu
  }
  const items=filterShopItems(state?.catalog??[],state?.owned??[],state?.equipped??{},{slots:category==='Все'?undefined:groups[category],query,sort,ownedOnly,equippedOnly});
  return <section className="stars-shop">
-  <header className="ss-hero ss-hero-compact"><div><span>✦ N0MER0K STORE</span><h2>Магазин</h2><p>Твой стиль. Твои правила.</p></div><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M13 21h34l-3 32H16Z" fill="#71552e" stroke="#e8c98d" strokeWidth="2"/><path d="M22 22v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#e8c98d" strokeWidth="3" strokeLinecap="round"/><path d="m30 29 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#f3d9a1"/></svg></header>
+  <header className="ss-hero ss-hero-compact"><div><span>✦ N0MEROK STORE</span><h2>Магазин</h2><p>Твой стиль. Твои правила.</p></div><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M13 21h34l-3 32H16Z" fill="#71552e" stroke="#e8c98d" strokeWidth="2"/><path d="M22 22v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#e8c98d" strokeWidth="3" strokeLinecap="round"/><path d="m30 29 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#f3d9a1"/></svg></header>
   <ShopProfile state={state}/>
-  <button type="button" className="ss-universal-vip" aria-pressed={department==='vip'} onClick={()=>{setDepartment(department==='vip'?'items':'vip');setOwnedOnly(false);setEquippedOnly(false);}}><span className="ss-vip-crown">♛</span><span><b>VIP N0MER0K</b><small>{activeVip?'Активен · '+remainingLabel:'30 дней · '+(vip&&validStarPrice(vip.price)?vip.price+' ⭐':'Премиум-статус')}</small></span><strong>{department==='vip'?'К предметам ›':'Подробнее ›'}</strong></button>
+  <button type="button" className="ss-universal-vip" aria-pressed={department==='vip'} onClick={()=>{setDepartment(department==='vip'?'items':'vip');setOwnedOnly(false);setEquippedOnly(false);}}><span className="ss-vip-crown">♛</span><span><b>VIP N0MEROK</b><small>{activeVip?'Активен · '+remainingLabel:'30 дней · '+(vip&&validStarPrice(vip.price)?vip.price+' ⭐':'Премиум-статус')}</small></span><strong>{department==='vip'?'К предметам ›':'Подробнее ›'}</strong></button>
   {department==='items'&&<>
   <div className="ss-toolbar"><button type="button" className={!ownedOnly?'ss-active':''} onClick={()=>{setOwnedOnly(false);setEquippedOnly(false);}}>Каталог</button><button type="button" className={ownedOnly?'ss-active':''} onClick={()=>{setOwnedOnly(true);setEquippedOnly(false);}}>Мои покупки · {state?.owned.length??0}</button><button type="button" disabled={busy} aria-label="Обновить покупки" onClick={()=>{void refresh().catch(e=>setMessage(String(e.message||e)));}}>↻</button></div>
   <div className="ss-tabs ss-category-grid">{['Все',...Object.keys(groups)].map(g=><button type="button" key={g} aria-pressed={category===g} className={category===g?'ss-active':''} onClick={()=>setCategory(g)}><span aria-hidden="true">{{'Все':'▦','Рамки':'▱','Эффекты':'✦','Гараж':'⌂','Профиль':'◎','Авто':'🚘','Улучшения':'◆'}[g]??'✦'}</span><b>{g}</b></button>)}</div>
@@ -110,7 +110,7 @@ export function StarsShop({tg,state,refresh,onEquip,error}:{tg:TelegramWebApp|nu
   {!state&&!error&&<p className="ss-notice">Загрузка каталога…</p>}
   {message&&<p className="ss-notice" role="status">{message}</p>}
   {department==='vip'&&vip&&<div className="ss-vip-card">
-   <Preview item={vip}/><span className="ss-vip-badge">N0MER0K VIP</span><h3>VIP на 30 дней</h3>
+   <Preview item={vip}/><span className="ss-vip-badge">N0MEROK VIP</span><h3>VIP на 30 дней</h3>
    <p>{activeVip?'Активен до '+new Date(vipUntil).toLocaleString('ru-RU')+' · '+remainingLabel:'Разовая покупка · без автопродления'}</p>
    <ul><li>Золотой VIP-значок и оформление профиля</li><li>Эксклюзивная золотая рамка номера</li><li>Золотая тема гаража</li></ul>
    <small>Выбранные личные украшения сохраняются и имеют приоритет. VIP не меняет шансы выпадения.</small>

@@ -18,13 +18,8 @@ const topics:HelpTopic[]=[
   {text:'Открой «Ещё → Настройки» и настрой игру под себя.'},
   {heading:'Доступные параметры',items:['Звуковое сопровождение и вибрация.','Анимации прокруток и визуальные эффекты.','Количество открытий по умолчанию.','Подтверждение расходов перед открытием.']}
  ]},
- {title:'Гонки и стайлинг',icon:'🏁',blocks:[
-  {text:'В разделе «Гонки» выбери машину для тренировки или онлайн-заезда на 402 м. Соперник подбирается из игроков твоего класса. Выставленные на продажу машины недоступны.'},
-  {text:'Один новый вариант стайлинга стоит 50 000 игровых ₽. Повторная установка на эту машину бесплатна. Нитро доступно с третьей передачи один раз за заезд. Пакет из пяти зарядов стоит 9 Stars.'}
- ]},
  {title:'Поддержка',icon:'💬',support:true,blocks:[
-  {text:'Возникла ошибка, проблема с покупкой или вопрос по игре? Новости и объявления доступны в официальном канале N0MER0K.'},
-  {text:'По вопросам оплаты Telegram Stars отправь команду /paysupport боту @n0mer0k2027_bot. Если оплата уже прошла, не оплачивай товар повторно до проверки.'},
+  {text:'Возникла ошибка, проблема с покупкой или вопрос по игре? Новости и объявления доступны в официальном канале N0MEROK.'},
   {heading:'Что указать при обращении',items:['Твой игровой никнейм.','Раздел игры и краткое описание проблемы.','Когда произошла ошибка.','Скриншот, если он поможет разобраться.']},
   {tone:'warning',text:'Не передавай пароли, коды входа, токены и конфиденциальные данные.'}
  ]},
@@ -45,7 +40,7 @@ const topics:HelpTopic[]=[
  ]}
 ];
 function HelpTopics(){
- return <div className="hc-guide"><p className="hc-intro">Всё необходимое для игры — от первых открытий до сезонов и коллекций. Нажми на нужную тему.</p>{topics.map(topic=><details className="hc-topic" key={topic.title}><summary><span className="hc-topic-icon" aria-hidden="true">{topic.icon}</span><b>{topic.title}</b><span className="hc-chevron" aria-hidden="true">⌄</span></summary><div className="hc-topic-body">{topic.blocks.map((block,index)=><div className={'hc-block'+(block.tone?' hc-'+block.tone:'')} key={index}>{block.heading&&<h3>{block.heading}</h3>}{block.text&&<p>{block.text}</p>}{block.items&&(block.ordered?<ol>{block.items.map(item=><li key={item}>{item}</li>)}</ol>:<ul>{block.items.map(item=><li key={item}>{item}</li>)}</ul>)}</div>)}{topic.support&&<a className="hc-channel" href="https://t.me/n0mer0k2027" target="_blank" rel="noreferrer">Открыть канал N0MER0K <span aria-hidden="true">↗</span></a>}</div></details>)}</div>;
+ return <div className="hc-guide"><p className="hc-intro">Всё необходимое для игры — от первых открытий до сезонов и коллекций. Нажми на нужную тему.</p>{topics.map(topic=><details className="hc-topic" key={topic.title}><summary><span className="hc-topic-icon" aria-hidden="true">{topic.icon}</span><b>{topic.title}</b><span className="hc-chevron" aria-hidden="true">⌄</span></summary><div className="hc-topic-body">{topic.blocks.map((block,index)=><div className={'hc-block'+(block.tone?' hc-'+block.tone:'')} key={index}>{block.heading&&<h3>{block.heading}</h3>}{block.text&&<p>{block.text}</p>}{block.items&&(block.ordered?<ol>{block.items.map(item=><li key={item}>{item}</li>)}</ol>:<ul>{block.items.map(item=><li key={item}>{item}</li>)}</ul>)}</div>)}{topic.support&&<a className="hc-channel" href="https://t.me/n0mer0k2027" target="_blank" rel="noreferrer">Открыть канал N0MEROK <span aria-hidden="true">↗</span></a>}</div></details>)}</div>;
 }
 export function HelpCenter(){
  const [mode,setMode]=useState<'help'|'legal'|'privacy'|'terms'|null>(null);

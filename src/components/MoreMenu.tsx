@@ -63,7 +63,7 @@ export function MoreMenu({state,level,xp,balance,plateCount,onNavigate}:{state:S
    <button className="hub-options" type="button" onClick={()=>onNavigate('settings')}><MenuIcon name="settings"/>Настройки</button>
   </header>
   <div className="mh-player">
-   {state?<ShopProfile state={state}/>:<div className="mh-fallback-profile"><span className="mh-avatar">N</span><div><b>Игрок N0MER0K</b><small>Коллекционер номеров</small></div></div>}
+   {state?<ShopProfile state={state}/>:<div className="mh-fallback-profile"><span className="mh-avatar">N</span><div><b>Игрок N0MEROK</b><small>Коллекционер номеров</small></div></div>}
    <div className="mh-progress-head"><b>Ур. {level} · {rankName(level)}</b><span>{progress.current} / {progress.needed} XP</span></div>
    <div className="mh-progress" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuenow={progress.percent} aria-valuemin={0} aria-valuemax={100}><i style={{width:progress.percent+'%'}}/></div>
    <div className="mh-stats"><div><MenuIcon name="wallet"/><span>Баланс<b>{money} ₽</b></span></div><div><MenuIcon name="plate"/><span>Номеров<b>{plateCount.toLocaleString('ru-RU')}</b></span></div></div>
