@@ -1,3 +1,4 @@
+import {CasinoMotion,type Motion} from './CasinoMotion';
 import {RouletteWheel,wheel,type WheelHandle} from './RouletteWheel';
 import {useEffect,useRef,useState} from 'react';
 import {gameApi} from '../lib/gameApi';
@@ -18,10 +19,6 @@ const delta=(r:Round)=>r.paid===r.stake?'Возврат':(r.paid>r.stake?'+':'')
 const symbols=['◆','♠','♥','★','7'];
 const color=(n:number)=>!n?'Зеро':wheel.indexOf(n)%2?'Красное':'Чёрное';
 const outcome=({game,draw:d}:Round)=>game==='wheel'?d[0]+' · '+color(d[0]):game==='dice'?d[0]+' + '+d[1]+' = '+(d[0]+d[1]):d.map(i=>symbols[i]).join(' ');
-function Table({game,draw}:{game:Game;draw?:number[]}){
- return <div className="cs-reels" aria-hidden="true">{(draw??(game==='dice'?[3,4]:[4,2,0])).map((v,i)=>
-  <b key={i} className={game==='dice'?'cs-die':'cs-symbol cs-s'+v}>{game==='dice'?String.fromCodePoint(0x267f+v):symbols[v]}</b>)}</div>;
-}
 type Props={initData:string;balance:number;onBalance:(n:number)=>void;back:()=>void};
 export function Casino({initData,balance,onBalance,back}:Props){
  const [game,setGame]=useState<Game>('wheel'),[choice,choose]=useState('red'),[stake,bet]=useState(1000);
@@ -29,7 +26,7 @@ export function Casino({initData,balance,onBalance,back}:Props){
  const [busy,wait]=useState(true),[msg,notice]=useState(''),[ready,enable]=useState(false);
  const [pending,retry]=useState<Bet|null>(null);
  const before=useRef(balance);
- const lock=useRef(false),spinner=useRef<WheelHandle>(null);
+ const lock=useRef(false),spinner=useRef<WheelHandle>(null),motion=useRef<Motion>(null);
  useEffect(()=>{
   let live=true;
   gameApi<State>(initData,'casino_state').then(data=>{
@@ -42,16 +39,17 @@ export function Casino({initData,balance,onBalance,back}:Props){
   if(lock.current||busy||!ready)return;
   const request=pending??{game,choice,stake,roundId:crypto.randomUUID()};
   before.current=balance;lock.current=true;wait(true);notice('');result(null);
-  const spin=spinner.current;
-  spin?.start();
+  const spin=spinner.current,other=motion.current;
+  spin?.start();other?.start();
   try{
-   const [data]=await Promise.all([gameApi<State>(initData,'casino_play',request),spin?Promise.resolve():new Promise(r=>setTimeout(r,650))]);
+   const data=await gameApi<State>(initData,'casino_play',request);
    if(!data.round||data.round.round_id!==request.roundId)throw Error();
    onBalance(data.coins);
    if(spin&&spinner.current===spin)await spin.land(data.round.draw[0]);
+   if(other&&motion.current===other)await other.land(data.round.draw);
    result(data.round);history(data.history);retry(null);
   }catch(e){
-   spin?.cancel();
+   spin?.cancel();other?.cancel();
    if(e instanceof Error&&(e as Error&{status?:number}).status===409){notice(e.message);retry(null);}
    else{retry(request);notice('Нет ответа. Повтори запрос с тем же номером раунда.');}
   }finally{lock.current=false;wait(false);}
@@ -59,10 +57,10 @@ export function Casino({initData,balance,onBalance,back}:Props){
  const disabled=busy||!!pending||!ready;
  const rule=options[game].find(o=>o[0]===choice)!;
  return <section className="cs-room" aria-label="Казино">
-  <header><button type="button" aria-label="Назад в Ещё" onClick={back}>‹</button><h2>Казино</h2><strong>{money(busy&&ready&&game==='wheel'?before.current:balance)}</strong></header>
+  <header><button type="button" aria-label="Назад в Ещё" onClick={back}>‹</button><h2>Казино</h2><strong>{money(busy&&ready?before.current:balance)}</strong></header>
   <div className="cs-row">{(Object.keys(names) as Game[]).map(g=><button type="button" key={g} disabled={disabled} aria-pressed={g===game} onClick={()=>{if(g===game)return;setGame(g);choose(options[g][0][0]);result(null);notice('');}}>{names[g]}</button>)}</div>
   <div className="cs-table" data-moving={busy&&ready}>
-   {game==='wheel'?<RouletteWheel ref={spinner}/>:<Table game={game} draw={last?.draw}/>}
+   {game==='wheel'?<RouletteWheel ref={spinner}/>:<CasinoMotion key={game} game={game} ref={motion}/>}
    <div role="status">{msg||(busy?(ready?'Идёт раунд…':'Загрузка…'):last?<>{outcome(last)} <b data-sign={Math.sign(last.paid-last.stake)}>{delta(last)}</b></>:game==='slots'?'Собери три одинаковых символа':game==='dice'?'Угадай сумму двух костей':'Выбери цвет или зеро')}</div>
   </div>
   {game!=='slots'&&<div className="cs-row">{options[game].map(([id,label,,mult])=><button type="button" data-pick={id} key={id} disabled={disabled} aria-pressed={choice===id} onClick={()=>choose(id)}>{label}<small>×{mult}</small></button>)}</div>}
