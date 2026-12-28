@@ -141,6 +141,14 @@ Deno.serve(async (req) => {
     }
     const db = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
 
+    if(action==="live_feed"){
+      const before=body.before??null, target=body.target??null;
+      if([before,target].some(x=>x!==null&&(!Number.isSafeInteger(x)||x<1)) ||
+        (target!==null&&!["","🔥","❤️","😱"].includes(body.reaction)))return jsonError("Неверная реакция",400);
+      const {data,error}=await db.rpc("live_feed",{uid:user.id,before_id:before,target_id:target,reaction:body.reaction??""});
+      if(error)return jsonError("Обнови ленту LIVE",409);
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
     const { data: player, error: playerError } = await db.from("players")
       .upsert({ telegram_id: user.id, username: user.username ?? null }, { onConflict: "telegram_id" })
       .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until, vault_slots, vip_until, prestige_rank, season_tickets").single();

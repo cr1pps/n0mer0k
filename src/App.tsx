@@ -1,3 +1,4 @@
+import {LiveFeed} from './components/LiveFeed';
 import {seriesName,seriesExample} from './lib/plateSeries';
 import { Casino } from './components/Casino';
 import {DropLight,RewardLabel} from './components/DropFeedback';
@@ -1038,6 +1039,7 @@ export default function App() {
             <strong>{luckActive ? formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'Бесплатно'}</strong>
           </button>
         </section>
+        <LiveFeed initData={tg?.initData??''}/>
         <BestPlateLeaderboard initData={tg?.initData??''}/>
       </>
     );
