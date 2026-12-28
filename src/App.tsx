@@ -22,7 +22,6 @@ import { BusinessPage } from './components/BusinessPage';
 import { CraftPage } from './components/CraftPage';
 import { SeasonPage, PrestigePage, SeasonBanner } from './components/SeasonPage';
 import { FriendsPage } from './components/Social';
-import { BestPlateLeaderboard } from './components/BestPlateLeaderboard';
 import { DailyThemeButton, type DailyTheme } from './components/DailyThemeButton';
 import { LoginStreak, type StreakState } from './components/LoginStreak';
 import { DailyMission } from './components/DailyMission';
@@ -1040,7 +1039,6 @@ export default function App() {
           </button>
         </section>
         <LiveFeed initData={tg?.initData??''}/>
-        <BestPlateLeaderboard initData={tg?.initData??''}/>
       </>
     );
     if (topTab === 'cars') return <CarCollectionPreview key="play-containers" playMode initData={tg?.initData ?? ''} onBalance={setBalance} onBack={()=>{setGarageView('cars');setBottomTab('garage');}} />;
