@@ -141,6 +141,14 @@ Deno.serve(async (req) => {
     }
     const db = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
 
+    if(action==="lottery_status" || action==="lottery_join"){
+      const joining=action==="lottery_join";
+      const {data,error}=await db.rpc("lottery_daily",{
+        actor:user.id,enter_draw:joining,expected:joining?body.draw??null:null
+      });
+      if(error)return jsonError(error.code==="P0001"?error.message:"Не удалось загрузить лотерею. Попробуй ещё раз",409);
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
     if(["promo_redeem","promo_list","promo_batch","promo_create","promo_disable"].includes(action)){
       if(action!=="promo_redeem" && membership.admin!==true) return jsonError("Нет доступа",403);
       const {data,error}=await db.rpc("promo_service",{

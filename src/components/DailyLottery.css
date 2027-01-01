@@ -1,0 +1,11 @@
+.lottery-window .lottery-body{display:grid;gap:13px;padding:14px;overflow:auto;max-height:67dvh;box-sizing:border-box;color:#f6f6fa;font:14px/1.4 system-ui;background:#12151e}
+.lottery-body .lottery-prize{display:grid;text-align:center;gap:5px;padding:18px 6px;border:1px solid #715734;border-radius:15px;background:radial-gradient(ellipse at top,#51391f,#201d20 85%);font-variant-numeric:tabular-nums}
+.lottery-prize b{font-size:32px;letter-spacing:-1px;color:#ffdc8b}
+.lottery-body .lottery-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.lottery-body p,.lottery-body small{margin:0;color:#c3c9d6;font-size:13px}
+.lottery-body p[role=alert]{color:#ffac98}
+.lottery-window .lottery-body button,.lottery-owned{padding:12px;background:#242b38;border:1px solid #394354;border-radius:12px;color:white;font-size:14px;font-weight:700;text-align:center;width:100%;box-sizing:border-box}
+.lottery-window .lottery-body button.lottery-join{background:#f3c669;color:#211807;border-color:#ffdf95}
+.lottery-owned,.lottery-history strong{color:#8be6bc}
+.lottery-history{display:grid;gap:9px;font-size:13px}
+.lottery-history .lottery-row{padding-top:8px;border-top:1px solid #343844}

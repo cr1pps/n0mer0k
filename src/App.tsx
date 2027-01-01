@@ -1,3 +1,4 @@
+import {DailyLottery} from './components/DailyLottery';
 import {LiveFeed} from './components/LiveFeed';
 import {seriesName,seriesExample} from './lib/plateSeries';
 import { Casino } from './components/Casino';
@@ -310,6 +311,7 @@ export default function App() {
   const balanceGainIdRef = useRef(0);
   const [claimingBonus, setClaimingBonus] = useState<'daily_bonus' | 'four_hour_bonus' | null>(null);
   const [bonusCooldowns, setBonusCooldowns] = useState<{ daily_bonus: string | null; four_hour_bonus: string | null }>({ daily_bonus: null, four_hour_bonus: null });
+  const [lotteryOpen,setLotteryOpen]=useState(false);
   const [bonusClock, setBonusClock] = useState(Date.now());
   const [luckUntil, setLuckUntil] = useState<number | null>(null);
   const [luckProgress, setLuckProgress] = useState<LuckProgress>({ total_spins: 0, until_100: 100, until_500: 500 });
@@ -1030,8 +1032,8 @@ export default function App() {
               <strong>{claimingBonus === action ? 'Загрузка…' : wait > 0 ? formatBonusCountdown(wait) : 'Забрать'}</strong>
             </button>;
           })}
-          <button onClick={() => pushToast('Лотерея дня скоро начнётся!')}>
-            <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6Zm11 1v2m0 2v2m0 2v2"/></svg>Лотерея дня</b><span>Скоро</span><strong>Ожидание</strong>
+          <button onClick={() => setLotteryOpen(true)}>
+            <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6Zm11 1v2m0 2v2m0 2v2"/></svg>Лотерея дня</b><span>150 000 ₽</span><strong>Открыть</strong>
           </button>
           <button disabled={luckActive} onClick={() => void claimLuck()}>
             <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 12c-2-5-7-7-9-3-2 4 3 7 9 3Zm0 0c-5 2-7 7-3 9 4 2 7-3 3-9Zm0 0c2 5 7 7 9 3 2-4-3-7-9-3Zm0 0c5-2 7-7 3-9-4-2-7 3-3 9Z"/></svg>Удача ×5</b><span>{luckActive ? 'Активна' : 'На 1 час'}</span>
@@ -1251,6 +1253,7 @@ export default function App() {
           <div className="plate-tap-price" aria-live="polite"><span>{isRolling?'Пропустить':'Нажми на номер'}</span><b>{useSelectedTicket?'Бесплатно · 1×':(spinUnitCost*batch).toLocaleString('ru-RU')+' ₽ · '+batch+'×'}</b></div>
         </div>
       )}
+      {lotteryOpen&&<DailyLottery initData={shopInit} onBalance={setBalance} onClose={()=>setLotteryOpen(false)}/>}
       {pendingSpinCount !== null && <GameDialog title="Подтвердить открытие?" onClose={()=>setPendingSpinCount(null)}>
         <div className="journey-card">
           <div className="journey-line"><small>Количество</small><b>{pendingSpinCount}</b></div>
