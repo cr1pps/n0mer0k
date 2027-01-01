@@ -141,10 +141,10 @@ Deno.serve(async (req) => {
     }
     const db = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
 
-    if(["promo_redeem","promo_list","promo_create","promo_disable"].includes(action)){
+    if(["promo_redeem","promo_list","promo_batch","promo_create","promo_disable"].includes(action)){
       if(action!=="promo_redeem" && membership.admin!==true) return jsonError("Нет доступа",403);
       const {data,error}=await db.rpc("promo_service",{
-        actor:user.id,op:action,args:{code:body.code,kind:body.kind,amount:body.amount,cap:body.cap,hours:body.hours}
+        actor:user.id,op:action,args:{codes:body.codes,rewards:body.rewards,code:body.code,kind:body.kind,amount:body.amount,cap:body.cap,hours:body.hours}
       });
       if(error)return jsonError(error.code==="P0001"?error.message:"Проверь параметры промокода",409);
       if(data?.message)return jsonError(data.message,409);
