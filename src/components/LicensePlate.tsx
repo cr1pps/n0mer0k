@@ -1,3 +1,4 @@
+import {motorGlyphs} from './motorGlyphs';
 import {useLayoutEffect, useRef} from 'react';
 import './LicensePlate.css';
 
@@ -49,6 +50,27 @@ function ReelText({body,reveal,center,width,size}:{
   </>;
 }
 
+// Keep a fixed slot for each symbol, including while spinning. Vector paths
+// avoid SVG textLength and webfont timing differences in mobile WebViews.
+function MotorLine({value,center,baseline,width,size,reveal}:{
+ value:string;center:number;baseline:number;width:number;size:number;reveal?:PlateReveal
+}){
+ const chars=Array.from(value);
+ const total=chars.reduce((sum,c)=>sum+motorGlyphs[c][0],0);
+ const scale=width/total;
+ let left=center-width/2;
+ return <g fill="#111" stroke="none" aria-hidden="true">{chars.map((letter,i)=>{
+   const advance=motorGlyphs[letter][0]*scale;
+   const x=left;
+   left+=advance;
+   if(reveal&&i>=reveal.visibleCount)return null;
+   const active=reveal&&i===reveal.visibleCount-1?reveal.symbols[i]:letter;
+   const [units,d]=motorGlyphs[active]??motorGlyphs[letter];
+   const sx=Math.min(scale,advance/units);
+   return <path key={i} d={d} fill="#111" stroke="none" transform={`translate(${x+(advance-sx*units)/2} ${baseline}) scale(${sx} ${-size/1000})`}/>;
+ })}</g>;
+}
+
 // Keep the existing 460x111 vehicle overlay coordinate system. All callers
 // scale this single face uniformly, including the mounted plate <g>.
 export function LicensePlateFace({display,reveal}:{display:PlateDisplay;reveal?:PlateReveal}){
@@ -61,13 +83,15 @@ export function LicensePlateFace({display,reveal}:{display:PlateDisplay;reveal?:
   return <g className="n0-license-face">
     <rect x="3" y="3" width="454" height="105" rx="8" fill="#fafafa" stroke={reveal?"none":"#181818"} strokeWidth="4"/>
     {!reveal&&<rect x="8" y="8" width="444" height="95" rx="4" fill="none" stroke="#222" strokeWidth="1.5"/>}
-    {reveal ? <ReelText body={body} reveal={reveal} center={w/2} width={width} size={size}/> :
+    {count>0&&Array.from(body).every(c=>motorGlyphs[c]) ?
+      <MotorLine value={body} center={w/2} baseline={81} width={width} size={size} reveal={reveal}/> :
+      reveal ? <ReelText body={body} reveal={reveal} center={w/2} width={width} size={size}/> :
       <text className="n0-license-glyph" x={w/2} y="81" fontSize={size} textAnchor="middle" textLength={width} lengthAdjust="spacingAndGlyphs" fill="#111" xmlSpace="preserve">{body}</text>}
     {region&&<g>
       <path d="M352 8V103" stroke="#181818" strokeWidth="3"/>
       {showRegion&&<>
-        <text className="n0-license-glyph" x="405" y="64" textAnchor="middle" fontSize={region.length===3?59:64} textLength={region.length===3?82:65} lengthAdjust="spacingAndGlyphs" fill="#111">{region}</text>
-        <text className="n0-license-glyph" x="376" y="87" textAnchor="middle" fontSize="21" textLength="32" lengthAdjust="spacingAndGlyphs" fill="#111">RUS</text>
+        <MotorLine value={region} center={405} baseline={64} width={region.length===3?82:65} size={region.length===3?59:64}/>
+        <MotorLine value="RUS" center={376} baseline={87} width={32} size={21}/>
         <rect x="399" y="71" width="34" height="18" rx="2.5" fill="#fff" stroke="#171717" strokeWidth="1.4"/>
         <path d="M400 77H432V83H400Z" fill="#0039a6"/>
         <path d="M400 83H432V85.5Q432 88 429.5 88H402.5Q400 88 400 85.5Z" fill="#d52b1e"/>
