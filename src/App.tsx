@@ -966,7 +966,8 @@ export default function App() {
   const plateBonuses = getPlateBonuses(livePlateValue, activePlateKind);
   const plateMultiplier = plateBonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
   const previewReward = spinPrices
-    ? spinPrices[dropRarity].base * (1 + 5 * plateMultiplier / (20 + plateMultiplier))
+    ? Math.round(spinPrices[dropRarity].base * (1 + 3 * plateMultiplier / (20 + plateMultiplier)))
+      * (activePlateKind !== 'civilian' && dropRarity === 'epic' ? 1.4 : 1)
     : RARITIES[dropRarity].reward * plateMultiplier;
   const liveDisplayedReward = isRolling
     ? Math.round(previewReward)
