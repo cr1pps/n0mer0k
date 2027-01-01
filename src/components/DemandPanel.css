@@ -1,0 +1,7 @@
+.gd-panel{display:grid;gap:6px;padding:9px 10px;border-radius:12px;border:1px solid var(--n0-control-line);background:var(--n0-surface);font-size:13px}
+.gd-panel header,.gd-panel>div{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.gd-panel header button{margin-left:auto}
+.gd-panel header button[aria-pressed=true]{background:var(--n0-gold-surface)!important;color:var(--n0-gold-light)!important}
+.gd-panel small{color:var(--n0-muted);font-size:11px;line-height:1.35}
+.gd-panel b,.gc .gc-value .gd-extra{color:#78dfb0;font-weight:650}
+.gd-panel b+b{margin-left:5px}

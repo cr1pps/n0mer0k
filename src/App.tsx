@@ -287,7 +287,7 @@ export default function App() {
 
   const [batch, setBatch] = useState(() => settings.defaultBatch);
   type ResultStatus = 'sold' | 'pending' | 'garage';
-  type PlateItem = { collectible?: boolean; plate: string; rarity: Rarity; reward: number; status: ResultStatus; id?: number; kind?: PlateKind; seasonalEventId?: string | null; isVault?: boolean };
+  type PlateItem = { saleDay?:string; collectible?: boolean; plate: string; rarity: Rarity; reward: number; status: ResultStatus; id?: number; kind?: PlateKind; seasonalEventId?: string | null; isVault?: boolean };
   const [batchResults, setBatchResults] = useState<PlateItem[]>([]);
   const [garagePlates, setGaragePlates] = useState<PlateItem[]>([]);
 
@@ -964,14 +964,14 @@ export default function App() {
       if (tg?.initData) {
         if (!starKey||!canSell(item,readStars(localStorage,starKey))) throw new Error('Номер защищён или недоступен для продажи');
         if (!item.id) throw new Error('Этот номер ещё не сохранён на сервере. Перезагрузи приложение.');
-        const response = await gameApi<{ player: GamePlayer }>(tg.initData, 'sell_plate', { id: item.id });
+        const response = await gameApi<{ player: GamePlayer; paid:number }>(tg.initData, 'demand_sell', { id:item.id, day:item.saleDay, total:item.reward });
         setBalance(Number(response.player.coins));
         setXp(Number(response.player.xp));
         setLevel(Number(response.player.level));
         setAchievements(response.player.achievements || {});
       } else setBalance((value) => value + item.reward);
       setGaragePlates((rows) => rows.filter((row) => row.id !== item.id || row.plate !== item.plate));
-      pushToast('Номер продан','success');
+      pushToast('Номер продан за '+item.reward.toLocaleString('ru-RU')+' ₽','success');
     } catch (error) {
       pushToast(error instanceof Error ? error.message : 'Не удалось продать номер', 'error');
     }
@@ -1043,14 +1043,14 @@ export default function App() {
           break;
         }
         try {
-          const response = await gameApi<{ player: GamePlayer }>(tg.initData, 'sell_plate', { id: item.id });
+          const response = await gameApi<{ player: GamePlayer; paid:number }>(tg.initData, 'demand_sell', { id:item.id, day:item.saleDay, total:item.reward });
           setBalance(Number(response.player.coins));
           setXp(Number(response.player.xp));
           setLevel(Number(response.player.level));
           setAchievements(response.player.achievements || {});
           setGaragePlates((rows) => rows.filter((row) => row.id !== item.id));
           soldCount += 1;
-          totalReward += item.reward;
+          totalReward += response.paid;
         } catch (error) {
           pushToast(error instanceof Error ? `Продано ${soldCount} из ${itemsToSell.length}. ${error.message}` : 'Не удалось продать оставшиеся номера', 'error');
           break;
