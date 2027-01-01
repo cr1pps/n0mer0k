@@ -1,3 +1,4 @@
+import {Promo} from './Promo';
 import {useEffect,useRef,useState} from 'react';
 import {gameApi} from '../lib/gameApi';
 import {GameDialog} from './GameDialog';
@@ -100,6 +101,7 @@ export default function AdminPanel({initData}:{initData:string}){
    <div className="ad-content">
     <div className="ad-row"><span>На {new Date(stats.updated).toLocaleTimeString('ru-RU')}</span><button type="button" disabled={busy} onClick={load}>{busy?'Загрузка…':'Обновить'}</button></div>
     <div className="ad-cards">{(Object.keys(labels) as (keyof typeof labels)[]).map(k=><div key={k}><b>{stats[k].toLocaleString('ru-RU')}</b>{labels[k]}</div>)}</div>
+    <Promo initData={initData} admin/>
     <ReleaseTools/>
    </div>
   </GameDialog>}

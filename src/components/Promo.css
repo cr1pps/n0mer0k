@@ -1,0 +1,8 @@
+.promo-panel,.promo-panel form,.promo-panel article,.promo-panel label{display:grid;gap:10px;min-width:0}
+.promo-panel{padding:14px;overflow:auto;max-height:65dvh;color:#eceff6;font-size:14px}
+.promo-panel label{gap:5px;color:#bcc5d5;font-size:13px}
+.promo-panel input,.promo-panel select,.promo-panel button{box-sizing:border-box;width:100%;min-width:0;border-radius:12px;background:#171c26;border:1px solid #364153;color:#fff;font-size:16px;padding:11px}
+.promo-panel button{font-size:14px;font-weight:700}
+.promo-panel form button{background:#f6cf88;color:#211a12}
+.promo-panel article{border-top:1px solid #394150;padding-top:12px;overflow-wrap:anywhere}
+.promo-panel strong{color:#f6cf88}
