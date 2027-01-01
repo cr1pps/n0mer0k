@@ -215,6 +215,19 @@ Deno.serve(async (req) => {
         });
       }
 
+      case "save_profile": {
+        const {model,selected,badge,showPublic}=body;
+        if((model!==null&&(typeof model!=="string"||model.length>100))||
+           !Array.isArray(selected)||selected.length>3||!selected.every(id=>Number.isSafeInteger(id)&&id>0)||
+           typeof badge!=="string"||badge.length>32||typeof showPublic!=="boolean")
+          return json({success:false,error:"Проверь настройки витрины"},400);
+        const {data,error}=await supabase.rpc("save_collector_profile",{
+          p:player.id,model,selected,badge,show_public:showPublic
+        });
+        if(error)return json({success:false,error:error.code==="P0001"?error.message:"Не удалось сохранить витрину"},409);
+        return json({success:true,data});
+      }
+
       case "profile": {
         const profile = await supabase.rpc(
           "market_get_profile",

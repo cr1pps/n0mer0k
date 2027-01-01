@@ -216,7 +216,9 @@ export default function App() {
   },[ready,startupProfile,subscriptionStatus,showOnboarding,tg?.initData]);
   const [subscriptionCheckVersion, setSubscriptionCheckVersion] = useState(0);
   const [subscriptionMessage, setSubscriptionMessage] = useState('');
+  const [openProfile,setOpenProfile]=useState(false);
   const [bottomTab, setBottomTab] = useState<BottomTab>('play');
+  useEffect(()=>{if(bottomTab!=='market')setOpenProfile(false);},[bottomTab]);
   const lastMainTab=useRef<BottomTab>('play');
   const [raceOpen,setRaceOpen]=useState(false);
   const [garageView,setGarageView]=useState<'numbers'|'cars'|'containers'>('numbers');
@@ -1356,7 +1358,7 @@ export default function App() {
                 }}/>
               ) :
               bottomTab === 'market' ? (
-  <Market
+  <Market openProfile={openProfile}
     initData={tg?.initData ?? ''}
     onRefresh={async () => {
       if (!tg?.initData) return;
@@ -1387,7 +1389,7 @@ export default function App() {
           bottomTab === 'business' ? <BusinessPage onBack={()=>setBottomTab('more')}/> :
           bottomTab === 'world' ? <WorldPage regions={REGIONS} garage={garagePlates} selectedRegion={selectedRegion} busy={isRolling||pendingSpinCount!==null||batchSummaryOpen} onBack={()=>setBottomTab('more')} onChoose={code=>{if(generatingRef.current||isRolling||pendingSpinCount!==null||batchSummaryOpen||!regions.includes(code))return;setSelectedCountry('RU');setSelectedKind('civilian');setDailyTheme(null);setSelectedRegion(code);setTopTab('numbers');setBottomTab('play');}}/> :
           bottomTab === 'friends' ? <FriendsPage initData={tg?.initData??''} onBalance={setBalance} onChanged={()=>setStartupRetry(v=>v+1)}/> :
-          <MoreMenu initData={shopInit} onReward={(coins,tickets)=>{setBalance(coins);setSeasonTickets(tickets);void refreshShop().catch(()=>{});}} adminSession={adminSession===tg?.initData?adminSession:''} state={shopState} level={level} xp={xp} balance={balance} plateCount={garagePlates.length} onNavigate={destination=>{if(destination==='race')setRaceOpen(true);else if(destination==='daily')setDailyMissionOpen(true);else setBottomTab(destination);}}/>}
+          <MoreMenu onProfile={()=>{setOpenProfile(true);setBottomTab('market');}} initData={shopInit} onReward={(coins,tickets)=>{setBalance(coins);setSeasonTickets(tickets);void refreshShop().catch(()=>{});}} adminSession={adminSession===tg?.initData?adminSession:''} state={shopState} level={level} xp={xp} balance={balance} plateCount={garagePlates.length} onNavigate={destination=>{if(destination==='race')setRaceOpen(true);else if(destination==='daily')setDailyMissionOpen(true);else setBottomTab(destination);}}/>}
         </section>
       )}
 

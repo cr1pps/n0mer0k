@@ -1,3 +1,4 @@
+import {CollectorShowcase,type Showcase} from './CollectorShowcase';
 import { LicensePlate } from './LicensePlate';
 import { MARKET_RARITY_NAMES as rarityNames, MARKET_RARITY_COLORS as rarityColors } from '../config/plateRarities';
 import { CarThumbnail } from './CarVisual';
@@ -28,8 +29,9 @@ type Listing = {
   created_at?: string;
 };
 
-type PublicProfile = { username: string | null; level: number; joined_at: string | null; plate_count: number; car_count: number; active_count: number; lots: Listing[] };
+type PublicProfile = { showcase?:Showcase|null; username: string | null; level: number; joined_at: string | null; plate_count: number; car_count: number; active_count: number; lots: Listing[] };
 type MarketProps = {
+  openProfile?:boolean;
   initData: string;
   onRefresh: () => void | Promise<void>;
 };
@@ -72,7 +74,7 @@ type MarketType = 'plate' | 'car';
 type TypeFilter = MarketTypeFilter;
 const pageSize = 30;
 
-export function Market({ initData, onRefresh }: MarketProps) {
+export function Market({ initData, onRefresh, openProfile }: MarketProps) {
   const [tab,setTab] = useState<MarketTab>('showcase');
   const [itemType,setItemType] = useState<TypeFilter>('all');
   const [search,setSearch] = useState('');
@@ -96,7 +98,7 @@ export function Market({ initData, onRefresh }: MarketProps) {
   },[initData,reload]);
   const [selected,setSelected] = useState<Listing|null>(null);
   const [tradeOpen,setTradeOpen]=useState(false);
-  const [profileTarget,setProfileTarget] = useState<{listingId:string|null; name:string}|null>(null);
+  const [profileTarget,setProfileTarget] = useState<{listingId:string|null; name:string}|null>(openProfile?{listingId:null,name:'Мой профиль'}:null);
   const [profile,setProfile] = useState<PublicProfile|null>(null);
   const [profileLoading,setProfileLoading] = useState(false);
   const [profileError,setProfileError] = useState('');
@@ -228,7 +230,12 @@ export function Market({ initData, onRefresh }: MarketProps) {
     {profileTarget?<>
       <div className="mk-profile-head"><button type="button" className="mk-profile-back" onClick={()=>setProfileTarget(null)}>‹ Рынок</button><h2>Профиль игрока</h2></div>
       {profileLoading?<div className="mk-empty" role="status">Загрузка профиля…</div>:profile?<>
-        <div className="mk-profile-card"><div className="mk-profile-identity"><div className="mk-profile-avatar">{(profile.username||profileTarget.name||'И').replace(/^@/,'').slice(0,1).toUpperCase()}</div><div><strong>{profile.username||profileTarget.name}</strong><small>Уровень {profile.level}{profile.joined_at?' · В игре с '+new Date(profile.joined_at).toLocaleDateString('ru-RU'):''}</small></div></div><div className="mk-profile-stats"><div><strong>{money(profile.plate_count)}</strong><small>Номера</small></div><div><strong>{money(profile.car_count)}</strong><small>Машины</small></div><div><strong>{money(profile.active_count)}</strong><small>Лоты</small></div></div></div>
+        <div className="mk-profile-card"><div className="mk-profile-identity"><div className="mk-profile-avatar">{(profile.username||profileTarget.name||'И').replace(/^@/,'').slice(0,1).toUpperCase()}</div><div><strong>{profile.username||profileTarget.name}</strong><small>Уровень {profile.level}{profile.joined_at?' · В игре с '+new Date(profile.joined_at).toLocaleDateString('ru-RU'):''}</small></div></div><div className="mk-profile-stats"><div><strong>{money(profile.plate_count)}</strong><small>Вне сейфа</small></div><div><strong>{money(profile.car_count)}</strong><small>Машины</small></div><div><strong>{money(profile.active_count)}</strong><small>Лоты</small></div></div></div>
+        {profile.showcase&&<CollectorShowcase data={profile.showcase} level={profile.level} save={async value=>{
+          const updated=await marketApi(initData,'save_profile',value);
+          if(!updated?.showcase)throw new Error('Проверь изменения после обновления');
+          setProfile(updated);
+        }}/>}
         {profileTarget.listingId&&<button type="button" className="mk-profile-back" onClick={()=>setTradeOpen(true)}>⇄ Обмен номерами</button>}
         {tradeOpen&&profileTarget.listingId&&<TradeDialog initData={initData} listingId={profileTarget.listingId} onClose={()=>setTradeOpen(false)}/>}
         <h3 className="mk-profile-lots-title">Активные лоты</h3>
