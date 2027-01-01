@@ -1,0 +1,25 @@
+.reference-app .pa{display:grid;gap:12px;padding-bottom:100px;min-width:0;color:#f4f5fa}
+.pa .journey-head h2{font-size:clamp(15px,4.6vw,19px)}
+.pa-cover,.pa article{padding:12px;background:#151922;border:1px solid #303440;border-radius:16px;overflow:hidden}
+.pa-cover{position:relative;background:radial-gradient(ellipse at 80% 42%,#86683d88,transparent 49%),linear-gradient(115deg,#14151c,#30271e);border-color:#705833;padding:15px}
+.pa-cover img{position:absolute;right:3%;top:37%;transform:translateY(-50%);width:41%;max-width:145px;filter:drop-shadow(0 6px 6px #0009)}
+.pa-cover h3{font:italic 900 26px system-ui;margin:7px 0 0}
+.pa-cover>small{font:700 9px system-ui;letter-spacing:.6px;color:#ffda8a}
+.pa-cover>span,.pa>small,.pa details p{font-size:12px;color:#bfc5d1;line-height:1.45}
+.pa-cover>div,.pa article>div,.pa article small{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:13px}
+.pa-cover>div{margin-top:23px}
+.pa progress{display:block;height:6px;width:100%;margin-top:8px;appearance:none;border:none;background:#383d48;border-radius:8px;overflow:hidden}
+.pa progress::-webkit-progress-bar{background:#383d48}
+.pa progress::-webkit-progress-value{background:#efbc59}
+.pa summary{cursor:pointer;font-size:13px;color:#ffda8a}
+.pa nav{display:flex;gap:4px}
+.reference-app .pa nav button{flex:auto;padding:9px 3px;font-size:clamp(10px,3vw,12px);white-space:nowrap;background:#1b202b;color:#dfe3ed;border:0;border-radius:9px}
+.reference-app .pa nav button[aria-pressed=true]{background:#edbd59;color:#17130a}
+.pa article>div span,.pa article i{color:#ffcd68;font:700 12px system-ui}
+.pa article section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.reference-app .pa article button{display:grid;gap:6px;padding:7px;opacity:1;background:#0c1018;border-radius:10px;border:1px solid #323947;color:#aeb8c9}
+.pa article strong{display:flex;justify-content:space-around;align-items:center;border:1px dashed #586378;border-radius:5px;line-height:28px;font-size:clamp(14px,4.5vw,19px);white-space:nowrap}
+.pa article em{border-left:1px solid #555e71;font:700 13px/26px system-ui;padding-left:5px}
+.pa article small{font-size:10px}
+.reference-app .pa article button:disabled{color:#82e1b0;border-color:#305c51}
+.pa article button:disabled strong{background:#f7f7f3;color:#141820;border:1px solid white}

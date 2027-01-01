@@ -31,6 +31,7 @@ import { DailyMission } from './components/DailyMission';
 import { PlateUpgrade } from './components/PlateUpgrade';
 import { getPlateDisplay } from './components/GaragePlate';
 import { BatchResultsDialog } from './components/BatchResultsDialog';
+import {PlateAlbum} from './components/PlateAlbum';
 import { AchievementsPage } from './components/AchievementsPage';
 import { levelProgress } from './lib/levelProgress';
 import { CarCollectionPreview, RaceShortcut } from './components/CarCollectionPreview';
@@ -165,7 +166,7 @@ function garageRegion(item:{plate:string;kind?:PlateKind}){
   const code=getPlateDisplay(item.plate,item.kind).region;
   return code ? regionNames.get(code)??'' : '';
 }
-type BottomTab = 'winter' | 'casino' | 'play' | 'garage' | 'market' | 'friends' | 'more' | 'luck' | 'event' | 'settings' | 'shop' | 'achievements' | 'upgrade' | 'season' | 'prestige' | 'world' | 'business' | 'craft';
+type BottomTab = 'album' | 'winter' | 'casino' | 'play' | 'garage' | 'market' | 'friends' | 'more' | 'luck' | 'event' | 'settings' | 'shop' | 'achievements' | 'upgrade' | 'season' | 'prestige' | 'world' | 'business' | 'craft';
 type TopTab = 'numbers' | 'cars';
 
 function formatBonusCountdown(ms: number): string {
@@ -539,7 +540,7 @@ export default function App() {
 
     void (async () => {
       try {
-        const draw = () => gameApi<{ items: Array<{ collectible?: boolean; id: number | null; plate: string; rarity: Rarity; reward: number; status: 'sold' | 'pending' | 'garage'; kind: PlateKind; luck_candidates?: number; spin_number?: number }>; player: GamePlayer; spent: number; auto_sale: number; luck_progress: LuckProgress; tickets?:number }>(
+        const draw = () => gameApi<{ items: Array<{ album_new?:boolean; collectible?: boolean; id: number | null; plate: string; rarity: Rarity; reward: number; status: 'sold' | 'pending' | 'garage'; kind: PlateKind; luck_candidates?: number; spin_number?: number }>; player: GamePlayer; spent: number; auto_sale: number; luck_progress: LuckProgress; tickets?:number }>(
           tg.initData, 'generate', {
             count: useTicket ? 1 : count,
             rarity: useTicket?'common':minimum,
@@ -635,6 +636,8 @@ export default function App() {
           setRevealedSymbolCount(finalPlateSymbols.length);
         }
         setIsRolling(false);
+        const additions=response.items.filter(item=>item.album_new).length;
+        if(additions)pushToast('Новые карточки в альбоме · +'+additions,'success');
         setBatchSummaryOpen(count > 1 || resultRows.some(row => row.status === 'pending'));
         if (response.player) {
           const updatedBalance = Number(response.player.coins);
@@ -1195,7 +1198,10 @@ export default function App() {
 
       {bottomTab === 'play' ? renderTopPage() : bottomTab === 'shop' ? (
         <section className="shop-screen" aria-label="Магазин"><StarsShop tg={tg} state={shopState} refresh={refreshShop} onEquip={equipShop} error={shopError||(!shopInit?'Открой игру через Telegram':'')}/></section>
-      ) : bottomTab === 'achievements' ? renderAchievements() : bottomTab==='season'?<SeasonPage onDaily={()=>setDailyMissionOpen(true)} initData={tg?.initData??''} onBalance={setBalance} onTickets={setSeasonTickets} onInventoryChanged={async()=>{if(!tg?.initData)return;const {player,garage,luck_progress}=await gameApi<{player:GamePlayer;garage:SavedPlate[];luck_progress:LuckProgress}>(tg.initData,'profile');setBalance(Number(player.coins));setXp(Number(player.xp));setLevel(Number(player.level));setAchievements(player.achievements||{});setSeasonTickets(Number(player.season_tickets??0));if(luck_progress)setLuckProgress(luck_progress);setGaragePlates(garage.map(g=>({id:Number(g.id),plate:g.plate,rarity:g.rarity as Rarity,reward:Number(g.reward),status:'garage' as const,kind:g.plate_kind as PlateKind,seasonalEventId:g.seasonal_event_id??null,isVault:Boolean(g.is_vault)})));}} onBack={()=>setBottomTab(lastMainTab.current)}/>:bottomTab==='prestige'?<PrestigePage initData={tg?.initData??''} onPlayer={p=>{applyAchievementPlayer(p);void refreshShop().catch(()=>{});}} onBack={()=>setBottomTab('more')}/>:bottomTab === 'upgrade' ? <PlateUpgrade initData={tg?.initData??''} plateKinds={Object.fromEntries(garagePlates.filter(p=>p.id!=null).map(p=>[String(p.id),p.kind??'civilian']))} animations={animate} onInventoryChanged={refreshUpgradeInventory} onBack={()=>setBottomTab('more')}/> : (
+      ) : bottomTab==='album'?<PlateAlbum initData={tg?.initData??''} onPlayer={applyAchievementPlayer} back={()=>setBottomTab('more')} choose={code=>{
+        if(generatingRef.current||batchSummaryOpen||pendingSpinCount!==null)return;
+        setSelectedCountry('RU');setSelectedKind('civilian');setDailyTheme(null);setSelectedRegion(code);setTopTab('numbers');setBottomTab('play');
+      }}/> : bottomTab === 'achievements' ? renderAchievements() : bottomTab==='season'?<SeasonPage onDaily={()=>setDailyMissionOpen(true)} initData={tg?.initData??''} onBalance={setBalance} onTickets={setSeasonTickets} onInventoryChanged={async()=>{if(!tg?.initData)return;const {player,garage,luck_progress}=await gameApi<{player:GamePlayer;garage:SavedPlate[];luck_progress:LuckProgress}>(tg.initData,'profile');setBalance(Number(player.coins));setXp(Number(player.xp));setLevel(Number(player.level));setAchievements(player.achievements||{});setSeasonTickets(Number(player.season_tickets??0));if(luck_progress)setLuckProgress(luck_progress);setGaragePlates(garage.map(g=>({id:Number(g.id),plate:g.plate,rarity:g.rarity as Rarity,reward:Number(g.reward),status:'garage' as const,kind:g.plate_kind as PlateKind,seasonalEventId:g.seasonal_event_id??null,isVault:Boolean(g.is_vault)})));}} onBack={()=>setBottomTab(lastMainTab.current)}/>:bottomTab==='prestige'?<PrestigePage initData={tg?.initData??''} onPlayer={p=>{applyAchievementPlayer(p);void refreshShop().catch(()=>{});}} onBack={()=>setBottomTab('more')}/>:bottomTab === 'upgrade' ? <PlateUpgrade initData={tg?.initData??''} plateKinds={Object.fromEntries(garagePlates.filter(p=>p.id!=null).map(p=>[String(p.id),p.kind??'civilian']))} animations={animate} onInventoryChanged={refreshUpgradeInventory} onBack={()=>setBottomTab('more')}/> : (
         <section className="bottom-page">
           {bottomTab === 'settings' ? <section className="preferences">
             <header><h2>Настройки</h2><button type="button" onClick={()=>setBottomTab('more')}>‹ Ещё</button></header>
