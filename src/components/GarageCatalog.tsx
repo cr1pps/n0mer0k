@@ -1,3 +1,4 @@
+import {CollectorOrders,type CollectorProps} from './CollectorOrders';
 import {canSell} from '../lib/garageFavorites';
 import {useState,type CSSProperties,type ReactNode} from 'react';
 import {PLATE_RARITIES,PLATE_RARITY_ORDER} from '../config/plateRarities';
@@ -7,6 +8,7 @@ import {MarketSellButton} from './Market';
 
 type Entry=GarageRow & {id?:number;kind?:string};
 type Props<T extends Entry>={
+  collector:Pick<CollectorProps,'checkStar'|'settle'|'sync'|'lockSale'>;
   rows:T[]; filters:GarageFilters; change:(next:GarageFilters)=>void;
   region:(row:T)=>string; details:(row:T)=>ReactNode;
   busy:boolean; sellingAll:boolean; slots:number; initData:string;
@@ -20,6 +22,7 @@ export function GarageCatalog<T extends Entry>(props:Props<T>){
   const {rows,filters,change,stars}=props;
   const [expanded,setExpanded]=useState<string|null>(null);
   const [selling,setSelling]=useState<string|null>(null);
+  const [orders,setOrders]=useState(false);
   const [options,setOptions]=useState(false);
   const visible=filterGarage(rows,filters,props.region,stars);
   const available=stars?visible.filter(row=>canSell(row,stars)):[];
@@ -36,10 +39,12 @@ export function GarageCatalog<T extends Entry>(props:Props<T>){
   return <section className="gc" aria-label="Гараж">
     <header className="gc-head">
       <h2>Гараж</h2><span>{rows.length}</span>
-      {available.length>0&&
+      {!orders&&available.length>0&&
         <button type="button" disabled={busy} onClick={()=>props.sellAll(available)}>{props.sellingAll?'Продаём…':'Продать ('+available.length+')'}</button>}
     </header>
-    <div className="lux-garage-tabs"><button type="button" aria-pressed="true" onClick={()=>change({...filters,scope:'all'})}>Номера</button><button onClick={()=>props.cars('cars')}>Машины</button><button onClick={()=>props.cars('containers')}>Контейнеры</button></div>
+    <div className="lux-garage-tabs"><button type="button" aria-pressed="true" onClick={()=>{setOrders(false);change({...filters,scope:'all'});}}>Номера</button><button onClick={()=>props.cars('cars')}>Машины</button><button onClick={()=>props.cars('containers')}>Контейнеры</button></div>
+    <button type="button" className="co-toggle" aria-expanded={orders} disabled={busy} onClick={()=>setOrders(!orders)}>{orders?'‹ К номерам · Заказы коллекционеров':'Заказы коллекционеров · до +75%'}</button>
+    {orders?<CollectorOrders {...props.collector} initData={props.initData} stars={stars} busy={busy}/>:<>
     <div className="gc-tools">
       <details>
         <summary>Сейф <b>{used} / {props.slots}</b></summary>
@@ -99,5 +104,6 @@ export function GarageCatalog<T extends Entry>(props:Props<T>){
           </div>}
       </article>;
     })}
+    </>}
   </section>;
 }

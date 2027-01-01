@@ -220,6 +220,7 @@ export default function App() {
   const lastMainTab=useRef<BottomTab>('play');
   const [raceOpen,setRaceOpen]=useState(false);
   const [garageView,setGarageView]=useState<'numbers'|'cars'|'containers'>('numbers');
+  const [collectorBusy,setCollectorBusy]=useState(false);
   const [starKey,setStarKey]=useState('');
   const [stars,setStars]=useState<Set<number>|null>(null);
   useEffect(()=>{
@@ -1326,7 +1327,19 @@ export default function App() {
             <LuckPage progress={luckProgress} countdown={luckActive?formatBonusCountdown((luckUntil??bonusClock)-bonusClock):null}
               onBack={()=>setBottomTab('more')} onPlay={()=>{setBottomTab('play');setTopTab('numbers')}}/> : bottomTab === 'garage' ? (garageView!=='numbers' ? <CarCollectionPreview initialView={garageView} initData={tg?.initData ?? ''} onBalance={setBalance} onBack={()=>setGarageView('numbers')} /> : 
               <GarageCatalog stars={stars} toggleStar={toggleStar} rows={garagePlates} filters={garageFilters} change={setGarageFilters}
-                busy={vaultBusy} sellingAll={isSellingAll} slots={vaultSlots} initData={tg?.initData??''}
+                collector={{
+                  lockSale:setCollectorBusy, sync:refreshUpgradeInventory,
+                  checkStar:id=>{
+                    try{return !!starKey&&!readStars(localStorage,starKey).has(id);}
+                    catch{return false;}
+                  },
+                  settle:(id,result)=>{
+                    setBalance(result.coins);
+                    setGaragePlates(rows=>rows.filter(row=>row.id!==id));
+                    pushToast('Заказ выполнен · +'+result.paid.toLocaleString('ru-RU')+' ₽','success');
+                  }
+                }}
+                busy={vaultBusy||collectorBusy} sellingAll={isSellingAll} slots={vaultSlots} initData={tg?.initData??''}
                 cars={setGarageView} buySlots={buyVaultSlots} vault={toggleVaultPlate}
                 sell={sellSavedPlate} sellAll={sellAllGaragePlates} region={garageRegion}
                 details={item=>{

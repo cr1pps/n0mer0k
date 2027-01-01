@@ -1,0 +1,11 @@
+.co-panel,.co-panel article,.co-match {display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.co-panel {font-size:14px}
+.co-panel article {padding:12px;background:var(--n0-surface);border:1px solid var(--n0-control-line);border-radius:14px}
+.co-panel p,.co-match small {margin:0;color:var(--n0-muted);font-size:12px;line-height:1.45}
+.co-panel p[role=alert] {color:#ffafa5}
+.co-panel .co-paid {color:#87e0b5}
+.co-row {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.co-row b {color:var(--n0-gold-light);font-size:13px}
+.co-match {border-top:1px solid var(--n0-control-line);padding-top:10px;justify-items:center}
+.gc .co-match button,.gc button.co-toggle[aria-expanded=true] {background:var(--n0-gold-surface)!important;color:var(--n0-gold-light)!important;width:100%}
+.co-match .n0-garage-license {width:min(215px,100%)!important;max-width:100%;height:auto!important}

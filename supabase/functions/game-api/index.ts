@@ -177,6 +177,18 @@ Deno.serve(async (req) => {
       if(error)return jsonError("Не удалось сохранить настройку",409);
       return Response.json(data,{headers:{...cors,"Cache-Control":"no-store"}});
     }
+    if(action==="collector_state" || action==="collector_sell"){
+      const sell=action==="collector_sell";
+      const {slot,id,day,total}=body;
+      if(sell&&(![1,2,3].includes(slot)||!Number.isSafeInteger(id)||id<=0||
+         !Number.isSafeInteger(total)||total<=0||typeof day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(day)))
+        return jsonError("Проверь заказ и номер",400);
+      const {data,error}=await db.rpc("collector_orders",{
+        p:player.id,pick:sell?slot:null,item:sell?id:null,expected:sell?day:null,quote:sell?total:null
+      });
+      if(error)return jsonError(error.code==="P0001"?error.message:"Не удалось обновить заказ. Проверь гараж.",409);
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
     if(action==="contract_state"){
       const {data,error}=await db.rpc("contract_inventory",{p:player.id}).order("reward").order("id");
       if(error)return jsonError("Не удалось загрузить номера",409);
