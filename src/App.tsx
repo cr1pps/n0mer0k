@@ -275,6 +275,8 @@ export default function App() {
   const [garagePlates, setGaragePlates] = useState<PlateItem[]>([]);
 
   const [seasonTickets,setSeasonTickets]=useState(0);
+  const [ticketRun,setTicketRun]=useState<{done:number;total:number;stopping?:boolean}|null>(null);
+  const stopTickets=useRef(false);
   const [ticketSelected,setTicketSelected]=useState(false);
   const refreshUpgradeInventory=useCallback(async()=>{
     if(!tg?.initData)return;
@@ -497,11 +499,15 @@ export default function App() {
     pushToast('Номер оставлен в гараже', 'success');
   }, [batchResults, pushToast]);
 
-  const handleGenerate = useCallback((count = batch,useTicket=false) => {
+  const handleGenerate = useCallback((count: number = batch,useTicket=false) => {
     if (generatingRef.current) return;
     if (selectedCountry !== 'RU') { pushToast('Генерация для этой страны пока не подключена. Выбери Россию.', 'error'); return; }
     if (!tg?.initData) { pushToast('Открой приложение через Telegram', 'error'); return; }
 
+    if(useTicket){
+      stopTickets.current=false;
+      setTicketRun({done:0,total:count});
+    }
     setBatchSummaryOpen(false);
     setBatchResults([]);
     setLitSpin(0);
@@ -528,9 +534,9 @@ export default function App() {
 
     void (async () => {
       try {
-        const response = await gameApi<{ items: Array<{ collectible?: boolean; id: number | null; plate: string; rarity: Rarity; reward: number; status: 'sold' | 'pending' | 'garage'; kind: PlateKind; luck_candidates?: number; spin_number?: number }>; player: GamePlayer; spent: number; auto_sale: number; luck_progress: LuckProgress; tickets?:number }>(
+        const draw = () => gameApi<{ items: Array<{ collectible?: boolean; id: number | null; plate: string; rarity: Rarity; reward: number; status: 'sold' | 'pending' | 'garage'; kind: PlateKind; luck_candidates?: number; spin_number?: number }>; player: GamePlayer; spent: number; auto_sale: number; luck_progress: LuckProgress; tickets?:number }>(
           tg.initData, 'generate', {
-            count,
+            count: useTicket ? 1 : count,
             rarity: useTicket?'common':minimum,
             unitCost: useTicket?0:spinUnitCost,
             ...(useTicket?{useTicket:true,requestId:crypto.randomUUID()}:{}),
@@ -540,7 +546,30 @@ export default function App() {
             regions,
           },
         );
-        if(typeof response.tickets==='number')setSeasonTickets(response.tickets);
+        const response = await draw();
+        if(useTicket){
+          // Fix the limit at launch. Every request is a single, free ticket draw.
+          for(let done=1; ; done++){
+            const left=response.tickets;
+            if(typeof left==='number') setSeasonTickets(left);
+            setBalance(Number(response.player.coins));
+            if(!left || done>=count || stopTickets.current) break;
+            setTicketRun({done,total:count});
+            try {
+              const next=await draw();
+              response.items.push(...next.items);
+              response.auto_sale+=next.auto_sale;
+              response.player=next.player;
+              response.tickets=next.tickets;
+              response.luck_progress=next.luck_progress;
+            } catch {
+              pushToast('Серия остановлена. Подтверждено открытий: '+done+' из '+count, 'error');
+              break;
+            }
+          }
+          setTicketRun(null);
+          if(!response.tickets) setTicketSelected(false);
+        }
         const resultRows: PlateItem[] = response.items.map((item) => ({
           collectible: item.collectible,
           id: item.id ?? undefined,
@@ -663,6 +692,7 @@ export default function App() {
         setIsRolling(false);
         if (settings.haptics) hapticNotify('error');
       } finally {
+        if(useTicket) setTicketRun(null);
         generatingRef.current = false;
       }
     })();
@@ -951,9 +981,14 @@ export default function App() {
   };
   const useSelectedTicket=ticketSelected&&seasonTickets>0;
   const openByPlate=()=>{
+    if(ticketRun){
+      stopTickets.current=true;
+      setTicketRun({...ticketRun,stopping:true});
+      return;
+    }
     if(isRolling){skipRollingRef.current=true;return;}
     if(generatingRef.current||pendingSpinCount!==null||batchSummaryOpen)return;
-    if(useSelectedTicket){setTicketSelected(false);handleGenerate(1,true);}
+    if(useSelectedTicket) handleGenerate(seasonTickets,true);
     else requestSpin(batch);
   };
   const activePlateKind = batchResults[0]?.kind ?? selectedKind;
@@ -992,7 +1027,7 @@ export default function App() {
         </div>
         <div className="lux-stage" style={{'--tone':rarityInfo.color} as CSSProperties}>
           <img alt="" src={new URL('./assets/cars-front-v2/mercedes_amg_g63.webp',import.meta.url).href}/>
-        <div className={`main-plate-card rarity-${previewRarity}${isRolling ? ' is-rolling' : ''}`} style={{'--n0-rarity-tone':rarityInfo.color} as CSSProperties} role="button" tabIndex={0} aria-label={isRolling?'Пропустить прокрутку номера':useSelectedTicket?'Открыть номер за билет':'Открыть '+batch+'× за '+(spinUnitCost*batch).toLocaleString('ru-RU')+' игровых рублей'} onClick={openByPlate} onKeyDown={(event)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openByPlate();}}}>
+        <div className={`main-plate-card rarity-${previewRarity}${isRolling ? ' is-rolling' : ''}`} style={{'--n0-rarity-tone':rarityInfo.color} as CSSProperties} role="button" tabIndex={0} aria-label={ticketRun?'Остановить серию':isRolling?'Пропустить прокрутку номера':useSelectedTicket?'Использовать все билеты, '+seasonTickets:'Открыть '+batch+'× за '+(spinUnitCost*batch).toLocaleString('ru-RU')+' игровых рублей'} onClick={openByPlate} onKeyDown={(event)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openByPlate();}}}>
           <div className="n0-rarity-aura" aria-hidden="true"/>
           {!!litSpin&&animate&&!batchSummaryOpen&&<DropLight key={litSpin} rarity={previewRarity}/>}
           <LicensePlate plate={plate} kind={activePlateKind} display={plateDisplay} className="n0-main-license" reveal={isRolling?{symbols:rollingSymbols,visibleCount:revealedSymbolCount}:undefined}/>
@@ -1027,9 +1062,9 @@ export default function App() {
               {(Object.keys(spinLabels) as Rarity[]).map(t=><option key={t} value={t}>{spinLabels[t]}</option>)}
             </select></label>}
           <button aria-label={'Билеты: '+seasonTickets} aria-pressed={useSelectedTicket} disabled={isRolling||!seasonTickets} onClick={()=>setTicketSelected(v=>!v)}><LuxIcon name="ticket"/>{seasonTickets}</button>
-          <div>{([1,5,10] as const).map(n=><button key={n} disabled={isRolling||useSelectedTicket} aria-pressed={(useSelectedTicket?1:batch)===n} onClick={()=>setBatch(n)}>×{n}</button>)}</div>
+          <div>{([1,5,10] as const).map(n=><button key={n} disabled={isRolling||useSelectedTicket} aria-pressed={!useSelectedTicket&&batch===n} onClick={()=>setBatch(n)}>×{n}</button>)}</div>
         </div>
-        <button className="lux-spin" onClick={openByPlate}><LuxIcon name="spin"/>{isRolling?'Пропустить':useSelectedTicket?'Крутить за билет':'Крутить  ·  '+(spinUnitCost*batch).toLocaleString('ru-RU')+' ₽'}</button>
+        <button className="lux-spin" onClick={openByPlate}><LuxIcon name="spin"/>{ticketRun?(ticketRun.stopping?'Останавливаем…':'Стоп · '+ticketRun.done+' из '+ticketRun.total):isRolling?'Пропустить':useSelectedTicket?'Крутить все · '+seasonTickets:'Крутить  ·  '+(spinUnitCost*batch).toLocaleString('ru-RU')+' ₽'}</button>
         <div className="lux-quick">
           <button onClick={()=>setBonusOpen(true)}><LuxIcon name="gift"/>Бонусы</button>
           <button onClick={()=>setLotteryOpen(true)}><LuxIcon name="ticket"/>Лотерея</button>
