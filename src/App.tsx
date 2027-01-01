@@ -1106,11 +1106,11 @@ export default function App() {
       <>
         {dailyTheme&&<button className="lux-task" disabled={isRolling} onClick={()=>setDailyTheme(null)}>{dailyTheme.title} · Снять тему ×</button>}
         <div className="lux-picks">
-          <button disabled={isRolling} onClick={()=>setCountryModalOpen(true)}>{COUNTRIES.find(x=>x.code===selectedCountry)?.name} · {PLATE_KINDS.find(x=>x.id===selectedKind)?.name} ⌄</button>
+          <button disabled={isRolling} onClick={()=>setCountryModalOpen(true)}>{selectedCountry==='RU'&&<i className="country-flag" aria-hidden="true"/>}{COUNTRIES.find(x=>x.code===selectedCountry)?.name} · {PLATE_KINDS.find(x=>x.id===selectedKind)?.name} ⌄</button>
           <button disabled={isRolling} onClick={()=>setRegionModalOpen(true)}>{selectedRegion==='*'?'Любой регион':'Регион '+selectedRegion} ⌄</button>
         </div>
         <div className="lux-stage" style={{'--tone':rarityInfo.color} as CSSProperties}>
-          <img alt="" src={new URL('./assets/cars-front-v2/mercedes_amg_g63.webp',import.meta.url).href}/>
+          <img alt="" src={new URL('./assets/cars-front-v2/onyx_gt.webp',import.meta.url).href}/>
         <div className={`main-plate-card rarity-${previewRarity}${isRolling ? ' is-rolling' : ''}`} style={{'--n0-rarity-tone':rarityInfo.color} as CSSProperties} role="button" tabIndex={0} aria-label={ticketRun?'Остановить серию':isRolling?'Пропустить прокрутку номера':useSelectedTicket?'Использовать все билеты, '+seasonTickets:'Открыть '+batch+'× за '+(spinUnitCost*batch).toLocaleString('ru-RU')+' игровых рублей'} onClick={openByPlate} onKeyDown={(event)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openByPlate();}}}>
           <div className="n0-rarity-aura" aria-hidden="true"/>
           {!!litSpin&&animate&&!batchSummaryOpen&&<DropLight key={litSpin} rarity={previewRarity}/>}
@@ -1241,7 +1241,7 @@ export default function App() {
     <div ref={appScrollRef} data-notice={!!currentToast&&!batchSummaryOpen} className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${!animate ? ' settings-no-animations' : ''}`} style={shopStyles(shopState)} data-ui-version="3" data-design="collection-v4" data-page={bottomTab} data-shop-vip={vipActive(shopState)?'yes':undefined} data-shop-frame={equippedItem(shopState,'frame')?.id} data-shop-effect={equippedItem(shopState,'effect')?.id} data-shop-garage={equippedItem(shopState,'garage')?.id} data-shop-car={equippedItem(shopState,'car')?.id} data-shop-in-garage={bottomTab==='garage'?'yes':undefined}>
       {['play','garage','market','event','more'].includes(bottomTab)&&<header className="lux-head">
         <button className="lux-logo" onClick={()=>setBottomTab('more')}><i>///</i> N0MEROK</button>
-        <button className="lux-level" title={levelProgress(xp,level).percent+"%"} onClick={()=>setBottomTab('achievements')}>Ур. {level}</button>
+        <button className="lux-level" title={levelProgress(xp,level).percent+"%"} onClick={()=>setBottomTab('achievements')}>Ур. {level}<span aria-hidden="true"><i style={{width:levelProgress(xp,level).percent+"%"}}/></span></button>
         <div className="lux-cash" role="button" tabIndex={0} onClick={()=>setBottomTab('shop')} onKeyDown={e=>{if(e.key==='Enter')setBottomTab('shop')}}><b>{balance.toLocaleString('ru-RU').replace(/\s/g, ' ')}&nbsp;₽</b><div className="cash-change" aria-live="polite" aria-atomic="true">{balanceGain&&<span key={balanceGain.id} data-loss={balanceGain.amount<0}>{formatDelta(balanceGain.amount)}</span>}</div></div>
       <button className="lux-star" aria-label="Удача и прогресс" onClick={()=>setBottomTab('luck')}><LuxIcon name="luck"/></button></header>}
       {bottomTab==='play'&&<div className="lux-mode">

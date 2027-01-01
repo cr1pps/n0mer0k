@@ -1,0 +1,122 @@
+/* Loaded first so important paint rules win over the old component layers.
+   Keep layout, safe areas, plate glyphs and rarity colours in their own modules. */
+@layer black {
+  :root {
+    --n0-bg:#09090a!important;
+    --n0-card:#19191b!important;
+    --n0-surface:#242425!important;
+    --n0-line:#383737!important;
+    --n0-control-line:#494742!important;
+    --n0-gold:#f8d18b!important;
+    --n0-gold-light:#ffe6b0!important;
+    --n0-text:#faf9f7!important;
+    --n0-muted:#bcb9b4!important;
+    --n0-gold-surface:#433728!important;
+    --n0-radius:16px!important;
+    --metal:linear-gradient(118deg,#f4c47a,#ffebbb 39%,#ebbb73 83%,#ffdf9b);
+    --glass:linear-gradient(155deg,#2f2e2ecc,#151517ee 65%),#121213;
+    --rim:inset 0 1px 0 #ffffff1c,0 4px 12px #0002;
+    --lit:linear-gradient(165deg,#6b5c48,#342d24 74%,#4a3e2c);
+  }
+  #root>.reference-app,.game-loading-screen,.onboarding-screen,.subscription-screen {
+    --gold:var(--n0-gold)!important; --card:var(--n0-card)!important;
+    --edge:var(--n0-line)!important; --mut:var(--n0-muted)!important;
+    background:radial-gradient(ellipse 95% 340px at 10% 0,#26231f66,transparent),var(--n0-bg)!important;
+  }
+  :is(.reference-app,dialog,.dm-window) :is(input:not([type=range],[type=checkbox],[type=radio]),select,textarea) {
+    background:#111112!important;
+  }
+  :is(.lux-picks,.lux-cash,.lux-head .lux-star,.lux-quick,.lux-task,.lux-bonuses,.lux-season>button,
+      .lux-controls>*,.gc-card,.gc-filter,.mk-row,.mk-profile-card,.mh-player,.mh-tile,.mh-stats>div,
+      .cc-collection-overview,.cc-summary,.cc-set-card,.settings-group,.vault-panel,.saved-number-row,
+      .ap-item,.pr-card,.ss-item,.se-c-tier,.fr-person,.au-card,.market-sell-body,.dm-window,.br-totals) {
+    background:var(--glass)!important;
+    border:1px solid var(--n0-line)!important;
+    box-shadow:var(--rim)!important;
+  }
+  :is(.lux-mode .play-switch,.lux-garage-tabs,.cc-tabs,.mk-tabs) {
+    background:#101011!important;border-color:#393835!important;border-radius:15px!important;
+  }
+  :is(.lux-mode .play-switch,.lux-garage-tabs,.cc-tabs,.mk-tabs)>button {
+    color:#bdbbb9!important;border-radius:11px!important;font-size:clamp(12px,3.65vw,15px)!important;
+  }
+  :is(.lux-mode .play-switch,.lux-garage-tabs,.cc-tabs,.mk-tabs,.lux-controls) button[aria-pressed=true],
+  .lux-controls>button[aria-pressed=true] {
+    background:var(--lit)!important;color:#fff!important;
+    box-shadow:inset 0 0 0 1px #f6d79999,inset 0 2px 6px #ffedc72e!important;
+  }
+  :is(.lux-spin,.gold-action,.market-buy,.mk-buy:not(.mk-cancel),.au-gold,.fr-gold,.ss-buy,.cp-gold,
+      .cc-action,.iu-action,.pr-action,.dm-action,.se-c-claim,.nw-action,.nc-action,.br-done,
+      .batch-summary-close,.onboarding-next,.subscription-join,.gl-action):not(:disabled) {
+    background:var(--metal)!important;color:#19130a!important;border-color:#ffe1a5!important;
+    box-shadow:inset 0 1px 2px #fff9,0 4px 16px #ce934618!important;
+  }
+  .lux-head .lux-level {text-align:left!important;min-width:40px!important;color:#ddd9d2!important}
+  .lux-level span,.lux-level i {display:block;height:4px;border-radius:6px}
+  .lux-level span {background:#383734;margin-top:5px}
+  .lux-level i {background:var(--metal)}
+  .lux-head .lux-cash {border-color:#57534c!important;padding:8px!important}
+  .lux-head .lux-cash:after {content:"+"!important;margin-left:6px;font:bold 16px/1 system-ui!important}
+  .lux-head .lux-logo {font-family:Arial,sans-serif!important}
+  .lux-head .lux-logo,.lux-head .lux-level {flex-shrink:0}
+  .lux-head .lux-cash {min-width:0}
+  .lux-picks {padding:0 9px;border-radius:12px;gap:3px!important}
+  .lux-picks button {color:#f1efeb!important;font-weight:550!important}
+  .lux-picks button+button {flex:none}
+  .country-flag {display:inline-block;width:16px;height:11px;vertical-align:middle;margin-right:6px;
+    border-radius:2px;background:linear-gradient(white 33%,#2064cc 33% 66%,#e73537 66%)}
+  /* The square Onyx asset includes transparent margins above the windshield. */
+  .lux-stage {
+    height:clamp(202px,min(82vw,100dvh - 532px),400px)!important;
+    background:
+      radial-gradient(ellipse 50% 10% at 50% 94%,color-mix(in srgb,var(--tone) 36%,transparent),transparent),
+      linear-gradient(transparent 68%,#ffffff12 69%,#131312 74%,transparent),
+      repeating-linear-gradient(90deg,#ffffff06 0 1px,transparent 1px 10%),
+      radial-gradient(ellipse at 50% 60%,#494238,#161514 54%,#09090a 80%)!important;
+    isolation:isolate;
+  }
+  .lux-stage:before,.lux-stage:after {
+    width:2px!important;top:1%!important;height:63%!important;
+    background:linear-gradient(transparent,#ffe1a4 12%,#fff7e4 56%,#e9ba74 90%,transparent)!important;
+    box-shadow:0 0 10px #ffcf8b,0 0 25px 3px #f4b76066!important;
+  }
+  .lux-stage>img {
+    height:110%!important;top:-9%!important;max-width:93%!important;
+    object-position:center 36%!important;z-index:1;
+  }
+  .lux-outcome {margin:3px 0 0!important}
+  .lux-rarity {letter-spacing:1.6px!important;text-shadow:0 0 14px color-mix(in srgb,currentColor 42%,transparent)}
+  .lux-value b {font-size:clamp(26px,4dvh,36px)!important;letter-spacing:-.8px}
+  .lux-controls>button {color:var(--gold)!important}
+  .lux-controls>label {white-space:nowrap;font-size:clamp(10px,3vw,13px)!important}
+  .lux-spin {min-height:clamp(46px,6.5dvh,58px)!important;font-size:19px!important}
+  .lux-quick {margin:10px 0 0!important;padding:9px 0!important}
+  .lux-lottery {background:radial-gradient(ellipse at 94% 18%,#604a2b,#262019 54%,#161514)!important;border-color:#715937!important}
+  .cc-car-grid .cc-card {background:radial-gradient(ellipse at 50% 28%,color-mix(in srgb,var(--car-accent,#ffe2b0) 20%,transparent),#191919 73%)!important}
+  #root .reference-app .bottom-game-nav {
+    width:calc(100% - 12px)!important;max-width:668px!important;bottom:3px!important;
+    background:linear-gradient(155deg,#292929fa,#111112fa 70%)!important;
+    border:1px solid #464442!important;border-radius:20px!important;
+    box-shadow:inset 0 1px #ffffff14,0 -5px 18px #0003!important;
+  }
+  .bottom-game-nav button {color:#bdbbb9!important}
+  .bottom-game-nav button.active {color:var(--n0-gold)!important}
+  .bottom-game-nav button.active:before {border-radius:4px;top:2px!important}
+  @media(max-width:360px) {
+    .country-flag {display:none}
+    .lux-picks {padding:0 5px}
+    .lux-controls>button {padding:0 5px!important}
+  }
+  @media(max-height:740px) {
+    .lux-head {height:43px!important;margin-bottom:5px!important}
+    .lux-stage {height:clamp(165px,29dvh,210px)!important}
+    .lux-outcome {line-height:1.16!important}
+    .lux-quick {padding:6px 0!important}
+  }
+  /* The spin button is now in the scrolling flow, not a fixed bottom dock. */
+  #root>.home-screen:not(.car-play)+.game-notice {
+    position:absolute;top:min(158px,28cqh);left:50%;translate:-50% 0;
+    z-index:50;margin:0;width:min(410px,calc(100% - 32px));
+    box-shadow:0 5px 18px #0008;
+  }
+}
