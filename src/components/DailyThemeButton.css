@@ -1,0 +1,24 @@
+#root .reference-app .lux-season > button.se-theme {
+  grid-template-columns:minmax(0,1fr);
+  align-content:center;
+  padding:10px 7px;
+  gap:6px;
+  text-align:center;
+}
+#root .lux-season > .se-theme b {
+  font:700 clamp(13px,3.7vw,15px)/1.25 system-ui;
+}
+#root .lux-season > .se-theme span {
+  width:100%;
+  margin:0;
+  text-align:center;
+  text-wrap:balance;
+  font:600 12px/1.3 system-ui;
+  color:#e2e5ee;
+}
+#root .reference-app .lux-season > button.se-theme[aria-pressed=true] {
+  background:#15332e!important;
+  border-color:#438a77!important;
+  color:#94f2d6!important;
+}
+#root .lux-season > .se-theme[aria-pressed=true] span {color:#94f2d6}
