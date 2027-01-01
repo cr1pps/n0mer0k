@@ -6,9 +6,10 @@ import './MoreMenu.css';
 import { HelpCenter } from './HelpCenter';
 
 const AdminPanel=lazy(()=>import('./AdminPanel'));
-type Destination = 'contracts'|'album'|'casino'|'race'|'play'|'garage'|'market'|'friends'|'luck'|'event'|'settings'|'shop'|'achievements'|'upgrade'|'daily'|'season'|'prestige'|'world'|'business'|'craft';
+type Destination = 'clubs'|'contracts'|'album'|'casino'|'race'|'play'|'garage'|'market'|'friends'|'luck'|'event'|'settings'|'shop'|'achievements'|'upgrade'|'daily'|'season'|'prestige'|'world'|'business'|'craft';
 type IconName = Destination|'arrow'|'lock'|'plate'|'wallet';
 const paths: Record<IconName,string> = {
+ clubs:'M12 2 3 6v6c0 5 4 8 9 10 5-2 9-5 9-10V6ZM8 13l3 3 5-6',
  casino:'M3 7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4ZM7.5 7.5h1m7 0h1M12 12h.1m-4.6 4.5h1m7 0h1',
  race:'M5 21V4m0 1c5-5 9 4 15-1v10c-6 5-10-4-15 1m5-11v10m5-8v10M5 10c5-5 9 4 15-1',
  craft:'M4 20v-3L15 6l3 3L7 20H4ZM13 4l2-2 7 7-2 2M4 6l4 4M3 3l2 2',
@@ -38,6 +39,7 @@ function MenuIcon({name}:{name:IconName}) {
  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>;
 }
 const links: {id:Destination;title:string;description:string;tone:string}[] = [
+ {id:'clubs',title:'Автоклубы',description:'Команда и награды',tone:'gold'},
  {id:'friends',title:'Друзья',description:'Запросы и обмены',tone:'neutral'},
  {id:'settings',title:'Настройки',description:'Звук и управление',tone:'neutral'},
  {id:'craft',title:'Мастерская',description:'Пробный крафт',tone:'purple'},
@@ -86,7 +88,7 @@ export function MoreMenu({onProfile,initData,onReward,adminSession,state,level,x
   {([
     {title:'Игровые режимы',ids:['race','casino','upgrade','world','business','craft']},
     {title:'Прогресс и события',ids:['daily','season','event','achievements','luck','prestige']},
-    {title:'Коллекция и торговля',ids:['contracts','album','garage','market','shop']},
+    {title:'Коллекция и торговля',ids:['clubs','contracts','album','garage','market','shop']},
     {title:'Другие разделы',ids:needle?['friends','settings']:[]}
 
    ] as {title:string;ids:Destination[]}[]).filter(group=>filtered.some(link=>group.ids.includes(link.id))).map(group=><section className="mh-section" key={group.title}><h3>{group.title}</h3><div className="mh-grid mh-menu-grid">

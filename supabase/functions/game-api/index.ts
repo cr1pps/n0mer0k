@@ -177,6 +177,21 @@ Deno.serve(async (req) => {
       if(error)return jsonError("Не удалось сохранить настройку",409);
       return Response.json(data,{headers:{...cors,"Cache-Control":"no-store"}});
     }
+    if(action==="auto_club"){
+      const {op,name,code,listed,tier,day,query}=body;
+      if(!["state","create","join","claim","leave","privacy"].includes(op)||
+        (op==="create"&&(typeof name!=="string"||name.length>24||typeof listed!=="boolean"))||
+        (!["state","create"].includes(op)&&(typeof code!=="string"||!/^[A-F0-9]{10}$/.test(code)))||
+        (op==="claim"&&(![1,2,3].includes(tier)||typeof day!=="string"||day.length!==10)))
+        return jsonError("Проверь параметры клуба",400);
+      const {data,error}=await db.rpc("auto_club_service",{p:player.id,op,args:{
+        name:op==="create"?name:null,listed:op==="create"?listed:false,
+        code:typeof code==="string"?code.slice(0,10):null,day:op==="claim"?day:null,
+        tier:op==="claim"?tier:null,query:typeof query==="string"?query.slice(0,24):""
+      }});
+      if(error)return jsonError(error.code==="P0001"?error.message:"Не удалось обновить клуб. Попробуй ещё раз.",409);
+      return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
+    }
     if(action==="demand_state"||action==="demand_sell"){
       const sell=action==="demand_sell";
       const {id,day,total}=body;
