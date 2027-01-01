@@ -9,3 +9,16 @@ export function selectedTradeItem<T extends {id:number}>(items:readonly T[],valu
  if(!/^\d+$/.test(value))return undefined;
  const id=Number(value);return Number.isSafeInteger(id)&&id>0?items.find(item=>item.id===id):undefined;
 }
+
+// Positive means that the current viewer pays.
+export function viewerCash(offer:{incoming:boolean;cash?:number}){
+ const value=offer.cash??0;
+ return offer.incoming&&value ? -value:value;
+}
+export function cashTerms(amount:number){
+ if(!amount)return 'Без доплаты';
+ return (amount>0?'Я доплачиваю ':'Мне доплачивают ')+Math.abs(amount).toLocaleString('ru-RU')+' ₽';
+}
+export function tradeConfirmation(give:string,want:string,amount:number){
+ return 'Отдаю '+give+' · получаю '+want+'. '+cashTerms(amount)+'.';
+}

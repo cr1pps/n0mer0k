@@ -1,0 +1,10 @@
+.tc-start,.tc-cash{display:grid;gap:8px;min-width:0}
+.tc-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.tc-start select,.tc-cash input,.tc-form input{min-width:0;width:100%;border:1px solid #393c44;border-radius:10px;background:#161920;color:#f6f7fb;padding:10px;font:inherit;font-size:14px}
+.tc-cash input{box-sizing:border-box}
+.tc-cash strong,.tc-terms{color:#f5ce81;font-size:14px;overflow-wrap:anywhere}
+.fr-offer .fr-mini.tc-actions{display:flex;gap:5px;flex-wrap:wrap}
+.fr-offer .fr-mini.tc-actions button{flex:1 1 auto;min-height:36px;font-size:12px;padding:6px 4px}
+.fr-page .ref-feedback{overflow-wrap:anywhere}
+.market-compact .mk-tabs:has(.mk-nav-trades){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:390px){.market-compact .mk-tabs:has(.mk-nav-trades) button{letter-spacing:-.35px}}

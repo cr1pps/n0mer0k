@@ -323,10 +323,24 @@ Deno.serve(async (req) => {
       else if(action==="social_friend"&&code){fn=action;args={...args,c:code,op};}
       else if(action==="social_refer"&&code){fn=action;args={...args,c:code};}
       else if(action==="social_trade_catalog"&&(code||listing)){fn=action;args={...args,c:code,l:listing};}
+      else if(action==="social_trade_propose"||action==="social_trade_decide"){
+        const delta=body.cash;
+        if(!Number.isSafeInteger(delta)||Math.abs(delta)>1000000)return jsonError("Доплата должна быть от 0 до 1 000 000 ₽",400);
+        if(action==="social_trade_propose"){
+          const parent=uuid(body.counterId);
+          if(!code||!Number.isSafeInteger(give)||give<1||!Number.isSafeInteger(want)||want<1||
+            (body.counterId!=null&&!parent))return jsonError("Проверь параметры обмена",400);
+          fn="trade_propose";args={...args,c:code,g:give,w:want,delta,parent_id:parent};
+        }else{
+          if(!offer||!["accept","decline","cancel"].includes(op))return jsonError("Проверь предложение",400);
+          fn="trade_decide";args={...args,o:offer,op,confirmed:delta};
+        }
+      }
       else if(action==="social_trade_offer"&&code&&Number.isSafeInteger(give)&&Number.isSafeInteger(want)){fn=action;args={...args,c:code,g:give,w:want};}
       else if(action==="social_trade_reply"&&offer){fn=action;args={...args,o:offer,op};}
       else return jsonError("Неверные параметры",400);
       const {data,error}=await db.rpc(fn,args);
+      if(error?.code==="P0001"&&(fn==="trade_propose"||fn==="trade_decide"))return jsonError(error.message,409);
       if(error){console.error("social action",fn,error.code,error.message);return jsonError("Действие недоступно. Проверь актуальность предложения.",409);}
       return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
     }

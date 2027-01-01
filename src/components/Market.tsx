@@ -6,7 +6,7 @@ import './MarketRefresh.css';
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { TradeDialog } from './Social';
+import { FriendsPage, TradeDialog } from './Social';
 import { AuctionPage } from './AuctionPage';
 
 const MARKET_URL =
@@ -67,7 +67,7 @@ export async function marketApi(
 
 
 
-type MarketTab = 'showcase' | 'bids' | 'mine';
+type MarketTab = 'showcase' | 'bids' | 'mine' | 'trades';
 type MarketType = 'plate' | 'car';
 type TypeFilter = MarketTypeFilter;
 const pageSize = 30;
@@ -135,7 +135,7 @@ export function Market({ initData, onRefresh }: MarketProps) {
     const token=++generation.current;
     moreLock.current=false;
     setMoreLoading(false);setError('');setNext({});setItems([]);
-    if(tab==='bids'){setLoading(false);return;}
+    if(tab==='bids'||tab==='trades'){setLoading(false);return;}
     setLoading(true);
     const types:MarketType[]=itemType==='all'?['plate','car']:[itemType];
     const timer=setTimeout(async()=>{
@@ -238,9 +238,9 @@ export function Market({ initData, onRefresh }: MarketProps) {
     </>:<>
     <div className="mk-profile-head"><h2 className="mk-title">Рынок</h2><button type="button" className="mk-profile-back" onClick={()=>setProfileTarget({listingId:null,name:'Мой профиль'})}>Мой профиль</button></div>
     <div className="mk-tabs" role="group" aria-label="Раздел рынка">
-      {([['showcase','Витрина','▦'],['bids','Аукцион','⚖'],['mine','Мои лоты','▤']] as const).map(([id,label,icon])=><button type="button" key={id} className={'mk-nav-'+id} aria-pressed={tab===id} onClick={()=>{setTab(id);setNotice('');}}><span aria-hidden="true">{icon}</span>{label}</button>)}
+      {([['showcase','Витрина','▦'],['bids','Аукцион','⚖'],['mine','Мои лоты','▤'],['trades','Обмены','⇄']] as const).map(([id,label,icon])=><button type="button" key={id} className={'mk-nav-'+id} aria-pressed={tab===id} onClick={()=>{setTab(id);setNotice('');}}><span aria-hidden="true">{icon}</span>{label}</button>)}
     </div>
-    {tab==='bids'?<AuctionPage initData={initData} onChanged={()=>{setReload(v=>v+1);void onRefresh();}}/>:<>
+    {tab==='trades'?<FriendsPage tradesOnly initData={initData} onBalance={()=>{}} onChanged={()=>{setReload(v=>v+1);return onRefresh();}}/>:tab==='bids'?<AuctionPage initData={initData} onChanged={()=>{setReload(v=>v+1);void onRefresh();}}/>:<>
       <div className="mk-searchbar">
         <input type="search" maxLength={100} aria-label="Поиск лотов" value={search} placeholder="Поиск: 777, BMW…" onChange={e=>setSearch(e.target.value)}/>
         <select aria-label="Сортировка" value={sort} onChange={e=>setSort(e.target.value as MarketSort)}>
