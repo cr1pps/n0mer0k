@@ -17,6 +17,7 @@ import { specialPlateBonuses, specialPlateExamples } from './lib/specialPlateBon
 import { StarsShop, equippedItem, shopStyles, vipActive, type ShopState } from './components/StarsShop';
 import './styles/home.css';
 import './styles/garage-refresh.css';
+import { canSell,readStars } from './lib/garageFavorites';
 import { DEFAULT_GARAGE_FILTERS, type GarageFilters } from './lib/garageFilters';
 import { GarageCatalog } from './components/GarageCatalog';
 import { MoreMenu } from './components/MoreMenu';
@@ -219,6 +220,19 @@ export default function App() {
   const lastMainTab=useRef<BottomTab>('play');
   const [raceOpen,setRaceOpen]=useState(false);
   const [garageView,setGarageView]=useState<'numbers'|'cars'|'containers'>('numbers');
+  const [starKey,setStarKey]=useState('');
+  const [stars,setStars]=useState<Set<number>|null>(null);
+  useEffect(()=>{
+    if(!starKey)return;
+    function sync(){
+      try {setStars(readStars(localStorage,starKey));}
+      catch {setStars(null);}
+    }
+    sync();
+    window.addEventListener('storage',sync);
+    window.addEventListener('focus',sync);
+    return ()=>{window.removeEventListener('storage',sync);window.removeEventListener('focus',sync);};
+  },[starKey]);
   const [garageFilters,setGarageFilters]=useState<GarageFilters>(DEFAULT_GARAGE_FILTERS);
   useEffect(()=>{if(bottomTab!=='garage')setGarageView('numbers');},[bottomTab]);
   const [settingsSaved,setSettingsSaved]=useState<boolean|null>(null);
@@ -848,6 +862,7 @@ export default function App() {
 
       // Unlock the game as soon as the server profile is available. Legacy garage import
       // must never keep generation disabled while a long list of old plates is migrated.
+      setStarKey(player.telegram_id?'n0merok-stars-'+player.telegram_id:'');
       setGaragePlates(savedRows);
       setStartupProfile('ready');
 
@@ -928,11 +943,25 @@ export default function App() {
     return ()=>{back.offClick(goBack);back.hide();};
   },[ready,tg,bottomTab,garageView,raceOpen]);
 
+  function toggleStar(id:number){
+    if(!starKey||!stars||isSellingAll)return;
+    try {
+      const next=readStars(localStorage,starKey);
+      if(next.has(id)){
+        if(!window.confirm('Убрать номер из избранного? Вне сейфа он снова станет доступен для продажи.'))return;
+        next.delete(id);
+      }else next.add(id);
+      localStorage.setItem(starKey,JSON.stringify([...next]));
+      setStars(next);
+    }catch{pushToast('Не удалось сохранить избранное на устройстве','error');}
+  }
+
   const sellSavedPlate = useCallback(async (item: PlateItem) => {
     if (item.isVault) { pushToast('Номер находится в сейфе. Сначала извлеки его.', 'info'); return; }
     if (item.seasonalEventId) { pushToast('Коллекционные номера события нельзя продать — они останутся в гараже навсегда.', 'info'); return; }
     try {
       if (tg?.initData) {
+        if (!starKey||!canSell(item,readStars(localStorage,starKey))) throw new Error('Номер защищён или недоступен для продажи');
         if (!item.id) throw new Error('Этот номер ещё не сохранён на сервере. Перезагрузи приложение.');
         const response = await gameApi<{ player: GamePlayer }>(tg.initData, 'sell_plate', { id: item.id });
         setBalance(Number(response.player.coins));
@@ -945,7 +974,7 @@ export default function App() {
     } catch (error) {
       pushToast(error instanceof Error ? error.message : 'Не удалось продать номер', 'error');
     }
-  }, [tg, persistProgress, pushToast]);
+  }, [tg, persistProgress, pushToast, starKey]);
 
   const toggleVaultPlate = useCallback(async (item: PlateItem) => {
     if (!tg?.initData || !item.id || vaultBusy) return;
@@ -986,20 +1015,28 @@ export default function App() {
     } finally { setVaultBusy(false); }
   }, [tg, vaultBusy, pushToast]);
 
-  const sellAllGaragePlates = useCallback(async () => {
-    const itemsToSell = garagePlates.filter((item) => !item.seasonalEventId && !item.isVault);
-    if (itemsToSell.length === 0 || isSellingAll) return;
+  const sellAllGaragePlates = useCallback(async (visible:PlateItem[]) => {
+    if (!stars || !starKey || isSellingAll) return;
+    const itemsToSell = visible.filter(row=>canSell(row,stars));
+    if (!itemsToSell.length) return;
     if (!tg?.initData) {
       pushToast('Открой приложение через Telegram', 'error');
       return;
     }
-    if (!window.confirm(`Продать все ${itemsToSell.length} доступных номеров из гаража, включая скрытые фильтрами? Номера в сейфе и номера событий останутся.`)) return;
+    const amount=itemsToSell.reduce((total,row)=>total+row.reward,0);
+    if (!window.confirm(`Продать номера из текущего списка (${itemsToSell.length} шт.) за ${amount.toLocaleString('ru-RU')} ₽? Избранное, сейф, события и скрытые фильтрами номера останутся.`)) return;
 
     setIsSellingAll(true);
     let soldCount = 0;
     let totalReward = 0;
     try {
       for (const item of itemsToSell) {
+        try {
+          if(!canSell(item,readStars(localStorage,starKey))) {
+            pushToast('Избранное изменилось. Продажа остановлена','info');
+            break;
+          }
+        }catch{pushToast('Не удалось проверить избранное. Продажа остановлена','error');break;}
         if (!item.id) {
           pushToast('У одного из номеров отсутствует серверный ID. Обнови гараж и повтори.', 'error');
           break;
@@ -1024,7 +1061,7 @@ export default function App() {
     } finally {
       setIsSellingAll(false);
     }
-  }, [garagePlates, isSellingAll, tg, pushToast]);
+  }, [stars, starKey, isSellingAll, tg, pushToast]);
 
   const comboRef = useRef<HTMLDialogElement>(null);
   const plate = plates[0] ?? (chosenExample===null?PLATE_KINDS.find(x=>x.id===selectedKind)?.sample ?? 'А777АА 77':seriesExample(selectedKind,chosenExample,selectedRegion).plate);
@@ -1288,7 +1325,7 @@ export default function App() {
           : bottomTab === 'luck' ?
             <LuckPage progress={luckProgress} countdown={luckActive?formatBonusCountdown((luckUntil??bonusClock)-bonusClock):null}
               onBack={()=>setBottomTab('more')} onPlay={()=>{setBottomTab('play');setTopTab('numbers')}}/> : bottomTab === 'garage' ? (garageView!=='numbers' ? <CarCollectionPreview initialView={garageView} initData={tg?.initData ?? ''} onBalance={setBalance} onBack={()=>setGarageView('numbers')} /> : 
-              <GarageCatalog rows={garagePlates} filters={garageFilters} change={setGarageFilters}
+              <GarageCatalog stars={stars} toggleStar={toggleStar} rows={garagePlates} filters={garageFilters} change={setGarageFilters}
                 busy={vaultBusy} sellingAll={isSellingAll} slots={vaultSlots} initData={tg?.initData??''}
                 cars={setGarageView} buySlots={buyVaultSlots} vault={toggleVaultPlate}
                 sell={sellSavedPlate} sellAll={sellAllGaragePlates} region={garageRegion}

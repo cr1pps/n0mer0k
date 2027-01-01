@@ -1,3 +1,4 @@
+import {canSell} from '../lib/garageFavorites';
 import {useState,type CSSProperties,type ReactNode} from 'react';
 import {PLATE_RARITIES,PLATE_RARITY_ORDER} from '../config/plateRarities';
 import {DEFAULT_GARAGE_FILTERS,filterGarage,type GarageFilters,type GarageRow} from '../lib/garageFilters';
@@ -10,22 +11,24 @@ type Props<T extends Entry>={
   region:(row:T)=>string; details:(row:T)=>ReactNode;
   busy:boolean; sellingAll:boolean; slots:number; initData:string;
   cars:(view:"cars"|"containers")=>void; buySlots:()=>void; vault:(row:T)=>void;
-  sell:(row:T)=>Promise<void>; sellAll:()=>void;
+  sell:(row:T)=>Promise<void>; sellAll:(visible:T[])=>void; stars:ReadonlySet<number>|null; toggleStar:(id:number)=>void;
 };
 const scopes=[['all','Все'],['open','Вне сейфа'],['vault','Сейф'],['event','События']] as const;
 const cash=(n:number)=>n.toLocaleString('ru-RU')+' ₽';
 
 export function GarageCatalog<T extends Entry>(props:Props<T>){
-  const {rows,filters,change}=props;
+  const {rows,filters,change,stars}=props;
   const [expanded,setExpanded]=useState<string|null>(null);
   const [selling,setSelling]=useState<string|null>(null);
   const [options,setOptions]=useState(false);
-  const visible=filterGarage(rows,filters,props.region);
+  const visible=filterGarage(rows,filters,props.region,stars);
+  const available=stars?visible.filter(row=>canSell(row,stars)):[];
+  const starred=rows.filter(row=>row.id&&stars?.has(row.id)).length;
   const used=rows.filter(row=>row.isVault).length;
   const busy=props.busy||props.sellingAll||selling!==null;
   const filtered=filters.query!==''||filters.scope!=='all'||filters.rarity!=='all'||filters.sort!=='default';
   async function sell(row:T,key:string){
-    if(busy||row.isVault||row.seasonalEventId||!window.confirm('Продать номер '+row.plate+' за '+cash(row.reward)+'?'))return;
+    if(busy||!stars||!canSell(row,stars)||!window.confirm('Продать номер '+row.plate+' за '+cash(row.reward)+'?'))return;
     setSelling(key);
     try {await props.sell(row);} finally {setSelling(null);}
   }
@@ -33,8 +36,8 @@ export function GarageCatalog<T extends Entry>(props:Props<T>){
   return <section className="gc" aria-label="Гараж">
     <header className="gc-head">
       <h2>Гараж</h2><span>{rows.length}</span>
-      {rows.some(r=>!r.isVault&&!r.seasonalEventId)&&
-        <button type="button" disabled={busy} onClick={props.sellAll}>{props.sellingAll?'Продаём…':'Продать всё вне сейфа'}</button>}
+      {available.length>0&&
+        <button type="button" disabled={busy} onClick={()=>props.sellAll(available)}>{props.sellingAll?'Продаём…':'Продать ('+available.length+')'}</button>}
     </header>
     <div className="lux-garage-tabs"><button type="button" aria-pressed="true" onClick={()=>change({...filters,scope:'all'})}>Номера</button><button onClick={()=>props.cars('cars')}>Машины</button><button onClick={()=>props.cars('containers')}>Контейнеры</button></div>
     <div className="gc-tools">
@@ -43,7 +46,10 @@ export function GarageCatalog<T extends Entry>(props:Props<T>){
         <p>Номера в сейфе защищены от продажи. Для продажи сначала извлеки номер.</p>
         <button type="button" className="gold-action" disabled={busy} onClick={props.buySlots}>+5 мест · 119 ⭐</button>
       </details>
+      <button type="button" disabled={!stars} aria-pressed={filters.scope==='stars'} onClick={()=>change({...filters,scope:filters.scope==='stars'?'all':'stars'})}>★ Избранное · {starred}</button>
     </div>
+    {!stars?<small role="status">Избранное недоступно. Продажа приостановлена.</small>:
+      <small>★ защищает от продажи в гараже на этом устройстве. Для защиты на всех устройствах используй сейф.</small>}
     <div className="gc-filter">
       <div className="gc-search">
         <input type="search" aria-label="Поиск по номеру или региону" placeholder="Номер или регион" value={filters.query} onChange={e=>change({...filters,query:e.target.value})}/>
@@ -68,6 +74,8 @@ export function GarageCatalog<T extends Entry>(props:Props<T>){
     {visible.map(row=>{
       const key=String(row.id??row.plate);
       const open=expanded===key;
+      const favorite=!!row.id&&!!stars?.has(row.id);
+      const star=row.id&&<button type="button" className="gc-star" disabled={busy||!stars} aria-pressed={favorite} aria-label={(favorite?'Убрать из избранного ':'В избранное ')+row.plate} onClick={()=>row.id&&props.toggleStar(row.id)}>{favorite?'★':'☆'}</button>;
       const event=!!row.seasonalEventId;
       const winter=row.seasonalEventId==='new_year_2027_31days'&&row.plate==='НГ2027 77';
       const rarity=PLATE_RARITIES[row.rarity];
@@ -78,11 +86,13 @@ export function GarageCatalog<T extends Entry>(props:Props<T>){
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m1 4 5 5 5-5"/></svg>
         </button>
         {open&&<div className="gc-detail">{props.details(row)}</div>}
-        {event?<div className="gc-event">Новогодняя коллекция · навсегда</div>:
+        {event?<div className="gc-event">{star} Новогодняя коллекция · навсегда</div>:
           <div className="gc-actions">
+            {star}
+            {favorite&&!row.isVault&&<span>В избранном</span>}
             {row.isVault&&<span>🔒 В сейфе</span>}
             <button type="button" disabled={busy} onClick={()=>props.vault(row)}>{row.isVault?'Извлечь':'В сейф'}</button>
-            {!row.isVault&&<>
+            {stars&&canSell(row,stars)&&<>
               <button type="button" disabled={busy} onClick={()=>void sell(row,key)}>{selling===key?'Продаём…':'Продать'}</button>
               {row.id!=null&&<MarketSellButton initData={busy?'':props.initData} itemType="plate" itemId={row.id} itemName={row.plate}/>}
             </>}
