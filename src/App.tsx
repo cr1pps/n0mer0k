@@ -499,11 +499,16 @@ export default function App() {
     pushToast('Номер оставлен в гараже', 'success');
   }, [batchResults, pushToast]);
 
-  const handleGenerate = useCallback((count: number = batch,useTicket=false) => {
+  const fundsNotice = 'Недостаточно денег для открытия';
+  const handleGenerate = useCallback((count: number = batch,useTicket=false,confirmed=false) => {
     if (generatingRef.current) return;
     if (selectedCountry !== 'RU') { pushToast('Генерация для этой страны пока не подключена. Выбери Россию.', 'error'); return; }
     if (!tg?.initData) { pushToast('Открой приложение через Telegram', 'error'); return; }
 
+    if(!useTicket){
+      if(balance < spinUnitCost * count){ pushToast(fundsNotice); return; }
+      if(settings.confirmSpend && !confirmed){ setPendingSpinCount(count); return; }
+    }
     if(useTicket){
       stopTickets.current=false;
       setTicketRun({done:0,total:count});
@@ -688,6 +693,26 @@ export default function App() {
           // The generation response remains authoritative if profile refresh fails.
         });
       } catch (error) {
+        if(!useTicket && error instanceof Error){
+          if(/insufficient (balance|funds)|недостаточно (денег|монет|средств|игровых рублей)/i.test(error.message)){
+            setIsRolling(false);
+            pushToast(fundsNotice);
+            return;
+          }
+          // A concurrent spend can leave the displayed balance stale. Never retry a paid draw.
+          if('status' in error && error.status===500){
+            const fresh=await gameApi<{player:GamePlayer}>(tg.initData,'profile').catch(()=>null);
+            const coins=Number(fresh?.player?.coins);
+            if(Number.isFinite(coins)){
+              setBalance(coins);
+              if(coins < spinUnitCost * count){
+                setIsRolling(false);
+                pushToast(fundsNotice);
+                return;
+              }
+            }
+          }
+        }
         pushToast(error instanceof Error ? error.message : 'Не удалось сгенерировать номер', 'error');
         setIsRolling(false);
         if (settings.haptics) hapticNotify('error');
@@ -696,7 +721,7 @@ export default function App() {
         generatingRef.current = false;
       }
     })();
-  }, [batch, minimum, spinUnitCost, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, settings.haptics, settings.sound, dailyTheme, animate]);
+  }, [batch, balance, settings.confirmSpend, minimum, spinUnitCost, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, settings.haptics, settings.sound, dailyTheme, animate]);
 
 
   useEffect(() => {
@@ -975,10 +1000,6 @@ export default function App() {
 
   const comboRef = useRef<HTMLDialogElement>(null);
   const plate = plates[0] ?? (chosenExample===null?PLATE_KINDS.find(x=>x.id===selectedKind)?.sample ?? 'А777АА 77':seriesExample(selectedKind,chosenExample,selectedRegion).plate);
-  const requestSpin = (count: number) => {
-    if (settings.confirmSpend) setPendingSpinCount(count);
-    else handleGenerate(count);
-  };
   const useSelectedTicket=ticketSelected&&seasonTickets>0;
   const openByPlate=()=>{
     if(ticketRun){
@@ -989,7 +1010,7 @@ export default function App() {
     if(isRolling){skipRollingRef.current=true;return;}
     if(generatingRef.current||pendingSpinCount!==null||batchSummaryOpen)return;
     if(useSelectedTicket) handleGenerate(seasonTickets,true);
-    else requestSpin(batch);
+    else handleGenerate(batch);
   };
   const activePlateKind = batchResults[0]?.kind ?? selectedKind;
   const plateDisplay = getPlateDisplay(plate, activePlateKind);
@@ -1315,7 +1336,7 @@ export default function App() {
           <div className="journey-line"><small>К списанию</small><strong>{(spinUnitCost*pendingSpinCount).toLocaleString('ru-RU')} ₽</strong></div>
         </div>
         <p>Цена продажи может быть ниже стоимости открытия. Для редких номеров дороже 3 млн ₽ шанс снижен. Пока такой номер есть у игрока, он не выпадет повторно.</p>
-        <div className="dialog-actions"><button type="button" onClick={()=>setPendingSpinCount(null)}>Отмена</button><button type="button" className="gold-action" onClick={()=>{const count=pendingSpinCount;setPendingSpinCount(null);handleGenerate(count);}}>Подтвердить</button></div>
+        <div className="dialog-actions"><button type="button" onClick={()=>setPendingSpinCount(null)}>Отмена</button><button type="button" className="gold-action" onClick={()=>{const count=pendingSpinCount;setPendingSpinCount(null);handleGenerate(count,false,true);}}>Подтвердить</button></div>
       </GameDialog>}
       {raceOpen&&<RaceShortcut initData={tg?.initData??''} onBalance={setBalance} close={()=>setRaceOpen(false)}
         containers={()=>{setRaceOpen(false);setTopTab('cars');setBottomTab('play');}}/>}
