@@ -2,6 +2,7 @@ import { useId } from 'react';
 const tones = {
   silver:['#f8ffff','#9dcafb','#4869ae'], gold:['#fff4af','#ffbf36','#a74616'],
   final:['#f9dbff','#bd78ff','#5830da'], ticket:['#caffff','#38e3ee','#2466c8'],
+  coins:['#fff8be','#ffc84a','#aa5614'],
   premium:['#fffac4','#ffca55','#d35522']
 };
 export type PassArt=keyof typeof tones;
@@ -10,7 +11,11 @@ export function PassIcon({art}:{art:PassArt}){
  return <svg aria-hidden="true" viewBox="0 0 48 48" width="42" height="42" style={{display:'block',filter:'drop-shadow(0 3px 4px #0006)'}}>
   <defs><linearGradient id={id} x2=".3" y2="1"><stop stopColor={hi}/><stop offset=".48" stopColor={mid}/><stop offset="1" stopColor={lo}/></linearGradient></defs>
   <g fill={'url(#'+id+')'} strokeLinejoin="round" strokeWidth="1.4" stroke={hi}>
-  {art==='ticket'?<g transform="rotate(-20 24 24)">
+  {art==='coins'?<>
+   <circle cx="24" cy="25" r="19" stroke={lo} strokeWidth="3"/>
+   <circle cx="24" cy="24" r="15" fill={mid} stroke={hi}/>
+   <path d="M20 35V14h7a6 6 0 0 1 0 12H16m0 4h12" stroke={lo} strokeWidth="3" fill="none" strokeLinecap="round"/>
+  </>:art==='ticket'?<g transform="rotate(-20 24 24)">
    <rect x="6" y="10" width="35" height="23" rx="4" fill={lo} stroke={mid}/>
    <path d="M5 15h38v8a4 4 0 0 0 0 8v7H5v-7a4 4 0 0 0 0-8Z"/>
    <path d="M32 16v21" strokeDasharray="3 2" stroke={lo}/>

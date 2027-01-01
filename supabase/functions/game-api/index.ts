@@ -234,7 +234,7 @@ Deno.serve(async (req) => {
       const payload="season:"+crypto.randomUUID();
       const {data:price,error}=await db.rpc("season_premium_create",{p:player.id,sid,pl:payload});
       if(error)return jsonError("Пасс уже куплен или продажа закрыта",409);
-      const response=await fetch(`https://api.telegram.org/bot${botToken}/createInvoiceLink`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:"Premium Pass · сезон "+sid,description:"Дополнительные фиксированные награды за шесть этапов: до 155 000 игровых ₽. Действует только в текущем сезоне, без автопродления.",payload,currency:"XTR",provider_token:"",prices:[{label:"Premium Pass",amount:price}]})});
+      const response=await fetch(`https://api.telegram.org/bot${botToken}/createInvoiceLink`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:"Premium Pass · сезон "+sid,description:"Дополнительные награды за достигнутые уровни боевого пропуска. Только для текущего сезона, без автопродления.",payload,currency:"XTR",provider_token:"",prices:[{label:"Premium Pass",amount:price}]})});
       const invoice=await response.json();
       if(!response.ok||invoice?.ok!==true||typeof invoice.result!=="string")return jsonError("Не удалось создать счёт Stars",502);
       return Response.json({invoice_url:invoice.result,order_id:payload},{headers:{...cors,"Cache-Control":"private, no-store"}});

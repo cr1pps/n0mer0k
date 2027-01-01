@@ -9,7 +9,7 @@ import './SeasonPage.css';
 import './SeasonRefresh.css';
 import { seasonCountdown, rewardStatus, filterSeasonTiers, premiumTotal, type RewardFilter } from '../lib/seasonPresentation';
 import './PrestigePage.css';
-type Tier={tier:number;target:number;reward:number;claimed:boolean;tickets:number;box:PassArt|null;car?:string|null;premium_claimed?:boolean;premium_reward?:number};
+type Tier={tier:number;target:number;reward:number;claimed:boolean;tickets:number;premium_box:PassArt|null;premium_claimed?:boolean;premium_reward?:number};
 type Prize={kind:'plate';item:{plate:string;reward:number;rarity:string}}|{kind:'car';car_id:string;rarity:string};
 type Box={id:string;tier:number;name:string;plate_chance:number;plate_rarity:string;car_rarity:string;opened:boolean;prize:Prize|null};
 const boxNames:Record<string,string>={silver:'Серебряный ящик',gold:'Золотой ящик',final:'Финальный ящик'};
@@ -34,8 +34,7 @@ export function SeasonPage({initData,onBalance,onTickets,onInventoryChanged,onBa
  const [rewardFilter,setRewardFilter]=useState<RewardFilter>('all');
  useEffect(()=>{const timer=window.setInterval(()=>setClock(Date.now()),15000);return()=>window.clearInterval(timer);},[]);
  useEffect(()=>{let alive=true;gameApi<Season>(initData,'season_state').then(s=>{if(alive){setState(s);onTickets(s.tickets);}}).catch(e=>{if(alive)setError(e.message)});return()=>{alive=false};},[initData,onTickets,reload]);
- async function claim(t:Tier){if(!state||busy)return;setBusy(true);setError('');setNotice('');try{const r=await gameApi<{state:Season;coins:number;paid:number}>(initData,'season_pass_claim',{seasonId:state.id,tier:t.tier});setState(r.state);onBalance(r.coins);onTickets(r.state.tickets);if(t.car&&r.paid>0){setReveal({kind:'car',car_id:t.car,rarity:'legendary'});await onInventoryChanged().catch(()=>{});}
- setNotice(r.paid>0?'Получено '+money(r.paid)+' ₽ и сезонные награды':'Награда уже получена');}catch(e){setError(e instanceof Error?e.message:'Ошибка');}finally{setBusy(false);}}
+ async function claim(t:Tier){if(!state||busy)return;setBusy(true);setError('');setNotice('');try{const r=await gameApi<{state:Season;coins:number;paid:number}>(initData,'season_pass_claim',{seasonId:state.id,tier:t.tier});setState(r.state);onBalance(r.coins);onTickets(r.state.tickets); setNotice(r.paid>0?'Получено '+money(r.paid)+' ₽'+(t.tickets?' · Билеты ×'+t.tickets:''):'Награда уже получена');}catch(e){setError(e instanceof Error?e.message:'Ошибка');}finally{setBusy(false);}}
  async function openBox(box:Box){if(busy||box.opened)return;setBusy(true);setError('');try{const r=await gameApi<{state:Season;coins:number;prize:Prize}>(initData,'season_box_open',{boxId:box.id});setState(r.state);onTickets(r.state.tickets);onBalance(r.coins);setReveal(r.prize);await onInventoryChanged().catch(()=>{});}catch(e){setError(e instanceof Error?e.message:'Ошибка');}finally{setBusy(false);}}
  const [tab,setTab]=useState<'pass'|'boxes'|'hall'|'premium'>('pass');
  const [paying,setPaying]=useState(false),[payConfirm,setPayConfirm]=useState(false);
@@ -66,7 +65,7 @@ export function SeasonPage({initData,onBalance,onTickets,onInventoryChanged,onBa
  async function claimPremium(t:Tier){
   if(!state?.premium||busy||t.premium_claimed||state.spins<t.target)return;
   setBusy(true);setError('');
-  try{const r=await gameApi<{state:Season;coins:number;paid:number}>(initData,'season_premium_claim',{seasonId:state.id,tier:t.tier});setState(r.state);onBalance(r.coins);setNotice('Premium: +'+money(r.paid)+' ₽');}
+  try{const r=await gameApi<{state:Season;coins:number;paid:number}>(initData,'season_premium_claim',{seasonId:state.id,tier:t.tier});setState(r.state);onBalance(r.coins);setNotice(r.paid>0?'+'+money(r.paid)+' ₽'+(t.premium_box?' · '+boxNames[t.premium_box]:''):'Награда уже получена');}
   catch(e){setError(e instanceof Error?e.message:'Ошибка');}finally{setBusy(false);}
  }
  const countdown=state?seasonCountdown(state.ends_at,clock):null;
@@ -81,7 +80,7 @@ export function SeasonPage({initData,onBalance,onTickets,onInventoryChanged,onBa
  const goal=state?Math.max(1,...state.tiers.map(t=>t.target)):500;
  const next=state?filterSeasonTiers(state.tiers,state.spins,'all').find(t=>state.spins<t.target):undefined;
  const totalTickets=state?.tiers.reduce((sum,t)=>sum+t.tickets,0)??0;
- const totalBoxes=state?.tiers.filter(t=>t.box).length??0;
+ const totalBoxes=state?.tiers.filter(t=>t.premium_box).length??0;
  const [rules,setRules]=useState(false);
  return <section className="se-compact" aria-label="Сезон и батл-пасс">
   <header className="journey-head">
@@ -90,7 +89,7 @@ export function SeasonPage({initData,onBalance,onTickets,onInventoryChanged,onBa
   </header>
   {state?<>
    <div className="journey-card season-aurora">
-    <div className="aurora-preview"><div><small>БЕСПЛАТНО · УРОВЕНЬ 30</small><b>Aurora 21</b><span>Легендарный гиперкар</span></div><img src={carImageUrl('aurora_21')} alt="Aurora 21"/></div>
+    <div className="aurora-preview"><div><small>{state.spins>=goal?'НАГРАДА ПОЛУЧЕНА':'ЗА 500 ОЧКОВ · БЕСПЛАТНО'}</small><b>Aurora 21</b><span>{state.spins>=goal?'Авто получено':'Авто за прогресс'}</span></div><img src={carImageUrl('aurora_21')} alt="Aurora 21"/></div>
     <div className="journey-line"><strong>Сезон {state.id}</strong><span>{expired?'Завершён':'Осталось '+countdown?.text}</span></div>
     <div className="journey-line"><small>{!expired&&Date.parse(state.ends_at)-clock<=259200000?'Очки · ×2 активно':'Очки сезона'}</small><b>{money(state.spins)} / {money(goal)}</b></div>
     <div className="journey-track" role="progressbar" aria-label="Прогресс сезона" aria-valuenow={Math.min(state.spins,goal)} aria-valuemin={0} aria-valuemax={goal}><i style={{width:Math.min(100,state.spins/goal*100)+'%'}}/></div>
@@ -106,9 +105,9 @@ export function SeasonPage({initData,onBalance,onTickets,onInventoryChanged,onBa
     <button type="button" disabled={busy||paying} onClick={()=>{setError('');setReload(v=>v+1);setClock(Date.now());}}>↻ Обновить</button>
    </div>
    {(tab==='pass'||tab==='premium')&&<div className="se-reward-filter" role="group" aria-label="Фильтр наград">{([['all','Все'],['ready','Доступны'],['claimed','Получены'],['locked','Закрыты']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={rewardFilter===id} onClick={()=>setRewardFilter(id)}>{label}</button>)}</div>}
-   {tab==='pass'&&<div className="journey-caption">Бесплатно · Билеты {totalTickets} · Ящики {totalBoxes}</div>}
+   {tab==='pass'&&<div className="journey-caption">Бесплатно · {money(state.tiers.reduce((sum,t)=>sum+t.reward,0))} ₽ · Билеты ×{totalTickets}</div>}
    {tab==='premium'&&<>
-    <div className="se-premium-panel"><b>{state.premium?'Premium активен':'Premium'}{premiumSum!==null?' · +'+money(premiumSum)+' ₽':''}</b><small>За каждый выполненный этап — ещё одна фиксированная денежная награда. Бесплатный пасс и ящики доступны без покупки. Действует до конца текущего сезона, без автопродления.</small>
+    <div className="se-premium-panel"><b>{state.premium?'Premium активен':'Premium'}{premiumSum!==null?' · +'+money(premiumSum)+' ₽':''}</b><small>Дополнительные рубли на каждом уровне и {totalBoxes} ящиков за сезон. Забирай ящик каждые 5 уровней. Действует до конца текущего сезона, без автопродления.</small>
     {!state.premium&&<button type="button" className="se-premium-buy" disabled={paying||expired||!state.premium_enabled||!state.premium_sale_open||!Number.isSafeInteger(state.premium_price)||Number(state.premium_price)<=0} onClick={()=>setPayConfirm(true)}>{paying?'Проверяем оплату…':!state.premium_sale_open?'Продажа закрыта':!state.premium_enabled?'Оплата пока недоступна':typeof state.premium_price==='number'?'Купить за '+state.premium_price+' ⭐':'Цена недоступна'}</button>}
     {!state.premium&&<small>Продажа закрывается за 24 часа до конца сезона. Неполученные награды сгорают при сбросе.</small>}
     </div>
@@ -120,12 +119,12 @@ export function SeasonPage({initData,onBalance,onTickets,onInventoryChanged,onBa
      const value=premium?t.premium_reward:t.reward;
      const title=status==='ready'?'Забрать':status==='claimed'?'Получено':expired?'Завершён':premium&&!state.premium?'Premium':'Закрыто';
      return <article className="pass-step" data-status={status} key={t.tier}>
-      <div className="pass-art"><PassIcon art={premium?'premium':t.box??'ticket'}/><span>{t.tier}</span></div>
+      <div className="pass-art"><PassIcon art={premium?(t.premium_box??'premium'):(t.tickets?'ticket':'coins')}/><span>{t.tier}</span></div>
       <div className="step-description">
        <b>{typeof value==='number'?'+'+money(value)+' ₽':'—'}</b>
        <small>Очки · {money(Math.min(state.spins,t.target))} / {money(t.target)}</small>
-       {!premium&&t.car&&<b style={{color:"#73eef2"}}>+ Aurora 21</b>}
-       {!premium&&(t.tickets>0||t.box)&&<small>{[t.tickets>0?'Билеты ×'+t.tickets:'',t.box?boxNames[t.box]??'Ящик':''].filter(Boolean).join(' · ')}</small>}
+       {!premium&&t.tickets>0&&<small>Билеты ×{t.tickets}</small>}
+       {premium&&t.premium_box&&<small>{boxNames[t.premium_box]}</small>}
       </div>
       <button type="button" disabled={busy||status!=='ready'} aria-label={title+' · этап '+t.tier} onClick={()=>void (premium?claimPremium(t):claim(t))}>{title}</button>
      </article>;
@@ -134,13 +133,13 @@ export function SeasonPage({initData,onBalance,onTickets,onInventoryChanged,onBa
     {tab==='pass'&&<p className="se-c-note">За открытие начисляется 1 очко. В последние 72 часа сезона — 2 очка.</p>}
    </div>}
    {tab==='boxes'&&<>
-    <div className="se-c-label"><b>Сезонные ящики</b><small>{available} доступно</small></div>
-    <div className="se-c-boxes">{state.tiers.filter(x=>x.box).map(({tier:t,box})=>{const b=state.boxes.find(x=>x.tier===t);const meta=box==='silver'?{name:'Серебряный',plate:80,pr:'Редкие+',car:'Обычное'}:box==='gold'?{name:'Золотой',plate:65,pr:'Эпические+',car:'Редкое'}:{name:'Финальный',plate:50,pr:'Эпические+',car:'Эпическое'};const odds=b?.plate_chance??meta.plate;return <article className={'se-c-box se-box-'+(box==='silver'?3:box==='gold'?5:6)} key={t}>
+    <div className="se-c-label"><b>Ящики Premium</b><small>{available} доступно</small></div>
+    <div className="se-c-boxes">{state.tiers.filter(x=>x.premium_box).map(({tier:t,premium_box:box})=>{const b=state.boxes.find(x=>x.tier===t);const meta=box==='silver'?{name:'Серебряный',plate:80,pr:'Редкие+',car:'Обычное'}:box==='gold'?{name:'Золотой',plate:65,pr:'Эпические+',car:'Редкое'}:{name:'Финальный',plate:50,pr:'Эпические+',car:'Эпическое'};const odds=b?.plate_chance??meta.plate;return <article className={'se-c-box se-box-'+(box==='silver'?3:box==='gold'?5:6)} key={t}>
      <PassIcon art={box??"silver"}/>
      <div className="se-c-box-info"><b>{b?.name??meta.name+' ящик'}</b><small>Этап {t} · номер {odds}% / авто {100-odds}%</small><small>{b?rarityNames[b.plate_rarity]:meta.pr} · {b?rarityNames[b.car_rarity]:meta.car}</small>{b?.opened&&b.prize&&<strong>{prizeLabel(b.prize)}</strong>}</div>
      <button type="button" className="se-c-claim" disabled={!b||busy||b.opened||expired} onClick={()=>b&&void openBox(b)}>{b?.opened?'✓':b?'Открыть':'🔒'}</button>
     </article>})}</div>
-    <p className="se-c-note">Забери ящик в бесплатной ветке каждые 5 уровней и открой до конца сезона.</p>
+    <p className="se-c-note">Ящики доступны только в Premium. Забери награду на каждом пятом уровне и открой ящик до конца сезона.</p>
    </>}
    {tab==='hall'&&<>
     <div className="se-c-label"><b>🏆 Зал славы</b><small>Победители сезонов</small></div>
@@ -150,9 +149,9 @@ export function SeasonPage({initData,onBalance,onTickets,onInventoryChanged,onBa
    {reveal&&<div className="dm-backdrop"><section className="dm-window" role="dialog" aria-modal="true" aria-label="Награда"><h2>Твоя награда</h2><strong>{reveal.kind==='car'&&reveal.car_id==='aurora_21'?<><img width="160" style={{display:'block',margin:'auto'}} src={carImageUrl('aurora_21')} alt=""/>Aurora 21</>:prizeLabel(reveal)}</strong><p>{reveal.kind==='car'?'Машина добавлена в автопарк.':'Номер добавлен в гараж.'}</p><button className="dm-action" onClick={()=>setReveal(null)}>Забрать</button></section></div>}
   </>:<div className="se-c-empty"><small>{error||'Загрузка сезона…'}</small>{error&&<button className="se-c-claim" onClick={()=>{setError('');setReload(v=>v+1)}}>Повторить</button>}</div>}
   {paymentMessage&&<p className="se-c-notice" role="status">{paymentMessage}</p>}
-  {payConfirm&&state&&<div className="dm-backdrop"><section className="dm-window" role="dialog" aria-modal="true" aria-label="Покупка Premium"><h2>Premium Pass · {state.premium_price} ⭐</h2><p>Разовая покупка для сезона {state.id}. Дополнительные награды нужно получить до {new Date(state.ends_at).toLocaleString("ru-RU")}. Монеты после смены сезона сбрасываются. Покупка не продлевается автоматически.</p><button className="dm-action" disabled={expired||paying||!state.premium_sale_open||!state.premium_enabled||!Number.isSafeInteger(state.premium_price)||Number(state.premium_price)<=0} onClick={()=>void buyPremium()}>Перейти к оплате</button><button className="se-c-claim" onClick={()=>setPayConfirm(false)}>Отмена</button></section></div>}
+  {payConfirm&&state&&<div className="dm-backdrop"><section className="dm-window" role="dialog" aria-modal="true" aria-label="Покупка Premium"><h2>Premium Pass · {state.premium_price} ⭐</h2><p>Разовая покупка для сезона {state.id}. В Premium входят дополнительные рубли и ящики каждые 5 уровней. Шансы указаны во вкладке «Ящики». Забери награды до {new Date(state.ends_at).toLocaleString("ru-RU")}. Монеты после смены сезона сбрасываются. Покупка не продлевается автоматически.</p><button className="dm-action" disabled={expired||paying||!state.premium_sale_open||!state.premium_enabled||!Number.isSafeInteger(state.premium_price)||Number(state.premium_price)<=0} onClick={()=>void buyPremium()}>Перейти к оплате</button><button className="se-c-claim" onClick={()=>setPayConfirm(false)}>Отмена</button></section></div>}
   {notice&&<p className="se-c-notice" role="status">{notice}</p>}{error&&state&&<p className="se-c-error" role="alert">{error}</p>}
-  {rules&&<div className="dm-backdrop" onClick={()=>setRules(false)}><section className="dm-window" role="dialog" aria-modal="true" aria-label="Правила сезона" onClick={e=>e.stopPropagation()}><button className="dm-close" onClick={()=>setRules(false)} aria-label="Закрыть">×</button><h2>Правила сезона</h2><p>Сезон длится 21 день. За открытие даётся 1 очко, в последние 72 часа — 2. Забери Aurora 21 на 30-м уровне за 500 очков.</p><p>Номера в сейфе сохраняются. Остальные номера, уровень, XP, очки сезона, рынок, билеты и неоткрытые сезонные ящики сбрасываются. Баланс возвращается к 50 000 ₽. Автопарк, контейнеры за Stars, VIP, активная удача, украшения, звёздный баланс, друзья, реферальные начисления, достижения, возрождение и зал славы остаются. Эпические и легендарные авто защищены от продажи первые 48 часов.</p>{state&&<small>Окончание: {new Date(state.ends_at).toLocaleString('ru-RU')}</small>}<button className="dm-action" onClick={()=>setRules(false)}>Закрыть</button></section></div>}
+  {rules&&<div className="dm-backdrop" onClick={()=>setRules(false)}><section className="dm-window" role="dialog" aria-modal="true" aria-label="Правила сезона" onClick={e=>e.stopPropagation()}><button className="dm-close" onClick={()=>setRules(false)} aria-label="Закрыть">×</button><h2>Правила сезона</h2><p>Сезон длится 21 день. За открытие даётся 1 очко, в последние 72 часа — 2. За 500 очков Aurora 21 автоматически попадает в автопарк без покупки пропуска. Каждые 5 уровней в бесплатной ветке к рублям добавляются билеты, в Premium — ящик.</p><p>Номера в сейфе сохраняются. Остальные номера, уровень, XP, очки сезона, рынок, билеты и неоткрытые сезонные ящики сбрасываются. Баланс возвращается к 50 000 ₽. Автопарк, контейнеры за Stars, VIP, активная удача, украшения, звёздный баланс, друзья, реферальные начисления, достижения, возрождение и зал славы остаются. Эпические и легендарные авто защищены от продажи первые 48 часов.</p>{state&&<small>Окончание: {new Date(state.ends_at).toLocaleString('ru-RU')}</small>}<button className="dm-action" onClick={()=>setRules(false)}>Закрыть</button></section></div>}
  </section>;
 }
 function PrestigeEmblem({rank}:{rank:number}){
