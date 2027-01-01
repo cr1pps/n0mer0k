@@ -1,4 +1,5 @@
 import {DailyLottery} from './components/DailyLottery';
+import {LuxIcon} from './components/LuxIcon';
 import {LiveFeed} from './components/LiveFeed';
 import {seriesName,seriesExample} from './lib/plateSeries';
 import { Casino } from './components/Casino';
@@ -163,7 +164,7 @@ function garageRegion(item:{plate:string;kind?:PlateKind}){
   const code=getPlateDisplay(item.plate,item.kind).region;
   return code ? regionNames.get(code)??'' : '';
 }
-type BottomTab = 'casino' | 'play' | 'garage' | 'market' | 'friends' | 'more' | 'luck' | 'event' | 'settings' | 'shop' | 'achievements' | 'upgrade' | 'season' | 'prestige' | 'world' | 'business' | 'craft';
+type BottomTab = 'winter' | 'casino' | 'play' | 'garage' | 'market' | 'friends' | 'more' | 'luck' | 'event' | 'settings' | 'shop' | 'achievements' | 'upgrade' | 'season' | 'prestige' | 'world' | 'business' | 'craft';
 type TopTab = 'numbers' | 'cars';
 
 function formatBonusCountdown(ms: number): string {
@@ -214,7 +215,7 @@ export default function App() {
   const [bottomTab, setBottomTab] = useState<BottomTab>('play');
   const lastMainTab=useRef<BottomTab>('play');
   const [raceOpen,setRaceOpen]=useState(false);
-  const [garageView,setGarageView]=useState<'numbers'|'cars'>('numbers');
+  const [garageView,setGarageView]=useState<'numbers'|'cars'|'containers'>('numbers');
   const [garageFilters,setGarageFilters]=useState<GarageFilters>(DEFAULT_GARAGE_FILTERS);
   useEffect(()=>{if(bottomTab!=='garage')setGarageView('numbers');},[bottomTab]);
   const [settingsSaved,setSettingsSaved]=useState<boolean|null>(null);
@@ -311,6 +312,7 @@ export default function App() {
   const balanceGainIdRef = useRef(0);
   const [claimingBonus, setClaimingBonus] = useState<'daily_bonus' | 'four_hour_bonus' | null>(null);
   const [bonusCooldowns, setBonusCooldowns] = useState<{ daily_bonus: string | null; four_hour_bonus: string | null }>({ daily_bonus: null, four_hour_bonus: null });
+  const [bonusOpen,setBonusOpen]=useState(false);
   const [lotteryOpen,setLotteryOpen]=useState(false);
   const [bonusClock, setBonusClock] = useState(Date.now());
   const [luckUntil, setLuckUntil] = useState<number | null>(null);
@@ -823,8 +825,8 @@ export default function App() {
   useEffect(()=>{
     const back=tg?.BackButton;
     if(!ready||!back)return;
-    const inCollection=bottomTab==='garage'&&garageView==='cars';
-    const nested=!['play','garage','friends','market','more'].includes(bottomTab);
+    const inCollection=bottomTab==='garage'&&garageView!=='numbers';
+    const nested=!['play','garage','event','market','more'].includes(bottomTab);
     if(!nested&&!inCollection&&!raceOpen){lastMainTab.current=bottomTab;back.hide();return;}
     const goBack=()=>{
       const modal=document.querySelector<HTMLDialogElement>('dialog[open]');
@@ -970,25 +972,33 @@ export default function App() {
     : displayedReward;
   const previewRarity = !plates.length && !isRolling && selectedKind==='civilian' ? 'mythic' : dropRarity;
   const rarityInfo = RARITIES[previewRarity];
-  const region = plateDisplay.region ?? '—';
+
 
   const bottomItems: {id:BottomTab;label:string;icon:string}[] = [
-    {id:'play',label:'Играть',icon:'M8 5l12 7-12 7V5Z'}, {id:'garage',label:'Гараж',icon:'M3 21V9l9-6 9 6v12M7 21V11h10v10M7 15h10M7 18h10'},
-    {id:'market',label:'Рынок',icon:'M3 9h18l-2-5H5L3 9Zm0 0v3a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9M5 15v6h14v-6M10 21v-6h4v6'}, {id:'friends',label:'Друзья',icon:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'},
-    {id:'more',label:'Ещё',icon:'M5 6h14M5 12h14M5 18h14'}
+    {id:'play',label:'Играть',icon:'M7 5h10q3 0 4 5l1 7q0 4-4 2l-3-3H9l-3 3q-4 2-4-2l1-7q1-5 4-5ZM6 11h4m-2-2v4m7-2h.1M18 9h.1'}, {id:'garage',label:'Гараж',icon:'M3 10l3-6h12l3 6v9h-3v-2H6v2H3zM3 10h18M6 13h2m8 0h2'},
+    {id:'market',label:'Рынок',icon:'M3 9h18l-2-5H5L3 9Zm0 0v3a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9M5 15v6h14v-6M10 21v-6h4v6'}, {id:'event',label:'События',icon:'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C1 8 5-3 12 8C19-3 23 8 12 8Z'},
+    {id:'more',label:'Ещё',icon:'M4 11h2v2H4zM11 11h2v2h-2zM18 11h2v2h-2z'}
   ];
 
   const renderTopPage = () => {
     if (topTab === 'numbers') return (
       <>
-        <div className={`rarity-progress rarity-${previewRarity} home-result-strip`} style={{'--home-rarity-tone':rarityInfo.color} as CSSProperties}>
-          <span className="home-rarity-label"><i aria-hidden="true"/>{rarityInfo.name}</span>
-          <div className="home-result-value"><small>{isRolling?'Оценка':batchResults[0]?.plate===plate?'Стоимость номера':'Пример номера'}</small><RewardLabel amount={isRolling||batchResults[0]?.plate===plate?liveDisplayedReward:null} animate={animate&&!skipRollingRef.current&&(isRolling||!!litSpin)}/></div>
+        {dailyTheme&&<button className="lux-task" disabled={isRolling} onClick={()=>setDailyTheme(null)}>{dailyTheme.title} · Снять тему ×</button>}
+        <div className="lux-picks">
+          <button disabled={isRolling} onClick={()=>setCountryModalOpen(true)}>{COUNTRIES.find(x=>x.code===selectedCountry)?.name} · {PLATE_KINDS.find(x=>x.id===selectedKind)?.name} ⌄</button>
+          <button disabled={isRolling} onClick={()=>setRegionModalOpen(true)}>{selectedRegion==='*'?'Любой регион':'Регион '+selectedRegion} ⌄</button>
         </div>
+        <div className="lux-stage" style={{'--tone':rarityInfo.color} as CSSProperties}>
+          <img alt="" src={new URL('./assets/cars-front-v2/mercedes_amg_g63.webp',import.meta.url).href}/>
         <div className={`main-plate-card rarity-${previewRarity}${isRolling ? ' is-rolling' : ''}`} style={{'--n0-rarity-tone':rarityInfo.color} as CSSProperties} role="button" tabIndex={0} aria-label={isRolling?'Пропустить прокрутку номера':useSelectedTicket?'Открыть номер за билет':'Открыть '+batch+'× за '+(spinUnitCost*batch).toLocaleString('ru-RU')+' игровых рублей'} onClick={openByPlate} onKeyDown={(event)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openByPlate();}}}>
           <div className="n0-rarity-aura" aria-hidden="true"/>
           {!!litSpin&&animate&&!batchSummaryOpen&&<DropLight key={litSpin} rarity={previewRarity}/>}
           <LicensePlate plate={plate} kind={activePlateKind} display={plateDisplay} className="n0-main-license" reveal={isRolling?{symbols:rollingSymbols,visibleCount:revealedSymbolCount}:undefined}/>
+        </div>
+        </div>
+        <div className={`lux-outcome rarity-${previewRarity} `} style={{'--home-rarity-tone':rarityInfo.color} as CSSProperties}>
+          <span className="lux-rarity"><i aria-hidden="true"/>{rarityInfo.name}</span>
+          <div className="lux-value"><small>{isRolling?'Оценка':batchResults[0]?.plate===plate?'Стоимость номера':'Пример номера'}</small>{(isRolling||batchResults[0]?.plate===plate)&&<RewardLabel amount={liveDisplayedReward} animate={animate&&!skipRollingRef.current&&(isRolling||!!litSpin)}/>}</div>
         </div>
         <div className="plate-bonus-list compact-plate-bonuses" aria-live="polite">
           <span>{matchedSeries ? 'Спецсерия '+matchedSeries+' ×3' : themeSeries ? 'Серия «'+themeSeries+'»' : plateBonuses.length ? plateBonuses.slice(0,2).map(b=>b.label).join(' · ') : isRolling ? 'Комбинация формируется…' : 'Особых комбинаций нет'}</span>
@@ -1009,37 +1019,21 @@ export default function App() {
             <p className="market-sell-note">Бонусы букв и цифр повышают оценку с учётом редкости. Чем выше оценка, тем меньше прибавка от следующего бонуса. Спецсерия утраивает итоговую цену.</p>
           </div>
         </dialog>
-        <button type="button" disabled={isRolling} onClick={()=>setRegionModalOpen(true)} className="plate-meta">
-          {plateDisplay.region && <span>Регион {region} · {REGIONS.find(r=>r.code===region)?.name ?? 'Россия'}</span>}
-          <span>Следующий регион {selectedRegion==='*'?'любой':selectedRegion} ›</span>
-        </button>
-        <div className="home-mini-events" aria-label="События и режимы">
-          <SeasonBanner initData={tg?.initData??''} onOpen={()=>setBottomTab('season')}/>
-          <DailyThemeButton initData={tg?.initData??''} selected={dailyTheme} disabled={isRolling} onSelect={t=>{setDailyTheme(t);if(t)setSelectedKind(t.kind as PlateKind);}}/>
-          <button type="button" className="home-mini-new-year" onClick={()=>setBottomTab('event')}><b>🎄 Новый год</b><span>2027</span></button>
+        <div className="lux-controls">
+          {spinPrices&&<label>{useSelectedTicket?'Обычные':spinLabels[minimum]} ⌄
+            <select aria-label="Минимальная редкость" value={minimum} disabled={isRolling||useSelectedTicket} onChange={e=>setMinimum(e.target.value as Rarity)}>
+              {(Object.keys(spinLabels) as Rarity[]).map(t=><option key={t} value={t}>{spinLabels[t]}</option>)}
+            </select></label>}
+          <button aria-label={'Билеты: '+seasonTickets} aria-pressed={useSelectedTicket} disabled={isRolling||!seasonTickets} onClick={()=>setTicketSelected(v=>!v)}><LuxIcon name="ticket"/>{seasonTickets}</button>
+          <div>{([1,5,10] as const).map(n=><button key={n} disabled={isRolling||useSelectedTicket} aria-pressed={(useSelectedTicket?1:batch)===n} onClick={()=>setBatch(n)}>×{n}</button>)}</div>
         </div>
-        <section className="home-rewards" aria-label="Бонусы и розыгрыши">
-          {([
-            ['daily_bonus', 'Ежедневный вход', '+30 000 ₽'],
-            ['four_hour_bonus', 'Каждые 4 часа', '+15 000 ₽'],
-          ] as const).map(([action, title, amount]) => {
-            const until = bonusCooldowns[action];
-            const wait = until ? Date.parse(until) - bonusClock : 0;
-            return <button key={action} disabled={claimingBonus !== null || wait > 0}
-              onClick={() => void claimBonus(action)}>
-              <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={action==='daily_bonus'?'M3 8h18v5H3zM5 13v8h14v-8M12 8v13M12 8C5 8 5 1 9 3c2 1 3 5 3 5Zm0 0c7 0 7-7 3-5-2 1-3 5-3 5Z':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v10m-3-7h4a2 2 0 0 1 0 4H9'}/></svg>{title}</b>
-              <span>{amount}</span>
-              <strong>{claimingBonus === action ? 'Загрузка…' : wait > 0 ? formatBonusCountdown(wait) : 'Забрать'}</strong>
-            </button>;
-          })}
-          <button onClick={() => setLotteryOpen(true)}>
-            <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6Zm11 1v2m0 2v2m0 2v2"/></svg>Лотерея дня</b><span>150 000 ₽</span><strong>Открыть</strong>
-          </button>
-          <button disabled={luckActive} onClick={() => void claimLuck()}>
-            <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 12c-2-5-7-7-9-3-2 4 3 7 9 3Zm0 0c-5 2-7 7-3 9 4 2 7-3 3-9Zm0 0c2 5 7 7 9 3 2-4-3-7-9-3Zm0 0c5-2 7-7 3-9-4-2-7 3-3 9Z"/></svg>Удача ×5</b><span>{luckActive ? 'Активна' : 'На 1 час'}</span>
-            <strong>{luckActive ? formatBonusCountdown((luckUntil ?? bonusClock) - bonusClock) : 'Бесплатно'}</strong>
-          </button>
-        </section>
+        <button className="lux-spin" onClick={openByPlate}><LuxIcon name="spin"/>{isRolling?'Пропустить':useSelectedTicket?'Крутить за билет':'Крутить  ·  '+(spinUnitCost*batch).toLocaleString('ru-RU')+' ₽'}</button>
+        <div className="lux-quick">
+          <button onClick={()=>setBonusOpen(true)}><LuxIcon name="gift"/>Бонусы</button>
+          <button onClick={()=>setLotteryOpen(true)}><LuxIcon name="ticket"/>Лотерея</button>
+          <button disabled={luckActive} onClick={()=>void claimLuck()}><LuxIcon name="luck"/>{luckActive?formatBonusCountdown((luckUntil??bonusClock)-bonusClock):'Удача ×5'}</button>
+          <button onClick={()=>setBottomTab('shop')}><LuxIcon name="shop"/>Магазин</button>
+        </div>
         <LiveFeed initData={tg?.initData??''}/>
       </>
     );
@@ -1073,7 +1067,7 @@ export default function App() {
         <section className="onboarding-card">
           <div className="onboarding-topline"><span className="onboarding-brand">N<span>0</span>MEROK</span><button type="button" className="onboarding-skip" onClick={finishOnboarding}>Пропустить</button></div>
           <div className="onboarding-visual" key={onboardingStep}>
-            <svg className="n0-intro-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={onboardingStep===0?'M3 16h18v5H3zM5 16l2-6h10l2 6M7 18h1m8 0h1':onboardingStep===1?'M4 4h16v16H4zM8 8h8v8H8zM4 12h4m8 0h4':'M3 21V9l9-6 9 6v12M7 21V11h10v10M7 15h10M7 18h10'}/></svg>
+            <svg className="n0-intro-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={onboardingStep===0?'M3 16h18v5H3zM5 16l2-6h10l2 6M7 18h1m8 0h1':onboardingStep===1?'M4 4h16v16H4zM8 8h8v8H8zM4 12h4m8 0h4':'M3 10l3-6h12l3 6v9h-3v-2H6v2H3zM3 10h18M6 13h2m8 0h2'}/></svg>
             <LicensePlate plate="А777АА 77"/>
           </div>
           <div className="onboarding-copy" key={onboardingStep + '-copy'}>
@@ -1122,14 +1116,12 @@ export default function App() {
   return (
     <>
     <div ref={appScrollRef} data-notice={!!currentToast&&!batchSummaryOpen} className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${!animate ? ' settings-no-animations' : ''}`} style={shopStyles(shopState)} data-ui-version="3" data-design="collection-v4" data-page={bottomTab} data-shop-vip={vipActive(shopState)?'yes':undefined} data-shop-frame={equippedItem(shopState,'frame')?.id} data-shop-effect={equippedItem(shopState,'effect')?.id} data-shop-garage={equippedItem(shopState,'garage')?.id} data-shop-car={equippedItem(shopState,'car')?.id} data-shop-in-garage={bottomTab==='garage'?'yes':undefined}>
-      {bottomTab==='play' && <>
-      <header className="game-topbar">
-        <button type="button" className="menu-circle" aria-label="Открыть меню" onClick={() => setBottomTab('more')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/></svg></button>
-        <div className="level-pill" title={levelProgress(xp,level).current+' / '+levelProgress(xp,level).needed+' XP'} role="button" tabIndex={0} onClick={()=>setBottomTab('achievements')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setBottomTab('achievements');}}}><b>Ур. {level}</b><span><i style={{ width: levelProgress(xp,level).percent + '%' }}/></span></div>
-        <button type="button" className="clover-pill" aria-label="Открыть удачу и прогресс" title={`До удачи ×5: ${luckProgress.until_100} бросков · до суперудачи ×25: ${luckProgress.until_500} бросков`} onClick={() => setBottomTab('luck')}><span className="clover-ring" style={{ '--luck-progress': `${luckProgress.total_spins % 100}%` } as React.CSSProperties}><span>🍀</span></span><small>{luckProgress.total_spins % 100}/100</small></button>
-        <div className="balance"><small aria-hidden={balanceGains.length>0}>Баланс</small><b>{balance.toLocaleString('ru-RU').replace(/\s/g, ' ')}&nbsp;₽</b><div className="balance-gains" aria-live="polite">{balanceGains.map((gain) => <span key={gain.id} className={gain.amount < 0 ? "balance-gain spin-loss" : "balance-gain"}>{formatDelta(gain.amount)}</span>)}</div></div>
-      </header>
-      <div className="home-mode-row">
+      {['play','garage','market','event','more'].includes(bottomTab)&&<header className="lux-head">
+        <button className="lux-logo" onClick={()=>setBottomTab('more')}><i>///</i> N0MEROK</button>
+        <button className="lux-level" title={levelProgress(xp,level).percent+"%"} onClick={()=>setBottomTab('achievements')}>Ур. {level}</button>
+        <div className="lux-cash" role="button" tabIndex={0} onClick={()=>setBottomTab('shop')} onKeyDown={e=>{if(e.key==='Enter')setBottomTab('shop')}}><b>{balance.toLocaleString('ru-RU').replace(/\s/g, ' ')}&nbsp;₽</b><div className="balance-gains" aria-live="polite">{balanceGains.map((gain) => <span key={gain.id} className={gain.amount < 0 ? "balance-gain spin-loss" : "balance-gain"}>{formatDelta(gain.amount)}</span>)}</div></div>
+      <button className="lux-star" aria-label="Удача и прогресс" onClick={()=>setBottomTab('luck')}><LuxIcon name="luck"/></button></header>}
+      {bottomTab==='play'&&<div className="lux-mode">
         <nav className="play-switch" aria-label="Режим игры" data-mode={bottomTab==='play'?topTab:''}>
           {(['numbers','cars'] as const).map(mode=><button type="button" key={mode}
             aria-pressed={bottomTab==='play' && topTab===mode}
@@ -1138,19 +1130,14 @@ export default function App() {
             {mode==='numbers'?'Номера':'Машины'}
           </button>)}
         </nav>
-        <button type="button" className="home-shop-button" disabled={isRolling} onClick={()=>setBottomTab('shop')}>
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><path d="M5 8h14l2 13H3L5 8Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M9 9V6a3 3 0 0 1 6 0v3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/><path d="m12 11 1 2.2 2.4.3-1.7 1.7.4 2.4-2.1-1.1-2.1 1.1.4-2.4-1.7-1.7 2.4-.3L12 11Z" fill="currentColor"/></svg>
-          <span>Магазин</span>
-        </button>
-      </div>
-      </>}
+      </div>}
       {bottomTab==='play'&&topTab==='cars'&&<div className="event-pills compact-event-pill">
-        <button className="new-year-event-pill" onClick={() => setBottomTab('event')}><b>🎄 Новый год 2027</b><span>Открыть ›</span></button>
+        <button className="new-year-event-pill" onClick={() => setBottomTab('winter')}><b>🎄 Новый год 2027</b><span>Открыть ›</span></button>
       </div>}
 
       {bottomTab === 'play' ? renderTopPage() : bottomTab === 'shop' ? (
         <section className="shop-screen" aria-label="Магазин"><StarsShop tg={tg} state={shopState} refresh={refreshShop} onEquip={equipShop} error={shopError||(!shopInit?'Открой игру через Telegram':'')}/></section>
-      ) : bottomTab === 'achievements' ? renderAchievements() : bottomTab==='season'?<SeasonPage onDaily={()=>setDailyMissionOpen(true)} initData={tg?.initData??''} onBalance={setBalance} onTickets={setSeasonTickets} onInventoryChanged={async()=>{if(!tg?.initData)return;const {player,garage,luck_progress}=await gameApi<{player:GamePlayer;garage:SavedPlate[];luck_progress:LuckProgress}>(tg.initData,'profile');setBalance(Number(player.coins));setXp(Number(player.xp));setLevel(Number(player.level));setAchievements(player.achievements||{});setSeasonTickets(Number(player.season_tickets??0));if(luck_progress)setLuckProgress(luck_progress);setGaragePlates(garage.map(g=>({id:Number(g.id),plate:g.plate,rarity:g.rarity as Rarity,reward:Number(g.reward),status:'garage' as const,kind:g.plate_kind as PlateKind,seasonalEventId:g.seasonal_event_id??null,isVault:Boolean(g.is_vault)})));}} onBack={()=>setBottomTab('more')}/>:bottomTab==='prestige'?<PrestigePage initData={tg?.initData??''} onPlayer={p=>{applyAchievementPlayer(p);void refreshShop().catch(()=>{});}} onBack={()=>setBottomTab('more')}/>:bottomTab === 'upgrade' ? <PlateUpgrade initData={tg?.initData??''} plateKinds={Object.fromEntries(garagePlates.filter(p=>p.id!=null).map(p=>[String(p.id),p.kind??'civilian']))} animations={animate} onInventoryChanged={refreshUpgradeInventory} onBack={()=>setBottomTab('more')}/> : (
+      ) : bottomTab === 'achievements' ? renderAchievements() : bottomTab==='season'?<SeasonPage onDaily={()=>setDailyMissionOpen(true)} initData={tg?.initData??''} onBalance={setBalance} onTickets={setSeasonTickets} onInventoryChanged={async()=>{if(!tg?.initData)return;const {player,garage,luck_progress}=await gameApi<{player:GamePlayer;garage:SavedPlate[];luck_progress:LuckProgress}>(tg.initData,'profile');setBalance(Number(player.coins));setXp(Number(player.xp));setLevel(Number(player.level));setAchievements(player.achievements||{});setSeasonTickets(Number(player.season_tickets??0));if(luck_progress)setLuckProgress(luck_progress);setGaragePlates(garage.map(g=>({id:Number(g.id),plate:g.plate,rarity:g.rarity as Rarity,reward:Number(g.reward),status:'garage' as const,kind:g.plate_kind as PlateKind,seasonalEventId:g.seasonal_event_id??null,isVault:Boolean(g.is_vault)})));}} onBack={()=>setBottomTab(lastMainTab.current)}/>:bottomTab==='prestige'?<PrestigePage initData={tg?.initData??''} onPlayer={p=>{applyAchievementPlayer(p);void refreshShop().catch(()=>{});}} onBack={()=>setBottomTab('more')}/>:bottomTab === 'upgrade' ? <PlateUpgrade initData={tg?.initData??''} plateKinds={Object.fromEntries(garagePlates.filter(p=>p.id!=null).map(p=>[String(p.id),p.kind??'civilian']))} animations={animate} onInventoryChanged={refreshUpgradeInventory} onBack={()=>setBottomTab('more')}/> : (
         <section className="bottom-page">
           {bottomTab === 'settings' ? <section className="preferences">
             <header><h2>Настройки</h2><button type="button" onClick={()=>setBottomTab('more')}>‹ Ещё</button></header>
@@ -1178,15 +1165,44 @@ export default function App() {
             </div>
             {settingsSaved!==null&&<p role="status">{settingsSaved?'Настройки сохранены на этом устройстве':'Не удалось сохранить настройки. Они действуют до перезапуска игры.'}</p>}
             <button type="button" className="gold-action" onClick={()=>setBottomTab('play')}>Вернуться в игру</button>
-          </section> : bottomTab === 'event' ?
+          </section> : bottomTab === 'event' ? <section className="lux-events">
+            <h2>События</h2>
+            <section className="lux-lottery"><LuxIcon name="ticket"/><b>Лотерея дня</b><h3>150 000 ₽</h3>Розыгрыш в 21:00 МСК
+              <button className="lux-spin" onClick={()=>setLotteryOpen(true)}>Открыть лотерею</button>
+            </section>
+            <h3>Сегодня</h3>
+            <button className="lux-task" onClick={()=>setDailyMissionOpen(true)}><LuxIcon name="task"/>Задания дня <span>›</span></button>
+        <section className="lux-bonuses" aria-label="Бонусы и розыгрыши">
+          {([
+            ['daily_bonus', 'Ежедневный вход', '+30 000 ₽'],
+            ['four_hour_bonus', 'Каждые 4 часа', '+15 000 ₽'],
+          ] as const).map(([action, title, amount]) => {
+            const until = bonusCooldowns[action];
+            const wait = until ? Date.parse(until) - bonusClock : 0;
+            return <button key={action} disabled={claimingBonus !== null || wait > 0}
+              onClick={() => void claimBonus(action)}>
+              <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={action==='daily_bonus'?'M3 8h18v5H3zM5 13v8h14v-8M12 8v13M12 8C5 8 5 1 9 3c2 1 3 5 3 5Zm0 0c7 0 7-7 3-5-2 1-3 5-3 5Z':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v10m-3-7h4a2 2 0 0 1 0 4H9'}/></svg>{title}</b>
+              <span>{amount}</span>
+              <strong>{claimingBonus === action ? 'Загрузка…' : wait > 0 ? formatBonusCountdown(wait) : 'Забрать'}</strong>
+            </button>;
+          })}
+        </section>
+            <h3>Сезон и акции</h3>
+        <div className="lux-season" aria-label="События и режимы">
+          <SeasonBanner initData={tg?.initData??''} onOpen={()=>setBottomTab('season')}/>
+          <DailyThemeButton initData={tg?.initData??''} selected={dailyTheme} disabled={isRolling} onSelect={t=>{setDailyTheme(t);if(t){setSelectedKind(t.kind as PlateKind);setTopTab('numbers');setBottomTab('play');}}}/>
+          <button type="button" className="home-mini-new-year" onClick={()=>setBottomTab('winter')}><b>Новый год</b><span>2027</span></button>
+        </div>
+
+          </section> : bottomTab === 'winter' ?
             <WinterPage status={newYearDailyStatus} busy={claimingNewYearDaily} claim={claimNewYearDaily}
-              onBack={()=>setBottomTab('more')} onGarage={()=>setBottomTab('garage')}/>
+              onBack={()=>setBottomTab('event')} onGarage={()=>setBottomTab('garage')}/>
           : bottomTab === 'luck' ?
             <LuckPage progress={luckProgress} countdown={luckActive?formatBonusCountdown((luckUntil??bonusClock)-bonusClock):null}
-              onBack={()=>setBottomTab('more')} onPlay={()=>{setBottomTab('play');setTopTab('numbers')}}/> : bottomTab === 'garage' ? (garageView==='cars' ? <CarCollectionPreview initData={tg?.initData ?? ''} onBalance={setBalance} onBack={()=>setGarageView('numbers')} /> : 
+              onBack={()=>setBottomTab('more')} onPlay={()=>{setBottomTab('play');setTopTab('numbers')}}/> : bottomTab === 'garage' ? (garageView!=='numbers' ? <CarCollectionPreview initialView={garageView} initData={tg?.initData ?? ''} onBalance={setBalance} onBack={()=>setGarageView('numbers')} /> : 
               <GarageCatalog rows={garagePlates} filters={garageFilters} change={setGarageFilters}
                 busy={vaultBusy} sellingAll={isSellingAll} slots={vaultSlots} initData={tg?.initData??''}
-                cars={()=>setGarageView('cars')} buySlots={buyVaultSlots} vault={toggleVaultPlate}
+                cars={setGarageView} buySlots={buyVaultSlots} vault={toggleVaultPlate}
                 sell={sellSavedPlate} sellAll={sellAllGaragePlates} region={garageRegion}
                 details={item=>{
                   if(item.seasonalEventId)return <strong>Номер события нельзя продать.</strong>;
@@ -1237,22 +1253,23 @@ export default function App() {
         </section>
       )}
 
-      {bottomTab === 'play' && topTab === 'numbers' && (
-        <div className="bottom-roll-dock plate-tap-dock">
-          <div className="game-controls">
-            <button disabled={isRolling} onClick={() => setCountryModalOpen(true)}>{COUNTRIES.find((x)=>x.code===selectedCountry)?.flag} {COUNTRIES.find((x)=>x.code===selectedCountry)?.name} <span>{PLATE_KINDS.find((x)=>x.id===selectedKind)?.name}⌄</span></button>
-            {spinPrices && <label className="spin-tier">{useSelectedTicket?'Обычные':spinLabels[minimum]} ⌄<select aria-label="Минимальная редкость" value={minimum}
-              disabled={isRolling||useSelectedTicket} onChange={event => setMinimum(event.target.value as Rarity)}>
-              {(Object.keys(spinLabels) as Rarity[]).map(tier =>
-                <option key={tier} value={tier}>{spinLabels[tier]}</option>)}
-            </select></label>}
-            <button type="button" className="plate-ticket-inline" aria-label={'Бесплатные билеты: '+seasonTickets} title="Билет: один обычный номер бесплатно" aria-pressed={useSelectedTicket} disabled={isRolling||seasonTickets===0} onClick={()=>setTicketSelected(v=>!v)}><span>🎟</span><b>{seasonTickets}</b></button>
-            <button disabled={isRolling||useSelectedTicket} onClick={() => setBatch(batch === 1 ? 5 : batch === 5 ? 10 : 1)}>{useSelectedTicket?1:batch}×</button>
-          </div>
-
-          <div className="plate-tap-price" aria-live="polite"><span>{isRolling?'Пропустить':'Нажми на номер'}</span><b>{useSelectedTicket?'Бесплатно · 1×':(spinUnitCost*batch).toLocaleString('ru-RU')+' ₽ · '+batch+'×'}</b></div>
-        </div>
-      )}
+      {bonusOpen&&<GameDialog title="Бонусы" onClose={()=>setBonusOpen(false)}>
+        <section className="lux-bonuses" aria-label="Бонусы и розыгрыши">
+          {([
+            ['daily_bonus', 'Ежедневный вход', '+30 000 ₽'],
+            ['four_hour_bonus', 'Каждые 4 часа', '+15 000 ₽'],
+          ] as const).map(([action, title, amount]) => {
+            const until = bonusCooldowns[action];
+            const wait = until ? Date.parse(until) - bonusClock : 0;
+            return <button key={action} disabled={claimingBonus !== null || wait > 0}
+              onClick={() => void claimBonus(action)}>
+              <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={action==='daily_bonus'?'M3 8h18v5H3zM5 13v8h14v-8M12 8v13M12 8C5 8 5 1 9 3c2 1 3 5 3 5Zm0 0c7 0 7-7 3-5-2 1-3 5-3 5Z':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v10m-3-7h4a2 2 0 0 1 0 4H9'}/></svg>{title}</b>
+              <span>{amount}</span>
+              <strong>{claimingBonus === action ? 'Загрузка…' : wait > 0 ? formatBonusCountdown(wait) : 'Забрать'}</strong>
+            </button>;
+          })}
+        </section>
+      </GameDialog>}
       {lotteryOpen&&<DailyLottery initData={shopInit} onBalance={setBalance} onClose={()=>setLotteryOpen(false)}/>}
       {pendingSpinCount !== null && <GameDialog title="Подтвердить открытие?" onClose={()=>setPendingSpinCount(null)}>
         <div className="journey-card">
@@ -1268,7 +1285,7 @@ export default function App() {
       <nav className="bottom-game-nav" aria-label="Основное меню">
         {bottomItems.map(item=><button type="button" key={item.id} aria-current={bottomTab===item.id?'page':undefined} className={bottomTab===item.id?'active':''} onClick={()=>{
           if(item.id===bottomTab){
-            if(item.id==='garage'&&garageView==='cars')setGarageView('numbers');
+            if(item.id==='garage'&&garageView!=='numbers')setGarageView('numbers');
             else appScrollRef.current?.scrollTo({top:0,behavior:animate?'smooth':'auto'});
           }else setBottomTab(item.id);
         }}><svg className="n0-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={item.icon}/></svg><b>{item.label}</b></button>)}

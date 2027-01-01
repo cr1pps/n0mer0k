@@ -9,7 +9,7 @@ type Props<T extends Entry>={
   rows:T[]; filters:GarageFilters; change:(next:GarageFilters)=>void;
   region:(row:T)=>string; details:(row:T)=>ReactNode;
   busy:boolean; sellingAll:boolean; slots:number; initData:string;
-  cars:()=>void; buySlots:()=>void; vault:(row:T)=>void;
+  cars:(view:"cars"|"containers")=>void; buySlots:()=>void; vault:(row:T)=>void;
   sell:(row:T)=>Promise<void>; sellAll:()=>void;
 };
 const scopes=[['all','Все'],['open','Вне сейфа'],['vault','Сейф'],['event','События']] as const;
@@ -36,8 +36,8 @@ export function GarageCatalog<T extends Entry>(props:Props<T>){
       {rows.some(r=>!r.isVault&&!r.seasonalEventId)&&
         <button type="button" disabled={busy} onClick={props.sellAll}>{props.sellingAll?'Продаём…':'Продать всё вне сейфа'}</button>}
     </header>
+    <div className="lux-garage-tabs"><button type="button" aria-pressed="true" onClick={()=>change({...filters,scope:'all'})}>Номера</button><button onClick={()=>props.cars('cars')}>Машины</button><button onClick={()=>props.cars('containers')}>Контейнеры</button></div>
     <div className="gc-tools">
-      <button type="button" onClick={props.cars}>Коллекция машин ›</button>
       <details>
         <summary>Сейф <b>{used} / {props.slots}</b></summary>
         <p>Номера в сейфе защищены от продажи. Для продажи сначала извлеки номер.</p>

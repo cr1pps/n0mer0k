@@ -208,8 +208,8 @@ function PurchaseDialog({order, collection, onCancel, onBuy}:{
   </dialog>;
 }
 
-export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false }: {playMode?:boolean;initData:string;onBalance:(coins:number)=>void;onBack:()=>void}) {
-  const [view,setView]=useState<'cars'|'containers'>(playMode?'containers':'cars');
+export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false,initialView='cars' }: {initialView?:'cars'|'containers';playMode?:boolean;initData:string;onBalance:(coins:number)=>void;onBack:()=>void}) {
+  const [view,setView]=useState<'cars'|'containers'>(playMode?'containers':initialView);
   const [activeBox,setActiveBox]=useState(0);
   const stakeActive=useRef(false);
   const panel=useRef<HTMLElement>(null);
@@ -371,7 +371,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
       <button type="button" className="cc-back" disabled={busy} onClick={onBack}>Коллекция {collection?catalog.filter(c=>(collection.owned[c.id]??0)>0).length+' / '+catalog.length:''} ›</button>
     </div> : <>
     <div className="cc-screen-header"><button type="button" className="cc-back" disabled={busy} onClick={onBack} aria-label="Назад в гараж">‹ Назад</button><h2>Коллекция машин</h2></div>
-    <div className="cc-tabs" role="group" aria-label="Раздел коллекции"><button type="button" aria-pressed={view==='cars'} disabled={busy} onClick={()=>changeView('cars')}>Машины</button><button type="button" aria-pressed={view==='containers'} disabled={busy} onClick={()=>changeView('containers')}>Контейнеры</button></div>
+    <div className="cc-tabs" role="group" aria-label="Раздел коллекции"><button type="button" disabled={busy} onClick={onBack}>Номера</button><button type="button" aria-pressed={view==='cars'} disabled={busy} onClick={()=>changeView('cars')}>Машины</button><button type="button" aria-pressed={view==='containers'} disabled={busy} onClick={()=>changeView('containers')}>Контейнеры</button></div>
     </>}
     {!playMode&&view==='containers'&&<p className="cc-note cc-balance">Баланс: <b>{collection?.coins?.toLocaleString('ru-RU')??'—'} ₽</b></p>}
     {notice && <p className="cc-note" role="status">{notice}</p>}
@@ -400,7 +400,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false 
       {(Object.keys(tiers) as CarRarity[]).map(r=><button type="button" key={r} aria-pressed={filter===r} onClick={()=>chooseFilter(r)}>{tiers[r].label}</button>)}
     </div>
     {!shown.length&&<p className="cc-note">Нет автомобилей по выбранным фильтрам.</p>}
-    <div className="cc-grid cc-car-grid">{shown.map(car=>{const owned=marketCars?.filter(item=>item.car_id===car.id)??[];const available=owned.find(item=>!item.is_listed);const listed=owned.filter(item=>item.is_listed).length;const instances=attachments?.cars.filter(item=>item.car_id===car.id)??[];const decorated=instances.find(item=>item.plate)??instances.find(item=>!item.is_listed)??instances[0];return <article key={car.id} className="cc-card" style={{borderColor:tiers[car.rarity].color}}>
+    <div className="cc-grid cc-car-grid">{shown.map(car=>{const owned=marketCars?.filter(item=>item.car_id===car.id)??[];const available=owned.find(item=>!item.is_listed);const listed=owned.filter(item=>item.is_listed).length;const instances=attachments?.cars.filter(item=>item.car_id===car.id)??[];const decorated=instances.find(item=>item.plate)??instances.find(item=>!item.is_listed)??instances[0];return <article key={car.id} className="cc-card" style={{borderColor:tiers[car.rarity].color,"--car-accent":tiers[car.rarity].color} as CSSProperties}>
       <button type="button" className={'cp-inspect-button'+(collection&&!collection.owned[car.id]?' cp-inspect-locked':'')} aria-label={'Посмотреть '+car.name} disabled={busy} onClick={()=>openPicker(car.id,decorated?.id,'details')}><CarWithPlate id={car.id} name={car.name} plate={decorated?.plate} kind={decorated?.plate_kind} look={decorated?.build?.look}/><b>{car.name}</b></button>{decorated?.plate&&<small className="cp-assigned-caption">{decorated.plate}</small>}<small style={{color:tiers[car.rarity].color}}>{tiers[car.rarity].label}{(collection?.catalog_version??1)>=2&&legacyLegendary(car.id)?' · архив':''}</small><small>{collection ? (collection.owned[car.id] ? 'В коллекции: ×'+collection.owned[car.id] : 'Не получена') : '—'}</small>
       {listed>0&&<small>На рынке: ×{listed}</small>}
       {!!collection?.owned[car.id]&&<button type="button" className="cp-attach-button" disabled={busy} onClick={()=>openPicker(car.id,decorated?.id)}>{decorated?'Изменить номер':'Поставить номер'}</button>}

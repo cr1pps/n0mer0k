@@ -79,9 +79,9 @@ export function MoreMenu({initData,onReward,adminSession,state,level,xp,balance,
   <label className="hub-search"><input type="search" aria-label="Поиск по разделам" placeholder="Найти раздел" maxLength={70} value={query} onChange={e=>setQuery(e.target.value)}/></label>
   {!showHelp && !filtered.length && <p className="hub-empty">Ничего не найдено</p>}
   {([
-    {title:'Коллекция и торговля',ids:['race','casino','garage','market','upgrade','shop']},
+    {title:'Игровые режимы',ids:['race','casino','upgrade','world','business','craft']},
     {title:'Прогресс и события',ids:['daily','season','event','achievements','luck','prestige']},
-    {title:'Игровой мир',ids:['world','business','craft']},
+    {title:'Коллекция и торговля',ids:['garage','market','shop']},
     {title:'Другие разделы',ids:needle?['friends','settings']:[]}
 
    ] as {title:string;ids:Destination[]}[]).filter(group=>filtered.some(link=>group.ids.includes(link.id))).map(group=><section className="mh-section" key={group.title}><h3>{group.title}</h3><div className="mh-grid mh-menu-grid">
