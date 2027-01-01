@@ -168,9 +168,32 @@ Deno.serve(async (req) => {
     }
     const { data: player, error: playerError } = await db.from("players")
       .upsert({ telegram_id: user.id, username: user.username ?? null }, { onConflict: "telegram_id" })
-      .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until, vault_slots, vip_until, prestige_rank, season_tickets").single();
+      .select("id, telegram_id, username, coins, xp, level, total_plates, achievements, daily_bonus_at, four_hour_bonus_at, luck_until, vault_slots, vip_until, prestige_rank, season_tickets, plate_auto_sell").single();
     if (playerError) throw playerError;
 
+    if(action==="plate_auto_sell"){
+      if(typeof body.enabled!=="boolean")return jsonError("Выбери режим автопродажи",400);
+      const {data,error}=await db.from("players").update({plate_auto_sell:body.enabled}).eq("id",player.id).select("plate_auto_sell").single();
+      if(error)return jsonError("Не удалось сохранить настройку",409);
+      return Response.json(data,{headers:{...cors,"Cache-Control":"no-store"}});
+    }
+    if(action==="contract_state"){
+      const {data,error}=await db.rpc("contract_inventory",{p:player.id}).order("reward").order("id");
+      if(error)return jsonError("Не удалось загрузить номера",409);
+      return Response.json({plates:data,autoSell:player.plate_auto_sell},{headers:{...cors,"Cache-Control":"no-store"}});
+    }
+    if(action==="plate_contract"){
+      const ids=body.ids, rq=String(body.requestId??"");
+      if(!Array.isArray(ids)||ids.length!==5||new Set(ids).size!==5||
+        !ids.every(id=>Number.isSafeInteger(id)&&id>0)||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rq))
+        return jsonError("Выбери пять разных номеров",400);
+      const {data,error}=await db.rpc("plate_contract",{p:player.id,ids,rq});
+      if(error){
+        console.error("plate_contract",error.code);
+        return jsonError("Контракт не выполнен. Обнови список и проверь доступность номеров.",409);
+      }
+      return Response.json(data,{headers:{...cors,"Cache-Control":"no-store"}});
+    }
     if(action==="casino_state"||action==="casino_play"){
       const req=action==="casino_play"?{roundId:body.roundId,game:body.game,choice:body.choice,stake:body.stake}:null;
       const {data,error}=await db.rpc("casino_service",{uid:user.id,req});

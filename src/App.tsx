@@ -31,6 +31,7 @@ import { DailyMission } from './components/DailyMission';
 import { PlateUpgrade } from './components/PlateUpgrade';
 import { getPlateDisplay } from './components/GaragePlate';
 import { BatchResultsDialog } from './components/BatchResultsDialog';
+import {Contracts,SaleSwitch} from './components/Contracts';
 import {PlateAlbum} from './components/PlateAlbum';
 import { AchievementsPage } from './components/AchievementsPage';
 import { levelProgress } from './lib/levelProgress';
@@ -166,7 +167,7 @@ function garageRegion(item:{plate:string;kind?:PlateKind}){
   const code=getPlateDisplay(item.plate,item.kind).region;
   return code ? regionNames.get(code)??'' : '';
 }
-type BottomTab = 'album' | 'winter' | 'casino' | 'play' | 'garage' | 'market' | 'friends' | 'more' | 'luck' | 'event' | 'settings' | 'shop' | 'achievements' | 'upgrade' | 'season' | 'prestige' | 'world' | 'business' | 'craft';
+type BottomTab = 'contracts' | 'album' | 'winter' | 'casino' | 'play' | 'garage' | 'market' | 'friends' | 'more' | 'luck' | 'event' | 'settings' | 'shop' | 'achievements' | 'upgrade' | 'season' | 'prestige' | 'world' | 'business' | 'craft';
 type TopTab = 'numbers' | 'cars';
 
 function formatBonusCountdown(ms: number): string {
@@ -350,6 +351,18 @@ export default function App() {
       return [...rest.slice(0,2),entry];
     });
   },[]);
+  const [autoSell,setAutoSell]=useState(true);
+  const [savingSale,setSavingSale]=useState(false);
+  const salePrefs={auto:autoSell,saving:savingSale,toggle:async()=>{
+    if(savingSale||!tg?.initData)return;
+    setSavingSale(true);
+    try{
+      const r=await gameApi<{plate_auto_sell:boolean}>(tg.initData,'plate_auto_sell',{enabled:!autoSell});
+      setAutoSell(r.plate_auto_sell);
+      pushToast(r.plate_auto_sell?'Автопродажа включена':'Новые номера сохраняются в гараже','success');
+    }catch{pushToast('Не удалось изменить автопродажу','error');}
+    finally{setSavingSale(false);}
+  }};
   const currentToast=toasts[0];
   useEffect(()=>{
     if(!currentToast)return;
@@ -503,6 +516,7 @@ export default function App() {
   const fundsNotice = 'Недостаточно денег для открытия';
   const handleGenerate = useCallback((count: number = batch,useTicket=false,confirmed=false) => {
     if (generatingRef.current) return;
+    if (savingSale){pushToast('Сохраняем настройку автопродажи');return;}
     if (selectedCountry !== 'RU') { pushToast('Генерация для этой страны пока не подключена. Выбери Россию.', 'error'); return; }
     if (!tg?.initData) { pushToast('Открой приложение через Telegram', 'error'); return; }
 
@@ -637,6 +651,7 @@ export default function App() {
         }
         setIsRolling(false);
         const additions=response.items.filter(item=>item.album_new).length;
+        if(!additions&&resultRows.length===1&&resultRows[0].status==='garage')pushToast('Номер сохранён в гараже','success');
         if(additions)pushToast('Новые карточки в альбоме · +'+additions,'success');
         setBatchSummaryOpen(count > 1 || resultRows.some(row => row.status === 'pending'));
         if (response.player) {
@@ -724,7 +739,7 @@ export default function App() {
         generatingRef.current = false;
       }
     })();
-  }, [batch, balance, settings.confirmSpend, minimum, spinUnitCost, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, settings.haptics, settings.sound, dailyTheme, animate]);
+  }, [batch, balance, savingSale, settings.confirmSpend, minimum, spinUnitCost, selectedCountry, tg, pushToast, selectedKind, selectedRegion, regions, settings.haptics, settings.sound, dailyTheme, animate]);
 
 
   useEffect(() => {
@@ -807,6 +822,7 @@ export default function App() {
     setStartupError('');
     gameApi<{ is_admin?:boolean; player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress; new_year_daily_status?: NewYearDailyStatus; spin_prices?: SpinPrices }>(tg.initData, 'profile').then(async ({ is_admin, player, garage, luck_progress, new_year_daily_status, spin_prices }) => {
       if (cancelled) return;
+      setAutoSell(player.plate_auto_sell!==false);
       setAdminSession(is_admin===true?tg.initData:'');
       if (spin_prices) setSpinPrices(spin_prices);
       setBalance(Number(player.coins));
@@ -1198,7 +1214,9 @@ export default function App() {
 
       {bottomTab === 'play' ? renderTopPage() : bottomTab === 'shop' ? (
         <section className="shop-screen" aria-label="Магазин"><StarsShop tg={tg} state={shopState} refresh={refreshShop} onEquip={equipShop} error={shopError||(!shopInit?'Открой игру через Telegram':'')}/></section>
-      ) : bottomTab==='album'?<PlateAlbum initData={tg?.initData??''} onPlayer={applyAchievementPlayer} back={()=>setBottomTab('more')} choose={code=>{
+      ) : bottomTab==='contracts'?<Contracts initData={shopInit} animate={animate} sale={salePrefs} updateSale={setAutoSell}
+        back={()=>setBottomTab('more')} play={()=>{setTopTab('numbers');setBottomTab('play')}} sync={refreshUpgradeInventory}/>
+      : bottomTab==='album'?<PlateAlbum initData={tg?.initData??''} onPlayer={applyAchievementPlayer} back={()=>setBottomTab('more')} choose={code=>{
         if(generatingRef.current||batchSummaryOpen||pendingSpinCount!==null)return;
         setSelectedCountry('RU');setSelectedKind('civilian');setDailyTheme(null);setSelectedRegion(code);setTopTab('numbers');setBottomTab('play');
       }}/> : bottomTab === 'achievements' ? renderAchievements() : bottomTab==='season'?<SeasonPage onDaily={()=>setDailyMissionOpen(true)} initData={tg?.initData??''} onBalance={setBalance} onTickets={setSeasonTickets} onInventoryChanged={async()=>{if(!tg?.initData)return;const {player,garage,luck_progress}=await gameApi<{player:GamePlayer;garage:SavedPlate[];luck_progress:LuckProgress}>(tg.initData,'profile');setBalance(Number(player.coins));setXp(Number(player.xp));setLevel(Number(player.level));setAchievements(player.achievements||{});setSeasonTickets(Number(player.season_tickets??0));if(luck_progress)setLuckProgress(luck_progress);setGaragePlates(garage.map(g=>({id:Number(g.id),plate:g.plate,rarity:g.rarity as Rarity,reward:Number(g.reward),status:'garage' as const,kind:g.plate_kind as PlateKind,seasonalEventId:g.seasonal_event_id??null,isVault:Boolean(g.is_vault)})));}} onBack={()=>setBottomTab(lastMainTab.current)}/>:bottomTab==='prestige'?<PrestigePage initData={tg?.initData??''} onPlayer={p=>{applyAchievementPlayer(p);void refreshShop().catch(()=>{});}} onBack={()=>setBottomTab('more')}/>:bottomTab === 'upgrade' ? <PlateUpgrade initData={tg?.initData??''} plateKinds={Object.fromEntries(garagePlates.filter(p=>p.id!=null).map(p=>[String(p.id),p.kind??'civilian']))} animations={animate} onInventoryChanged={refreshUpgradeInventory} onBack={()=>setBottomTab('more')}/> : (
@@ -1219,6 +1237,7 @@ export default function App() {
             </div>
             <h3>Открытие номеров</h3>
             <div className="pref-box">
+              <SaleSwitch {...salePrefs}/>
               <button type="button" className="pref-toggle" role="switch" aria-checked={settings.confirmSpend} aria-label="Подтверждать открытие" onClick={()=>updateSetting('confirmSpend',!settings.confirmSpend)}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6z M8 12l3 3 5-6"/></svg>
                 <span><b>Подтверждать открытие</b><small>Показать цену перед списанием</small></span><i/>

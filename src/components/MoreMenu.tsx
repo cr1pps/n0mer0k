@@ -6,7 +6,7 @@ import './MoreMenu.css';
 import { HelpCenter } from './HelpCenter';
 
 const AdminPanel=lazy(()=>import('./AdminPanel'));
-type Destination = 'album'|'casino'|'race'|'play'|'garage'|'market'|'friends'|'luck'|'event'|'settings'|'shop'|'achievements'|'upgrade'|'daily'|'season'|'prestige'|'world'|'business'|'craft';
+type Destination = 'contracts'|'album'|'casino'|'race'|'play'|'garage'|'market'|'friends'|'luck'|'event'|'settings'|'shop'|'achievements'|'upgrade'|'daily'|'season'|'prestige'|'world'|'business'|'craft';
 type IconName = Destination|'arrow'|'lock'|'plate'|'wallet';
 const paths: Record<IconName,string> = {
  casino:'M3 7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4ZM7.5 7.5h1m7 0h1M12 12h.1m-4.6 4.5h1m7 0h1',
@@ -26,6 +26,7 @@ const paths: Record<IconName,string> = {
  prestige:'M3 5l9 8 9-8-4 12-5 4-5-4Z',
  daily:'M8 3v4m8-4v4M3 9h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm4 10 2 2 4-4',
  upgrade:'M3 17h5l4-5 4 2 5-9m-6 0h6v6M4 21h16',
+ contracts:'M6 3h12v18H6zM9 8h6M9 12h6M9 16l2 2 4-4',
  album:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9h4m6 0h4',
  achievements:'M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4m-5 3v5m-4 2h8',
  arrow:'m9 6 6 6-6 6',
@@ -51,6 +52,7 @@ const links: {id:Destination;title:string;description:string;tone:string}[] = [
  {id:'prestige',title:'Возрождение',description:'Постоянные бонусы',tone:'purple'},
  {id:'achievements',title:'Достижения',description:'Цели и награды',tone:'gold'},
  {id:'luck',title:'Удача',description:'Бонусы за открытия',tone:'green'},
+ {id:'contracts',title:'Контракты',description:'Обмен 5 в 1',tone:'gold'},
  {id:'album',title:'Альбом',description:'Коллекция спецсерий',tone:'gold'},
  {id:'garage',title:'Гараж',description:'Номера и авто',tone:'blue'},
  {id:'market',title:'Рынок',description:'Торговля и аукцион',tone:'cyan'},
@@ -83,7 +85,7 @@ export function MoreMenu({initData,onReward,adminSession,state,level,xp,balance,
   {([
     {title:'Игровые режимы',ids:['race','casino','upgrade','world','business','craft']},
     {title:'Прогресс и события',ids:['daily','season','event','achievements','luck','prestige']},
-    {title:'Коллекция и торговля',ids:['album','garage','market','shop']},
+    {title:'Коллекция и торговля',ids:['contracts','album','garage','market','shop']},
     {title:'Другие разделы',ids:needle?['friends','settings']:[]}
 
    ] as {title:string;ids:Destination[]}[]).filter(group=>filtered.some(link=>group.ids.includes(link.id))).map(group=><section className="mh-section" key={group.title}><h3>{group.title}</h3><div className="mh-grid mh-menu-grid">
