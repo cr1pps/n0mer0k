@@ -1,0 +1,26 @@
+.nm-page,.nm-page article,.nm-head{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;min-width:0}
+.nm-page{font-size:14px;color:#eff1fc;text-align:left;padding-bottom:90px}
+.market-compact button.nm-entry,.nm-cover{background:radial-gradient(ellipse at 90% 80%,#493163 0,transparent 65%),linear-gradient(120deg,#14192d,#241735);border:1px solid #524573;border-radius:14px;color:#eee6ff}
+.market-compact button.nm-entry{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;min-height:44px;margin:5px 0 9px;padding:8px 12px;font:650 13px system-ui}
+.nm-entry small{font-size:11px;color:#d0bafc}
+.nm-cover{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:13px;padding:15px}
+.nm-page h3{font:italic 850 22px system-ui;margin:3px 0}
+.nm-page .nm-time,.nm-page .nm-line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.nm-time{grid-column:1/-1;font-size:13px}
+.nm-time b{color:#ffe2a7;font:700 18px monospace}
+.nm-page p,.nm-page small,.nm-page details{font-size:12px;line-height:1.45;color:#bec4db;margin:0}
+.nm-page>div:empty{display:none}
+.nm-page article,.nm-page details{background:#161a24;border:1px solid #313747;border-radius:14px;padding:12px}
+.nm-page summary{cursor:pointer;color:#dacbff;font-weight:650}
+.nm-page details p{margin-top:8px}
+.nm-line>b{padding:4px 9px;border-radius:9px;color:#9af5cf;background:#15322c}
+.nm-line .n0-garage-license{width:min(53%,196px)!important;height:auto!important;max-width:100%}
+.nm-price{display:grid;gap:3px;text-align:right;font-variant-numeric:tabular-nums;margin-left:auto}
+.nm-price strong{font-size:clamp(12px,3.6vw,16px);color:#ffdb97}
+.nm-price s{color:#a6aac1;font-size:11px}
+.nm-page button{border-radius:10px;background:#efd099;color:#211911;border:0;font:700 13px system-ui;min-height:40px;padding:6px 12px}
+.nm-page .nm-cover button,.nm-page article button:disabled{background:#303344;color:#d6d8e6;opacity:1}
+.nm-page .nm-cover button{font-size:19px}
+.nm-page article[data-taken=true]{opacity:.7}
+.nm-page [role=alert]{color:#ffa79e}
+.nm-page [role=status]{color:#93e9c1}

@@ -1,3 +1,4 @@
+import {NightMarket} from './NightMarket';
 import {CollectorShowcase,type Showcase} from './CollectorShowcase';
 import { LicensePlate } from './LicensePlate';
 import { MARKET_RARITY_NAMES as rarityNames, MARKET_RARITY_COLORS as rarityColors } from '../config/plateRarities';
@@ -69,7 +70,7 @@ export async function marketApi(
 
 
 
-type MarketTab = 'showcase' | 'bids' | 'mine' | 'trades';
+type MarketTab = 'showcase' | 'bids' | 'mine' | 'trades' | 'night';
 type MarketType = 'plate' | 'car';
 type TypeFilter = MarketTypeFilter;
 const pageSize = 30;
@@ -137,7 +138,7 @@ export function Market({ initData, onRefresh, openProfile }: MarketProps) {
     const token=++generation.current;
     moreLock.current=false;
     setMoreLoading(false);setError('');setNext({});setItems([]);
-    if(tab==='bids'||tab==='trades'){setLoading(false);return;}
+    if(tab==='bids'||tab==='trades'||tab==='night'){setLoading(false);return;}
     setLoading(true);
     const types:MarketType[]=itemType==='all'?['plate','car']:[itemType];
     const timer=setTimeout(async()=>{
@@ -247,7 +248,10 @@ export function Market({ initData, onRefresh, openProfile }: MarketProps) {
     <div className="mk-tabs" role="group" aria-label="Раздел рынка">
       {([['showcase','Витрина','▦'],['bids','Аукцион','⚖'],['mine','Мои лоты','▤'],['trades','Обмены','⇄']] as const).map(([id,label,icon])=><button type="button" key={id} className={'mk-nav-'+id} aria-pressed={tab===id} onClick={()=>{setTab(id);setNotice('');}}><span aria-hidden="true">{icon}</span>{label}</button>)}
     </div>
-    {tab==='trades'?<FriendsPage tradesOnly initData={initData} onBalance={()=>{}} onChanged={()=>{setReload(v=>v+1);return onRefresh();}}/>:tab==='bids'?<AuctionPage initData={initData} onChanged={()=>{setReload(v=>v+1);void onRefresh();}}/>:<>
+    {(tab==='showcase'||tab==='night')&&<button type="button" className="nm-entry" aria-expanded={tab==='night'} onClick={()=>{setTab(tab==='night'?'showcase':'night');setNotice('');}}>
+      {tab==='night'?'‹ Вернуться к витрине':'☾ Ночной рынок'}<small>{tab==='night'?'Рынок игроков':'22:00–06:00 МСК ›'}</small>
+    </button>}
+    {tab==='night'?<NightMarket key={initData} load={order=>marketApi(initData,order?'night_buy':'night_state',order)} sync={onRefresh}/>:tab==='trades'?<FriendsPage tradesOnly initData={initData} onBalance={()=>{}} onChanged={()=>{setReload(v=>v+1);return onRefresh();}}/>:tab==='bids'?<AuctionPage initData={initData} onChanged={()=>{setReload(v=>v+1);void onRefresh();}}/>:<>
       <div className="mk-searchbar">
         <input type="search" maxLength={100} aria-label="Поиск лотов" value={search} placeholder="Поиск: 777, BMW…" onChange={e=>setSearch(e.target.value)}/>
         <select aria-label="Сортировка" value={sort} onChange={e=>setSort(e.target.value as MarketSort)}>

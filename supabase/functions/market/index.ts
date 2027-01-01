@@ -168,6 +168,20 @@ Deno.serve(async (req) => {
 
     switch (body.action) {
 
+      case "night_state":
+      case "night_buy": {
+        const buying=body.action==="night_buy";
+        const {slot,period,plate,price}=body;
+        if(buying&&(!Number.isInteger(slot)||slot<1||slot>6||typeof period!=="string"||
+          !/^\d{10}$/.test(period)||typeof plate!=="string"||plate.length>16||
+          !Number.isSafeInteger(price)||price<=0))return json({success:false,error:"Проверь предложение"},400);
+        const {data,error}=await supabase.rpc("night_market",{
+          p:player.id,wanted:buying?slot:null,expected:buying?period:null,
+          item:buying?plate:null,quote:buying?price:null
+        });
+        if(error)return json({success:false,error:error.code==="P0001"?error.message:"Не удалось обновить ночной рынок"},409);
+        return json({success:true,data});
+      }
       case "wallet": {
         const {data,error}=await supabase.from("market_wallets").select("balance").eq("player_id",player.id).maybeSingle();
         if(error) throw error;
