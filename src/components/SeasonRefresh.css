@@ -24,3 +24,14 @@
 #root .reference-app .se-refresh-row button{min-height:34px;padding:5px 8px;border:1px solid #343b49;border-radius:8px;background:#1c212b;color:#f1d58a;font-size:11px}
 #root .reference-app .se-compact .se-c-empty{background:#151922;border-color:#343b49}
 #root .reference-app .se-compact button:focus-visible{outline:2px solid #f1d58a;outline-offset:1px}
+
+.reference-app .se-compact .pass-step{grid-template-columns:44px minmax(0,1fr) auto}
+.pass-art{position:relative;margin-bottom:5px}
+.pass-art span{position:absolute;bottom:-6px;right:-2px;min-width:20px;padding:2px 4px;border:1px solid #515970;background:#111623;color:white;text-align:center;font:bold 11px/13px system-ui;border-radius:8px}
+.reference-app .season-aurora{overflow:hidden}
+.aurora-preview{display:flex;align-items:center;position:relative;background:radial-gradient(ellipse at 78% 55%,#176e82 0%,transparent 48%),linear-gradient(110deg,#131e32,#22183e);padding:12px;margin:-12px -12px 4px;min-height:90px;overflow:hidden}
+.aurora-preview>div{display:grid;gap:3px;position:relative;z-index:1}
+.aurora-preview small{font:bold 9px system-ui;color:#88fff6;letter-spacing:.4px}
+.aurora-preview b{font:italic 900 24px system-ui;color:white}
+.aurora-preview span{font:11px system-ui;color:#cee1ee}
+.aurora-preview img{position:absolute;right:2%;width:44%;max-width:150px;filter:drop-shadow(0 6px 6px #02031d)}

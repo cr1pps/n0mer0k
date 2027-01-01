@@ -6,6 +6,7 @@ import {validCarMount, type CarMountAnchor} from './carMountGeometry';
 // measured per model; fall back to the matching legacy geometry if absent.
 const frontImages=import.meta.glob<string>('../assets/cars-front-v2/*.webp',{eager:true,query:'?url',import:'default'});
 const frontAnchors:Record<string,CarMountAnchor>={
+  aurora_21: [50, 50, 66.1, 24.5, 0],
   lada_niva: [50, 50.184, 68.508, 19.89, 0],
   uaz_bukhanka: [50, 49.823, 68.816, 16.784, 0],
   vw_transporter_t1: [50, 50.089, 74.018, 17.857, 0],

@@ -51,6 +51,7 @@ const newCars: typeof cars = [
   {id:'porsche_918',name:'Porsche 918 Spyder',rarity:'legendary'},
 ];
 const addedCars:typeof cars=[
+  {id:'aurora_21',name:'Aurora 21',rarity:'legendary'},
   {id:'lada_vesta',name:'Lada Vesta',rarity:'common'},
   {id:'kia_rio',name:'Kia Rio',rarity:'common'},
   {id:'hyundai_solaris',name:'Hyundai Solaris',rarity:'common'},
