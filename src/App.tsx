@@ -1,3 +1,4 @@
+import {historicalSeries,seriesFactor,seriesHint} from './lib/historicalSeries';
 import {DailyLottery} from './components/DailyLottery';
 import {LuxIcon} from './components/LuxIcon';
 import {LiveFeed} from './components/LiveFeed';
@@ -1001,7 +1002,7 @@ export default function App() {
           <div className="lux-value"><small>{isRolling?'Оценка':batchResults[0]?.plate===plate?'Стоимость номера':'Пример номера'}</small>{(isRolling||batchResults[0]?.plate===plate)&&<RewardLabel amount={liveDisplayedReward} animate={animate&&!skipRollingRef.current&&(isRolling||!!litSpin)}/>}</div>
         </div>
         <div className="plate-bonus-list compact-plate-bonuses" aria-live="polite">
-          <span>{matchedSeries ? 'Спецсерия '+matchedSeries+' ×3' : themeSeries ? 'Серия «'+themeSeries+'»' : plateBonuses.length ? plateBonuses.slice(0,2).map(b=>b.label).join(' · ') : isRolling ? 'Комбинация формируется…' : 'Особых комбинаций нет'}</span>
+          <span>{matchedSeries ? matchedSeries+' ×'+seriesFactor(matchedSeries) : themeSeries ? 'Серия «'+themeSeries+'»' : plateBonuses.length ? plateBonuses.slice(0,2).map(b=>b.label).join(' · ') : isRolling ? 'Комбинация формируется…' : 'Особых комбинаций нет'}</span>
           {isRolling && <button type="button" onClick={() => { skipRollingRef.current = true; }}>Пропустить прокрутку</button>}
           {!isRolling && <button type="button" style={{background:'transparent',color:'#f4d18c',border:0,padding:'6px',fontSize:12}} onClick={()=>comboRef.current?.showModal()}>Комбинации ({plateBonuses.length+(matchedSeries?1:0)+(themeSeries?1:0)}) ›</button>}
         </div>
@@ -1013,10 +1014,10 @@ export default function App() {
               {themeSeries && <div><span>Игровая серия</span><b>{themeSeries}</b></div>}
               {!themeSeries && !matchedSeries && !plateBonuses.length && <div>Особых сочетаний букв и цифр нет</div>}
               {batchResults[0]?.collectible && batchResults[0]?.plate===plate && <div><span>Коллекционный номер</span><b>Повторно не выпадет</b></div>}
-              {matchedSeries && <div><span>Спецсерия {matchedSeries}</span><b>×3 к цене</b></div>}
+              {matchedSeries && <div><span>{historicalSeries.has(matchedSeries)?'Историческая серия':'Спецсерия'} {matchedSeries}</span><b>×{seriesFactor(matchedSeries)} к цене</b></div>}
               <div><span>{batchResults[0]?.plate===plate?'Цена номера':'Пример номера'}</span><b>{batchResults[0]?.plate===plate ? displayedReward.toLocaleString('ru-RU')+' ₽' : '—'}</b></div>
             </div>
-            <p className="market-sell-note">Бонусы букв и цифр повышают оценку с учётом редкости. Чем выше оценка, тем меньше прибавка от следующего бонуса. Спецсерия утраивает итоговую цену.</p>
+            <p className="market-sell-note">Бонусы букв и цифр повышают оценку с учётом редкости. Чем выше оценка, тем меньше прибавка от следующего бонуса. Региональная спецсерия даёт ×3, точное историческое совпадение — ×10 вместо ×3. Бонус уже включён в цену.</p>
           </div>
         </dialog>
         <div className="lux-controls">
@@ -1211,7 +1212,7 @@ export default function App() {
                   const series=regionalSeries(item.plate,kind);
                   return <>
                     <strong>{[PLATE_KINDS.find(k=>k.id===kind)?.name,garageRegion(item)].filter(Boolean).join(' · ')}</strong>
-                    {series&&<div>Спецсерия {series}<b>×3</b></div>}
+                    {series&&<div>{historicalSeries.has(series)?'Историческая серия':'Спецсерия'}<b>{series}</b></div>}
                     {bonuses.map((bonus,i)=><div key={i}>{bonus.label}<b>×{bonus.multiplier.toLocaleString('ru-RU')}</b></div>)}
                     {!series&&!bonuses.length&&<span>Особых комбинаций нет</span>}
                   </>;
@@ -1299,7 +1300,7 @@ export default function App() {
        <div className="kind-list">{PLATE_KINDS.map(x=>{
         const sample=seriesExample(x.id,exampleIndex,selectedRegion);
         return <button key={x.id} className={selectedKind===x.id?'chosen':''} onClick={()=>{setDailyTheme(null);setChosenExample(exampleIndex);setSelectedKind(x.id);setKindModalOpen(false);}}><LicensePlate plate={sample.plate} kind={x.id} className="n0-kind-license"/><span><b>{x.name}</b>{x.id!=='civilian'&&<small className="kind-combo-hint" title={specialPlateExamples(x.id).join(' · ')}>{specialPlateExamples(x.id).length} особых комбинаций</small>}<small>{sample.name}</small></span>{selectedKind===x.id&&<i>✓</i>}</button>})}</div><button className="region-entry" onClick={()=>{setKindModalOpen(false);setRegionModalOpen(true);}}>📍 Регион: {selectedRegion} <span>›</span></button></GameDialog>}
-      {regionModalOpen && <GameDialog title="Регион" variant="selector-sheet region-sheet" onClose={()=>setRegionModalOpen(false)}><p>{selectedKind==='civilian' ? <>Блатные номера и спецсерии · {specialCount} сочетание букв и региона. Введи серию, например АМР, чтобы найти регионы с бонусом ×3.</> : 'Номера выпадут только выбранного региона.'}</p><input className="region-search" value={regionSearch} onChange={e=>setRegionSearch(e.target.value)} placeholder="Код, название или серия"/><div className="region-options"><button className={selectedRegion==='*'?'chosen':''} onClick={()=>{setSelectedRegion('*');setRegionModalOpen(false);}}><b>🎲</b><span><strong>Любой регион</strong><small>Случайный регион</small></span></button>{REGIONS.filter(x=>(x.code+' '+x.name).toLowerCase().includes(regionSearch.trim().toLowerCase()) || (selectedKind==='civilian' && specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()))).map(x=><button key={x.code} className={selectedRegion===x.code?'chosen':''} onClick={()=>{setSelectedRegion(x.code);setRegionModalOpen(false);}}><b>{x.code}</b><span><strong>{x.name}</strong>{selectedKind==='civilian' && specialByRegion.has(x.code) && <small>{specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()) ? regionSearch.trim().toUpperCase() : specialByRegion.get(x.code)?.slice(0,3).join(' · ')} ×3</small>}</span></button>)}</div><small className="wallet-note">Кошелёк: {balance.toLocaleString('ru-RU')} ₽</small></GameDialog>}
+      {regionModalOpen && <GameDialog title="Регион" variant="selector-sheet region-sheet" onClose={()=>setRegionModalOpen(false)}><p>{selectedKind==='civilian' ? <>Спецсерии · {specialCount} сочетаний. Исторические пары дают ×10, остальные региональные — ×3. Ищи по буквам или выбери серию ниже.</> : 'Номера выпадут только выбранного региона.'}</p>{selectedKind==='civilian'&&<div style={{display:'flex',flexWrap:'wrap',gap:6,padding:'8px 0'}}>{Array.from(new Set([...historicalSeries].map(pair=>pair.split(' ')[0]))).map(code=><button type="button" key={code} aria-pressed={regionSearch===code} style={{color:regionSearch===code?'#17120c':'#ffdc91',background:regionSearch===code?'#ffdc91':'#28272a',borderRadius:9,padding:'8px 12px',border:'1px solid #685132'}} onClick={()=>setRegionSearch(regionSearch===code?'':code)}>{code}</button>)}</div>}<input className="region-search" value={regionSearch} onChange={e=>setRegionSearch(e.target.value)} placeholder="Код, название или серия"/><div className="region-options"><button className={selectedRegion==='*'?'chosen':''} onClick={()=>{setSelectedRegion('*');setRegionModalOpen(false);}}><b>🎲</b><span><strong>Любой регион</strong><small>Случайный регион</small></span></button>{REGIONS.filter(x=>(x.code+' '+x.name).toLowerCase().includes(regionSearch.trim().toLowerCase()) || (selectedKind==='civilian' && specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()))).sort((a,b)=>selectedKind==='civilian'?Number(historicalSeries.has(regionSearch.trim().toUpperCase()+' '+b.code))-Number(historicalSeries.has(regionSearch.trim().toUpperCase()+' '+a.code)):0).map(x=><button key={x.code} className={selectedRegion===x.code?'chosen':''} onClick={()=>{setSelectedRegion(x.code);setRegionModalOpen(false);}}><b>{x.code}</b><span><strong>{x.name}</strong>{selectedKind==='civilian' && specialByRegion.has(x.code) && <small>{seriesHint(x.code,specialByRegion.get(x.code)??[],regionSearch)}</small>}</span></button>)}</div><small className="wallet-note">Кошелёк: {balance.toLocaleString('ru-RU')} ₽</small></GameDialog>}
       {streakOpen&&loginStreak&&<LoginStreak initData={tg?.initData??''} initial={loginStreak} onBalance={setBalance} onClose={()=>setStreakOpen(false)}/>}
       {dailyMissionOpen&&!streakOpen&&<DailyMission onPlay={()=>{setDailyMissionOpen(false);setTopTab('numbers');setBottomTab('play');}} initData={tg?.initData??''} onClose={()=>setDailyMissionOpen(false)} onBalance={setBalance}/>}
     </div>
