@@ -252,7 +252,7 @@ export default function App() {
   const [plates, setPlates] = useState<string[]>([]);
   const [isRolling, setIsRolling] = useState(false);
   const [dropRarity, setDropRarity] = useState<Rarity>('common');
-  const [displayedReward, setDisplayedReward] = useState(RARITIES.common.reward);
+  const [rollingReward, setRollingReward] = useState(0);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [countryModalOpen,setCountryModalOpen]=useState(false);
   const [chosenExample,setChosenExample]=useState<number|null>(null);
@@ -313,7 +313,8 @@ export default function App() {
   const [batchSummaryOpen, setBatchSummaryOpen] = useState(false);
   const [pendingSpinCount, setPendingSpinCount] = useState<number | null>(null);
   const [balance, setBalance] = useState(50000);
-  const [balanceGains, setBalanceGains] = useState<Array<{ id: number; amount: number }>>([]);
+  const [balanceGain,setBalanceGain]=useState<{id:number;amount:number}|null>(null);
+  const previousBalance=useRef<number|null>(null);
   const balanceGainIdRef = useRef(0);
   const [claimingBonus, setClaimingBonus] = useState<'daily_bonus' | 'four_hour_bonus' | null>(null);
   const [bonusCooldowns, setBonusCooldowns] = useState<{ daily_bonus: string | null; four_hour_bonus: string | null }>({ daily_bonus: null, four_hour_bonus: null });
@@ -371,8 +372,23 @@ export default function App() {
   },[currentToast,dismissToast]);
   useLayoutEffect(()=>{
     setToasts(prev=>prev.filter(t=>t.type==='error'));
-    setBalanceGains([]);
+    setBalanceGain(null);
   },[bottomTab,topTab,garageView]);
+  // Ignore the initial profile. Settle a batch once the result dialog is closed.
+  useLayoutEffect(()=>{
+    if(startupProfile!=='ready'){previousBalance.current=null;return;}
+    if(isRolling||batchSummaryOpen)return;
+    const before=previousBalance.current;
+    previousBalance.current=balance;
+    if(before!==null&&before!==balance&&Number.isFinite(balance-before)){
+      setBalanceGain({id:++balanceGainIdRef.current,amount:balance-before});
+    }
+  },[balance,isRolling,batchSummaryOpen,startupProfile]);
+  useEffect(()=>{
+    if(!balanceGain)return;
+    const timer=window.setTimeout(()=>setBalanceGain(null),1900);
+    return ()=>window.clearTimeout(timer);
+  },[balanceGain]);
   const feedback=<Toast toasts={toasts} onDismiss={dismissToast}/>;
 
   const persistProgress = useCallback(async (payload: { coinsDelta?: number; xpDelta?: number; platesDelta?: number; foundRarities?: string[] }) => {
@@ -534,6 +550,7 @@ export default function App() {
     generatingRef.current = true;
     const revision=++spinRevision.current;
     skipRollingRef.current = !animate;
+    setRollingReward(0);
     setIsRolling(true);
     // Keep the plate blank while the server chooses the authoritative result.
     // The animation will reveal that exact result instead of showing a fake plate first.
@@ -572,7 +589,6 @@ export default function App() {
           for(let done=1; ; done++){
             const left=response.tickets;
             if(typeof left==='number') setSeasonTickets(left);
-            setBalance(Number(response.player.coins));
             if(!left || done>=count || stopTickets.current) break;
             setTicketRun({done,total:count});
             try {
@@ -625,7 +641,9 @@ export default function App() {
         if(!skipRollingRef.current)setRollingSymbols(finalPlateSymbols.map(randomSymbol));
         setRevealedSymbolCount(0);
         setDropRarity(resultRows[0]?.rarity ?? 'common');
-        setDisplayedReward(resultRows[0]?.reward ?? RARITIES.common.reward);
+        const finalReward=resultRows[0]?.reward??0;
+        const reelCount=finalPlateSymbols.filter(symbol=>/[0-9А-ЯЁ]/.test(symbol)).length;
+        let locked=0;
 
         // Show the net result only after the plate is fully revealed.
         for (let index = 0; index < finalPlateSymbols.length; index += 1) {
@@ -642,6 +660,9 @@ export default function App() {
           }
           if (skipRollingRef.current) break;
           setRollingSymbols((current) => current.map((symbol, symbolIndex) => symbolIndex === index ? finalPlateSymbols[index] : symbol));
+          // Advance only when a real character locks, never on random reel frames.
+          locked++;
+          setRollingReward(Math.floor(finalReward*locked/reelCount));
           await new Promise<void>((resolve) => window.setTimeout(resolve, 24));
         }
         // Skipping only ends the visual reveal; the server-generated result stays unchanged.
@@ -654,19 +675,7 @@ export default function App() {
         if(!additions&&resultRows.length===1&&resultRows[0].status==='garage')pushToast('Номер сохранён в гараже','success');
         if(additions)pushToast('Новые карточки в альбоме · +'+additions,'success');
         setBatchSummaryOpen(count > 1 || resultRows.some(row => row.status === 'pending'));
-        if (response.player) {
-          const updatedBalance = Number(response.player.coins);
-          // Unsold plates are assets, not cash. Show their potential result in the summary.
-          const gained = response.auto_sale - response.spent;
-          setBalance(updatedBalance);
-          if (resultRows.every(row => row.status === 'sold')) {
-            const gainId = ++balanceGainIdRef.current;
-            setBalanceGains((current) => [{ id: gainId, amount: gained }, ...current].slice(0, 3));
-            window.setTimeout(() => {
-              setBalanceGains((current) => current.filter((gain) => gain.id !== gainId));
-            }, 1900);
-          }
-        }
+        if(response.player)setBalance(Number(response.player.coins));
         if (animate && !skipRollingRef.current) setLitSpin(revision);
         if (settings.haptics) {
           // A batch receives one result cue, based on its highest rarity.
@@ -1039,14 +1048,8 @@ export default function App() {
   const themeSeries=!isRolling&&batchResults[0]?.plate===plate?seriesName(activePlateKind,plateDisplay.body):undefined;
   const matchedSeries = !isRolling && batchResults[0]?.plate===plate ? regionalSeries(plate, activePlateKind) : '';
   const plateBonuses = getPlateBonuses(livePlateValue, activePlateKind);
-  const plateMultiplier = plateBonuses.reduce((total, bonus) => total * bonus.multiplier, 1);
-  const previewReward = spinPrices
-    ? Math.round(spinPrices[dropRarity].base * (1 + 3 * plateMultiplier / (20 + plateMultiplier)))
-      * (activePlateKind !== 'civilian' && dropRarity === 'epic' ? 1.4 : 1)
-    : RARITIES[dropRarity].reward * plateMultiplier;
-  const liveDisplayedReward = isRolling
-    ? Math.round(previewReward)
-    : displayedReward;
+  const displayedReward = batchResults[0]?.plate===plate ? batchResults[0].reward : 0;
+  const liveDisplayedReward = isRolling ? rollingReward : displayedReward;
   const previewRarity = !plates.length && !isRolling && selectedKind==='civilian' ? 'mythic' : dropRarity;
   const rarityInfo = RARITIES[previewRarity];
 
@@ -1075,7 +1078,9 @@ export default function App() {
         </div>
         <div className={`lux-outcome rarity-${previewRarity} `} style={{'--home-rarity-tone':rarityInfo.color} as CSSProperties}>
           <span className="lux-rarity"><i aria-hidden="true"/>{rarityInfo.name}</span>
-          <div className="lux-value"><small>{isRolling?'Оценка':batchResults[0]?.plate===plate?'Стоимость номера':'Пример номера'}</small>{(isRolling||batchResults[0]?.plate===plate)&&<RewardLabel amount={liveDisplayedReward} animate={animate&&!skipRollingRef.current&&(isRolling||!!litSpin)}/>}</div>
+          <div className="lux-value"><small>{!isRolling&&batchResults[0]?.plate===plate?'Стоимость номера':'Оценка'}</small>
+            <RewardLabel amount={liveDisplayedReward} animate={animate&&isRolling&&rollingReward>0&&!skipRollingRef.current}/>
+          </div>
         </div>
         <div className="plate-bonus-list compact-plate-bonuses" aria-live="polite">
           <span>{matchedSeries ? matchedSeries+' ×'+seriesFactor(matchedSeries) : themeSeries ? 'Серия «'+themeSeries+'»' : plateBonuses.length ? plateBonuses.slice(0,2).map(b=>b.label).join(' · ') : isRolling ? 'Комбинация формируется…' : 'Особых комбинаций нет'}</span>
@@ -1196,7 +1201,7 @@ export default function App() {
       {['play','garage','market','event','more'].includes(bottomTab)&&<header className="lux-head">
         <button className="lux-logo" onClick={()=>setBottomTab('more')}><i>///</i> N0MEROK</button>
         <button className="lux-level" title={levelProgress(xp,level).percent+"%"} onClick={()=>setBottomTab('achievements')}>Ур. {level}</button>
-        <div className="lux-cash" role="button" tabIndex={0} onClick={()=>setBottomTab('shop')} onKeyDown={e=>{if(e.key==='Enter')setBottomTab('shop')}}><b>{balance.toLocaleString('ru-RU').replace(/\s/g, ' ')}&nbsp;₽</b><div className="balance-gains" aria-live="polite">{balanceGains.map((gain) => <span key={gain.id} className={gain.amount < 0 ? "balance-gain spin-loss" : "balance-gain"}>{formatDelta(gain.amount)}</span>)}</div></div>
+        <div className="lux-cash" role="button" tabIndex={0} onClick={()=>setBottomTab('shop')} onKeyDown={e=>{if(e.key==='Enter')setBottomTab('shop')}}><b>{balance.toLocaleString('ru-RU').replace(/\s/g, ' ')}&nbsp;₽</b><div className="cash-change" aria-live="polite" aria-atomic="true">{balanceGain&&<span key={balanceGain.id} data-loss={balanceGain.amount<0}>{formatDelta(balanceGain.amount)}</span>}</div></div>
       <button className="lux-star" aria-label="Удача и прогресс" onClick={()=>setBottomTab('luck')}><LuxIcon name="luck"/></button></header>}
       {bottomTab==='play'&&<div className="lux-mode">
         <nav className="play-switch" aria-label="Режим игры" data-mode={bottomTab==='play'?topTab:''}>
