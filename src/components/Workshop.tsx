@@ -122,7 +122,7 @@ export function Workshop({id,draft,change,close,initData,owned,sync}:{initData:s
  const [tab,setTab]=useState(0),[error,setError]=useState(''),[busy,setBusy]=useState(false),[confirm,setConfirm]=useState(false);
  const labels=[paintNames,['Без плёнки','Светлая','Средняя','Тёмная'],rims,NEON_TONES.map(t=>t.label),
   ['Без крыла','Спорт','Гран-при','Эво'],['Заводской','Карбон','Красный','Трек'],
-  ['Без винила','Полосы','Шеврон','Гранж'],['Штатные','Лёд','Янтарь','Сирень'],['Штатная','Низкая','Спорт','Ультра']][tab];
+  ['Без винила','Полосы','Шеврон','Гранж','Финиш','Искра','Орбита'],['Штатные','Лёд','Янтарь','Сирень','Мята','Роза'],['Штатная','Низкая','Спорт','Ультра']][tab];
  const field=fields[tab];
  const price=50000*fields.filter(k=>draft[k]&&!owned.includes(k+draft[k])).length;
  async function apply(){

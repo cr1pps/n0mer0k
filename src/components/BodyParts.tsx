@@ -90,13 +90,19 @@ export const FrontParts=memo(function FrontParts({model,look,hood}:{model:string
  if(!geometry[model])return null;
  const [x,y,end,w,lip]=geometry[model];
  const {kit,lamps,vinyl}=look;
- const color=['','#7bdcff','#ffb23d','#c796ff'][lamps];
+ const color=['','#7bdcff','#ffb23d','#c796ff','#52ffcf','#ff6597'][lamps];
  const bar=model==='tesla_cybertruck';
  const round=['lada_niva','bmw_e30','bmw_e34','lamborghini_miura','uaz_bukhanka','vw_transporter_t1','mercedes_amg_g63','mazda_mx5_na','mercedes_benz_300_sl','porsche_911_gt3_rs'].includes(model);
  return <g transform={`scale(${unit}) translate(60 0)`} pointerEvents="none">
   {vinyl>0&&<g transform={`translate(0 ${hood+1}) scale(1 ${Math.max(4,end-hood-1)/12})`} opacity=".9">
    {vinyl===1&&<path fill="#f4f6ff" d="M-7 0H-1V12H-9ZM1 0H7L9 12H1Z"/>}
    {vinyl===2&&<><path fill="#101521" d="M-18 0H18L9 12H-9Z"/><path stroke="#ffb333" strokeWidth="1.6" d="M-14 1L0 10L14 1M-7 0L0 4L7 0" fill="none"/></>}
+   {vinyl===4&&<g transform="translate(-6 0) skewX(-10)">
+     <rect width="12" height="12" fill="#fff"/>
+     {Array.from({length:8},(_,i)=><rect key={i} x={3*(2*(i%2)+Math.floor(i/2)%2)} y={3*Math.floor(i/2)} width="3" height="3" fill="#11151e"/>)}
+   </g>}
+   {vinyl===5&&<path d="M1 0H10L2 5H8L-8 12L-2 7H-10Z" fill="#ffdf44" stroke="#191924" strokeWidth=".8"/>}
+   {vinyl===6&&<g stroke="#73ffe8" fill="#151336"><ellipse rx="9" ry="5.5" cy="6"/><path d="M-17 11L17 1" strokeWidth="1.6"/><circle cx="12" cy="2.5" r="1.8" fill="white"/></g>}
    {vinyl===3&&<><path fill="#101723" d="M6 0H19L24 12H8Z"/><path fill="#ff474f" d="M7 0H13L16 12H9Z"/><path stroke="#fff" strokeWidth="2" d="M16 0L20 12"/></>}
   </g>}
   {kit>0&&<g transform={`translate(0 ${lip-1}) scale(${w/50} 1)`} strokeLinejoin="round">

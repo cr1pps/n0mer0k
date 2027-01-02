@@ -44,3 +44,8 @@
  .cp-inspection-dialog .cp-vehicle-panel:has(.tw-categories) .cp-vehicle-art{width:min(100%,220px,28dvh)}
  .cp-workshop .tw-categories button{min-height:30px}
 }
+.tw-vinyl i[data-opt="4"]{background:repeating-conic-gradient(#fff 0 25%,#14141d 0 50%) 0 0 / 8px 8px!important}
+.tw-vinyl i[data-opt="5"]{background:#ffdf44!important;clip-path:polygon(50% 0,86% 0,54% 40%,78% 40%,20% 100%,40% 58%,15% 58%)}
+.tw-vinyl i[data-opt="6"]{background:linear-gradient(-20deg,transparent 44%,#73ffe8 45% 54%,transparent 55%),radial-gradient(ellipse closest-side,#151336 75%,#73ffe8 80% 95%,transparent)!important}
+.tw-lamps i[data-opt="4"]:not([data-opt="0"]){background:#52ffcf!important}
+.tw-lamps i[data-opt="5"]:not([data-opt="0"]){background:#ff6597!important}

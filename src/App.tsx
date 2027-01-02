@@ -285,7 +285,7 @@ export default function App() {
   const [spinPrices, setSpinPrices] = useState<SpinPrices | null>(null);
   const [minimum, setMinimum] = useState<Rarity>('common');
   const [batchSpent, setBatchSpent] = useState(0);
-  const spinUnitCost = spinPrices?.[minimum].cost ?? 4500;
+  const spinUnitCost = spinPrices?.[minimum].cost ?? 4000;
   const regions = REGIONS.map((item)=>item.code);
 
   const [batch, setBatch] = useState(() => settings.defaultBatch);

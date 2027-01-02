@@ -507,7 +507,8 @@ export function CarCollectionPreview({ initData,onBalance,onTickets,onBack,playM
    const count=collection?.owned[picker.model]??instances.length;
    const choices=(attachments?.plates??[]).filter(p=>(!p.attached_car||p.attached_car===current?.id)&&p.plate.toUpperCase().includes(attachSearch.trim().toUpperCase()));
    const selling=picker.mode==='sell';
-   const offer=current?Math.floor(tiers[current.rarity].coins*3/10):0;
+   const percent=current?.rarity==='common'?35:current?.rarity==='rare'?32:30;
+   const offer=current?Math.floor(tiers[current.rarity].coins*percent/100):0;
    const changing=picker.mode==='plates';
    const tuning=picker.mode==='tuning';
    const appearance=tuning?tuningPreview:current?.build?.look??stock;
@@ -524,7 +525,7 @@ export function CarCollectionPreview({ initData,onBalance,onTickets,onBack,playM
        {blocked?<p role="status">{attachBusy?'Продаём…':'Проверяем машину…'}</p>:!current||current.is_listed?
          <p>Экземпляр недоступен для продажи.</p>:<>
          <strong>Выкуп · {offer.toLocaleString('ru-RU')} ₽</strong>
-         <p>30% цены контейнера. Продажа необратима. Тюнинг и стайлинг останутся на проданной машине.</p>
+         <p>{percent}% цены контейнера. Продажа необратима. Тюнинг и стайлинг останутся на проданной машине.</p>
          {current.plate&&<p>Номер {current.plate} останется в гараже.</p>}
        </>}
        <div className="cp-actions">

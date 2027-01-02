@@ -16,7 +16,7 @@ begin
    if j is null or (a#>>'{trip,coins}')::int<>h*3000 then raise exception 'reward';end if;
    begin perform public.car_expedition(p,'start',unit,h);raise exception 'duplicate';exception when others then if sqlerrm<>'trip_exists' then raise;end if;end;
    begin perform public.car_expedition(p,'claim',j);raise exception 'early';exception when others then if sqlerrm<>'trip_early' then raise;end if;end;
-   begin perform public.sell_owned_car(p,unit,36000);raise exception 'sale';exception when others then if sqlerrm<>'Машина в экспедиции' then raise;end if;end;
+   begin perform public.sell_owned_car(p,unit,42000);raise exception 'sale';exception when others then if sqlerrm<>'Машина в экспедиции' then raise;end if;end;
    begin insert into public.market_listings(seller_id,item_type,item_name,rarity,price,car_container_id,status) values(p,'car','Lada 2107','common',10000,unit,'active');raise exception 'listing';exception when others then if sqlerrm<>'Машина в экспедиции' then raise;end if;end;
    update public.car_expeditions set ends_at=now()-interval '1 second' where id=j;
    a:=public.car_expedition(p,'claim',j);
@@ -25,6 +25,6 @@ begin
  end loop;
  if (a#>>'{paid,coins}')::int is distinct from 76000 or (a#>>'{paid,tickets}')::int is distinct from 6 or
  (select count(*) from public.player_car_containers where player_id=p and opened_at is null and rarity='common')<>1 then raise exception 'bad payout %',a;end if;
- perform public.sell_owned_car(p,unit,36000);
+ perform public.sell_owned_car(p,unit,42000);
 end $test$;
 rollback;
