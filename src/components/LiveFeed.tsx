@@ -46,15 +46,14 @@ export function LiveFeed({initData}:{initData:string}){
  function open(id?:number){setDetail(id);setPerson(undefined);dialog.current?.showModal()}
  const empty=status||'Пока нет событий за сутки';
  return <>
-  <div className="lf-strip">
+  {active.length>0&&<div className="lf-strip">
    <button className="lf-open" onClick={()=>open()}>● LIVE<small>24 ч ›</small></button>
    <div className="lf-scroll">
-    {!active.length&&<button onClick={()=>open()}>{empty}</button>}
     {active.slice(0,10).map(r=><button className="lf-tile" data-rank={r.rarity} key={r.id} onClick={()=>open(r.id)}>
      <span><Face r={r}/></span><span><small>{r.nickname}</small>{price(r)}</span>
     </button>)}
    </div>
-  </div>
+  </div>}
   <dialog className="lf-modal" ref={dialog} aria-label="События за сутки" onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
    <div className="lf-shell">
     <div className="lf-head">

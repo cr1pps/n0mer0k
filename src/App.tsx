@@ -1,7 +1,7 @@
 import {AutoClubs} from './components/AutoClubs';
 import {historicalSeries,seriesFactor,seriesHint} from './lib/historicalSeries';
 import {DailyLottery} from './components/DailyLottery';
-import {LuxIcon} from './components/LuxIcon';
+import {LuxIcon,type LuxSymbol} from './components/LuxIcon';
 import {LiveFeed} from './components/LiveFeed';
 import {seriesName,seriesExample} from './lib/plateSeries';
 import { Casino } from './components/Casino';
@@ -222,6 +222,10 @@ export default function App() {
   useEffect(()=>{if(bottomTab!=='market')setOpenProfile(false);},[bottomTab]);
   const lastMainTab=useRef<BottomTab>('play');
   const [raceOpen,setRaceOpen]=useState(false);
+  const [sceneOpen,setSceneOpen]=useState(false);
+  const [scene,setScene]=useState(()=>{
+    try {return localStorage.getItem('n0merok-garage-scene')||'auto';} catch {return 'auto';}
+  });
   const [garageView,setGarageView]=useState<'numbers'|'cars'|'containers'>('numbers');
   const [collectorBusy,setCollectorBusy]=useState(false);
   const [starKey,setStarKey]=useState('');
@@ -238,7 +242,7 @@ export default function App() {
     return ()=>{window.removeEventListener('storage',sync);window.removeEventListener('focus',sync);};
   },[starKey]);
   const [garageFilters,setGarageFilters]=useState<GarageFilters>(DEFAULT_GARAGE_FILTERS);
-  useEffect(()=>{if(bottomTab!=='garage')setGarageView('numbers');},[bottomTab]);
+  useEffect(()=>{if(bottomTab!=='garage'){setGarageView('numbers');setSceneOpen(false);}},[bottomTab]);
   const [settingsSaved,setSettingsSaved]=useState<boolean|null>(null);
   const [settings, setSettings] = useState(() => {
     try {
@@ -263,8 +267,8 @@ export default function App() {
     page.scrollTop=0;
     if(!animate||!page.animate)return;
     const transitions=Array.from(page.children).filter(el=>
-      !el.matches('.bottom-game-nav,.plate-tap-dock,dialog,[role=dialog],.game-topbar,.home-mode-row')
-    ).map(el=>el.animate([{opacity:.45},{opacity:1}],{duration:155,easing:'ease-out'}));
+      !el.matches('.bottom-game-nav,.plate-tap-dock,dialog,[role=dialog],.game-topbar,.home-mode-row,.lux-head,.lux-mode,.game-dialog')
+    ).map(el=>el.animate([{opacity:.6,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:190,easing:'cubic-bezier(.2,.75,.3,1)'}));
     return ()=>transitions.forEach(a=>a.cancel());
   },[bottomTab,topTab,garageView,animate]);
   const [plates, setPlates] = useState<string[]>([]);
@@ -365,6 +369,7 @@ export default function App() {
   const pushToast=useCallback((text:string,type:ToastMessage['type']='info')=>{
     const entry={id:String(++noticeId.current),text,type};
     setToasts(prev=>{
+      if(prev.some(t=>t.text===text&&t.type===type))return prev;
       const rest=prev.filter(t=>t.text!==text);
       if(type==='error')return [entry,...rest].slice(0,3);
       return [...rest.slice(0,2),entry];
@@ -690,7 +695,6 @@ export default function App() {
         }
         setIsRolling(false);
         const additions=response.items.filter(item=>item.album_new).length;
-        if(!additions&&resultRows.length===1&&resultRows[0].status==='garage')pushToast('Номер сохранён в гараже','success');
         if(additions)pushToast('Новые карточки в альбоме · +'+additions,'success');
         setBatchSummaryOpen(count > 1 || resultRows.some(row => row.status === 'pending'));
         if(response.player)setBalance(Number(response.player.coins));
@@ -1095,10 +1099,9 @@ export default function App() {
   const rarityInfo = RARITIES[previewRarity];
 
 
-  const bottomItems: {id:BottomTab;label:string;icon:string}[] = [
-    {id:'play',label:'Играть',icon:'M7 5h10q3 0 4 5l1 7q0 4-4 2l-3-3H9l-3 3q-4 2-4-2l1-7q1-5 4-5ZM6 11h4m-2-2v4m7-2h.1M18 9h.1'}, {id:'garage',label:'Гараж',icon:'M3 10l3-6h12l3 6v9h-3v-2H6v2H3zM3 10h18M6 13h2m8 0h2'},
-    {id:'market',label:'Рынок',icon:'M3 9h18l-2-5H5L3 9Zm0 0v3a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9M5 15v6h14v-6M10 21v-6h4v6'}, {id:'event',label:'События',icon:'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C1 8 5-3 12 8C19-3 23 8 12 8Z'},
-    {id:'more',label:'Ещё',icon:'M4 11h2v2H4zM11 11h2v2h-2zM18 11h2v2h-2z'}
+  const bottomItems: {id:BottomTab & LuxSymbol;label:string}[] = [
+    {id:'play',label:'Играть'},{id:'garage',label:'Гараж'},{id:'market',label:'Рынок'},
+    {id:'event',label:'События'},{id:'more',label:'Ещё'}
   ];
 
   const renderTopPage = () => {
@@ -1109,17 +1112,18 @@ export default function App() {
           <button disabled={isRolling} onClick={()=>setCountryModalOpen(true)}>{selectedCountry==='RU'&&<i className="country-flag" aria-hidden="true"/>}{COUNTRIES.find(x=>x.code===selectedCountry)?.name} · {PLATE_KINDS.find(x=>x.id===selectedKind)?.name} ⌄</button>
           <button disabled={isRolling} onClick={()=>setRegionModalOpen(true)}>{selectedRegion==='*'?'Любой регион':'Регион '+selectedRegion} ⌄</button>
         </div>
-        <div className="lux-stage" style={{'--tone':rarityInfo.color} as CSSProperties}>
+        <div className="lux-stage" data-reveal={litSpin&&animate&&!batchSummaryOpen?previewRarity:undefined} style={{'--tone':rarityInfo.color} as CSSProperties}>
           <img alt="" src={new URL('./assets/cars-front-v2/onyx_gt.webp',import.meta.url).href}/>
         <div className={`main-plate-card rarity-${previewRarity}${isRolling ? ' is-rolling' : ''}`} style={{'--n0-rarity-tone':rarityInfo.color} as CSSProperties} role="button" tabIndex={0} aria-label={ticketRun?'Остановить серию':isRolling?'Пропустить прокрутку номера':useSelectedTicket?'Использовать все билеты, '+seasonTickets:'Открыть '+batch+'× за '+(spinUnitCost*batch).toLocaleString('ru-RU')+' игровых рублей'} onClick={openByPlate} onKeyDown={(event)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openByPlate();}}}>
           <div className="n0-rarity-aura" aria-hidden="true"/>
+          {!!litSpin&&animate&&!batchSummaryOpen&&<span key={"glow"+litSpin} className="rare-halo" aria-hidden="true"/>}
           {!!litSpin&&animate&&!batchSummaryOpen&&<DropLight key={litSpin} rarity={previewRarity}/>}
           <LicensePlate plate={plate} kind={activePlateKind} display={plateDisplay} className="n0-main-license" reveal={isRolling?{symbols:rollingSymbols,visibleCount:revealedSymbolCount}:undefined}/>
         </div>
         </div>
         <div className={`lux-outcome rarity-${previewRarity} `} style={{'--home-rarity-tone':rarityInfo.color} as CSSProperties}>
           <span className="lux-rarity"><i aria-hidden="true"/>{rarityInfo.name}</span>
-          <div className="lux-value"><small>{!isRolling&&batchResults[0]?.plate===plate?'Стоимость номера':'Оценка'}</small>
+          <div className="lux-value"><small>{!isRolling&&batchResults[0]?.plate===plate?(batchResults[0].status==='garage'?'В гараже':'Стоимость номера'):'Оценка'}</small>
             <RewardLabel amount={liveDisplayedReward} animate={animate&&isRolling&&rollingReward>0&&!skipRollingRef.current}/>
           </div>
         </div>
@@ -1238,12 +1242,12 @@ export default function App() {
 
   return (
     <>
-    <div ref={appScrollRef} data-notice={!!currentToast&&!batchSummaryOpen} className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${!animate ? ' settings-no-animations' : ''}`} style={shopStyles(shopState)} data-ui-version="3" data-design="collection-v4" data-page={bottomTab} data-shop-vip={vipActive(shopState)?'yes':undefined} data-shop-frame={equippedItem(shopState,'frame')?.id} data-shop-effect={equippedItem(shopState,'effect')?.id} data-shop-garage={equippedItem(shopState,'garage')?.id} data-shop-car={equippedItem(shopState,'car')?.id} data-shop-in-garage={bottomTab==='garage'?'yes':undefined}>
+    <div ref={appScrollRef} data-notice={!!currentToast&&!batchSummaryOpen} className={`app reference-app${bottomTab === 'play' && topTab === 'numbers' ? ' home-screen' : bottomTab === 'play' && topTab === 'cars' ? ' home-screen car-play' : ''}${!animate ? ' settings-no-animations' : ''}`} style={shopStyles(shopState)} data-ui-version="3" data-design="collection-v4" data-page={bottomTab} data-scene={bottomTab==='garage'?scene:undefined} data-shop-vip={vipActive(shopState)?'yes':undefined} data-shop-frame={equippedItem(shopState,'frame')?.id} data-shop-effect={equippedItem(shopState,'effect')?.id} data-shop-garage={equippedItem(shopState,'garage')?.id} data-shop-car={equippedItem(shopState,'car')?.id} data-shop-in-garage={bottomTab==='garage'?'yes':undefined}>
       {['play','garage','market','event','more'].includes(bottomTab)&&<header className="lux-head">
         <button className="lux-logo" onClick={()=>setBottomTab('more')}><i>///</i> N0MEROK</button>
         <button className="lux-level" title={levelProgress(xp,level).percent+"%"} onClick={()=>setBottomTab('achievements')}>Ур. {level}<span aria-hidden="true"><i style={{width:levelProgress(xp,level).percent+"%"}}/></span></button>
         <div className="lux-cash" role="button" tabIndex={0} onClick={()=>setBottomTab('shop')} onKeyDown={e=>{if(e.key==='Enter')setBottomTab('shop')}}><b>{balance.toLocaleString('ru-RU').replace(/\s/g, ' ')}&nbsp;₽</b><div className="cash-change" aria-live="polite" aria-atomic="true">{balanceGain&&<span key={balanceGain.id} data-loss={balanceGain.amount<0}>{formatDelta(balanceGain.amount)}</span>}</div></div>
-      <button className="lux-star" aria-label="Удача и прогресс" onClick={()=>setBottomTab('luck')}><LuxIcon name="luck"/></button></header>}
+      {bottomTab==='garage'?<button className="lux-star" aria-label="Фон гаража" onClick={()=>setSceneOpen(true)}><LuxIcon name="scene"/></button>:<button className="lux-star"  aria-label="Удача и прогресс" onClick={()=>setBottomTab('luck')}><LuxIcon name="luck"/></button>}</header>}
       {bottomTab==='play'&&<div className="lux-mode">
         <nav className="play-switch" aria-label="Режим игры" data-mode={bottomTab==='play'?topTab:''}>
           {(['numbers','cars'] as const).map(mode=><button type="button" key={mode}
@@ -1255,7 +1259,7 @@ export default function App() {
         </nav>
       </div>}
       {bottomTab==='play'&&topTab==='cars'&&<div className="event-pills compact-event-pill">
-        <button className="new-year-event-pill" onClick={() => setBottomTab('winter')}><b>🎄 Новый год 2027</b><span>Открыть ›</span></button>
+        <button className="new-year-event-pill" onClick={() => setBottomTab('winter')}><b>Новый год 2027</b><span>Открыть ›</span></button>
       </div>}
 
       {bottomTab === 'play' ? renderTopPage() : bottomTab === 'shop' ? (
@@ -1310,7 +1314,7 @@ export default function App() {
             const wait = until ? Date.parse(until) - bonusClock : 0;
             return <button key={action} disabled={claimingBonus !== null || wait > 0}
               onClick={() => void claimBonus(action)}>
-              <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={action==='daily_bonus'?'M3 8h18v5H3zM5 13v8h14v-8M12 8v13M12 8C5 8 5 1 9 3c2 1 3 5 3 5Zm0 0c7 0 7-7 3-5-2 1-3 5-3 5Z':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v10m-3-7h4a2 2 0 0 1 0 4H9'}/></svg>{title}</b>
+              <b><LuxIcon name={action==='daily_bonus'?'gift':'clock'}/>{title}</b>
               <span>{amount}</span>
               <strong>{claimingBonus === action ? 'Загрузка…' : wait > 0 ? formatBonusCountdown(wait) : 'Забрать'}</strong>
             </button>;
@@ -1395,6 +1399,14 @@ export default function App() {
         </section>
       )}
 
+      {sceneOpen&&bottomTab==='garage'&&<GameDialog title="Фон гаража" onClose={()=>setSceneOpen(false)}>
+        <div className="scene-options">{[['auto','Авто'],['graphite','Графит'],['fjord','Фьорд'],['sunset','Закат']].map(([id,title])=>
+          <button type="button" key={id} aria-pressed={scene===id} onClick={()=>{
+            setScene(id);setSceneOpen(false);
+            try{localStorage.setItem('n0merok-garage-scene',id);}catch{pushToast('Фон выбран до перезапуска игры');}
+          }}><span data-scene={id}/>{title}</button>)}</div>
+        <p className="scene-hint">«Авто» использует оформление из магазина или VIP. Выбор сохраняется на этом устройстве.</p>
+      </GameDialog>}
       {bonusOpen&&<GameDialog title="Бонусы" onClose={()=>setBonusOpen(false)}>
         <section className="lux-bonuses" aria-label="Бонусы и розыгрыши">
           {([
@@ -1405,7 +1417,7 @@ export default function App() {
             const wait = until ? Date.parse(until) - bonusClock : 0;
             return <button key={action} disabled={claimingBonus !== null || wait > 0}
               onClick={() => void claimBonus(action)}>
-              <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={action==='daily_bonus'?'M3 8h18v5H3zM5 13v8h14v-8M12 8v13M12 8C5 8 5 1 9 3c2 1 3 5 3 5Zm0 0c7 0 7-7 3-5-2 1-3 5-3 5Z':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v10m-3-7h4a2 2 0 0 1 0 4H9'}/></svg>{title}</b>
+              <b><LuxIcon name={action==='daily_bonus'?'gift':'clock'}/>{title}</b>
               <span>{amount}</span>
               <strong>{claimingBonus === action ? 'Загрузка…' : wait > 0 ? formatBonusCountdown(wait) : 'Забрать'}</strong>
             </button>;
@@ -1430,7 +1442,7 @@ export default function App() {
             if(item.id==='garage'&&garageView!=='numbers')setGarageView('numbers');
             else appScrollRef.current?.scrollTo({top:0,behavior:animate?'smooth':'auto'});
           }else setBottomTab(item.id);
-        }}><svg className="n0-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={item.icon}/></svg><b>{item.label}</b></button>)}
+        }}><LuxIcon className="n0-nav-icon" name={item.id}/><b>{item.label}</b></button>)}
       </nav>
       {batchSummaryOpen && batchResults.length > 0 && <BatchResultsDialog feedback={feedback} highlight={animate&&!!litSpin}
         rows={batchResults.map(row=>({...row,...getPlateDisplay(row.plate,row.kind??'civilian'),rarityLabel:RARITIES[row.rarity].name,theme:seriesName(row.kind??'civilian',getPlateDisplay(row.plate,row.kind).body),series:regionalSeries(row.plate,row.kind??'civilian')}))}
