@@ -9,7 +9,7 @@ import {AutoClubs} from './components/AutoClubs';
 import {historicalSeries,seriesFactor,seriesHint} from './lib/historicalSeries';
 import {DailyLottery} from './components/DailyLottery';
 import {LuxIcon,type LuxSymbol} from './components/LuxIcon';
-import {LiveFeed} from './components/LiveFeed';
+import {useWinNotices} from './components/LiveFeed';
 import {seriesName,seriesExample} from './lib/plateSeries';
 import { Casino } from './components/Casino';
 import {DropLight,RewardLabel} from './components/DropFeedback';
@@ -514,6 +514,7 @@ export default function App() {
   const collecting=useRef(false);
   const [collectionStatus,report]=useState('');
   const [collectBusy,setCollectBusy]=useState(false);
+  useWinNotices(ready&&startupProfile==="ready"&&!showOnboarding?tg?.initData??"":"",pushToast,!!currentToast||isRolling||batchSummaryOpen||collectBusy);
   async function collectRewards(){
     const init=tg?.initData;
     if(!init||collecting.current||claimingBonus||claimingNewYearDaily)return;
@@ -1168,7 +1169,6 @@ export default function App() {
           <button onClick={()=>luckActive?setBottomTab('luck'):void claimLuck()}><LuxIcon name="luck"/>{luckActive?formatBonusCountdown((luckUntil??bonusClock)-bonusClock):'Удача ×5'}</button>
           <button onClick={()=>setBottomTab('shop')}><LuxIcon name="shop"/>Магазин</button>
         </div>
-        <LiveFeed initData={tg?.initData??''}/>
       </>
     );
     if (topTab === 'cars') return <CarCollectionPreview key="play-containers" playMode initData={tg?.initData ?? ''} onBalance={setBalance} onBack={()=>{setGarageView('cars');setBottomTab('garage');}} />;
