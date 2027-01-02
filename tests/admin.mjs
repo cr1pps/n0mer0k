@@ -40,3 +40,23 @@ test('only current human channel administrators can read aggregate counts',async
  assert.equal((await call('admin_dashboard')).status,403);
  assert.equal(queries,16);
 });
+
+test('profile and legacy startup work without a channel lookup, privileged actions fail closed',async()=>{
+ let calls=0;
+ const db={
+  from:()=>({upsert(){return this},select(){return this},single:()=>({data:{id:1}}),
+    eq(){return this},order:()=>({data:[]}),data:[]}),
+  rpc:()=>({data:{player:{}}})
+ };
+ new Function('Deno','fetch','createClient',code)(Deno,async()=>{calls++;throw Error('offline')},()=>db);
+ assert.equal((await (await call('check_subscription')).json()).subscribed,true);
+ const profile=await call('profile');
+ assert.equal(profile.status,200);
+ assert.equal((await profile.json()).player.id,1);
+ assert.equal(calls,0);
+ for(const op of ['admin_access','admin_dashboard','promo_create','promo_list','promo_disable','promo_batch']){
+  assert.equal((await call(op)).status,403);
+ }
+ assert.equal(calls,6);
+ assert.notEqual((await call('profile','invalid')).status,200);
+});

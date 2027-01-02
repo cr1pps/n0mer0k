@@ -184,25 +184,16 @@ function formatBonusCountdown(ms: number): string {
 
 export default function App() {
   const { tg, ready } = useTelegram();
-  const [adminSession,setAdminSession]=useState('');
   const [startupProfile,setStartupProfile]=useState<'loading'|'ready'|'error'>('loading');
   const [startupError,setStartupError]=useState('');
   const [startupRetry,setStartupRetry]=useState(0);
   const [showOnboarding, setShowOnboarding] = useState(true);
   const [onboardingStep, setOnboardingStep] = useState(0);
-  const [subscriptionStatus, setSubscriptionStatus] = useState<'checking' | 'required' | 'subscribed' | 'error'>(() => {
-    try {
-      const verifiedAt = Number(window.localStorage.getItem('n0merok-channel-subscribed-at'));
-      return verifiedAt > 0 && Date.now() - verifiedAt < 12 * 60 * 60 * 1000 ? 'subscribed' : 'checking';
-    } catch {
-      return 'checking';
-    }
-  });
   const [dailyMissionOpen,setDailyMissionOpen]=useState(false);
   const [loginStreak,setLoginStreak]=useState<StreakState|null>(null);
   const [streakOpen,setStreakOpen]=useState(false);
   useEffect(()=>{
-    if(!ready||startupProfile!=='ready'||subscriptionStatus!=='subscribed'||showOnboarding||!tg?.initData)return;
+    if(!ready||startupProfile!=='ready'||showOnboarding||!tg?.initData)return;
     let active=true;
     const init=tg.initData;
     const referral=new URLSearchParams(init).get('start_param');
@@ -211,9 +202,7 @@ export default function App() {
       if(active&&!streak.claimed){setLoginStreak(streak);setStreakOpen(true);}
     }).catch(()=>{});
     return()=>{active=false;};
-  },[ready,startupProfile,subscriptionStatus,showOnboarding,tg?.initData]);
-  const [subscriptionCheckVersion, setSubscriptionCheckVersion] = useState(0);
-  const [subscriptionMessage, setSubscriptionMessage] = useState('');
+  },[ready,startupProfile,showOnboarding,tg?.initData]);
   const [openProfile,setOpenProfile]=useState(false);
   const [bottomTab, setBottomTab] = useState<BottomTab>('play');
   useEffect(()=>{if(bottomTab!=='market')setOpenProfile(false);},[bottomTab]);
@@ -318,9 +307,9 @@ export default function App() {
     } catch(e){setShopError(e instanceof Error?e.message:'Ошибка загрузки');throw e;}
   },[shopInit]);
   useEffect(()=>{
-    if(subscriptionStatus!=='subscribed'||!shopInit)return;
+    if(startupProfile!=='ready'||!shopInit)return;
     void refreshShop().catch(()=>{});
-  },[subscriptionStatus,shopInit,refreshShop]);
+  },[startupProfile,shopInit,refreshShop]);
   useEffect(()=>{
     if(bottomTab==='shop'&&shopInit)void refreshShop().catch(()=>{});
   },[bottomTab,shopInit,refreshShop]);
@@ -775,70 +764,14 @@ export default function App() {
   }, [ready]);
 
   useEffect(() => {
-    if (!ready || !tg?.initData) return;
-    const initData = tg.initData;
-    const cacheKey = 'n0merok-channel-subscribed-at';
-    const cacheIsValid = () => {
-      try {
-        const verifiedAt = Number(window.localStorage.getItem(cacheKey));
-        return verifiedAt > 0 && Date.now() - verifiedAt < 12 * 60 * 60 * 1000;
-      } catch {
-        return false;
-      }
-    };
-
-    // A successful check is remembered for 12 hours. Category changes and
-    // returning to the Mini App do not trigger another visible subscription gate.
-    if (subscriptionCheckVersion === 0 && cacheIsValid()) {
-      setSubscriptionStatus('subscribed');
-      return;
-    }
-
-    let active = true;
-    let inFlight = false;
-    const verify = async () => {
-      if (inFlight) return;
-      inFlight = true;
-      if (active) {
-        setSubscriptionStatus('checking');
-        setSubscriptionMessage('');
-      }
-      try {
-        const result = await gameApi<{ subscribed: boolean }>(initData, 'check_subscription');
-        if (!active) return;
-        if (result.subscribed) {
-          try { window.localStorage.setItem(cacheKey, String(Date.now())); } catch { /* storage may be unavailable */ }
-          setSubscriptionStatus('subscribed');
-          setSubscriptionMessage('');
-        } else {
-          try { window.localStorage.removeItem(cacheKey); } catch { /* storage may be unavailable */ }
-          setSubscriptionStatus('required');
-          setSubscriptionMessage('Подписка пока не обнаружена. Подпишись на канал и проверь ещё раз.');
-        }
-      } catch (error) {
-        if (!active) return;
-        setSubscriptionStatus('error');
-        setSubscriptionMessage(error instanceof Error ? error.message : 'Не удалось проверить подписку. Попробуй ещё раз.');
-      } finally {
-        inFlight = false;
-      }
-    };
-    void verify();
-    return () => {
-      active = false;
-    };
-  }, [ready, tg, subscriptionCheckVersion]);
-
-  useEffect(() => {
     if (!ready) return;
-    if (!tg?.initData || subscriptionStatus !== 'subscribed') return;
+    if (!tg?.initData) return;
     let cancelled = false;
     setStartupProfile('loading');
     setStartupError('');
-    gameApi<{ is_admin?:boolean; player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress; new_year_daily_status?: NewYearDailyStatus; spin_prices?: SpinPrices }>(tg.initData, 'profile').then(async ({ is_admin, player, garage, luck_progress, new_year_daily_status, spin_prices }) => {
+    gameApi<{ player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress; new_year_daily_status?: NewYearDailyStatus; spin_prices?: SpinPrices }>(tg.initData, 'profile').then(async ({ player, garage, luck_progress, new_year_daily_status, spin_prices }) => {
       if (cancelled) return;
       setAutoSell(player.plate_auto_sell!==false);
-      setAdminSession(is_admin===true?tg.initData:'');
       if (spin_prices) setSpinPrices(spin_prices);
       setBalance(Number(player.coins));
       setSeasonTickets(Number(player.season_tickets??0));
@@ -897,7 +830,7 @@ export default function App() {
         }
     });
     return () => { cancelled = true; };
-  }, [ready, tg, pushToast, subscriptionStatus, startupRetry]);
+  }, [ready, tg, pushToast,  startupRetry]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setBonusClock(Date.now()), 1000);
@@ -1160,8 +1093,7 @@ export default function App() {
   // Hide all gameplay until the Telegram session and authoritative player data are ready.
   if (!ready) return <GameLoadingScreen stage="telegram" />;
   if (!tg?.initData) return <GameLoadingScreen stage="external" />;
-  if (subscriptionStatus === 'checking') return <GameLoadingScreen stage="subscription" />;
-  if (subscriptionStatus === 'subscribed' && startupProfile !== 'ready') {
+  if (startupProfile !== 'ready') {
     return <GameLoadingScreen stage={startupProfile==='error'?'error':'profile'} error={startupError} onRetry={()=>{setStartupProfile('loading');setStartupRetry(v=>v+1);}} />;
   }
   if (showOnboarding) {
@@ -1194,29 +1126,6 @@ export default function App() {
             </button>
           </div>
           <small className="onboarding-footer">Можно вернуться к игре в любой момент</small>
-        </section>
-      </main>
-    );
-  }
-
-  if (subscriptionStatus !== 'subscribed') {
-    const failed = subscriptionStatus === 'error';
-    return (
-      <main className="subscription-screen" role="dialog" aria-modal="true" aria-label="Подписка на Telegram-канал">
-        <section className="subscription-card">
-          <div className="subscription-brand">N<span>0</span>MEROK</div>
-          <div className="subscription-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11l18-7-4 17-6-6-4 4 1-6 9-6-11 5Z"/></svg></div>
-          <span className="subscription-eyebrow">ПОСЛЕДНИЙ ШАГ</span>
-          <h1>Вступи в наше сообщество</h1>
-          <p>Подпишись на официальный Telegram-канал N0MEROK, чтобы открыть доступ к игре.</p>
-          <a className="subscription-join" href="https://t.me/n0mer0k2027" target="_blank" rel="noopener noreferrer">Подписаться на канал <span>↗</span></a>
-          <button type="button" className="subscription-check" onClick={() => setSubscriptionCheckVersion((value) => value + 1)}>
-            {failed ? 'Повторить проверку' : 'Я подписался — проверить'}
-          </button>
-          <div className={failed ? 'subscription-message error' : 'subscription-message'} aria-live="polite">
-            {subscriptionMessage || 'После подписки нажми кнопку проверки. Доступ откроется автоматически.'}
-          </div>
-          <small>Если ты только что подписался, подожди несколько секунд и проверь ещё раз.</small>
         </section>
       </main>
     );
@@ -1369,7 +1278,7 @@ export default function App() {
           bottomTab === 'world' ? <WorldPage regions={REGIONS} garage={garagePlates} selectedRegion={selectedRegion} busy={isRolling||pendingSpinCount!==null||batchSummaryOpen} onBack={()=>setBottomTab('more')} onChoose={code=>{if(generatingRef.current||isRolling||pendingSpinCount!==null||batchSummaryOpen||!regions.includes(code))return;setSelectedCountry('RU');setSelectedKind('civilian');setDailyTheme(null);setSelectedRegion(code);setTopTab('numbers');setBottomTab('play');}}/> :
           bottomTab === 'clubs' ? <AutoClubs initData={shopInit} onBalance={setBalance} back={()=>setBottomTab('more')} play={()=>{setTopTab('numbers');setBottomTab('play');}}/> :
           bottomTab === 'friends' ? <FriendsPage initData={tg?.initData??''} onBalance={setBalance} onChanged={()=>setStartupRetry(v=>v+1)}/> :
-          <MoreMenu onProfile={()=>{setOpenProfile(true);setBottomTab('market');}} initData={shopInit} onReward={(coins,tickets)=>{setBalance(coins);setSeasonTickets(tickets);void refreshShop().catch(()=>{});}} adminSession={adminSession===tg?.initData?adminSession:''} state={shopState} level={level} xp={xp} balance={balance} plateCount={garagePlates.length} onNavigate={destination=>{if(destination==='race')setRaceOpen(true);else if(destination==='daily')setDailyMissionOpen(true);else setBottomTab(destination);}}/>}
+          <MoreMenu onProfile={()=>{setOpenProfile(true);setBottomTab('market');}} initData={shopInit} onReward={(coins,tickets)=>{setBalance(coins);setSeasonTickets(tickets);void refreshShop().catch(()=>{});}} state={shopState} level={level} xp={xp} balance={balance} plateCount={garagePlates.length} onNavigate={destination=>{if(destination==='race')setRaceOpen(true);else if(destination==='daily')setDailyMissionOpen(true);else setBottomTab(destination);}}/>}
         </section>
       )}
 

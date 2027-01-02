@@ -54,7 +54,7 @@ const links: {id:Destination;title:string;description:string;tone:string}[] = [
 
 
 ];
-export function MoreMenu({onProfile,initData,onReward,adminSession,state,level,xp,balance,plateCount,onNavigate}:{onProfile:()=>void;initData:string;onReward:(coins:number,tickets:number)=>void;adminSession:string;state:ShopState|null;level:number;xp:number;balance:number;plateCount:number;onNavigate:(destination:Destination)=>void}){
+export function MoreMenu({onProfile,initData,onReward,state,level,xp,balance,plateCount,onNavigate}:{onProfile:()=>void;initData:string;onReward:(coins:number,tickets:number)=>void;state:ShopState|null;level:number;xp:number;balance:number;plateCount:number;onNavigate:(destination:Destination)=>void}){
  const [query,setQuery]=useState('');
  const needle=query.trim().toLowerCase().replace(/ё/g,'е');
  const showHelp=!needle||"помощь справка правила игры документы условия конфиденциальность политика конфиденциальности пользовательское соглашение правила сезона поддержка paysupport возврат как играть".includes(needle);
@@ -67,7 +67,7 @@ export function MoreMenu({onProfile,initData,onReward,adminSession,state,level,x
    <h2>Ещё</h2>
    {!needle&&<button className="hub-options" type="button" onClick={()=>onNavigate('settings')}><MenuIcon name="settings"/>Настройки</button>}
   </header>
-  {adminSession&&<Suspense fallback={null}><AdminPanel key={adminSession} initData={adminSession}/></Suspense>}
+  {initData&&<Suspense fallback={null}><AdminPanel key={initData} initData={initData}/></Suspense>}
   {(!needle||"промокоды тикток tiktok бонус".includes(needle))&&<Promo initData={initData} onReward={onReward}/>}
   <button type="button" className="hub-options" onClick={onProfile}>Профиль и витрина ›</button>
   <div className="mh-player">

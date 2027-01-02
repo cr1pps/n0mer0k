@@ -10,23 +10,21 @@ const RARITIES = ["common", "uncommon", "rare", "superrare", "epic", "legendary"
 const PLATE_KINDS = ["civilian", "taxi", "police", "military", "diplomatic", "motorcycle", "trailer", "transit", "scooter", "courier", "tractor", "soviet"];
 
 
-async function checkTelegramChannelMembership(botToken: string, userId: number) {
+async function isChannelAdmin(botToken: string, userId: number) {
   const channel = Deno.env.get("TELEGRAM_CHANNEL_USERNAME") || "@n0mer0k2027";
   const url = new URL(`https://api.telegram.org/bot${botToken}/getChatMember`);
   url.searchParams.set("chat_id", channel);
   url.searchParams.set("user_id", String(userId));
-  const response = await fetch(url);
-  const payload = await response.json();
-  if (!response.ok || payload?.ok !== true || !payload?.result) {
-    console.error("Telegram membership check failed", { status: response.status, description: payload?.description });
-    return { ok: false, subscribed: false };
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) return false;
+    const payload = await response.json();
+    const member = payload?.result;
+    return payload?.ok === true && member?.user?.id === userId && member.user.is_bot === false &&
+      (member.status === "creator" || member.status === "administrator");
+  } catch {
+    return false;
   }
-  const member = payload.result;
-  const subscribed = ["creator", "administrator", "member"].includes(member.status) ||
-    (member.status === "restricted" && member.is_member === true);
-  const admin = member.user?.id === userId && member.user?.is_bot === false &&
-    (member.status === "creator" || member.status === "administrator");
-  return { ok: true, subscribed, admin };
 }
 
 async function verifyTelegramInitData(initData: string, botToken: string) {
@@ -87,8 +85,6 @@ Deno.serve(async (req) => {
     // Log the operation name only; never log initData, bot tokens, or user payloads.
     console.info("game-api request", { action });
     const user = await verifyTelegramInitData(String(body.initData || ""), botToken);
-    // A ticket is issued only after the normal membership check. Polling still
-    // verifies Telegram initData and constrains every request to the ticket owner.
     const starsEnabled=!!Deno.env.get("TELEGRAM_WEBHOOK_SECRET")&&Deno.env.get("STARS_PAUSED")!=="true";
     if(["shop_create_invoice","car_create_invoice","season_premium_invoice","drag_invoice","vault_create_invoice"].includes(action)){
       if(!starsEnabled)return jsonError("Оплата Stars временно приостановлена",503);
@@ -104,14 +100,9 @@ Deno.serve(async (req) => {
       if(error)return jsonError(error.code==="P0001"?error.message:"Заезд недоступен",409);
       return Response.json(data,{headers:{...cors,"Cache-Control":"no-store"}});
     }
-    const membership = await checkTelegramChannelMembership(botToken, Number(user.id));
-    if (!membership.ok) {
-      return jsonError("Не удалось проверить подписку. Убедись, что бот @n0mer0k2027_bot добавлен администратором канала и попробуй снова.", 503);
-    }
-    // Check the live channel role for every request, before profile creation or queries.
     if(action==="admin_access" || action==="admin_dashboard"){
       const headers={...cors,"Cache-Control":"private, no-store, max-age=0"};
-      if(membership.admin!==true)return Response.json({error:"Нет доступа"},{status:403,headers});
+      if (!(await isChannelAdmin(botToken, Number(user.id)))) return Response.json({error:"Нет доступа"},{status:403,headers});
       if(action==="admin_access")return Response.json({allowed:true},{headers});
       const stats=createClient(supabaseUrl,serviceRoleKey,{auth:{persistSession:false}});
       const now=new Date(),since=new Date(now.getTime()-86400000).toISOString();
@@ -132,12 +123,10 @@ Deno.serve(async (req) => {
       return Response.json({updated:now.toISOString(),players,newPlayers,plates,vault,cars,listings,races,rounds},{headers});
     }
     if (action === "check_subscription") {
-      return Response.json({ subscribed: membership.subscribed }, {
+      // Older cached clients still require this flag before requesting a profile.
+      return Response.json({ subscribed: true }, {
         headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
       });
-    }
-    if (!membership.subscribed) {
-      return jsonError("Сначала подпишись на Telegram-канал N0MEROK: https://t.me/n0mer0k2027", 403);
     }
     const db = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
 
@@ -150,7 +139,7 @@ Deno.serve(async (req) => {
       return Response.json(data,{headers:{...cors,"Cache-Control":"private, no-store"}});
     }
     if(["promo_redeem","promo_list","promo_batch","promo_create","promo_disable"].includes(action)){
-      if(action!=="promo_redeem" && membership.admin!==true) return jsonError("Нет доступа",403);
+      if(action!=="promo_redeem" && !(await isChannelAdmin(botToken, Number(user.id)))) return jsonError("Нет доступа",403);
       const {data,error}=await db.rpc("promo_service",{
         actor:user.id,op:action,args:{codes:body.codes,rewards:body.rewards,code:body.code,kind:body.kind,amount:body.amount,cap:body.cap,hours:body.hours}
       });
@@ -271,7 +260,7 @@ Deno.serve(async (req) => {
       if (newYearDailyError) throw newYearDailyError;
       const { data: spin_prices, error: pricesError } = await db.rpc("spin_prices");
       if (pricesError) throw pricesError;
-      return Response.json({ is_admin:membership.admin===true, player, garage, spin_prices, luck_progress: luckProgress, seasonal_event_ids: (seasonalEvents || []).map((row: { event_id: string }) => row.event_id), new_year_daily_status: newYearDailyStatus }, {
+      return Response.json({ player, garage, spin_prices, luck_progress: luckProgress, seasonal_event_ids: (seasonalEvents || []).map((row: { event_id: string }) => row.event_id), new_year_daily_status: newYearDailyStatus }, {
         headers: { ...cors, "Cache-Control": "private, no-store, max-age=0" },
       });
     }
