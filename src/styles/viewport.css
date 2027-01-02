@@ -27,11 +27,11 @@
   #root>.home-screen:not(.car-play) {height:calc(100% - 148px)!important}
   .reference-app .bottom-game-nav {bottom:6px!important}
   .reference-app .plate-tap-dock {bottom:70px!important}
-  #root :is(.onboarding-screen,.subscription-screen,.game-loading-screen) {
+  #root :is(.onboarding-screen,.game-loading-screen) {
     inset:0!important;height:100%!important;min-height:0!important;max-height:100%!important;
     padding-block:14px!important;overflow:auto!important;justify-content:safe center!important;align-content:safe center!important;
   }
-  #root :is(.onboarding-card,.subscription-card,.gl-content){flex-shrink:0!important}
+  #root :is(.onboarding-card,.gl-content){flex-shrink:0!important}
   dialog[open] {
     position:fixed!important;inset:calc(var(--game-top) + 6px) var(--game-right) calc(var(--game-bottom) + 6px) var(--game-left)!important;
     margin:auto!important;max-height:calc(var(--game-height) - 12px)!important;
@@ -103,7 +103,7 @@
   }
 }
 @layer collection {
-  #root .onboarding-screen,#root .subscription-screen {align-items:safe center!important}
+  #root .onboarding-screen {align-items:safe center!important}
   .reference-app .home-result-strip::after {background:var(--home-rarity-tone)!important;height:3px!important;width:100%!important}
   .reference-app .home-result-strip .home-rarity-label {color:var(--home-rarity-tone)!important}
   .reference-app .home-shop-button svg,.reference-app .mk-tabs button>span {display:none!important}

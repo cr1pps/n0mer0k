@@ -16,7 +16,7 @@ export type NewYearDailyStatus = {
   thirty_one_day_reward_claimed: boolean;
 };
 
-const NEW_YEAR_ADVENT_DAYS = Array.from({ length: 31 }, (_, index) => {
+export const NEW_YEAR_ADVENT_DAYS = Array.from({ length: 31 }, (_, index) => {
   const date = new Date(Date.UTC(2026, 11, 18 + index)).toISOString().slice(0, 10);
   return {
     date,

@@ -94,13 +94,16 @@ export function PlateUpgrade({initData,onBack,onInventoryChanged,plateKinds={},a
   try{
    const r=await gameApi<Result>(initData,'item_upgrader_try',req);
    if(mounted.current){
-    const landing=r.success?r.chance*1.8:180+r.chance*1.8;
+    const arc=r.chance*3.6;
+    const landing=r.success?arc/2:arc+(360-arc)/2;
     // The server decides the outcome. Animate only the pointer, independently
     // of the inventory, and finish on the same angle even when skipped.
     if(animations&&pointer.current?.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
      try{
-      const spin=pointer.current.animate([{transform:'rotate(0deg)'},{transform:'rotate('+(1080+landing)+'deg)'}],
-        {duration:1850,easing:'cubic-bezier(.16,.58,.19,1)',fill:'forwards'});
+      const spin=pointer.current.animate([{transform:'rotate(0deg)',offset:0,easing:'cubic-bezier(.24,.04,.42,1)'},
+        {transform:'rotate('+(1080+landing-17)+'deg)',offset:.82,easing:'ease-out'},
+        {transform:'rotate('+(1080+landing)+'deg)'}],
+        {duration:2050,fill:'forwards'});
       motion.current=spin;setSpinning(true);
       await spin.finished;
       if(pointer.current)pointer.current.style.transform='rotate('+landing+'deg)';
@@ -135,15 +138,15 @@ export function PlateUpgrade({initData,onBack,onInventoryChanged,plateKinds={},a
   <div className="iu-tabs" role="group" aria-label="Тип предмета"><button type="button" aria-pressed={kind==='plate'} disabled={locked} onClick={()=>changeKind('plate')}>Номера · {state?.plates.length??0}</button><button type="button" aria-pressed={kind==='car'} disabled={locked} onClick={()=>changeKind('car')}>Машины · {state?.cars.length??0}</button></div>
   <div className="iu-presets" role="group" aria-label="Множитель">{presets.map(m=><button type="button" key={m.chance} disabled={locked} aria-pressed={chance===m.chance} onClick={()=>changeChance(m.chance)}><b>×{m.multiplier}</b><small>{m.chance}%</small></button>)}</div>
   <div ref={consoleRef} className="upgrade-console">
-  <div className="iu-slider"><div className="iu-slider-top"><b>Множитель</b><strong>×{label(multiplier)}</strong></div><input type="range" min={8} max={55} step={1} value={chance} disabled={locked} aria-label="Свой шанс успеха" style={{background:'linear-gradient(to right,#d4af37 '+((chance-8)/47*100)+'%,#39393d '+((chance-8)/47*100)+'%)'}} onChange={e=>changeChance(Number(e.target.value))}/><div className="iu-slider-bottom"><span>Риск потери</span><span>{risk}%</span></div>
+  <div className="iu-slider"><div className="iu-slider-top"><b>Множитель</b><strong>×{label(multiplier)}</strong></div><input type="range" min={8} max={55} step={1} value={chance} disabled={locked} aria-label="Свой шанс успеха" style={{background:'linear-gradient(to right,#d4af37 '+((chance-8)/47*100)+'%,#39393d '+((chance-8)/47*100)+'%)'}} onChange={e=>changeChance(Number(e.target.value))}/><div className="iu-slider-bottom"><span>8%</span><span>55%</span></div>
     <div className="iu-target"><small>{result?'Цель попытки':'При успехе'}</small><b>{result?money(result.target):item?money(target):'—'}</b></div>
    </div>
-  <div className={"iu-wheel-wrap"+(result?(result.success?" iu-wheel-win":" iu-wheel-loss"):"")+(result&&animations?" iu-wheel-fx":"")}>
+  <div className={"iu-wheel-wrap" +(result?(result.success?" iu-wheel-win":" iu-wheel-loss"):"")+(result&&animations?" iu-wheel-fx":"")}>
    <svg className="iu-wheel" viewBox="0 0 220 220" role="img" aria-label={'Вероятность успеха '+displayChance+'%'}>
     <circle cx="110" cy="110" r="100" fill="#0d111a" stroke="#343e50"/>
     <circle cx="110" cy="110" r="86" stroke="#60343f" strokeWidth="14" fill="none"/>
     <g transform="rotate(-90 110 110)">
-     <circle className="iu-zone" cx="110" cy="110" r="86" stroke="#ffcf58" strokeWidth="14" fill="none" pathLength="100" strokeDasharray={displayChance+' '+risk}/>
+     <circle className="iu-zone" style={{transition:animations&&!busy?'stroke-dasharray .24s ease-out':'none'}} cx="110" cy="110" r="86" stroke="#ffcf58" strokeWidth="14" fill="none" pathLength="100" strokeDasharray={displayChance+' '+risk}/>
      {Array.from({length:40},(_,i)=><path key={i} d={i%5?'M70 0h4':'M66 0h8'} transform={'translate(110 110) rotate('+i*9+')'} stroke={i*2.5<displayChance?'#ffda80':'#556073'} strokeWidth={i%5?1.4:2.5}/>)}
     </g>
     <g ref={pointer} className="iu-pointer" style={{transform:'rotate('+angle+'deg)'}}>
@@ -154,12 +157,16 @@ export function PlateUpgrade({initData,onBack,onInventoryChanged,plateKinds={},a
    </svg>
   </div>
   </div>
+  <div className="odds-strip" aria-hidden="true">
+    <span>Успех {displayChance}%</span><span>Потеря {risk}%</span>
+    <i><b style={{width:displayChance+'%',transition:animations&&!busy?'width .24s ease-out':'none'}}/></i>
+  </div>
   {!result&&<div className="iu-preview">
     {item?<><div className="iu-stake"><OutcomeArt kind={kind} name={item.name} format={plateKinds[item.id]}/></div>
       <div><small>{kind==='plate'?'Стоимость номера':itemName(kind,item.name)}</small><b>{money(item.value)}</b></div></>:
       <span>{kind==='plate'?'Выбери номер из гаража':'Выбери машину из автопарка'}</span>}
    </div>}
-  {!result&&<p className="upgrade-risk">Награда — предмет или монеты. <b>При неудаче выбранный предмет сгорит.</b></p>}
+  {!result&&<p className="upgrade-risk"><b>При неудаче выбранный предмет сгорит.</b></p>}
   {result&&<UpgradeResultEffect key={result.request_id} result={result} animations={animations}/>}
   {spinning?<button type="button" className="iu-action iu-skip" onClick={()=>motion.current?.finish()}>Показать результат</button>:
    result?<button type="button" className="iu-action" disabled={busy||syncing} onClick={()=>{setResult(null);setAngle(0);}}>Ещё один апгрейд</button>:

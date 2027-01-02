@@ -18,7 +18,7 @@
     --rim:inset 0 1px 0 #ffffff1c,0 4px 12px #0002;
     --lit:linear-gradient(165deg,#6b5c48,#342d24 74%,#4a3e2c);
   }
-  #root>.reference-app,.game-loading-screen,.onboarding-screen,.subscription-screen {
+  #root>.reference-app,.game-loading-screen,.onboarding-screen {
     --gold:var(--n0-gold)!important; --card:var(--n0-card)!important;
     --edge:var(--n0-line)!important; --mut:var(--n0-muted)!important;
     background:radial-gradient(ellipse 95% 340px at 10% 0,#26231f66,transparent),var(--n0-bg)!important;
@@ -27,7 +27,7 @@
     background:#111112!important;
   }
   :is(.lux-picks,.lux-cash,.lux-head .lux-star,.lux-quick,.lux-task,.lux-bonuses,.lux-season>button,
-      .lux-controls>*,.gc-card,.gc-filter,.mk-row,.mk-profile-card,.mh-player,.mh-tile,.mh-stats>div,
+      .lux-controls>*,.gc-card,.gc-filter,.mk-row,.mk-profile-card,.mh-player,.mh-tile,
       .cc-collection-overview,.cc-summary,.cc-set-card,.settings-group,.vault-panel,.saved-number-row,
       .ap-item,.pr-card,.ss-item,.se-c-tier,.fr-person,.au-card,.market-sell-body,.dm-window,.br-totals) {
     background:var(--glass)!important;
@@ -47,7 +47,7 @@
   }
   :is(.lux-spin,.gold-action,.market-buy,.mk-buy:not(.mk-cancel),.au-gold,.fr-gold,.ss-buy,.cp-gold,
       .cc-action,.iu-action,.pr-action,.dm-action,.se-c-claim,.nw-action,.nc-action,.br-done,
-      .batch-summary-close,.onboarding-next,.subscription-join,.gl-action):not(:disabled) {
+      .batch-summary-close,.onboarding-next,.gl-action):not(:disabled) {
     background:var(--metal)!important;color:#19130a!important;border-color:#ffe1a5!important;
     box-shadow:inset 0 1px 2px #fff9,0 4px 16px #ce934618!important;
   }

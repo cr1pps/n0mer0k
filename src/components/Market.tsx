@@ -89,6 +89,11 @@ export function Market({ initData, onRefresh, openProfile }: MarketProps) {
   const [error,setError] = useState('');
   const [actionError,setActionError] = useState('');
   const [notice,setNotice] = useState('');
+  const [needsSync,setNeedsSync]=useState(false);
+  async function syncInventory(){
+    try{await onRefresh();setNeedsSync(false);}
+    catch{setNeedsSync(true);}
+  }
   const [reload,setReload] = useState(0);
   const [starsOnly,setStarsOnly]=useState(false);
   const [wallet,setWallet]=useState<number|null>(null);
@@ -211,8 +216,7 @@ export function Market({ initData, onRefresh, openProfile }: MarketProps) {
       } else await marketApi(initData,selected.is_mine?'cancel':internal?'payWallet':'buy',{listingId:selected.id});
       setNotice(selected.is_mine?'Объявление снято с продажи':'Покупка успешно завершена');
       setSelected(null);setReload(value=>value+1);
-      try{await onRefresh();}
-      catch{setNotice('Операция выполнена. Перезайди в игру для обновления гаража и баланса.');}
+      await syncInventory();
     }catch(e){setActionError(e instanceof Error?e.message:'Не удалось выполнить операцию');}
     finally{confirmLock.current=false;setBusy(false);}
   }
@@ -226,7 +230,11 @@ export function Market({ initData, onRefresh, openProfile }: MarketProps) {
     </article>;
   }
   return <section className="market-page market-compact" aria-label={profileTarget?'Профиль игрока':'Рынок игроков'}>
-    {notice&&<div className="market-notice" role="status">{notice}</div>}
+    {needsSync&&<div className="market-notice" role="status">Сделка завершена. Обнови баланс и гараж.
+      <button type="button" className="sync-inventory" disabled={busy} onClick={async()=>{
+        setBusy(true);try{await syncInventory();}finally{setBusy(false);}
+      }}>{busy?'Обновляем…':'Обновить данные'}</button></div>}
+    {!needsSync&&notice&&<div className="market-notice"  role="status">{notice}</div>}
     {wallet!==null&&<div className="mk-note">Игровые звёзды · {money(wallet)} ★</div>}
     {profileTarget?<>
       <div className="mk-profile-head"><button type="button" className="mk-profile-back" onClick={()=>setProfileTarget(null)}>‹ Рынок</button><h2>Профиль игрока</h2></div>

@@ -115,7 +115,7 @@ function CarRoulette({roll,onSkip}:{roll:Roll;onSkip:()=>void}){
   return createPortal(<dialog ref={ref} className="cc-roll-modal" aria-label="Открытие контейнера" onCancel={e=>{e.preventDefault();onSkip();}}>
     <div className="cc-roll-dialog" style={{borderColor:tiers[roll.rarity].color,'--cc-roll-end':REEL_END_PX+'px','--cc-roll-duration':REEL_DURATION_MS+'ms'} as CSSProperties}>
       <small className="cc-roll-kicker" style={{color:tiers[roll.rarity].color}}>{tiers[roll.rarity].label} контейнер</small>
-      <h3>Открытие контейнера</h3><p>Награда уже определена сервером</p>
+      <h3>Открытие контейнера</h3>
       <div className="cc-roll-window"><div className="cc-roll-track" aria-hidden="true">
         {roll.items.map((id,i)=><div className={'cc-roll-tile'+(i===REEL_WINNER_INDEX?' cc-roll-winner':'')} key={i} style={{borderColor:tiers[roll.rarity].color}}><Sprite folder="cars" id={id} name={carById(id)?.name??id} eager/><small>{carById(id)?.name??id}</small></div>)}
       </div><span className="cc-roll-pointer" aria-hidden="true"/></div>
@@ -194,7 +194,7 @@ function PurchaseDialog({order, collection, onCancel, onBuy}:{
           <h3 id="cc-purchase-title">Купить «{box.name}»?</h3></div>
       </header>
       <div className="cc-purchase-info">
-        <p>После покупки открой контейнер в инвентаре. Выпадет одна случайная машина, возможен повтор.</p>
+        <p>Одна случайная машина. Возможен повтор.</p><details className="rules-tip"><summary>ⓘ Где открыть</summary>Гараж → Контейнеры → Открыть</details>
         <h4>Шансы выпадения</h4><p className="cc-pool-disclosure">Моделей в контейнере — {pool.length} · {order.version===3?'Индивидуальные шансы':'Равные шансы'}</p>
         <ul>{pool.map(id => {
           const name = carById(id)?.name ?? id;
@@ -410,7 +410,7 @@ export function CarCollectionPreview({ initData,onBalance,onTickets,onBack,playM
     {!initData && <p className="cc-note">Открой игру через Telegram для доступа к коллекции.</p>}
     {(error||view==='containers'&&(!playMode||notice))&&<button className="cc-refresh" type="button" disabled={busy||!initData||!!pending} onClick={()=>void refresh()}>↻ Обновить</button>}
     {pending && !busy && <button className="cc-action" type="button" onClick={()=>void openBox(pending)}>Повторить открытие</button>}
-    {reward&&<CarDialog label="Получена машина" drop onDismiss={()=>setReward(null)}><section className="cp-drop cp-modal-drop" style={{'--cp-tone':tiers[reward.rarity].color} as CSSProperties}><small className="cp-kicker">КОНТЕЙНЕР ОТКРЫТ</small><span className="cp-tier">{tiers[reward.rarity].label}</span><div className="cp-drop-visual"><div className="cp-rays"/><CarWithPlate id={reward.carId} name={carById(reward.carId)?.name??reward.carId}/></div><h3>{carById(reward.carId)?.name??reward.carId}</h3><span className="cp-added">✓ Автомобиль в коллекции</span><button type="button" className="cp-gold" onClick={()=>{openPicker(reward.carId,reward.instanceId);setReward(null);}}>Установить номер</button><div className="cp-actions"><button type="button" onClick={()=>{setReward(null);if(playMode)onBack();else changeView('cars');}}>В автопарк</button><button type="button" onClick={()=>setReward(null)}>Продолжить</button></div></section></CarDialog>}
+    {reward&&<CarDialog label="Получена машина" drop onDismiss={()=>setReward(null)}><section className="cp-drop cp-modal-drop" style={{'--cp-tone':tiers[reward.rarity].color} as CSSProperties}><small className="cp-kicker">КОНТЕЙНЕР ОТКРЫТ</small><span className="cp-tier">{tiers[reward.rarity].label}</span><div className="cp-drop-visual"><div className="cp-rays"/><div className="showroom-lights" aria-hidden="true"><i/><i/></div><CarWithPlate id={reward.carId} name={carById(reward.carId)?.name??reward.carId}/></div><h3>{carById(reward.carId)?.name??reward.carId}</h3><span className="cp-added">✓ Автомобиль в коллекции</span><button type="button" className="cp-gold" onClick={()=>{openPicker(reward.carId,reward.instanceId);setReward(null);}}>Установить номер</button><div className="cp-actions"><button type="button" onClick={()=>{setReward(null);if(playMode)onBack();else changeView('cars');}}>В автопарк</button><button type="button" onClick={()=>setReward(null)}>Продолжить</button></div></section></CarDialog>}
     {view==='cars' ? <>
       {initData&&<Expeditions key={initData} initData={initData} units={attachments?.cars}
         nameOf={id=>carById(id)?.name??id} lockCar={setAway} reload={()=>setMarketReload(v=>v+1)}

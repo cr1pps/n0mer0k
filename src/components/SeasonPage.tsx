@@ -16,7 +16,7 @@ const boxNames:Record<string,string>={silver:'Серебряный ящик',gol
 const rarityNames:Record<string,string>={common:'Обычные+',rare:'Редкие+',epic:'Эпические+',legendary:'Легендарные+'};
 const prizeLabel=(p:Prize)=>p.kind==='plate'?p.item.plate+' · '+money(p.item.reward)+' ₽':p.car_id.replace(/[-_]/g,' ').toUpperCase()+' · авто';
 type Hall={season_id:number;place:number;username:string;plate:string;reward:number;mine:boolean};
-type Season={id:number;starts_at:string;ends_at:string;spins:number;tickets:number;premium?:boolean;premium_price?:number;premium_sale_open?:boolean;premium_enabled?:boolean;boxes:Box[];tiers:Tier[];hall:Hall[]};
+export type Season={id:number;starts_at:string;ends_at:string;spins:number;tickets:number;premium?:boolean;premium_price?:number;premium_sale_open?:boolean;premium_enabled?:boolean;boxes:Box[];tiers:Tier[];hall:Hall[]};
 type Prestige={rank:number;level:number;required:number;sale_bonus:number;xp_bonus:number;next_reward:number;eligible:boolean};
 type Player={coins:number;xp:number;level:number;achievements:Record<string,boolean>};
 const money=(n:number)=>Number(n).toLocaleString('ru-RU');

@@ -1,3 +1,9 @@
+import type {Season} from './components/SeasonPage';
+import {NEW_YEAR_ADVENT_DAYS} from './components/Rewards';
+import './styles/refresh.css';
+import {DropHistory} from './components/DropHistory';
+import {readHistory,prependDrops,type Entry} from './lib/dropHistory';
+import {validDailyTask,missionView,type DailyTask} from './lib/dailyMissionView';
 import {FortuneWheel} from './components/FortuneWheel';
 import {AutoClubs} from './components/AutoClubs';
 import {historicalSeries,seriesFactor,seriesHint} from './lib/historicalSeries';
@@ -189,6 +195,10 @@ export default function App() {
   const [startupRetry,setStartupRetry]=useState(0);
   const [showOnboarding, setShowOnboarding] = useState(true);
   const [onboardingStep, setOnboardingStep] = useState(0);
+  const historyOwner=useRef(0);
+  const drops=useRef<Entry[]>([]);
+  const [historyOpen,openHistory]=useState(false);
+  const [historySaved,markSaved]=useState(true);
   const [dailyMissionOpen,setDailyMissionOpen]=useState(false);
   const [loginStreak,setLoginStreak]=useState<StreakState|null>(null);
   const [streakOpen,setStreakOpen]=useState(false);
@@ -199,7 +209,7 @@ export default function App() {
     const referral=new URLSearchParams(init).get('start_param');
     if(referral?.startsWith('ref_'))void gameApi(init,'social_refer',{code:referral.slice(4)}).catch(()=>{});
     void gameApi<StreakState>(init,'login_streak_state').then(streak=>{
-      if(active&&!streak.claimed){setLoginStreak(streak);setStreakOpen(true);}
+      if(active)setLoginStreak(streak);
     }).catch(()=>{});
     return()=>{active=false;};
   },[ready,startupProfile,showOnboarding,tg?.initData]);
@@ -447,6 +457,7 @@ export default function App() {
         ?? (result.claimed ? new Date(Date.now() + cooldownMs).toISOString() : null);
       if (!nextAvailableAt) throw new Error('Не удалось определить время следующей награды. Обнови приложение и попробуй снова.');
       setBonusCooldowns((current) => ({ ...current, [action]: nextAvailableAt }));
+      return result.claimed;
     } catch (error) {
       pushToast(error instanceof Error ? error.message : 'Не удалось получить бонус. Проверь подключение к серверу.', 'error');
     } finally {
@@ -454,7 +465,7 @@ export default function App() {
     }
   }, [tg, pushToast, claimingBonus]);
 
-  const claimNewYearDaily = useCallback(async (eventDay?: string) => {
+  const claimNewYearDaily = useCallback(async (eventDay?: string, quiet=false) => {
     if (!tg?.initData) { pushToast('Открой приложение через Telegram', 'error'); return; }
     if (claimingNewYearDaily || (!eventDay && newYearDailyStatus?.claimed_today) || !newYearDailyStatus?.event_active) return;
     setClaimingNewYearDaily(true);
@@ -488,6 +499,7 @@ export default function App() {
           return [...added, ...current];
         });
       }
+      if(quiet)return result.claimed;
       if (!result.claimed) pushToast('Подарок за этот день уже получен.', 'info');
       else if (result.twelve_day_reward) pushToast('12 дней Нового года завершены! Эксклюзивный номер в гараже!', 'success');
       else if (result.streak_reward) pushToast('7 дней подряд! Эксклюзивный номер добавлен в гараж!', 'success');
@@ -499,6 +511,77 @@ export default function App() {
       setClaimingNewYearDaily(false);
     }
   }, [tg, pushToast, claimingNewYearDaily, newYearDailyStatus]);
+  const collecting=useRef(false);
+  const [collectionStatus,report]=useState('');
+  const [collectBusy,setCollectBusy]=useState(false);
+  async function collectRewards(){
+    const init=tg?.initData;
+    if(!init||collecting.current||claimingBonus||claimingNewYearDaily)return;
+    collecting.current=true;
+    setCollectBusy(true);
+    let count=0;
+    const failed=new Set<string>();
+    async function attempt(label:string,action:()=>Promise<boolean|undefined>){
+      report('Проверяем · '+label+' · получено '+count);
+      try{
+        const ok=await action();
+        if(ok)count++;
+        if(ok===undefined)failed.add(label);
+      }catch{failed.add(label);}
+    }
+    try{
+      for(const key of ['daily_bonus','four_hour_bonus'] as const){
+        const until=bonusCooldowns[key];
+        if(!until||Date.parse(until)<=Date.now())await attempt(key==='daily_bonus'?'Ежедневный бонус':'Бонус за 4 часа',()=>claimBonus(key));
+      }
+      await attempt('Серия входов',async()=>{
+        const status=await gameApi<StreakState>(init,'login_streak_state');
+        setLoginStreak(status);
+        if(status.claimed)return false;
+        const r=await gameApi<{state:StreakState;coins:number}>(init,'login_streak_claim',{day:status.day});
+        setLoginStreak(r.state);setBalance(Number(r.coins));return r.state.claimed;
+      });
+      await attempt('Задание дня',async()=>{
+        const t=await gameApi<DailyTask>(init,'daily_task_state');
+        if(!validDailyTask(t))throw Error();
+        const v=missionView(t,Date.now());
+        if(t.claimed||v.expired||!v.complete)return false;
+        const r=await gameApi<{coins:number;paid:number}>(init,'daily_task_claim',{day:t.day});
+        setBalance(Number(r.coins));return r.paid>0;
+      });
+      if(winterActive&&newYearDailyStatus){
+        for(const {date} of NEW_YEAR_ADVENT_DAYS){
+          if(date<=newYearDailyStatus.current_day&&!newYearDailyStatus.claimed_days.includes(date)){
+            await attempt('Календарь',()=>claimNewYearDaily(date,true));
+            if(failed.has('Календарь'))break;
+          }
+        }
+      }
+      try{
+        const season=await gameApi<Season>(init,'season_state');
+        if(season&&Date.parse(season.ends_at)>Date.now()){
+          for(const t of season.tiers){
+            if(t.target>season.spins)continue;
+            for(const premium of [false,true]){
+              if(premium?(!season.premium||t.premium_claimed):t.claimed)continue;
+              await attempt('Сезон',async()=>{
+                const r=await gameApi<{state:Season;coins:number}>(init,premium?'season_premium_claim':'season_pass_claim',{seasonId:season.id,tier:t.tier});
+                setBalance(Number(r.coins));setSeasonTickets(r.state.tickets);
+                return !!r.state.tiers.find(x=>x.tier===t.tier&&(premium?x.premium_claimed:x.claimed));
+              });
+              if(failed.has('Сезон'))break;
+            }
+            if(failed.has('Сезон'))break;
+          }
+        }
+      }catch{failed.add('Сезон');}
+      if(failed.size)await refreshUpgradeInventory().catch(()=>failed.add('Баланс'));
+    }finally{
+      report((count||failed.size?'Получено наград · '+count:'Все доступные награды уже собраны')+(failed.size?'. Проверь ещё раз — '+Array.from(failed).join(', '):''));
+      collecting.current=false;setCollectBusy(false);
+    }
+  }
+
 
   const sellResult = useCallback(async (id: number) => {
     const item = batchResults.find((row) => row.id === id && row.status === 'pending');
@@ -614,6 +697,11 @@ export default function App() {
           kind: item.kind,
         }));
 
+        if(historyOwner.current){
+          drops.current=prependDrops(resultRows,drops.current,Date.now());
+          try{localStorage.setItem('n0.drops.'+historyOwner.current,JSON.stringify(drops.current));markSaved(true);}
+          catch{markSaved(false);}
+        }
         if (response.luck_progress) setLuckProgress(response.luck_progress);
         if (response.player) {
           setXp(Number(response.player.xp));
@@ -771,6 +859,10 @@ export default function App() {
     setStartupError('');
     gameApi<{ player: GamePlayer; garage: SavedPlate[]; luck_progress: LuckProgress; new_year_daily_status?: NewYearDailyStatus; spin_prices?: SpinPrices }>(tg.initData, 'profile').then(async ({ player, garage, luck_progress, new_year_daily_status, spin_prices }) => {
       if (cancelled) return;
+      if(historyOwner.current!==player.id){
+        historyOwner.current=player.id;
+        drops.current=readHistory(player.id);
+      }
       setAutoSell(player.plate_auto_sell!==false);
       if (spin_prices) setSpinPrices(spin_prices);
       setBalance(Number(player.coins));
@@ -1186,6 +1278,9 @@ export default function App() {
             {settingsSaved!==null&&<p role="status">{settingsSaved?'Настройки сохранены на этом устройстве':'Не удалось сохранить настройки. Они действуют до перезапуска игры.'}</p>}
           </section> : bottomTab === 'event' ? <section className="lux-events">
             <h2>События</h2>
+            <button className="collect-action" type="button" disabled={collectBusy||!!claimingBonus||claimingNewYearDaily} onClick={()=>void collectRewards()}>Забрать все доступные награды</button>
+            <details className="rules-tip"><summary>ⓘ Что входит</summary>Бонусы, серия входов, выполненное задание дня, календарь и награды пропуска. Колесо и ящики открываются отдельно.</details>
+            {loginStreak&&<button className="lux-task" onClick={()=>setStreakOpen(true)}>Серия входов · день {loginStreak.streak} <b>{loginStreak.claimed?'Получено':'+ '+Number(loginStreak.reward).toLocaleString('ru-RU')+' ₽'}</b></button>}
             <FortuneWheel initData={shopInit} animate={animate} onReward={(coins,tickets)=>{setBalance(coins);setSeasonTickets(tickets);}}/>
             <button type="button" className="lux-task" onClick={()=>setLotteryOpen(true)}><LuxIcon name="ticket"/>Лотерея дня <small>21:00 МСК</small><span>›</span></button>
             <h3>Сегодня</h3>
@@ -1213,7 +1308,7 @@ export default function App() {
         </div>
 
           </section> : bottomTab === 'winter' ?
-            <WinterPage status={newYearDailyStatus} busy={claimingNewYearDaily} claim={claimNewYearDaily}
+            <WinterPage status={newYearDailyStatus} busy={claimingNewYearDaily} claim={async day=>{await claimNewYearDaily(day);}}
               onBack={()=>setBottomTab('event')} onGarage={()=>setBottomTab('garage')}/>
           : bottomTab === 'luck' ?
             <LuckPage progress={luckProgress} countdown={luckActive?formatBonusCountdown((luckUntil??bonusClock)-bonusClock):null}
@@ -1278,7 +1373,7 @@ export default function App() {
           bottomTab === 'world' ? <WorldPage regions={REGIONS} garage={garagePlates} selectedRegion={selectedRegion} busy={isRolling||pendingSpinCount!==null||batchSummaryOpen} onBack={()=>setBottomTab('more')} onChoose={code=>{if(generatingRef.current||isRolling||pendingSpinCount!==null||batchSummaryOpen||!regions.includes(code))return;setSelectedCountry('RU');setSelectedKind('civilian');setDailyTheme(null);setSelectedRegion(code);setTopTab('numbers');setBottomTab('play');}}/> :
           bottomTab === 'clubs' ? <AutoClubs initData={shopInit} onBalance={setBalance} back={()=>setBottomTab('more')} play={()=>{setTopTab('numbers');setBottomTab('play');}}/> :
           bottomTab === 'friends' ? <FriendsPage initData={tg?.initData??''} onBalance={setBalance} onChanged={()=>setStartupRetry(v=>v+1)}/> :
-          <MoreMenu onProfile={()=>{setOpenProfile(true);setBottomTab('market');}} initData={shopInit} onReward={(coins,tickets)=>{setBalance(coins);setSeasonTickets(tickets);void refreshShop().catch(()=>{});}} state={shopState} level={level} xp={xp} balance={balance} plateCount={garagePlates.length} onNavigate={destination=>{if(destination==='race')setRaceOpen(true);else if(destination==='daily')setDailyMissionOpen(true);else setBottomTab(destination);}}/>}
+          <MoreMenu history={()=>openHistory(true)} onProfile={()=>{setOpenProfile(true);setBottomTab('market');}} initData={shopInit} onReward={(coins,tickets)=>{setBalance(coins);setSeasonTickets(tickets);void refreshShop().catch(()=>{});}} state={shopState} level={level} xp={xp} onNavigate={destination=>{if(destination==='race')setRaceOpen(true);else if(destination==='daily')setDailyMissionOpen(true);else setBottomTab(destination);}}/>}
         </section>
       )}
 
@@ -1320,7 +1415,12 @@ export default function App() {
         const sample=seriesExample(x.id,exampleIndex,selectedRegion);
         return <button key={x.id} className={selectedKind===x.id?'chosen':''} onClick={()=>{setDailyTheme(null);setChosenExample(exampleIndex);setSelectedKind(x.id);setKindModalOpen(false);}}><LicensePlate plate={sample.plate} kind={x.id} className="n0-kind-license"/><span><b>{x.name}</b>{x.id!=='civilian'&&<small className="kind-combo-hint" title={specialPlateExamples(x.id).join(' · ')}>{specialPlateExamples(x.id).length} особых комбинаций</small>}<small>{sample.name}</small></span>{selectedKind===x.id&&<i>✓</i>}</button>})}</div><button className="region-entry" onClick={()=>{setKindModalOpen(false);setRegionModalOpen(true);}}>📍 Регион: {selectedRegion} <span>›</span></button></GameDialog>}
       {regionModalOpen && <GameDialog title="Регион" variant="selector-sheet region-sheet" onClose={()=>setRegionModalOpen(false)}><p>{selectedKind==='civilian' ? <>Спецсерии · {specialCount} сочетаний. Исторические пары дают ×10, остальные региональные — ×3. Ищи по буквам или выбери серию ниже.</> : 'Номера выпадут только выбранного региона.'}</p>{selectedKind==='civilian'&&<div style={{display:'flex',flexWrap:'wrap',gap:6,padding:'8px 0'}}>{Array.from(new Set([...historicalSeries].map(pair=>pair.split(' ')[0]))).map(code=><button type="button" key={code} aria-pressed={regionSearch===code} style={{color:regionSearch===code?'#17120c':'#ffdc91',background:regionSearch===code?'#ffdc91':'#28272a',borderRadius:9,padding:'8px 12px',border:'1px solid #685132'}} onClick={()=>setRegionSearch(regionSearch===code?'':code)}>{code}</button>)}</div>}<input className="region-search" value={regionSearch} onChange={e=>setRegionSearch(e.target.value)} placeholder="Код, название или серия"/><div className="region-options"><button className={selectedRegion==='*'?'chosen':''} onClick={()=>{setSelectedRegion('*');setRegionModalOpen(false);}}><b>🎲</b><span><strong>Любой регион</strong><small>Случайный регион</small></span></button>{REGIONS.filter(x=>(x.code+' '+x.name).toLowerCase().includes(regionSearch.trim().toLowerCase()) || (selectedKind==='civilian' && specialByRegion.get(x.code)?.includes(regionSearch.trim().toUpperCase()))).sort((a,b)=>selectedKind==='civilian'?Number(historicalSeries.has(regionSearch.trim().toUpperCase()+' '+b.code))-Number(historicalSeries.has(regionSearch.trim().toUpperCase()+' '+a.code)):0).map(x=><button key={x.code} className={selectedRegion===x.code?'chosen':''} onClick={()=>{setSelectedRegion(x.code);setRegionModalOpen(false);}}><b>{x.code}</b><span><strong>{x.name}</strong>{selectedKind==='civilian' && specialByRegion.has(x.code) && <small>{seriesHint(x.code,specialByRegion.get(x.code)??[],regionSearch)}</small>}</span></button>)}</div><small className="wallet-note">Кошелёк: {balance.toLocaleString('ru-RU')} ₽</small></GameDialog>}
-      {streakOpen&&loginStreak&&<LoginStreak initData={tg?.initData??''} initial={loginStreak} onBalance={setBalance} onClose={()=>setStreakOpen(false)}/>}
+      {collectionStatus&&<GameDialog title={collectBusy?'Собираем награды':'Награды'} locked={collectBusy} onClose={()=>report('')}>
+        <p role="status">{collectionStatus}</p>
+        {!collectBusy&&<button className="collect-action" onClick={()=>report('')}>Готово</button>}
+      </GameDialog>}
+      {historyOpen&&<DropHistory rows={drops.current} saved={historySaved} close={()=>openHistory(false)}/>}
+      {streakOpen&&loginStreak&&<LoginStreak initData={tg?.initData??''} initial={loginStreak} onBalance={n=>{setBalance(n);setLoginStreak({...loginStreak,claimed:true});}} onClose={()=>setStreakOpen(false)}/>}
       {dailyMissionOpen&&!streakOpen&&<DailyMission onPlay={()=>{setDailyMissionOpen(false);setTopTab('numbers');setBottomTab('play');}} initData={tg?.initData??''} onClose={()=>setDailyMissionOpen(false)} onBalance={setBalance}/>}
     </div>
     {!batchSummaryOpen&&feedback}

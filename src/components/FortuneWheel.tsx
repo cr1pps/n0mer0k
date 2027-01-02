@@ -14,13 +14,13 @@ function clock(ms:number){
  const t=Math.ceil(ms/1000);
  return [Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,'0')).join(':');
 }
-function Disc({prizes,angle,spinning}:{prizes:Prize[];angle:number;spinning:boolean}){
+function Disc({prizes,angle,spinning,winner}:{winner:number|null;prizes:Prize[];angle:number;spinning:boolean}){
  return <div className="fw-disc" aria-hidden="true">
-   <svg viewBox="-150 -150 300 300"  style={{transformBox:"view-box",transformOrigin:"center",transform:'rotate('+angle+'deg)',transition:spinning?'transform 3.6s cubic-bezier(.12,.64,.08,1)':'none'}}>
+   <svg viewBox="-150 -150 300 300"  style={{transformBox:"view-box",transformOrigin:"center",transform:'rotate('+angle+'deg)',transition:spinning?'transform 3.9s cubic-bezier(.17,.68,.16,1)':'none'}}>
     <circle r="146" fill="#201b18" stroke="#ca9954" strokeWidth="3"/>
     <g>
      {prizes.map((prize,i)=><g key={i} transform={'rotate('+i*45+')'}>
-       <path d="M0 0L-52.04 -125.65A136 136 0 0 1 52.04 -125.65Z" fill={['#61432a','#20394b','#422e27','#58316e','#61432a','#20394b','#422e27','#83511f'][i]} stroke="#dbb47c" strokeWidth="1"/>
+       <path className={winner===i?"fw-gold-sector":undefined} d="M0 0L-52.04 -125.65A136 136 0 0 1 52.04 -125.65Z" fill={['#61432a','#20394b','#422e27','#58316e','#61432a','#20394b','#422e27','#83511f'][i]} stroke="#dbb47c" strokeWidth="1"/>
        <circle cy="-141" r="2.2" fill="#ffe2a1"/>
        <g transform="translate(0 -92)" textAnchor="middle" fill="#fff3dc" fontWeight="750">
          <text fontSize="15" y="1">{'coins' in prize?prize.coins.toLocaleString('ru-RU'):'tickets' in prize?prize.tickets:'1'}</text>
@@ -55,12 +55,12 @@ export function FortuneWheel({initData,animate,onReward}:{initData:string;animat
      setWait(left);setState(data);
      if(spin||error)onReward(data.coins,data.tickets);
      const target=-(data.sector??0)*45;
-     if(data.awarded&&animate){
+     if(data.awarded&&animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
        setSpinning(true);
        rotate(a=>a+5*360+((target-a)%360+360)%360);
        timer.current=window.setTimeout(()=>{
          setSpinning(false);setWon(true);setBusy(false);running.current=false;
-       },3650);
+       },3950);
        return;
      }
      rotate(target);setWon(data.awarded);
@@ -86,7 +86,7 @@ export function FortuneWheel({initData,animate,onReward}:{initData:string;animat
    </button>
    {open&&<GameDialog variant="fw-dialog" title="Колесо фортуны" locked={busy} onClose={()=>setOpen(false)}>
      <div className="fw-body">
-      {state&&<Disc prizes={state.prizes} angle={angle} spinning={spinning}/>}
+      {state&&<Disc winner={!spinning&&wait>0?state.sector:null} prizes={state.prizes} angle={angle} spinning={spinning}/>}
       <div role="status">{error|| (spinning?'Колесо вращается…':prize&&wait?
         <>{won?'Получено':'Последний приз'} · <b>{name(prize)}</b>{'box' in prize&&<small>Гараж → Контейнеры</small>}</>:'Одно бесплатное вращение каждые 24 часа')}</div>
       {error?<button className="gold-action" onClick={()=>void load()}>Проверить результат</button>:

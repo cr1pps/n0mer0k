@@ -54,14 +54,14 @@ const links: {id:Destination;title:string;description:string;tone:string}[] = [
 
 
 ];
-export function MoreMenu({onProfile,initData,onReward,state,level,xp,balance,plateCount,onNavigate}:{onProfile:()=>void;initData:string;onReward:(coins:number,tickets:number)=>void;state:ShopState|null;level:number;xp:number;balance:number;plateCount:number;onNavigate:(destination:Destination)=>void}){
+export function MoreMenu({onProfile,initData,onReward,state,level,xp,history,onNavigate}:{onProfile:()=>void;initData:string;onReward:(coins:number,tickets:number)=>void;state:ShopState|null;level:number;xp:number;history:()=>void;onNavigate:(destination:Destination)=>void}){
  const [query,setQuery]=useState('');
  const needle=query.trim().toLowerCase().replace(/ё/g,'е');
  const showHelp=!needle||"помощь справка правила игры документы условия конфиденциальность политика конфиденциальности пользовательское соглашение правила сезона поддержка paysupport возврат как играть".includes(needle);
  const filtered=links.filter(link=>needle||!['event','garage','market','daily','season','shop','luck'].includes(link.id))
    .filter(link=>(link.title+' '+link.description).toLowerCase().replace(/ё/g,'е').includes(needle));
+ const [folded,fold]=useState<string[]>(['Коллекция и клубы']);
  const progress=levelProgress(xp,level);
- const money=new Intl.NumberFormat('ru-RU').format(balance);
  return <section className="more-hub" aria-label="Ещё">
   <header className="mh-heading">
    <h2>Ещё</h2>
@@ -69,24 +69,29 @@ export function MoreMenu({onProfile,initData,onReward,state,level,xp,balance,pla
   </header>
   {initData&&<Suspense fallback={null}><AdminPanel key={initData} initData={initData}/></Suspense>}
   {(!needle||"промокоды тикток tiktok бонус".includes(needle))&&<Promo initData={initData} onReward={onReward}/>}
-  <button type="button" className="hub-options" onClick={onProfile}>Профиль и витрина ›</button>
-  <div className="mh-player">
+  {(!needle||"профиль витрина история выпадений".includes(needle))&&<div className="more-quick">
+   <button type="button" onClick={onProfile}>Профиль и витрина</button>
+   <button type="button" onClick={history}>История выпадений</button>
+  </div>}
+  {!needle&&<div className="mh-player">
    {state?<ShopProfile state={state}/>:<div className="mh-fallback-profile"><span className="mh-avatar">N</span><div><b>Игрок N0MEROK</b><small>Коллекционер номеров</small></div></div>}
    <div className="mh-progress-head"><b>Ур. {level} · {rankName(level)}</b><span>{progress.current} / {progress.needed} XP</span></div>
    <div className="mh-progress" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuenow={progress.percent} aria-valuemin={0} aria-valuemax={100}><i style={{width:progress.percent+'%'}}/></div>
-   <div className="mh-stats"><div><MenuIcon name="wallet"/><span>Баланс<b>{money} ₽</b></span></div><div><MenuIcon name="plate"/><span>Номеров<b>{plateCount.toLocaleString('ru-RU')}</b></span></div></div>
-  </div>
+  </div>}
   <label className="hub-search"><input type="search" aria-label="Поиск по разделам" placeholder="Найти раздел" maxLength={70} value={query} onChange={e=>setQuery(e.target.value)}/></label>
-  {!showHelp && !filtered.length && <p className="hub-empty">Ничего не найдено</p>}
+  {!showHelp && !filtered.length && !"история выпадений профиль витрина промокоды тикток tiktok бонус".includes(needle) && <p className="hub-empty">Ничего не найдено</p>}
   {([
     {title:'Игровые режимы',ids:['race','casino','upgrade','world']},
     {title:'Прогресс',ids:['daily','season','event','achievements','luck','prestige']},
     {title:'Коллекция и клубы',ids:['clubs','contracts','album','garage','market','shop']},
     {title:'Другие разделы',ids:needle?['friends','settings']:[]}
 
-   ] as {title:string;ids:Destination[]}[]).filter(group=>filtered.some(link=>group.ids.includes(link.id))).map(group=><section className="mh-section" key={group.title}><h3>{group.title}</h3><div className="mh-grid mh-menu-grid">
+   ] as {title:string;ids:Destination[]}[]).filter(group=>filtered.some(link=>group.ids.includes(link.id))).map(group=><section className="mh-section" key={group.title}><h3>{needle?group.title:<button type="button" className="more-fold" aria-expanded={!folded.includes(group.title)}
+    onClick={()=>fold(old=>old.includes(group.title)?old.filter(x=>x!==group.title):[...old,group.title])}>
+    {group.title}<span aria-hidden="true">{folded.includes(group.title)?'+':'−'}</span></button>}</h3>
+   {(!!needle||!folded.includes(group.title))&&<div className="mh-grid mh-menu-grid">
    {filtered.filter(link=>group.ids.includes(link.id)).map(link=><button type="button" className={'mh-tile mh-compact-tile mh-tone-'+link.tone} key={link.id} onClick={()=>onNavigate(link.id)}><span className="mh-icon"><MenuIcon name={link.id}/></span><span className="mh-compact-copy"><b>{link.title}</b></span></button>)}
-  </div></section>)}
+  </div>}</section>)}
   {showHelp && <section className="mh-section"><h3>{needle?'Помощь':'Общение и помощь'}</h3><div className="mh-grid mh-menu-grid">
    {!needle&&<button type="button" className="mh-tile mh-compact-tile" onClick={()=>onNavigate('friends')}><span className="mh-icon"><MenuIcon name="friends"/></span><span className="mh-compact-copy"><b>Друзья</b></span></button>}
    <HelpCenter/></div></section>}

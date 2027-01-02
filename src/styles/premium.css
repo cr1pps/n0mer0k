@@ -34,7 +34,6 @@ button:focus-visible{outline:2px solid #d4b477;outline-offset:2px}
 #root .reference-app .cc-progress span{background:var(--premium-gold)!important}
 #root .reference-app .cc-action{background:#30291d!important;border-color:#665537!important;color:#f0d49b!important}
 #root .reference-app .mh-heading h2{font-size:25px;letter-spacing:-.5px}
-#root .reference-app .mh-stats>div{background:#101116!important}
 #root .reference-app .settings-group{background:var(--premium-card)!important;border-color:var(--premium-border)!important;border-radius:14px!important}
 #root .reference-app .au-hero{background:var(--premium-card)!important;border-color:#665537!important}
 #root .reference-app .au-gold{background:var(--premium-gold)!important;color:#16130e!important}
@@ -58,7 +57,7 @@ html.n0merok-reduce-motion *,html.n0merok-reduce-motion *::before,html.n0merok-r
 /* Phase 4 — bounded mobile layout; never resize plate or car artwork independently. */
 #root .reference-app{box-sizing:border-box;min-width:0;max-width:min(680px,100%)!important}
 #root .reference-app :is(.market-page,.cc-panel,.au-page,.more-hub,.settings-page,.saved-numbers-section){min-width:0;max-width:100%;box-sizing:border-box}
-#root .reference-app :is(.market-card h3,.cc-card h4,.market-seller,.settings-copy,.mh-stats b,.au-card-main strong){min-width:0;overflow-wrap:anywhere}
+#root .reference-app :is(.market-card h3,.cc-card h4,.market-seller,.settings-copy,.au-card-main strong){min-width:0;overflow-wrap:anywhere}
 #root .reference-app :is(.market-filters,.market-tabs,.cc-grid,.market-grid,.market-list){min-width:0;max-width:100%}
 #root .reference-app :is(.market-search,.market-filters select,.au-page input,.au-page select){min-width:0;max-width:100%;font-size:16px}
 #root .reference-app :is(.bottom-game-nav,.bottom-roll-dock){max-width:calc(100% - 16px);box-sizing:border-box}
