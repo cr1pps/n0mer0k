@@ -1,3 +1,4 @@
+import {FortuneWheel} from './components/FortuneWheel';
 import {AutoClubs} from './components/AutoClubs';
 import {historicalSeries,seriesFactor,seriesHint} from './lib/historicalSeries';
 import {DailyLottery} from './components/DailyLottery';
@@ -23,8 +24,6 @@ import { DEFAULT_GARAGE_FILTERS, type GarageFilters } from './lib/garageFilters'
 import { GarageCatalog } from './components/GarageCatalog';
 import { MoreMenu } from './components/MoreMenu';
 import { WorldPage } from './components/WorldPage';
-import { BusinessPage } from './components/BusinessPage';
-import { CraftPage } from './components/CraftPage';
 import { SeasonPage, PrestigePage, SeasonBanner } from './components/SeasonPage';
 import { FriendsPage } from './components/Social';
 import { DailyThemeButton, type DailyTheme } from './components/DailyThemeButton';
@@ -169,7 +168,7 @@ function garageRegion(item:{plate:string;kind?:PlateKind}){
   const code=getPlateDisplay(item.plate,item.kind).region;
   return code ? regionNames.get(code)??'' : '';
 }
-type BottomTab = 'clubs' | 'contracts' | 'album' | 'winter' | 'casino' | 'play' | 'garage' | 'market' | 'friends' | 'more' | 'luck' | 'event' | 'settings' | 'shop' | 'achievements' | 'upgrade' | 'season' | 'prestige' | 'world' | 'business' | 'craft';
+type BottomTab = 'clubs' | 'contracts' | 'album' | 'winter' | 'casino' | 'play' | 'garage' | 'market' | 'friends' | 'more' | 'luck' | 'event' | 'settings' | 'shop' | 'achievements' | 'upgrade' | 'season' | 'prestige' | 'world';
 type TopTab = 'numbers' | 'cars';
 
 function formatBonusCountdown(ms: number): string {
@@ -208,11 +207,9 @@ export default function App() {
     const init=tg.initData;
     const referral=new URLSearchParams(init).get('start_param');
     if(referral?.startsWith('ref_'))void gameApi(init,'social_refer',{code:referral.slice(4)}).catch(()=>{});
-    Promise.allSettled([gameApi<{progress:number;target:number;claimed:boolean}>(init,'daily_task_state'),gameApi<StreakState>(init,'login_streak_state')]).then(([task,streak])=>{
-      if(!active)return;
-      if(task.status==='fulfilled'&&!task.value.claimed&&task.value.progress<task.value.target)setDailyMissionOpen(true);
-      if(streak.status==='fulfilled'&&!streak.value.claimed){setLoginStreak(streak.value);setStreakOpen(true);}
-    });
+    void gameApi<StreakState>(init,'login_streak_state').then(streak=>{
+      if(active&&!streak.claimed){setLoginStreak(streak);setStreakOpen(true);}
+    }).catch(()=>{});
     return()=>{active=false;};
   },[ready,startupProfile,subscriptionStatus,showOnboarding,tg?.initData]);
   const [subscriptionCheckVersion, setSubscriptionCheckVersion] = useState(0);
@@ -340,7 +337,6 @@ export default function App() {
   const balanceGainIdRef = useRef(0);
   const [claimingBonus, setClaimingBonus] = useState<'daily_bonus' | 'four_hour_bonus' | null>(null);
   const [bonusCooldowns, setBonusCooldowns] = useState<{ daily_bonus: string | null; four_hour_bonus: string | null }>({ daily_bonus: null, four_hour_bonus: null });
-  const [bonusOpen,setBonusOpen]=useState(false);
   const [lotteryOpen,setLotteryOpen]=useState(false);
   const [bonusClock, setBonusClock] = useState(Date.now());
   const [luckUntil, setLuckUntil] = useState<number | null>(null);
@@ -351,6 +347,8 @@ export default function App() {
   const applyAchievementPlayer=useCallback((p:{coins:number;xp:number;level:number;achievements:Record<string,boolean>})=>{setBalance(Number(p.coins));setXp(Number(p.xp));setLevel(Number(p.level));setAchievements(p.achievements||{});},[]);
   const luckActive = luckUntil !== null && luckUntil > bonusClock;
   const [newYearDailyStatus, setNewYearDailyStatus] = useState<NewYearDailyStatus | null>(null);
+  // The final calendar day is January 17 inclusive, in UTC.
+  const winterActive=!!newYearDailyStatus?.event_active&&bonusClock<Date.parse('2027-01-18T00:00:00Z');
   const [claimingNewYearDaily, setClaimingNewYearDaily] = useState(false);
   const generatingRef = useRef(false);
   const skipRollingRef = useRef(false);
@@ -383,7 +381,6 @@ export default function App() {
     try{
       const r=await gameApi<{plate_auto_sell:boolean}>(tg.initData,'plate_auto_sell',{enabled:!autoSell});
       setAutoSell(r.plate_auto_sell);
-      pushToast(r.plate_auto_sell?'Автопродажа включена':'Новые номера сохраняются в гараже','success');
     }catch{pushToast('Не удалось изменить автопродажу','error');}
     finally{setSavingSale(false);}
   }};
@@ -431,7 +428,6 @@ export default function App() {
       const result = await gameApi<{ activated: boolean; active: boolean; luck_until: string }>(tg.initData, 'activate_luck');
       if (!result.luck_until) throw new Error('Сервер не вернул время окончания удачи');
       setLuckUntil(new Date(result.luck_until).getTime());
-      pushToast(result.activated ? 'Удача ×5 активирована на 1 час' : 'Удача ×5 уже активна', 'success');
     } catch (error) {
       pushToast(error instanceof Error ? error.message : 'Не удалось активировать удачу ×5', 'error');
     }
@@ -462,15 +458,6 @@ export default function App() {
         ?? (result.claimed ? new Date(Date.now() + cooldownMs).toISOString() : null);
       if (!nextAvailableAt) throw new Error('Не удалось определить время следующей награды. Обнови приложение и попробуй снова.');
       setBonusCooldowns((current) => ({ ...current, [action]: nextAvailableAt }));
-      const next = new Date(nextAvailableAt);
-      const remainingMs = Math.max(0, next.getTime() - Date.now());
-      const hours = Math.floor(remainingMs / 3600000);
-      const minutes = Math.floor((remainingMs % 3600000) / 60000);
-      const remainingText = hours >= 24
-        ? `${Math.floor(hours / 24)} д. ${hours % 24} ч.`
-        : hours > 0 ? `${hours} ч. ${minutes} мин.` : `${minutes} мин.`;
-      if (result.claimed) pushToast(`+ ${Number(result.reward).toLocaleString('ru-RU')} ₽! Следующая награда через ${remainingText}.`, 'success');
-      else pushToast(`До следующей награды: ${remainingText}.`, 'info');
     } catch (error) {
       pushToast(error instanceof Error ? error.message : 'Не удалось получить бонус. Проверь подключение к серверу.', 'error');
     } finally {
@@ -549,13 +536,12 @@ export default function App() {
     // Keeping one only closes the decision prompt; no duplicate insert is needed.
     setGaragePlates((rows) => rows.map((row) => row.id === item.id ? { ...row, status: 'garage' } : row));
     setBatchResults((rows) => rows.map((row) => row.id === id && row.status === 'pending' ? { ...row, status: 'garage' } : row));
-    pushToast('Номер оставлен в гараже', 'success');
   }, [batchResults, pushToast]);
 
   const fundsNotice = 'Недостаточно денег для открытия';
   const handleGenerate = useCallback((count: number = batch,useTicket=false,confirmed=false) => {
     if (generatingRef.current) return;
-    if (savingSale){pushToast('Сохраняем настройку автопродажи');return;}
+    if (savingSale)return;
     if (selectedCountry !== 'RU') { pushToast('Генерация для этой страны пока не подключена. Выбери Россию.', 'error'); return; }
     if (!tg?.initData) { pushToast('Открой приложение через Telegram', 'error'); return; }
 
@@ -694,8 +680,6 @@ export default function App() {
           setRevealedSymbolCount(finalPlateSymbols.length);
         }
         setIsRolling(false);
-        const additions=response.items.filter(item=>item.album_new).length;
-        if(additions)pushToast('Новые карточки в альбоме · +'+additions,'success');
         setBatchSummaryOpen(count > 1 || resultRows.some(row => row.status === 'pending'));
         if(response.player)setBalance(Number(response.player.coins));
         if (animate && !skipRollingRef.current) setLitSpin(revision);
@@ -865,6 +849,7 @@ export default function App() {
       setLuckUntil(player.luck_until ? new Date(player.luck_until).getTime() : null);
       if (luck_progress) setLuckProgress(luck_progress);
       if (new_year_daily_status) setNewYearDailyStatus(new_year_daily_status);
+      else setNewYearDailyStatus(null);
       setBonusCooldowns({ daily_bonus: player.daily_bonus_at ? new Date(new Date(player.daily_bonus_at).getTime() + 24 * 60 * 60 * 1000).toISOString() : null, four_hour_bonus: player.four_hour_bonus_at ? new Date(new Date(player.four_hour_bonus_at).getTime() + 4 * 60 * 60 * 1000).toISOString() : null });
       let savedRows: PlateItem[] = (garage || []).map((item) => ({ id: Number(item.id), plate: item.plate, rarity: item.rarity as Rarity, reward: Number(item.reward || RARITIES[item.rarity as Rarity]?.reward || 0), status: 'garage' as const, kind: item.plate_kind as PlateKind, seasonalEventId: item.seasonal_event_id ?? null, isVault: Boolean(item.is_vault) }));
 
@@ -990,7 +975,6 @@ export default function App() {
     try {
       await gameApi(tg.initData, item.isVault ? 'vault_remove' : 'vault_add', { id: item.id });
       setGaragePlates((rows) => rows.map((row) => row.id === item.id ? { ...row, isVault: !item.isVault } : row));
-      pushToast(item.isVault ? 'Номер извлечён из сейфа' : 'Номер надёжно сохранён в сейфе', 'success');
     } catch (error) {
       pushToast(error instanceof Error ? error.message : 'Не удалось изменить сейф', 'error');
     } finally { setVaultBusy(false); }
@@ -1156,9 +1140,7 @@ export default function App() {
         </div>
         <button className="lux-spin" onClick={openByPlate}><LuxIcon name="spin"/>{ticketRun?(ticketRun.stopping?'Останавливаем…':'Стоп · '+ticketRun.done+' из '+ticketRun.total):isRolling?'Пропустить':useSelectedTicket?'Крутить все · '+seasonTickets:'Крутить  ·  '+(spinUnitCost*batch).toLocaleString('ru-RU')+' ₽'}</button>
         <div className="lux-quick">
-          <button onClick={()=>setBonusOpen(true)}><LuxIcon name="gift"/>Бонусы</button>
-          <button onClick={()=>setLotteryOpen(true)}><LuxIcon name="ticket"/>Лотерея</button>
-          <button disabled={luckActive} onClick={()=>void claimLuck()}><LuxIcon name="luck"/>{luckActive?formatBonusCountdown((luckUntil??bonusClock)-bonusClock):'Удача ×5'}</button>
+          <button onClick={()=>luckActive?setBottomTab('luck'):void claimLuck()}><LuxIcon name="luck"/>{luckActive?formatBonusCountdown((luckUntil??bonusClock)-bonusClock):'Удача ×5'}</button>
           <button onClick={()=>setBottomTab('shop')}><LuxIcon name="shop"/>Магазин</button>
         </div>
         <LiveFeed initData={tg?.initData??''}/>
@@ -1258,10 +1240,6 @@ export default function App() {
           </button>)}
         </nav>
       </div>}
-      {bottomTab==='play'&&topTab==='cars'&&<div className="event-pills compact-event-pill">
-        <button className="new-year-event-pill" onClick={() => setBottomTab('winter')}><b>Новый год 2027</b><span>Открыть ›</span></button>
-      </div>}
-
       {bottomTab === 'play' ? renderTopPage() : bottomTab === 'shop' ? (
         <section className="shop-screen" aria-label="Магазин"><StarsShop tg={tg} state={shopState} refresh={refreshShop} onEquip={equipShop} error={shopError||(!shopInit?'Открой игру через Telegram':'')}/></section>
       ) : bottomTab==='contracts'?<Contracts initData={shopInit} animate={animate} sale={salePrefs} updateSale={setAutoSell}
@@ -1297,12 +1275,10 @@ export default function App() {
               </div>
             </div>
             {settingsSaved!==null&&<p role="status">{settingsSaved?'Настройки сохранены на этом устройстве':'Не удалось сохранить настройки. Они действуют до перезапуска игры.'}</p>}
-            <button type="button" className="gold-action" onClick={()=>setBottomTab('play')}>Вернуться в игру</button>
           </section> : bottomTab === 'event' ? <section className="lux-events">
             <h2>События</h2>
-            <section className="lux-lottery"><LuxIcon name="ticket"/><b>Лотерея дня</b><h3>150 000 ₽</h3>Розыгрыш в 21:00 МСК
-              <button className="lux-spin" onClick={()=>setLotteryOpen(true)}>Открыть лотерею</button>
-            </section>
+            <FortuneWheel initData={shopInit} animate={animate} onReward={(coins,tickets)=>{setBalance(coins);setSeasonTickets(tickets);}}/>
+            <button type="button" className="lux-task" onClick={()=>setLotteryOpen(true)}><LuxIcon name="ticket"/>Лотерея дня <small>21:00 МСК</small><span>›</span></button>
             <h3>Сегодня</h3>
             <button className="lux-task" onClick={()=>setDailyMissionOpen(true)}><LuxIcon name="task"/>Задания дня <span>›</span></button>
         <section className="lux-bonuses" aria-label="Бонусы и розыгрыши">
@@ -1322,9 +1298,9 @@ export default function App() {
         </section>
             <h3>Сезон и акции</h3>
         <div className="lux-season" aria-label="События и режимы">
-          <SeasonBanner initData={tg?.initData??''} onOpen={()=>setBottomTab('season')}/>
+          <SeasonBanner clock={bonusClock} initData={tg?.initData??''} onOpen={()=>setBottomTab('season')}/>
           <DailyThemeButton initData={tg?.initData??''} selected={dailyTheme} disabled={isRolling} onSelect={t=>{setDailyTheme(t);if(t){setSelectedKind(t.kind as PlateKind);setTopTab('numbers');setBottomTab('play');}}}/>
-          <button type="button" className="home-mini-new-year" onClick={()=>setBottomTab('winter')}><b>Новый год</b><span>2027</span></button>
+          {winterActive&&<button type="button" className="home-mini-new-year" onClick={()=>setBottomTab('winter')}><b>Новый год</b><span>2027</span></button>}
         </div>
 
           </section> : bottomTab === 'winter' ?
@@ -1390,8 +1366,6 @@ export default function App() {
 ) :
 
           bottomTab === 'casino' ? <Casino initData={tg?.initData??''} balance={balance} onBalance={setBalance} back={()=>setBottomTab('more')}/> :
-          bottomTab === 'craft' ? <CraftPage onBack={()=>setBottomTab('more')}/> :
-          bottomTab === 'business' ? <BusinessPage onBack={()=>setBottomTab('more')}/> :
           bottomTab === 'world' ? <WorldPage regions={REGIONS} garage={garagePlates} selectedRegion={selectedRegion} busy={isRolling||pendingSpinCount!==null||batchSummaryOpen} onBack={()=>setBottomTab('more')} onChoose={code=>{if(generatingRef.current||isRolling||pendingSpinCount!==null||batchSummaryOpen||!regions.includes(code))return;setSelectedCountry('RU');setSelectedKind('civilian');setDailyTheme(null);setSelectedRegion(code);setTopTab('numbers');setBottomTab('play');}}/> :
           bottomTab === 'clubs' ? <AutoClubs initData={shopInit} onBalance={setBalance} back={()=>setBottomTab('more')} play={()=>{setTopTab('numbers');setBottomTab('play');}}/> :
           bottomTab === 'friends' ? <FriendsPage initData={tg?.initData??''} onBalance={setBalance} onChanged={()=>setStartupRetry(v=>v+1)}/> :
@@ -1406,23 +1380,6 @@ export default function App() {
             try{localStorage.setItem('n0merok-garage-scene',id);}catch{pushToast('Фон выбран до перезапуска игры');}
           }}><span data-scene={id}/>{title}</button>)}</div>
         <p className="scene-hint">«Авто» использует оформление из магазина или VIP. Выбор сохраняется на этом устройстве.</p>
-      </GameDialog>}
-      {bonusOpen&&<GameDialog title="Бонусы" onClose={()=>setBonusOpen(false)}>
-        <section className="lux-bonuses" aria-label="Бонусы и розыгрыши">
-          {([
-            ['daily_bonus', 'Ежедневный вход', '+30 000 ₽'],
-            ['four_hour_bonus', 'Каждые 4 часа', '+15 000 ₽'],
-          ] as const).map(([action, title, amount]) => {
-            const until = bonusCooldowns[action];
-            const wait = until ? Date.parse(until) - bonusClock : 0;
-            return <button key={action} disabled={claimingBonus !== null || wait > 0}
-              onClick={() => void claimBonus(action)}>
-              <b><LuxIcon name={action==='daily_bonus'?'gift':'clock'}/>{title}</b>
-              <span>{amount}</span>
-              <strong>{claimingBonus === action ? 'Загрузка…' : wait > 0 ? formatBonusCountdown(wait) : 'Забрать'}</strong>
-            </button>;
-          })}
-        </section>
       </GameDialog>}
       {lotteryOpen&&<DailyLottery initData={shopInit} onBalance={setBalance} onClose={()=>setLotteryOpen(false)}/>}
       {pendingSpinCount !== null && <GameDialog title="Подтвердить открытие?" onClose={()=>setPendingSpinCount(null)}>

@@ -21,10 +21,11 @@ type Prestige={rank:number;level:number;required:number;sale_bonus:number;xp_bon
 type Player={coins:number;xp:number;level:number;achievements:Record<string,boolean>};
 const money=(n:number)=>Number(n).toLocaleString('ru-RU');
 function remaining(s:Season){return seasonCountdown(s.ends_at,Date.now()).text;}
-export function SeasonBanner({initData,onOpen}:{initData:string;onOpen:()=>void}){
+export function SeasonBanner({initData,onOpen,clock}:{clock:number;initData:string;onOpen:()=>void}){
  const [state,setState]=useState<Season|null>(null);
  useEffect(()=>{let alive=true;let previous:number|null=null;const load=()=>gameApi<Season>(initData,'season_state').then(s=>{if(!alive||!s)return;if(previous!==null&&previous!==s.id){window.location.reload();return;}previous=s.id;setState(s)}).catch(()=>{});void load();const t=window.setInterval(()=>{if(document.visibilityState==='visible')void load()},60000);return()=>{alive=false;window.clearInterval(t)};},[initData]);
- return <button className="se-banner" type="button" onClick={onOpen}><b>🏁 {state?'Сезон '+state.id:'Сезон'}</b><span>{state?'До конца '+remaining(state):'Батл-пасс'}</span><strong>›</strong></button>;
+ if(!state||!Number.isFinite(Date.parse(state.ends_at))||Date.parse(state.ends_at)<=clock)return null;
+ return <button className="se-banner"  type="button" onClick={onOpen}><b>Сезон {state.id}</b><span>До конца {remaining(state)}</span><strong>›</strong></button>;
 }
 export function SeasonPage({initData,onBalance,onTickets,onInventoryChanged,onBack,onDaily}:{onDaily:()=>void;initData:string;onBalance:(n:number)=>void;onTickets:(n:number)=>void;onInventoryChanged:()=>Promise<void>;onBack:()=>void}){
  const [state,setState]=useState<Season|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');

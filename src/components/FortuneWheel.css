@@ -1,0 +1,32 @@
+@layer black {
+ .reference-app .fw-banner {
+   position:relative;overflow:hidden;width:100%;display:flex;align-items:center;
+   text-align:left;min-height:100px!important;border-radius:19px!important;
+   padding:16px!important;color:#fff6e7!important;font-size:clamp(17px,5vw,22px)!important;
+   background:radial-gradient(ellipse at 92% 10%,#815027,transparent 65%),linear-gradient(120deg,#251c19,#463024)!important;
+   border:1px solid #91673a!important;
+ }
+ .fw-banner small {display:block;font-size:13px;color:#ffdc99;margin-top:7px;font-variant-numeric:tabular-nums}
+ .fw-banner i {
+   position:absolute;right:-8px;top:50%;transform:translateY(-50%) rotate(12deg);width:33%;aspect-ratio:1;
+   border-radius:50%;display:grid;place-items:center;font-style:normal;color:#ffdf9b;font-size:22px;
+   background:radial-gradient(circle,#241f21 0 24%,#deb471 25% 27%,transparent 28%),repeating-conic-gradient(#ae733a 0 42deg,#ffdc9b 42deg 45deg,#38263f 45deg 87deg,#ffdc9b 87deg 90deg);
+   box-shadow:0 0 0 3px #f0c082,0 0 0 7px #352318,0 0 0 9px #99663a,0 0 35px #e097508f;
+ }
+ .fw-body {display:grid;justify-items:stretch;gap:12px;text-align:center;font-size:14px}
+ .fw-body button {min-height:44px!important;border-radius:12px!important;font-size:16px!important}
+ .fw-body b,.fw-body strong {color:#ffda92;font-variant-numeric:tabular-nums}
+ .fw-body small {display:block;margin-top:5px}
+ .fw-body details {font-size:13px;color:#c9c6c1}
+ .fw-body summary {cursor:pointer;padding:6px}
+ .fw-body details>div {display:flex;justify-content:space-between;padding:6px;border-top:1px solid #ffffff18}
+ .fw-disc {position:relative;width:min(100%,40dvh,340px);margin:6px auto 0;filter:drop-shadow(0 6px 10px #0006)}
+ .fw-disc svg {width:100%;display:block}
+ .fw-disc i {position:absolute;top:-2%;left:50%;transform:translateX(-50%);width:10%;height:12%;background:#ffde91;clip-path:polygon(0 0,100% 0,50% 100%)}
+ .lux-events .lux-task {margin:9px 0!important;min-height:48px!important;padding:10px 12px!important;font-size:14px!important}
+ .lux-events .lux-task small {color:#ceb790;font-size:11px;margin-left:auto}
+ .lux-events>h3 {font-size:15px!important;margin:14px 0 8px!important}
+ .lux-events .lux-season>button:last-child:nth-child(2),.lux-events .lux-season>button:only-child {grid-column:1/-1!important}
+ .lux-quick>button {display:flex!important;align-items:center!important;justify-content:center!important;font-size:13px!important;min-height:28px!important}
+}
+.fw-disc .fw-hub {position:absolute;inset:0;pointer-events:none}

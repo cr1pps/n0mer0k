@@ -122,7 +122,7 @@ export function StarsShop({tg,state,refresh,onEquip,error}:{tg:TelegramWebApp|nu
   {state&&items.length===0&&<p className="ss-notice">В этой категории пока ничего нет.</p>}
   <div className="ss-grid">{items.map(item=>{
    const owned=state?.owned.includes(item.id),active=state?.equipped[item.slot]===item.id;
-   return <button type="button" className="ss-item" key={item.id} disabled={busy} onClick={()=>{setSelected(item);setMessage('');}}><Preview item={item}/><b>{item.name}</b><small className="ss-card-desc">{item.description}</small><span className={'ss-price'+(active?' ss-equipped-price':owned?' ss-owned-price':'')}>{active?'✓ Надето':owned?'Куплено':validStarPrice(item.price)?item.price+' ⭐':'Цена недоступна'}</span></button>;
+   return <button type="button" className="ss-item" key={item.id} disabled={busy} onClick={()=>{setSelected(item);setMessage('');}}><Preview item={item}/><b>{item.name}</b><span className={'ss-price'+(active?' ss-equipped-price':owned?' ss-owned-price':'')}>{active?'✓ Надето':owned?'Куплено':validStarPrice(item.price)?item.price+' ⭐':'Цена недоступна'}</span></button>;
   })}</div>
   </>}
   <p className="ss-footer">Украшения покупаются навсегда, VIP действует 30 дней. Оплата через Telegram Stars. Поддержка: /paysupport в боте.</p>

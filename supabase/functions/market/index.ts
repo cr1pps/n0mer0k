@@ -167,6 +167,14 @@ Deno.serve(async (req) => {
     let result;
 
     switch (body.action) {
+      case "fortune_state":
+      case "fortune_spin": {
+        const {data,error}=await supabase.rpc("fortune_wheel",{
+          p:player.id,spin:body.action==="fortune_spin"
+        });
+        if(error)return json({error:"Не удалось обновить колесо. Проверь результат ещё раз."},503);
+        return json({success:true,data});
+      }
       case "expedition": {
         const {op,target,hours}=body;
         if(!["state","start","claim"].includes(op) ||
