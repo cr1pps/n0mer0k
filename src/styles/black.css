@@ -120,3 +120,29 @@
     box-shadow:0 5px 18px #0008;
   }
 }
+
+@layer black {
+  .cp-card-actions,.cp-actions {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;
+  }
+  .cp-card-actions:empty {display:none}
+  .cp-card-actions button:only-child {grid-column:1/-1}
+  .cp-actions>button,.cp-card-actions>button,.cc-car-grid .market-sell-trigger {
+    min-width:0!important;width:100%!important;min-height:36px!important;height:auto!important;
+    padding:6px 2px!important;margin:0!important;line-height:1.2!important;
+    font-size:clamp(11px,3vw,13px)!important;border-radius:10px!important;
+  }
+  .cp-actions>button {min-height:39px!important;font-size:13px!important}
+  .cp-card-actions>button {font-size:clamp(10px,2.85vw,12px)!important}
+  .cp-sale {background:#39261f!important;border:1px solid #995838!important;color:#ffca9b!important}
+  .cp-offer {padding:6px;gap:12px}
+  .cp-offer strong {color:var(--n0-gold);font-size:19px}
+  .cp-offer p {font-size:13px!important;color:#ddd!important}
+  @media(max-width:355px){.cp-card-actions{gap:3px}}
+}
+@layer black {
+  .cc-ownership {display:grid!important;grid-template-columns:auto auto 1.3fr 1fr!important;gap:4px!important}
+  .cc-ownership button {padding:4px!important;min-height:34px!important;white-space:nowrap!important;font-size:clamp(10px,2.75vw,12px)!important}
+  @media(max-width:360px){.cc-screen-header h2{font-size:20px!important}}
+  .cp-vehicle-controls:not(.cp-offer)>.cp-actions {order:-1}
+}

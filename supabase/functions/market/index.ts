@@ -167,6 +167,25 @@ Deno.serve(async (req) => {
     let result;
 
     switch (body.action) {
+      case "sell_car": {
+        if (typeof body.itemId !== "string" || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(body.itemId)
+          || !Number.isSafeInteger(body.expected) || body.expected < 1)
+          return json({error:"Проверь автомобиль и цену"},400);
+        const {data,error}=await supabase.rpc("sell_owned_car",{
+          p:player.id,unit:body.itemId,expected:body.expected
+        });
+        if(error){
+          const messages:Record<string,string>={
+            locked:"Сезонная защита машины ещё действует",
+            listed:"Сначала сними машину с рынка",
+            racing:"Сначала заверши заезд",
+            unavailable:"Машина недоступна. Обнови коллекцию",
+            price:"Цена изменилась. Перезапусти игру"
+          };
+          return json({error:messages[error.message]??"Не удалось продать машину. Проверь коллекцию"},409);
+        }
+        return json({success:true,data});
+      }
 
       case "night_state":
       case "night_buy": {
