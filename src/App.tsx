@@ -1332,7 +1332,7 @@ export default function App() {
               onBack={()=>setBottomTab('event')} onGarage={()=>setBottomTab('garage')}/>
           : bottomTab === 'luck' ?
             <LuckPage progress={luckProgress} countdown={luckActive?formatBonusCountdown((luckUntil??bonusClock)-bonusClock):null}
-              onBack={()=>setBottomTab('more')} onPlay={()=>{setBottomTab('play');setTopTab('numbers')}}/> : bottomTab === 'garage' ? (garageView!=='numbers' ? <CarCollectionPreview initialView={garageView} initData={tg?.initData ?? ''} onBalance={setBalance} onBack={()=>setGarageView('numbers')} /> : 
+              onBack={()=>setBottomTab('more')} onPlay={()=>{setBottomTab('play');setTopTab('numbers')}}/> : bottomTab === 'garage' ? (garageView!=='numbers' ? <CarCollectionPreview initialView={garageView} onTickets={setSeasonTickets} initData={tg?.initData ?? ''} onBalance={setBalance} onBack={()=>setGarageView('numbers')} /> : 
               <GarageCatalog stars={stars} toggleStar={toggleStar} rows={garagePlates} filters={garageFilters} change={setGarageFilters}
                 collector={{
                   lockSale:setCollectorBusy, sync:refreshUpgradeInventory,

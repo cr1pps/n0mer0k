@@ -1,3 +1,4 @@
+import {Expeditions} from './Expeditions';
 /// <reference types="vite/client" />
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {OnlineDrag} from './OnlineDrag';
@@ -210,7 +211,7 @@ function PurchaseDialog({order, collection, onCancel, onBuy}:{
   </dialog>;
 }
 
-export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false,initialView='cars' }: {initialView?:'cars'|'containers';playMode?:boolean;initData:string;onBalance:(coins:number)=>void;onBack:()=>void}) {
+export function CarCollectionPreview({ initData,onBalance,onTickets,onBack,playMode=false,initialView='cars' }: {initialView?:'cars'|'containers';onTickets?:(count:number)=>void;playMode?:boolean;initData:string;onBalance:(coins:number)=>void;onBack:()=>void}) {
   const [view,setView]=useState<'cars'|'containers'>(playMode?'containers':initialView);
   const [activeBox,setActiveBox]=useState(0);
   const stakeActive=useRef(false);
@@ -238,6 +239,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false,
   }
 
   const [collection,setCollection] = useState<Collection|null>(null);
+  const [away,setAway]=useState('');
   const [marketCars,setMarketCars] = useState<MarketCar[]|null>(null);
   const [marketUnavailable,setMarketUnavailable] = useState(false);
   const [marketReload,setMarketReload] = useState(0);
@@ -409,7 +411,11 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false,
     {(error||view==='containers'&&(!playMode||notice))&&<button className="cc-refresh" type="button" disabled={busy||!initData||!!pending} onClick={()=>void refresh()}>↻ Обновить</button>}
     {pending && !busy && <button className="cc-action" type="button" onClick={()=>void openBox(pending)}>Повторить открытие</button>}
     {reward&&<CarDialog label="Получена машина" drop onDismiss={()=>setReward(null)}><section className="cp-drop cp-modal-drop" style={{'--cp-tone':tiers[reward.rarity].color} as CSSProperties}><small className="cp-kicker">КОНТЕЙНЕР ОТКРЫТ</small><span className="cp-tier">{tiers[reward.rarity].label}</span><div className="cp-drop-visual"><div className="cp-rays"/><CarWithPlate id={reward.carId} name={carById(reward.carId)?.name??reward.carId}/></div><h3>{carById(reward.carId)?.name??reward.carId}</h3><span className="cp-added">✓ Автомобиль в коллекции</span><button type="button" className="cp-gold" onClick={()=>{openPicker(reward.carId,reward.instanceId);setReward(null);}}>Установить номер</button><div className="cp-actions"><button type="button" onClick={()=>{setReward(null);if(playMode)onBack();else changeView('cars');}}>В автопарк</button><button type="button" onClick={()=>setReward(null)}>Продолжить</button></div></section></CarDialog>}
-    {view==='cars' ? <>{marketUnavailable&&<p className="cc-note">Выставить на рынок пока нельзя. <button className="cc-refresh" type="button" onClick={()=>setMarketReload(n=>n+1)}>Повторить</button></p>}<div className="cc-collection-overview">
+    {view==='cars' ? <>
+      {initData&&<Expeditions key={initData} initData={initData} units={attachments?.cars}
+        nameOf={id=>carById(id)?.name??id} lockCar={setAway} reload={()=>setMarketReload(v=>v+1)}
+        paid={(coins,tickets)=>{onBalance(coins);onTickets?.(tickets);void refresh();}}/>}
+      {marketUnavailable&&<p className="cc-note">Выставить на рынок пока нельзя. <button className="cc-refresh" type="button" onClick={()=>setMarketReload(n=>n+1)}>Повторить</button></p>}<div className="cc-collection-overview">
       <div className="cc-collection-stats"><div><small>Моделей</small><b>{collection?stats.models+' / '+stats.available:'—'}</b></div><div><small>Экземпляров</small><b>{collection?stats.total:'—'}</b></div><div><small>Дубликатов</small><b>{collection?stats.duplicates:'—'}</b></div></div>
       {collection&&<><div className="cc-set-track" role="progressbar" aria-label="Прогресс коллекции" aria-valuemin={0} aria-valuemax={100} aria-valuenow={stats.percent}><i style={{width:stats.percent+'%'}}/></div><details className="cc-sets"><summary>Комплекты · {activeSet==='all'?sets.filter(s=>s.models===s.available).length+' из '+sets.length:sets.find(s=>s.id===activeSet)?.name}</summary><div className="cc-set-list" aria-label="Тематические комплекты">{sets.map(set=><button type="button" key={set.id} aria-pressed={activeSet===set.id} onClick={()=>{setActiveSet(activeSet===set.id?'all':set.id);setPage(0);}}><strong>{set.name}</strong><small>{set.models} / {set.available}{set.models===set.available?' · Собрано':''}</small><div className="cc-set-track" aria-hidden="true"><i style={{width:set.percent+'%'}}/></div></button>)}</div></details></>}
       <input type="search" className="cc-collection-search" aria-label="Поиск автомобиля" placeholder="Поиск: BMW, Supra, R34…" maxLength={100} value={collectionQuery} onChange={e=>{setCollectionQuery(e.target.value);setPage(0);}}/>
@@ -421,13 +427,14 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false,
       {(Object.keys(tiers) as CarRarity[]).map(r=><button type="button" key={r} aria-pressed={filter===r} onClick={()=>chooseFilter(r)}>{tiers[r].label}</button>)}
     </div>
     {!shown.length&&<p className="cc-note">Нет автомобилей по выбранным фильтрам.</p>}
-    <div className="cc-grid cc-car-grid">{shown.map(car=>{const owned=marketCars?.filter(item=>item.car_id===car.id)??[];const listed=owned.filter(item=>item.is_listed).length;const instances=attachments?.cars.filter(item=>item.car_id===car.id)??[];const decorated=instances.find(item=>item.plate&&!item.is_listed)??instances.find(item=>!item.is_listed)??instances[0];const available=owned.find(item=>!item.is_listed&&(!decorated||item.id===decorated.id));return <article key={car.id} className="cc-card" style={{borderColor:tiers[car.rarity].color,"--car-accent":tiers[car.rarity].color} as CSSProperties}>
+    <div className="cc-grid cc-car-grid">{shown.map(car=>{const owned=marketCars?.filter(item=>item.car_id===car.id)??[];const listed=owned.filter(item=>item.is_listed).length;const instances=attachments?.cars.filter(item=>item.car_id===car.id)??[];const decorated=instances.find(item=>item.plate&&!item.is_listed)??instances.find(item=>!item.is_listed)??instances[0];const available=owned.find(item=>item.id!==away&&!item.is_listed&&(!decorated||item.id===decorated.id));return <article key={car.id} className="cc-card" style={{borderColor:tiers[car.rarity].color,"--car-accent":tiers[car.rarity].color} as CSSProperties}>
       {collection&&<span className="car-count" aria-label={'Экземпляров: '+(collection.owned[car.id]??0)}>{collection.owned[car.id]?'×'+collection.owned[car.id]:'—'}</span>}
       <button type="button" className={'cp-inspect-button'+(collection&&!collection.owned[car.id]?' cp-inspect-locked':'')} aria-label={'Посмотреть '+car.name} disabled={busy} onClick={()=>openPicker(car.id,decorated?.id,'details')}><CarWithPlate id={car.id} name={car.name} plate={decorated?.plate} kind={decorated?.plate_kind} look={decorated?.build?.look}/><b>{car.name}</b></button>{decorated?.plate&&<small className="cp-assigned-caption">{decorated.plate}</small>}<small style={{color:tiers[car.rarity].color}}>{tiers[car.rarity].label}{(collection?.catalog_version??1)>=2&&legacyLegendary(car.id)?' · архив':''}</small>
       {listed>0&&<small>На рынке: ×{listed}</small>}
       <div className="cp-card-actions">
       {!!collection?.owned[car.id]&&<button type="button" className="cp-attach-button" disabled={busy} onClick={()=>openPicker(car.id,decorated?.id)}>Номер</button>}
-      {decorated&&!decorated.is_listed&&<button type="button" className="cp-sale" disabled={busy} onClick={()=>openPicker(car.id,decorated.id,'sell')}>Продать</button>}
+      {decorated?.id===away&&<small>В экспедиции</small>}
+      {decorated&&decorated.id!==away&&!decorated.is_listed&&<button type="button" className="cp-sale" disabled={busy} onClick={()=>openPicker(car.id,decorated.id,'sell')}>Продать</button>}
       </div>
       {available&&!busy&&<MarketSellButton key={available.id} initData={initData} itemType="car" itemId={available.id} itemName={car.name} className="cc-action" onListed={()=>{setMarketCars(prev=>prev?.map(item=>item.id===available.id?{...item,is_listed:true}:item)??null);void loadAttachments();}}/>}
     </article>})}</div>
@@ -528,6 +535,7 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false,
       <div className="cp-mounted-status"><span>Установленный номер</span><strong>{current?.plate??'Без номера'}</strong></div>
       {current?.plate&&<button type="button" className="cp-secondary" disabled={blocked} onClick={()=>void saveAttachment(current.id,null)}>Снять номер</button>}
       {current&&!current.is_listed&&<><input value={attachSearch} onChange={e=>setAttachSearch(e.target.value)} placeholder="Найти номер" aria-label="Найти номер"/><div className="cp-choices">{choices.map(p=><button type="button" key={p.id} disabled={blocked} aria-pressed={p.id===current.plate_id} onClick={()=>void saveAttachment(current.id,p.id)}><div className="cp-face"><CompactGaragePlate plate={p.plate} kind={p.plate_kind}/></div><span>{Number(p.reward).toLocaleString('ru-RU')} ₽</span><i>{p.id===current.plate_id?'✓':'›'}</i></button>)}</div>{!choices.length&&!attachLoading&&<p>Нет свободных номеров в гараже.</p>}</>}
+      {current?.id===away&&<p>Машина в экспедиции</p>}
       {current?.is_listed&&<p>Сначала сними автомобиль с рынка, чтобы установить номер.</p>}
       {!current&&!attachLoading&&<p>Автомобиль недоступен для установки номера.</p>}
       <p>Один номер на одну машину. При продаже или передаче номер автоматически снимается.</p>
@@ -538,14 +546,15 @@ export function CarCollectionPreview({ initData,onBalance,onBack,playMode=false,
       <div className="cp-mounted-status"><span>Номер автомобиля</span><strong>{current?.plate??'Не установлен'}</strong></div>
       {current?.plate&&<div className="cp-detail-plate"><CompactGaragePlate plate={current.plate} kind={current.plate_kind??undefined}/></div>}
       <div className="cp-actions">
-      {current&&!current.is_listed&&<button type="button" className="dr402-enter" disabled={blocked} onClick={()=>setPicker({...picker,instance:current.id,mode:'race'})}>Тренировка</button>}
-      {current&&!current.is_listed&&<button type="button" className="dr402-enter" disabled={blocked} onClick={()=>setPicker({...picker,instance:current.id,mode:'online'})}>Гонка 1 на 1</button>}
+      {current&&current.id!==away&&!current.is_listed&&<button type="button" className="dr402-enter" disabled={blocked} onClick={()=>setPicker({...picker,instance:current.id,mode:'race'})}>Тренировка</button>}
+      {current&&current.id!==away&&!current.is_listed&&<button type="button" className="dr402-enter" disabled={blocked} onClick={()=>setPicker({...picker,instance:current.id,mode:'online'})}>Гонка 1 на 1</button>}
       {current&&!current.is_listed&&<button type="button" className="cp-secondary" disabled={blocked} onClick={()=>setPicker({...picker,instance:current.id,mode:'performance'})}>Тюнинг</button>}
       {count>0&&<button type="button" className="cp-gold" disabled={blocked||!current||current.is_listed} onClick={()=>{setAttachSearch('');setPicker({...picker,instance:current?.id??picker.instance,mode:'plates'});}}>{current?.plate?'Сменить номер':'Поставить номер'}</button>}
       {current&&!current.is_listed&&<button type="button" className="cp-secondary" disabled={blocked} onClick={()=>{setCompare(false);setTuningPreview({...stock,...current.build?.look});setPicker({...picker,instance:current.id,mode:'tuning'});}}>Стайлинг</button>}
-      {current&&!current.is_listed&&<button type="button" className="cp-sale" disabled={blocked} onClick={()=>setPicker({...picker,instance:current.id,mode:'sell'})}>Продать</button>}
+      {current&&current.id!==away&&!current.is_listed&&<button type="button" className="cp-sale" disabled={blocked} onClick={()=>setPicker({...picker,instance:current.id,mode:'sell'})}>Продать</button>}
       </div>
       {!count&&<p>Открой автомобиль в контейнере, чтобы добавить его в коллекцию.</p>}
+      {current?.id===away&&<p>Машина в экспедиции</p>}
       {current?.is_listed&&<p>Автомобиль выставлен на рынке.</p>}
       {count>0&&!current&&!attachLoading&&<p>Данные экземпляра недоступны. <button type="button" className="cp-secondary" onClick={()=>void loadAttachments()}>Обновить</button></p>}
      </div>}

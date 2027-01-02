@@ -167,6 +167,27 @@ Deno.serve(async (req) => {
     let result;
 
     switch (body.action) {
+      case "expedition": {
+        const {op,target,hours}=body;
+        if(!["state","start","claim"].includes(op) ||
+           (op!=="state" && (typeof target!=="string" || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(target))) ||
+           (op==="start" && ![1,4,8,12].includes(hours)))
+          return json({error:"Проверь маршрут и автомобиль"},400);
+        const {data,error}=await supabase.rpc("car_expedition",{
+          p:player.id,op,target:op==="state"?null:target,duration:op==="start"?hours:null
+        });
+        if(error){
+          const reasons:Record<string,string>={
+            trip_exists:"Сначала заверши предыдущую экспедицию",
+            trip_unavailable:"Машина недоступна. Проверь коллекцию",
+            trip_racing:"Сначала заверши гонку",
+            trip_early:"Машина ещё в пути",
+            trip_gone:"Эта экспедиция уже закрыта"
+          };
+          return json({error:reasons[error.message]??"Не удалось обновить экспедицию"},409);
+        }
+        return json({success:true,data});
+      }
       case "sell_car": {
         if (typeof body.itemId !== "string" || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(body.itemId)
           || !Number.isSafeInteger(body.expected) || body.expected < 1)
@@ -176,6 +197,7 @@ Deno.serve(async (req) => {
         });
         if(error){
           const messages:Record<string,string>={
+            "Машина в экспедиции":"Машина в экспедиции",
             locked:"Сезонная защита машины ещё действует",
             listed:"Сначала сними машину с рынка",
             racing:"Сначала заверши заезд",
@@ -387,6 +409,7 @@ Deno.serve(async (req) => {
         "Container not opened": "Контейнер не открыт",
         "Plate not found": "Номер не найден",
         "Car not found": "Автомобиль не найден",
+        "Машина в экспедиции":"Машина в экспедиции",
         "Listing not found or already closed":
           "Лот оплачивается или уже закрыт",
       };
